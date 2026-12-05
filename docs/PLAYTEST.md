@@ -21,4 +21,4 @@ Discover -> set chips on a few concepts -> play video -> click graph nodes -> Ne
 - [ ] Anything confusing, slow (>3 s without feedback), or broken. Note the "live/fixture" badge when it happens.
 
 ## Leaving notes
-Use the in-app **Playtest note** button. It saves your text plus current state and video time to `data/playtest.jsonl`. Review with `cat data/playtest.jsonl` (or download it from the Codespace). Screenshots for reference: `docs/screenshots/` (regenerate with `cd tools && npm i && npx playwright install chromium && node screenshots.mjs`).
+Screenshots for reference: `docs/screenshots/` (regenerate with `cd tools && npm i && npx playwright install chromium && node screenshots.mjs`).

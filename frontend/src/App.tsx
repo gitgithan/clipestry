@@ -13,7 +13,6 @@ import ConceptDiffPanel from './components/ConceptDiffPanel'
 import SourcesPanel from './components/SourcesPanel'
 import LangComparePanel, { probeCompare } from './components/LangComparePanel'
 import ConferencePanel, { probeConference } from './components/ConferencePanel'
-import PlaytestNote from './components/PlaytestNote'
 import NowCard from './components/NowCard'
 import MiniMap from './components/MiniMap'
 import { CUES, playCue, setMuted } from './utils/soundCues'
@@ -349,7 +348,6 @@ export default function App() {
           </>) : <div className="panel p-6 text-[14px] text-slate-300 leading-relaxed"><b className="text-slate-100">This side follows the talk.</b><br />Once you pick a talk: what is being discussed now, a small map around that idea, and the copilot's spoken alerts.</div>}
         </aside>
       </main>
-      <PlaytestNote getState={() => ({ session_id: sid, knowledge, selected: selected?.id ?? null, source })} getTime={() => t} />
     </div>
   )
 }

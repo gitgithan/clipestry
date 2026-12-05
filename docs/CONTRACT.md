@@ -20,7 +20,6 @@ POST /api/profile/knowledge  {session_id, items: Knowledge[]}                -> 
 GET  /api/profile/knowledge?session_id=                                      -> {items: Knowledge[]}
 POST /api/analogies  {session_id, concept_ids?: []}                          -> {analogies: Analogy[]}   (bridges to "known" concepts; all non-known if omitted)
 GET  /api/health                                                             -> {ok, gemini: bool, cloudflare: bool, models:{...}}
-POST /api/playtest/note {text, state?: any, t?: number}                      -> {ok}   (appends to data/playtest.jsonl)
 
 ## P1
 POST /api/proactive/tick {session_id, t: seconds, simulate?: bool}  -> {event: null | {class: "REINFORCES_KNOWN"|"UPDATES_PRIOR_BELIEF"|"WANT_TO_LEARN_HIT"|"LEGACY_SUPERSEDED", concept_id, headline, body, at_s, highlight_nodes:[ids], highlight_edges:[ids]}}

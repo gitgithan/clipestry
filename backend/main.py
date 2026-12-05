@@ -1,7 +1,7 @@
 import json
 import logging
 import time
-from typing import Any, Optional
+from typing import Optional
 
 from urllib.parse import urlparse
 
@@ -163,19 +163,6 @@ def health():
             "store": store.backend, "cloudflare_error": store.cf_error,
             "models": config.MODELS, "models_missing": chk["missing"],
             "models_check": {"listed": chk["available"], "error": chk["error"]}}
-
-
-class PlaytestNote(BaseModel):
-    text: str
-    state: Any = None
-    t: Optional[float] = None
-
-
-@app.post("/api/playtest/note")
-def playtest_note(n: PlaytestNote):
-    with open(config.DATA_DIR / "playtest.jsonl", "a") as f:
-        f.write(json.dumps({"ts": time.time(), **n.model_dump()}) + "\n")
-    return {"ok": True}
 
 
 # ---------------- P1 ----------------

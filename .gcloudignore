@@ -1,0 +1,17 @@
+# Upload only what the image needs (the frontend is prebuilt locally into frontend/dist).
+.git
+.env
+.venv
+**/node_modules
+**/__pycache__
+demo-video/
+docs/
+tools/
+frontend/src/
+frontend/public/
+frontend/*.json
+frontend/*.js
+frontend/*.ts
+frontend/*.html
+data/
+public/generated_assets/*
