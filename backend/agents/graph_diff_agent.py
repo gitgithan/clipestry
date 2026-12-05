@@ -197,3 +197,27 @@ def _fixture_diff(graph: dict, ca, la, cb, lb) -> dict:
              "Combining them adds integration surface; adopt one first and layer the other in as needs emerge.",
              "Placeholder analysis: tradeoffs are generic and not extracted from the video."]
     return {"shared_foundation": sf, "differences": diffs, "tradeoffs": trade, "source": "fixture"}
+
+
+# ---------------- P2: translate ----------------
+DICT = {
+    "es": {"hello": "hola", "concept": "concepto", "known": "conocido", "want to learn": "quiero aprender", "superseded": "reemplazado", "you already know this": "ya sabes esto", "next": "siguiente"},
+    "fr": {"hello": "bonjour", "concept": "concept", "known": "connu", "want to learn": "veut apprendre", "superseded": "remplacé", "you already know this": "vous savez déjà cela", "next": "suivant"},
+    "de": {"hello": "hallo", "concept": "Konzept", "known": "bekannt", "want to learn": "lernen wollen", "superseded": "abgelöst", "you already know this": "das kennst du schon", "next": "weiter"},
+    "ja": {"hello": "こんにちは", "concept": "概念", "known": "既知", "want to learn": "学びたい", "superseded": "置き換え済み", "you already know this": "これはすでにご存じです", "next": "次へ"},
+    "zh": {"hello": "你好", "concept": "概念", "known": "已知", "want to learn": "想学习", "superseded": "已被取代", "you already know this": "你已经了解这个", "next": "下一个"},
+}
+
+
+def translate(text: str, lang: str) -> dict:
+    if gemini_media.enabled():
+        out = gemini_media.generate_text(config.MODELS["translate"], f"Translate to {lang}. Output only the translation:\n{text}")
+        if out:
+            return {"text": out.strip(), "lang": lang, "source": "live"}
+    d = DICT.get(lang.split("-")[0].lower(), {})
+    out = text
+    for k in sorted(d, key=len, reverse=True):
+        out = re.sub(re.escape(k), d[k], out, flags=re.I)
+    if out == text:
+        out = f"[{lang}] {text}"
+    return {"text": out, "lang": lang, "source": "fixture"}

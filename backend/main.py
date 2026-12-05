@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import config
-from .agents import discovery_agent, graph_diff_agent
+from .agents import discovery_agent, graph_diff_agent, orchestrator
 from .services import gemini_media
 from .services.cloudflare_store import store
 
@@ -122,6 +122,68 @@ class DiffReq(BaseModel):
 @app.post("/api/concept/diff")
 def concept_diff(req: DiffReq):
     return graph_diff_agent.diff(req.session_id, _graph(req.session_id), req.a, req.b)
+
+
+# ---------------- P2 ----------------
+class NarrateReq(BaseModel):
+    session_id: str
+    text: str
+    lang: Optional[str] = "en"
+
+
+@app.post("/api/narrate")
+def narrate(req: NarrateReq):
+    lang = req.lang or "en"
+    text = req.text
+    if lang != "en":
+        text = graph_diff_agent.translate(text, lang)["text"]
+    audio_url = None
+    wav = gemini_media.tts(text) if gemini_media.enabled() else None
+    if wav:
+        audio_url = store.put_asset(req.session_id, "narration", wav, "wav", "audio/wav")["url"]
+    return {"audio_url": audio_url, "text": text, "lang": lang}
+
+
+class LiveCtxReq(BaseModel):
+    session_id: str
+    items: list[KnowledgeItem]
+
+
+_live_ctx: dict = {}
+
+
+@app.post("/api/live/context")
+def live_context(req: LiveCtxReq):
+    # send_context_update: persist knowledge and remember it for the live session
+    items = [i.model_dump() for i in req.items]
+    store.set_knowledge(req.session_id, items)
+    _live_ctx[req.session_id] = items
+    return {"ok": True}
+
+
+class TranslateReq(BaseModel):
+    text: str
+    lang: str
+
+
+@app.post("/api/translate")
+def translate(req: TranslateReq):
+    r = graph_diff_agent.translate(req.text, req.lang)
+    return {"text": r["text"], "lang": r["lang"], "source": r["source"]}
+
+
+@app.get("/a2a/{agent}/.well-known/agent.json")
+def agent_card(agent: str):
+    if agent not in orchestrator.CARDS:
+        raise HTTPException(404, "unknown agent")
+    return orchestrator.CARDS[agent]
+
+
+@app.post("/a2a/{agent}")
+def a2a(agent: str, body: dict):
+    if agent not in orchestrator.CARDS:
+        raise HTTPException(404, "unknown agent")
+    return orchestrator.handle(agent, body)
 
 
 # ---------------- static ----------------
