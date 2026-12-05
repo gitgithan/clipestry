@@ -31,18 +31,18 @@ function tone(c: AudioContext, freq: number, start: number, dur: number, type: O
 
 export const CUES: Record<EventClass, { label: string; desc: string; play: (c: AudioContext) => void }> = {
   // warm, soft major-third confirmation
-  REINFORCES_KNOWN: { label: 'Reinforces known', desc: 'warm confirmation', play: c => {
+  REINFORCES_KNOWN: { label: 'Familiar ground', desc: 'warm confirmation', play: c => {
     const t = c.currentTime
     tone(c, 392, t, 0.5, 'sine', 0.18); tone(c, 493.9, t + 0.09, 0.55, 'sine', 0.16); tone(c, 587.3, t + 0.18, 0.7, 'triangle', 0.08)
   } },
   // two-tone alternating square-ish alert
-  UPDATES_PRIOR_BELIEF: { label: 'Updates belief', desc: 'two-tone alert', play: c => {
+  UPDATES_PRIOR_BELIEF: { label: 'Where it came from', desc: 'two-tone alert', play: c => {
     const t = c.currentTime
     tone(c, 740, t, 0.18, 'square', 0.07); tone(c, 554, t + 0.2, 0.18, 'square', 0.07)
     tone(c, 740, t + 0.42, 0.18, 'square', 0.07); tone(c, 554, t + 0.62, 0.3, 'square', 0.07)
   } },
   // bright rising sparkle arpeggio
-  WANT_TO_LEARN_HIT: { label: 'Want-to-learn hit', desc: 'bright discovery', play: c => {
+  WANT_TO_LEARN_HIT: { label: 'You wanted this', desc: 'bright discovery', play: c => {
     const t = c.currentTime
     ;[784, 1046.5, 1318.5, 1568].forEach((f, i) => tone(c, f, t + i * 0.07, 0.45, 'triangle', 0.12))
     tone(c, 2093, t + 0.3, 0.5, 'sine', 0.05)

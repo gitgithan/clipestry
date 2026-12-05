@@ -4,7 +4,7 @@ import type { ConfPool, ConfStatus, KState } from '../types'
 
 const NEXT: Record<KState, KState> = { neutral: 'known', known: 'want', want: 'neutral' }
 const CHIP: Record<KState, string> = {
-  neutral: 'border-white/10 bg-ink-700/70 text-slate-400 hover:border-white/25',
+  neutral: 'border-white/25 bg-ink-700 text-slate-200 hover:border-white/50',
   known: 'border-known/60 bg-known/15 text-known',
   want: 'border-want/70 bg-want/15 text-want',
 }
@@ -18,6 +18,13 @@ export async function probeConference(): Promise<boolean> {
   return !unavailable(await api('/api/conference/status'))
 }
 
+interface Cand {
+  video_id: string; title: string; duration_s: number | null; parsed: boolean; keynote: boolean; recommended: boolean
+  score: number; why: string[]; est_parse_s: number
+}
+const MAX_NEW = 6
+const Num = ({ n }: { n: number }) => <i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">{n}</i>
+
 interface Props { conf: Record<string, KState>; setConf: (k: Record<string, KState>) => void; onOpen: (videoId: string) => void; onUnavailable: () => void }
 
 export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }: Props) {
@@ -25,6 +32,10 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
   const [pool, setPool] = useState<ConfPool | null>(null)
   const [scanning, setScanning] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [cands, setCands] = useState<Cand[] | null>(null)
+  const [sel, setSel] = useState<Set<string>>(new Set())
+  const [filter, setFilter] = useState('')
+  const [loadingC, setLoadingC] = useState(false)
   const [, tick] = useState(0)
   const doneSeen = useRef(-1)
   const saver = useRef(0)
@@ -40,7 +51,17 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
     if (r.ok && r.data) setPool(r.data)
   }, [])
 
+  const loadCands = useCallback(async () => {
+    setLoadingC(true)
+    const r = await api<{ videos: Cand[] }>('/api/conference/candidates', {})
+    setLoadingC(false)
+    if (unavailable(r)) { onUnavailable(); return }
+    if (r.ok && r.data) { setCands(r.data.videos); setSel(new Set(r.data.videos.filter(v => v.recommended).map(v => v.video_id))) }
+    else setErr(`Could not list talks (${r.status || 'network'})`)
+  }, [onUnavailable])
+
   useEffect(() => {
+    void loadCands()
     void refresh(); void loadPool()
     void api<{ states: Record<string, KState> }>('/api/conference/knowledge').then(r => { if (r.ok && r.data?.states && !Object.keys(conf).length) setConf(r.data.states) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,7 +77,7 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
 
   const scan = async () => {
     setScanning(true); setErr(null)
-    const r = await api('/api/conference/scan', { limit: 6, prefer_short: true })
+    const r = await api('/api/conference/scan', { video_ids: [...sel], max_new: MAX_NEW })
     setScanning(false)
     if (unavailable(r)) { onUnavailable(); return }
     if (!r.ok) { setErr(`Scan failed (${r.status || 'network'})`); return }
@@ -70,6 +91,21 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
     window.clearTimeout(saver.current)
     saver.current = window.setTimeout(() => { void api('/api/conference/knowledge', { items: [{ key, state: next }] }) }, 250)
   }
+
+  const shown = useMemo(() => {
+    const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
+    return (cands ?? []).filter(c => words.every(w => c.title.toLowerCase().includes(w)))
+  }, [cands, filter])
+  const setBy = (pred: (c: Cand) => boolean) => setSel(new Set((cands ?? []).filter(pred).map(c => c.video_id)))
+  const toggle = (id: string) => setSel(p => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const chosen = (cands ?? []).filter(c => sel.has(c.video_id))
+  const free = chosen.filter(c => c.parsed).length
+  const fresh = chosen.filter(c => !c.parsed)
+  const estMin = Math.max(1, Math.round(fresh.slice(0, MAX_NEW).reduce((a, c) => a + c.est_parse_s, 0) / 3 / 60))  // 3 parse in parallel
+  const PRESETS: [string, (c: Cand) => boolean][] = [
+    ['Recommended', c => c.recommended], ['Already parsed (free)', c => c.parsed], ['Keynotes', c => c.keynote],
+    ['Short (under 25 min)', c => !!c.duration_s && c.duration_s <= 1500],
+  ]
 
   const ranked = useMemo(() => {
     if (!pool) return []
@@ -86,16 +122,54 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
 
   return (
     <div className="h-full overflow-y-auto p-3 space-y-3">
-      <section className="panel p-3 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="label">1 · Scan the conference</span>
-          <button className="btn btn-primary" disabled={scanning || !!status?.running} onClick={scan}>
-            {scanning ? 'Scanning…' : status?.running ? 'Parsing…' : status?.total ? 'Re-scan conference' : 'Scan conference'}
+      <section className="panel p-3 border-accent/40 text-[14px] text-slate-200">
+        <b className="text-slate-50">Start here.</b> Choose which talks to scan, mark the topics you know or want to learn <b>once for all of them</b>, then open any talk in <b>Single video</b>: your picks carry over automatically.
+      </section>
+
+      <section className="panel p-3 space-y-3">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <span className="label flex items-center gap-2"><Num n={1} />Choose which talks to scan <span className="normal-case tracking-normal font-normal text-slate-300">nothing is parsed until you press Scan</span></span>
+          <button className="btn" onClick={() => void loadCands()} disabled={loadingC}>{loadingC ? 'Loading…' : 'Refresh list'}</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[13px] text-slate-300">Quick select:</span>
+          {PRESETS.map(([n, f]) => <button key={n} className="btn !py-1" onClick={() => setBy(f)}>{n}</button>)}
+          <button className="btn !py-1" onClick={() => setSel(new Set())}>Clear</button>
+          <input className="input !w-56 ml-auto" placeholder="Filter by title, e.g. trainium" value={filter} onChange={e => setFilter(e.target.value)} />
+          {filter && <button className="btn !py-1" onClick={() => setSel(p => new Set([...p, ...shown.map(c => c.video_id)]))}>Select the {shown.length} shown</button>}
+        </div>
+        {!cands && <p className="text-[14px] text-slate-300">Finding the conference talks…</p>}
+        <div className="space-y-1 max-h-[26rem] overflow-y-auto">
+          {shown.map(c => {
+            const on = sel.has(c.video_id)
+            return (
+              <label key={c.video_id} className={`grid grid-cols-[22px_minmax(0,1fr)_64px_minmax(0,300px)] gap-3 items-center rounded-lg border px-2.5 py-1.5 cursor-pointer text-[14px] ${on ? 'border-accent/70 bg-accent/10' : 'border-white/15 bg-ink-900 hover:border-white/40'}`}>
+                <input type="checkbox" className="w-4 h-4 accent-[#8b7cff]" checked={on} onChange={() => toggle(c.video_id)} />
+                <span className="truncate text-slate-100" title={c.title}>{c.title}</span>
+                <span className="font-mono text-slate-300 text-[13px]">{dur(c.duration_s)}</span>
+                <span className="flex flex-wrap gap-1 justify-end">
+                  {c.recommended && <span className="text-xs px-1.5 rounded bg-accent/25 text-accent">recommended</span>}
+                  {c.parsed ? <span className="text-xs px-1.5 rounded bg-known/20 text-known">parsed · free</span>
+                    : <span className="text-xs px-1.5 rounded bg-want/20 text-want">{c.why.find(w => w.includes('parse') || w.includes('skipped')) ?? 'new'}</span>}
+                  {c.keynote && <span className="text-xs px-1.5 rounded bg-white/10 text-slate-200">keynote</span>}
+                </span>
+              </label>)
+          })}
+        </div>
+        <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-white/10">
+          <p className="text-[14px] text-slate-200">
+            <b>{chosen.length}</b> selected · <span className="text-known">{free} already parsed (free)</span> · <span className="text-want">{fresh.length} new to parse{fresh.length ? ` ≈ ${estMin} min` : ''}</span>
+            {fresh.length > MAX_NEW && <span className="text-warn"> · only the first {MAX_NEW} new talks will be parsed, deselect some to choose which</span>}
+            {chosen.some(c => (c.duration_s ?? 0) > 3 * 3600) && <span className="text-warn"> · a very long video is selected and will take a long time</span>}
+          </p>
+          <button className="btn btn-primary" disabled={scanning || !!status?.running || chosen.length === 0} onClick={scan}>
+            {scanning ? 'Starting…' : status?.running ? 'Parsing…' : `Scan ${chosen.length} selected talk${chosen.length === 1 ? '' : 's'}`}
           </button>
         </div>
-        {err && <p className="text-xs text-warn">{err}</p>}
-        {!status?.total && <p className="text-xs text-slate-300">Finds the keynotes and a few shorter sessions from the AWS Events channel and parses them in the background. Already-parsed videos are ready instantly.</p>}
-        <div className="space-y-1.5">
+        {err && <p className="text-[14px] text-warn">{err}</p>}
+        {(status?.videos?.length ?? 0) > 0 && (
+        <div className="space-y-1.5 pt-1">
+          <div className="text-[13px] text-slate-300 font-semibold">Scan progress</div>
           {(status?.videos ?? []).map(v => {
             const pct = v.status === 'done' ? 100 : v.status === 'parsing' ? Math.min(95, (v.elapsed_s / expect(v.duration_s)) * 100) : v.status === 'failed' ? 100 : 4
             return (
@@ -105,18 +179,18 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
                 <div className="h-2 rounded bg-ink-900/80 overflow-hidden">
                   <div className={`h-full rounded transition-all duration-700 ${BAR[v.status]} ${v.status === 'parsing' ? 'animate-pulse' : ''}`} style={{ width: `${pct}%` }} />
                 </div>
-                <span className={`font-mono text-right ${v.status === 'failed' ? 'text-warn' : v.status === 'done' ? 'text-known' : 'text-slate-400'}`} title={v.error ?? ''}>
+                <span className={`font-mono text-right ${v.status === 'failed' ? 'text-warn' : v.status === 'done' ? 'text-known' : 'text-slate-300'}`} title={v.error ?? ''}>
                   {v.status === 'done' ? `${v.concepts} concepts` : v.status === 'parsing' ? `parsing ${Math.round(v.elapsed_s)}s` : v.status}
                 </span>
               </div>)
           })}
-        </div>
+        </div>)}
       </section>
 
       {pool && pool.concepts.length > 0 && (
         <section className="panel p-3 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="label">2 · Pick once, across all {pool.videos.length} videos <span className="normal-case tracking-normal text-slate-400">click to cycle · {pool.concepts.length} concepts</span></span>
+            <span className="label flex items-center gap-2"><Num n={2} />Mark topics once, across all {pool.videos.length} scanned talks <span className="normal-case tracking-normal font-normal text-slate-300">click a topic: once = ✓ know, twice = ★ want · {pool.concepts.length} topics</span></span>
             <span className="text-xs text-slate-300"><span className="text-known">✓ already know</span> · <span className="text-want">★ want to learn</span></span>
           </div>
           <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto">
@@ -134,7 +208,7 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
 
       {ranked.length > 0 && (
         <section className="panel p-3 space-y-2">
-          <span className="label">3 · Videos ranked for you</span>
+          <span className="label flex items-center gap-2"><Num n={3} />Talks ranked for you <span className="normal-case tracking-normal font-normal text-slate-300">then open one in Single video; your picks come with you</span></span>
           <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5">
             {ranked.map((v, i) => (
               <div key={v.video_id} className="rounded-lg border border-white/10 bg-ink-800/60 p-3 space-y-2 flex flex-col">
@@ -153,7 +227,7 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
                     {v.wantNames.length > 0 && v.knownNames.length > 0 && <br />}
                     {v.knownNames.length > 0 && <span><span className="text-known">✓ </span>{v.knownNames.join(', ')}</span>}
                   </p>)}
-                <button className="btn self-start" onClick={() => onOpen(v.video_id)}>Open</button>
+                <button className="btn self-start" onClick={() => onOpen(v.video_id)}>Open in Single video →</button>
               </div>))}
           </div>
         </section>)}

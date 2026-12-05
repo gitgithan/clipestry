@@ -19,7 +19,7 @@ app = FastAPI(title="Clipestry")
 
 # Per-IP limits (requests per minute) for the paths that cost money or time; everything else under /api shares a general cap.
 _RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/visual-card", 6), ("POST", "/api/narrate", 20),
-          ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3),
+          ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3), ("POST", "/api/conference/candidates", 6),
           ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/knowledge", 60),
           ("POST", "/api/live/context", 60)]
 
@@ -385,6 +385,12 @@ class ConfScanReq(BaseModel):
     limit: int = Field(6, ge=1, le=10)
     prefer_short: bool = True
     max_new: Optional[int] = Field(None, ge=0, le=6)
+    video_ids: Optional[list[str]] = Field(None, max_length=10)   # exact talks to scan (from /api/conference/candidates)
+
+    @field_validator("video_ids")
+    @classmethod
+    def _ids(cls, v):
+        return [guard.check_video_id(x) for x in v] if v else v
 
     _c = field_validator("channel")(lambda cls, v: guard.check_youtube_url(v))
     _e = field_validator("event")(lambda cls, v: guard.check_public_url(v))
@@ -392,8 +398,14 @@ class ConfScanReq(BaseModel):
 
 @app.post("/api/conference/scan")
 def conference_scan(req: ConfScanReq):
-    vids = conference.scan(req.channel, req.event, req.limit, req.prefer_short, req.max_new)
+    vids = conference.scan(req.channel, req.event, req.limit, req.prefer_short, req.max_new if req.max_new is not None else (6 if req.video_ids else None), req.video_ids)
     return {"videos": vids}
+
+
+@app.post("/api/conference/candidates")
+def conference_candidates(req: ConfScanReq):
+    """Free step before scanning: the talks the user can choose from, with why each is or is not recommended."""
+    return {"videos": conference.candidates(req.channel, req.event, req.limit)}
 
 
 @app.get("/api/conference/status")

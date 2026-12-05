@@ -177,7 +177,7 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 3. Open the Concept Diff, pick the legacy concept as A and the new one as B, and read the shared foundation, differences and trade-offs. The graph updates with the delta.
 
 **4. Quiet-room demo: "No microphone, no waiting"**
-1. Click **Simulate Next Trigger** to step through the four alert types.
+1. Click **⏭ Next trigger** to step through the four trigger types (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded).
 2. Each one plays its own chime, updates the graph and shows an alert card. Voice is spoken text-to-speech output, and nothing is recorded.
 
 **5. Mid-session change of mind (P2)**

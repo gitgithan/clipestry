@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { getMode, onMode, type VoiceMode } from '../utils/liveVoice'
+import { TRIGGERS } from '../utils/triggers'
 import type { AlertItem, EventClass } from '../types'
 
-const STYLE: Record<EventClass, { color: string; tag: string; icon: string }> = {
-  REINFORCES_KNOWN: { color: '#34d399', tag: 'Reinforces what you know', icon: '✓' },
-  UPDATES_PRIOR_BELIEF: { color: '#8b7cff', tag: 'Updates a prior belief', icon: '↻' },
-  WANT_TO_LEARN_HIT: { color: '#fbbf24', tag: 'You wanted this', icon: '★' },
-  LEGACY_SUPERSEDED: { color: '#fb7185', tag: 'Legacy superseded', icon: '⚠' },
-}
+const STYLE: Record<EventClass, { color: string; tag: string; icon: string }> = Object.fromEntries(
+  (Object.keys(TRIGGERS) as EventClass[]).map(k => [k, { color: TRIGGERS[k].color, tag: TRIGGERS[k].name, icon: TRIGGERS[k].icon }])) as never
 
 interface Props {
   alerts: AlertItem[]
@@ -51,7 +48,7 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
         </div>
       </div>
       <div ref={top} className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
-        {alerts.length === 0 && <p className="text-xs text-slate-400 py-6 text-center">Play the video or hit “Simulate Next Trigger” — the copilot speaks up when the talk touches what you know or want.</p>}
+        {alerts.length === 0 && <p className="text-[14px] text-slate-300 py-5 text-center leading-snug">No alerts yet. Press play, or press <b className="text-slate-100">⏭ Next trigger</b> under the video. The copilot speaks (with a sound) at each trigger: ✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded.</p>}
         {alerts.map(a => {
           const s = STYLE[a.class] ?? STYLE.REINFORCES_KNOWN
           return (

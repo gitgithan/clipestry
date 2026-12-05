@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { TRIGGERS } from '../utils/triggers'
 import type { Graph, KState, TrackItem } from '../types'
 
 declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
@@ -26,12 +27,16 @@ function loadYT(): Promise<any> {
   return ytPromise
 }
 
-const TRACKS: { id: TrackItem['track']; name: string; color: string }[] = [
-  { id: 'concept', name: 'Concept', color: '#8b7cff' },
-  { id: 'lineage', name: 'Research / Blog Lineage', color: '#22d3ee' },
-  { id: 'supersedes', name: 'Supersedes / Legacy', color: '#fb7185' },
-  { id: 'personal', name: 'Personal Match', color: '#34d399' },
+type Lane = 'concept' | 'known' | 'want' | 'lineage' | 'supersedes'
+// Lane 1 is what the talk covers; lanes 2-5 are the four trigger types, in the same colours as the alerts and the sound buttons.
+const TRACKS: { id: Lane; name: string; sub: string; color: string; point: boolean }[] = [
+  { id: 'concept', name: 'Topics in the talk', sub: 'what is covered when', color: '#8b7cff', point: false },
+  { id: 'known', name: `${TRIGGERS.REINFORCES_KNOWN.icon} ${TRIGGERS.REINFORCES_KNOWN.name}`, sub: 'topics you marked know', color: TRIGGERS.REINFORCES_KNOWN.color, point: true },
+  { id: 'want', name: `${TRIGGERS.WANT_TO_LEARN_HIT.icon} ${TRIGGERS.WANT_TO_LEARN_HIT.name}`, sub: 'topics you marked want', color: TRIGGERS.WANT_TO_LEARN_HIT.color, point: true },
+  { id: 'lineage', name: `${TRIGGERS.UPDATES_PRIOR_BELIEF.icon} ${TRIGGERS.UPDATES_PRIOR_BELIEF.name}`, sub: 'papers, blogs, open source', color: TRIGGERS.UPDATES_PRIOR_BELIEF.color, point: true },
+  { id: 'supersedes', name: `${TRIGGERS.LEGACY_SUPERSEDED.icon} ${TRIGGERS.LEGACY_SUPERSEDED.name}`, sub: 'what it replaces', color: TRIGGERS.LEGACY_SUPERSEDED.color, point: true },
 ]
+const laneOf = (i: TrackItem & { st?: KState }): Lane => i.track === 'personal' ? (i.st === 'known' ? 'known' : 'want') : i.track
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
@@ -75,8 +80,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
     const base = graph.timeline_tracks.filter(i => i.track !== 'personal')
     const mine = graph.concepts.filter(c => (knowledge[c.id] ?? 'neutral') !== 'neutral')
       .map<TrackItem & { st: KState }>(c => ({ track: 'personal', ref_id: c.id, label: c.label, start_s: c.start_s, end_s: c.end_s, st: knowledge[c.id] }))
-    const backend = graph.timeline_tracks.filter(i => i.track === 'personal')
-    return [...base, ...(mine.length ? mine : backend)] as (TrackItem & { st?: KState })[]
+    return [...base, ...mine] as (TrackItem & { st?: KState })[]
   }, [graph, knowledge])
 
   const pct = (s: number) => `${Math.min(100, Math.max(0, (s / dur) * 100))}%`
@@ -97,16 +101,16 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
           <div className="text-sm font-semibold truncate">{graph.video.title}</div>
           <div className="text-[13px] text-slate-300 truncate">{graph.video.channel} · <span className="font-mono">{fmt(t)} / {fmt(dur)}</span></div>
         </div>
-        {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate}>⚡ Simulate Next Trigger</button>}
+        {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate} title="Skip the video to the next moment where the copilot speaks up, and play that alert">⏭ Next trigger</button>}
       </div>
       <div className="panel p-3 select-none relative">
-        <div className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5">
+        <div className="grid grid-cols-[150px_1fr] gap-x-3 gap-y-1.5">
           {TRACKS.map(tr => (
             <div key={tr.id} className="contents">
-              <div className="text-xs leading-tight text-slate-400 self-center font-medium">{tr.name}</div>
+              <div className="self-center leading-tight"><div className="text-[13px] font-semibold" style={{ color: tr.color }}>{tr.name}</div><div className="text-xs text-slate-400">{tr.sub}</div></div>
               <div className="relative h-7 rounded-md bg-ink-900/80 cursor-pointer overflow-hidden" onClick={seekFromBar}>
-                {items.filter(i => i.track === tr.id).map((i, k) => {
-                  const point = tr.id === 'lineage' || tr.id === 'supersedes'
+                {items.filter(i => laneOf(i) === tr.id).map((i, k) => {
+                  const point = tr.point
                   const left = pct(i.start_s)
                   const w = point ? undefined : `max(6px, ${pct(Math.max(0, i.end_s - i.start_s))})`
                   const active = activeConceptIds.has(i.ref_id)
@@ -124,12 +128,15 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
             </div>
           ))}
         </div>
-        <div className="absolute inset-y-3 left-[108px] right-3 pointer-events-none">
+        <div className="absolute inset-y-3 left-[162px] right-3 pointer-events-none">
           <div className="absolute top-0 bottom-0 w-px bg-white shadow-[0_0_8px_2px_rgba(255,255,255,.6)]" style={{ left: pct(t) }}>
             <div className="absolute -top-1 -left-[3px] w-[7px] h-[7px] rounded-full bg-white" />
           </div>
         </div>
       </div>
+      <p className="text-[13px] text-slate-300 leading-snug">
+        <b className="text-slate-100">Triggers</b> are the dots in lanes 2-5: the moments the copilot speaks up, with a matching sound. Click any dot to jump there, or press <b className="text-slate-100">⏭ Next trigger</b>. The ✓ and ★ dots appear after you mark topics in step 2; 📚 and ⚠ are always on.
+      </p>
     </div>
   )
 })

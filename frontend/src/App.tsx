@@ -5,6 +5,7 @@ import { normKey } from './types'
 import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
 import DiscoverySeeder from './components/DiscoverySeeder'
 import HowTo from './components/HowTo'
+import { TRIGGERS, TRIGGER_ORDER } from './utils/triggers'
 import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
 import ConceptGraph2D from './components/ConceptGraph2D'
 import ProactiveCopilot from './components/ProactiveCopilot'
@@ -50,7 +51,7 @@ export default function App() {
   const [cmpOk, setCmpOk] = useState(false)
   const [confOk, setConfOk] = useState(false)
   const [conf, setConf] = useState<Record<string, KState>>({})
-  useEffect(() => { void probeCompare().then(setCmpOk); void probeConference().then(setConfOk) }, [])
+  useEffect(() => { void probeCompare().then(setCmpOk); void probeConference().then(ok => { setConfOk(ok); if (ok) setView('conference') }) }, [])  // conference first: choose talks and topics, then open one
 
   /** Load an already-parsed graph by id (dropdown / conference Open). Keeps knowledge: stored per-video + conference label-level picks. */
   const loadGraph = async (id: string): Promise<boolean> => {
@@ -249,23 +250,23 @@ export default function App() {
 
   return (
     <div className="h-full flex flex-col">
-      <header className="h-12 shrink-0 flex items-center justify-between px-5 border-b border-white/[0.06]">
+      <header className="h-14 shrink-0 flex items-center justify-between px-5 border-b border-white/[0.06]">
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-cyan2 shadow-glow" />
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
-          <span className="text-[13px] text-slate-300 hidden md:inline">weave a talk into what you already know</span>
+          <span className="text-[13px] text-slate-300 hidden 2xl:inline">weave a talk into what you already know</span>
           {(cmpOk || confOk) && (
             <nav className="flex gap-1 ml-4">
-              {([['single', 'Single video'], ['conference', 'Conference'], ['compare', 'Lang Compare']] as const).filter(([k]) => k === 'single' || (k === 'compare' ? cmpOk : confOk)).map(([k, n]) => (
-                <button key={k} onClick={() => setView(k)}
+              {([['conference', '① Conference', 'Choose which talks to scan and mark the topics you know or want, once for all talks'], ['single', '② Single video', 'Watch one talk with the concept map, timeline and spoken alerts'], ['compare', '③ Lang Compare', 'Compare the same event in two languages']] as const).filter(([k]) => k === 'single' || (k === 'compare' ? cmpOk : confOk)).map(([k, n, tip]) => (
+                <button key={k} title={tip} onClick={() => setView(k)}
                   className={`btn !text-[13px] ${view === k ? 'btn-primary' : ''}`}>{n}</button>))}
             </nav>)}
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1" title="Audition sound cues">
-            <span className="label mr-1">Test sounds</span>
-            {(Object.keys(CUES) as (keyof typeof CUES)[]).map(k => (
-              <button key={k} className="btn !px-2 !py-1 !text-xs" title={CUES[k].desc} onClick={() => playCue(k, true)}>{CUES[k].label}</button>
+            <span className="label mr-1">Trigger sounds</span>
+            {TRIGGER_ORDER.map(k => (
+              <button key={k} className="btn !px-2 !py-1 !text-xs" title={`${CUES[k].label}: plays when ${TRIGGERS[k].when}`} onClick={() => playCue(k, true)}><span style={{ color: TRIGGERS[k].color }}>{TRIGGERS[k].icon}</span> {CUES[k].label}</button>
             ))}
           </div>
           <span className={`font-mono text-xs px-2 py-1 rounded-full border ${source === 'live' ? 'border-known/50 text-known bg-known/10' : 'border-want/40 text-want bg-want/10'}`}>
@@ -286,7 +287,7 @@ export default function App() {
           <HowTo steps={[
             { n: 1, title: 'Pick a talk', hint: 'Choose a pre-parsed video (★) or paste a YouTube link.', done: !!graph },
             { n: 2, title: 'Mark what you know', hint: 'Click topics: once = ✓ know, twice = ★ want to learn.', done: Object.values(knowledge).some(v => v !== 'neutral') },
-            { n: 3, title: 'Press play', hint: 'The copilot speaks up when your topics come up. Or press ⚡ Simulate.', done: t > 0 || alerts.length > 0 },
+            { n: 3, title: 'Press play', hint: 'The copilot speaks at each trigger dot on the timeline. Or press ⏭ Next trigger to jump to one.', done: t > 0 || alerts.length > 0 },
             { n: 4, title: 'Click a concept or moment', hint: 'Click a graph node, alert or timeline bar to jump there and get an analogy.', done: !!selected },
           ]} />
           <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} onLoad={loadGraph} />

@@ -33,7 +33,8 @@ def _channel_id(channel: Optional[str]) -> Optional[str]:
     return discovery.resolve_channel_id(channel)
 
 
-def pick(channel: Optional[str], event: Optional[str], limit: int, prefer_short: bool) -> list[dict]:
+def _gather(channel: Optional[str], event: Optional[str]) -> tuple[list[dict], str]:
+    """All candidate event videos with title, duration and parsed flag. No Gemini calls."""
     cid = _channel_id(channel or config.DEFAULT_CHANNEL_URL) or "UCd6MoB9NC6uYN2grvUNT-Zg"
     rss = discovery.fetch_rss(cid)
     topic = event or "AWS re:Invent 2026"
@@ -58,36 +59,72 @@ def pick(channel: Optional[str], event: Optional[str], limit: int, prefer_short:
 
     with ThreadPoolExecutor(max_workers=8) as ex:
         rows = list(ex.map(enrich, list(cands.values())[:30]))
-    rows = [r for r in rows if r["title"]]
+    return [r for r in rows if r["title"]], topic
+
+
+def _score(r: dict, topic: str, prefer_short: bool) -> float:
+    t = r["title"].lower()
+    s = discovery.score_candidate({"title": r["title"], "published": r.get("published", "")}, topic)[0]
+    if "keynote" in t:
+        s += 3
+    if r["parsed"]:
+        s += 2.5
+    d = r["duration_s"] or 0
+    if prefer_short and 90 <= d <= 1500:
+        s += 1.5
+    if re.search(r"recap|まとめ|速報|summary", t):
+        s += 1
+    return s
+
+
+def _choose(rows: list[dict], topic: str, limit: int, prefer_short: bool) -> list[dict]:
     ok = [r for r in rows if not r["duration_s"] or r["duration_s"] <= MEGA_S]
     if len(ok) < limit:
         ok += [r for r in rows if r not in ok]
-
-    def score(r: dict) -> float:
-        t = r["title"].lower()
-        s = discovery.score_candidate({"title": r["title"], "published": r.get("published", "")}, topic)[0]
-        if "keynote" in t:
-            s += 3
-        if r["parsed"]:
-            s += 2.5
-        d = r["duration_s"] or 0
-        if prefer_short and 90 <= d <= 1500:
-            s += 1.5
-        if re.search(r"recap|まとめ|速報|summary", t):
-            s += 1
-        return s
-    ok.sort(key=lambda r: -score(r))
+    ok.sort(key=lambda r: -_score(r, topic, prefer_short))
     # mix: top keynotes, then shorter ones
     keys = [r for r in ok if "keynote" in r["title"].lower() and (r["duration_s"] or 0) <= MEGA_S]
     n_key = max(1, limit // 2) if prefer_short else limit
     chosen = keys[:n_key]
-    rest = sorted(ok, key=lambda r: (not (prefer_short and 90 <= (r["duration_s"] or 0) <= 1500), -score(r))) if prefer_short else ok
+    rest = sorted(ok, key=lambda r: (not (prefer_short and 90 <= (r["duration_s"] or 0) <= 1500), -_score(r, topic, prefer_short))) if prefer_short else ok
     for r in rest:
         if len(chosen) >= limit:
             break
         if r not in chosen:
             chosen.append(r)
     return chosen[:limit]
+
+
+def pick(channel: Optional[str], event: Optional[str], limit: int, prefer_short: bool) -> list[dict]:
+    rows, topic = _gather(channel, event)
+    return _choose(rows, topic, limit, prefer_short)
+
+
+def candidates(channel: Optional[str] = None, event: Optional[str] = None, limit: int = 6) -> list[dict]:
+    """Everything the user could scan, best first, each with why it is (not) recommended. Parses nothing."""
+    rows, topic = _gather(channel, event)
+    rec = {r["video_id"] for r in _choose(rows, topic, max(1, min(limit, 10)), True)}
+    out = []
+    for r in sorted(rows, key=lambda r: -_score(r, topic, True)):
+        d = r["duration_s"] or 0
+        title = r["title"].lower()
+        why = []
+        if r["parsed"]:
+            why.append("already parsed: free and instant")
+        if "keynote" in title:
+            why.append("keynote")
+        if not r["parsed"]:
+            if d > MEGA_S:
+                why.append("very long: skipped by default")
+            elif d > 1800:
+                why.append("long: about 2 min to parse")
+            elif 90 <= d <= 1500:
+                why.append("short: about 1 min to parse")
+        out.append({"video_id": r["video_id"], "title": r["title"], "duration_s": r["duration_s"] or None, "published": r.get("published", ""),
+                    "parsed": r["parsed"], "keynote": "keynote" in title, "recommended": r["video_id"] in rec,
+                    "score": round(_score(r, topic, True), 1), "why": why,
+                    "est_parse_s": 0 if r["parsed"] else (120 if d > 1800 else 55)})
+    return out
 
 
 def _run(vid: str) -> None:
@@ -105,9 +142,14 @@ def _run(vid: str) -> None:
         j["ended"] = time.time()
 
 
-def scan(channel=None, event=None, limit: int = 6, prefer_short: bool = True, max_new: Optional[int] = None) -> list[dict]:
+def scan(channel=None, event=None, limit: int = 6, prefer_short: bool = True, max_new: Optional[int] = None, video_ids: Optional[list] = None) -> list[dict]:
     with _scan_lock:
-        chosen = pick(channel, event, max(1, min(limit, 12)), prefer_short)
+        if video_ids:   # the user chose exactly these talks: parse only them (never more than asked)
+            rows, _ = _gather(channel, event)
+            by = {r["video_id"]: r for r in rows}
+            chosen = [by[v] for v in dict.fromkeys(video_ids) if v in by][:10]
+        else:
+            chosen = pick(channel, event, max(1, min(limit, 12)), prefer_short)
         new = 0
         out = []
         with _lock:
