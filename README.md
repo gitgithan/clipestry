@@ -2,63 +2,77 @@
 
 **Turn any conference talk into a concept graph that knows what *you* already know, and talks back while you watch.**
 
-> **Status:** hackathon build (JustBuildLah Gemini 4 Hackathon), developed in four stop-anytime slices (P0 to P3).
+> **Status:** built for the JustBuildLah Gemini 4 Hackathon in stop-anytime slices (P0 to P5), still developed.
 > Screenshots are in `docs/screenshots/`. Dev lessons are in `docs/LESSONS.md`.
 
 ## 🎯 What it does
 
-Clipestry takes a YouTube talk (default: AWS re:Invent 2026) and uses Gemini to:
+Clipestry takes a conference's YouTube talks (default: AWS re:Invent 2026) and uses Gemini 4 to:
 
-- **Extract** the talk's concepts, the research and open-source work behind them, and the legacy tools they replace
-- **Learn** what you already know and what you want to learn, from your clicks
-- **Explain** new ideas through analogies to things you know
+- **Listen to you:** type or say what you work on and what you want from the conference
+- **Pick talks for you** from their titles, before anything is parsed
+- **Extract** each talk's ideas, the research and open-source work behind them, and the legacy tools they replace
+- **Suggest which topics you know or want to learn**, for you to confirm with one click
+- **Explain** new ideas in terms of your own work, or a topic you already know
 - **Speak up** at the moments in the video that matter to you
-- **Compare** any two concepts, or the same event in two languages
+- **Compare** any two ideas, or the same event in two languages
 
 ## 🚀 How to use it
 
-1. **Conference tab:** choose which talks to scan, then mark the topics you know or want to learn, once for all of them.
-2. **Single video tab:** open a talk. The video plays above a timeline of triggers; the right rail shows the idea being discussed, a small map around it and the copilot.
-3. **Listen:** at each trigger the copilot plays a sound and speaks a short, personal alert. Click any trigger dot on the timeline to jump there and hear it.
-4. **Explore:** get an analogy for the current idea, open the full concept map or its sources, or compare two concepts.
+1. **Conference tab, ① Tell us about you:** type a sentence or press the 🎤 mic and say it (for example: "I'm a backend engineer running Kubernetes and Kafka. I want to learn how AWS builds AI chips"). Press **Find talks for me**.
+2. **② Choose talks:** the talks picked for you are ticked and marked ★ for you. Nothing is parsed until you press **Scan**; already-parsed talks are free.
+3. **③ Check your topics:** Gemini marks the topics it thinks you know (✓) or want to learn (★), tagged **AI**. Each chip has its own ✓ and ★ button; click to change, click again to clear.
+4. **④ Open a talk** in Single video and press play. The copilot speaks at the moments that match your marks; **⏭ Next trigger** jumps to the next one.
+5. **Explore:** **Explain this in terms I know**, press **M** for the full map over the video (Esc to go back), open the sources, or **⇄ Compare with another idea**.
+
+Your description and marks are **saved only in your browser** and sent with each request; there are no accounts and nothing about you is stored on the server.
 
 ## 📸 Screenshots
 
-### Single video: the keynote plays while Clipestry follows it
+### Conference: tell us about you, get talks picked, confirm suggested topics
 
-- **Left:** the video, then the timeline: one lane for topics, plus one lane per trigger type (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded). **Click any dot to jump there and hear that alert.**
-- **Right rail, top: Now discussing.** The idea on screen right now, with its type icon (technique, service or concept), a Before → Now pair when it replaces something, and **Explain this in terms I know** for an analogy built from topics you marked as known
-- **Right rail, middle: Map around this idea.** What the current idea builds on and leads to, at most 2 on each side so it stays readable; **Follow** keeps it in step with the talk
-- **Right rail, bottom: Copilot.** The newest spoken alert as a card, earlier ones as one-line rows; each trigger type has its own sound and colour
-- **Models:** Gemini 4 Neon read the video; Gemini 4 Hydrogen wrote the analogy and the alert wording
+- **① Tell us about you:** a text box with a 🎤 mic button (browser speech recognition) and quick role chips
+- **② Choose talks:** Gemini 4 Hydrogen ranks the talks from their titles and ticks up to 6 (★ for you); each row shows length and whether it is parsed already (free) or new, with a cost line before you press Scan
+- **③ Check your topics:** one merged list for all scanned talks; the AI-suggested marks are highlighted and tagged **AI**, each chip has separate ✓ (I know this) and ★ (I want to learn this) buttons
+- **④ Talks ranked for you** by how many of your ★ topics they cover
 
-![Single video view: keynote playing, trigger lanes, Now discussing card, map around this idea and copilot alerts](docs/screenshots/single-video.png)
+![Conference: about-you box with mic, talks picked for you, AI-suggested topic marks and talks ranked for you](docs/screenshots/conference.png)
 
-### Full concept map, sources and what the talk replaces
+### Single video: the talk plays while Clipestry follows it
 
-- **Tabs under the video:** Sources & what it replaces, Full concept map, Compare two concepts
-- **Full concept map:** all 22 concepts; red badges mark what each announcement replaces; the analogy card opens beside it
-- **Sources:** each lineage source has a type tile (Paper solid, Blog outlined, Code dark), a link and a jump-to-moment link; every "what this talk replaces" item is listed too
+- **Left:** the video, then the timeline: one lane for topics, plus one lane per trigger type (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded). **Click any dot to jump there and hear that alert;** the ▶ next to each lane name plays that lane's sound.
+- **Right rail, top: Now discussing.** The idea on screen now, with its type icon, a Before → Now pair when it replaces something, and **In your terms:** an analogy built from your own words or a topic you marked as known
+- **Right rail, middle: Map around this idea.** What it builds on and leads to, at most 2 per side; **Follow** keeps it in step with the talk
+- **Right rail, bottom: Copilot.** The newest spoken alert as a card, earlier ones as one-line rows; choosing a language translates them straight away
+
+![Single video: keynote playing, trigger lanes, Now discussing with an analogy in your terms, map around this idea and copilot alerts](docs/screenshots/single-video.png)
+
+**Your topics** opens above the video: the same about-you box (type or 🎤) with **✦ Suggest marks**, and the two-button chips. Marks are shared between the Conference and Single video tabs.
+
+![Your topics panel: about-you box with mic and AI-suggested topic marks](docs/screenshots/your-topics.png)
+
+### Full map: press M
+
+- **M** lays the full concept map over the video and shrinks the player to a corner, without reloading it; **Esc** goes back
+- Red badges mark what each announcement replaces; the analogy card opens beside the map
+
+![Map mode: full concept map over the video, player in the corner](docs/screenshots/map-mode.png)
+
+### Sources, and comparing two ideas
+
+- **Sources:** each idea's paper, blog or code (each with its own tile), with a jump-to-moment link, and every "what this talk replaces" item
+- **Compare two concepts:** choose two ideas (or press **⇄ Compare with another idea** on the Now card) for the shared foundation, key differences and trade-offs
 - **Caveat:** lineage comes from Gemini 4 Neon with Google Search grounding; links and supersedes are model output and are not independently verified
-
-![Full concept map tab with the analogy card open](docs/screenshots/concepts-lineage.png)
 
 ![Sources tab: papers, blogs and code behind each idea, and what the talk replaces](docs/screenshots/sources.png)
 
-### Conference tab: choose talks, mark topics once, get talks ranked
-
-- **Nothing is parsed until you press Scan**
-- **The checklist** shows each talk's length, whether it is parsed already (free) or new, and a recommendation
-- **Quick select, filter and cost estimate** help you scope the scan
-- **Topics from all scanned talks** merge into one picker; your ✓ and ★ marks carry over to Single video
-
-![Conference view: choose talks, scan progress, merged topic picker and talks ranked for you](docs/screenshots/conference.png)
+![Compare two concepts: shared foundation, key differences and trade-offs](docs/screenshots/compare-ideas.png)
 
 ### Lang Compare: an English keynote next to a Chinese recap of the same event
 
 - **Shown:** both talks, a summary of each, slide density, concept coverage (shared vs unique to each language) and case studies
 - **Models:** Gemini 4 Neon read both videos; `gemini-embedding-2` aligned the concepts across languages
-- **Note:** the pair is a same-event recap, not a dub, and the screen labels it `RECAP`
+- **Honest labels:** the pair is a recap in another language, not a dub, and the screen says so
 
 ![Lang Compare view: both talks, summaries, slide density, concept coverage and case studies](docs/screenshots/lang-compare.png)
 
@@ -67,12 +81,13 @@ Clipestry takes a YouTube talk (default: AWS re:Invent 2026) and uses Gemini to:
 | Pain | What Clipestry does |
 |---|---|
 | Hour-long keynotes where you only need 5 relevant minutes | Trigger lanes on the timeline, and alerts that fire when a topic you care about appears |
-| Talks assume prior knowledge you may not have | Analogies are built from topics you marked as known |
+| Talks assume prior knowledge you may not have | Analogies built from your own description, or from topics you marked as known |
 | New announcements hide what they replace | Explicit `SUPERSEDES` edges and legacy badges |
 | Hard to see where an idea came from | Lineage: the papers, open-source projects and engineering blogs that came before the talk |
-| "How is X different from Y?" needs a second search | Concept Diff between any two concepts |
-| Watching passively, eyes on screen | Spoken commentary and a distinct sound per trigger type; works in a quiet room (UI clicks, no mic) |
-| Too many talks to choose from | Conference tab: pick topics once, get the talks ranked for you |
+| "How is X different from Y?" needs a second search | Compare any two ideas from the talk |
+| Watching passively, eyes on screen | Spoken commentary and a distinct sound per trigger type; works in a quiet room (the mic is used only when you press 🎤) |
+| Too many talks to choose from | Say what you do and want; Gemini picks the talks and suggests your topics |
+| Filling in profiles is a chore | One sentence, typed or spoken; suggested marks you only confirm |
 
 ## ✨ Features and the Google AI behind each
 
@@ -88,13 +103,17 @@ Clipestry takes a YouTube talk (default: AWS re:Invent 2026) and uses Gemini to:
 - **You get:** legacy patterns and tools the talk retires, as badges and caution alerts.
 - **Powered by:** **Gemini 4 Neon**. These are model judgements, not independently verified.
 
-### 🎯 Personal knowledge picker
-- **You get:** mark each concept ✓ Already know, ★ Want to learn, or neutral.
-- **Stored in:** **Firestore** (or SQLite locally).
+### 🙋 Tell us about you (typed or spoken)
+- **You get:** one sentence about your work and goals, typed or dictated with the 🎤 button, turns into talks picked for you and suggested ✓/★ marks to confirm.
+- **Powered by:** browser speech recognition for the mic; **Gemini 4 Hydrogen** ranks talks from titles and suggests marks from topic summaries (cached by content).
+
+### 🎯 Personal topic marks
+- **You get:** each topic has a ✓ I know this and a ★ I want to learn this button; AI suggestions are tagged until you change them.
+- **Stored in:** your browser only (localStorage). Marks are sent with each request, so two people never see each other's picks.
 
 ### 💡 Personal analogies
 - **You get:** click a concept and read a short analogy built from something you already know.
-- **Powered by:** **Gemini 4 Hydrogen** writes it from your picks; **gemini-embedding-2** picks the closest known concept to anchor on.
+- **Powered by:** **Gemini 4 Hydrogen** writes it; **gemini-embedding-2** picks the closest topic you marked known to anchor on. With nothing marked known, it uses your own description instead.
 
 ### 🔔 Proactive alerts: four triggers
 - **You get:** the copilot speaks up at four kinds of moment, each with its own colour and sound, on its own timeline lane:
@@ -108,12 +127,12 @@ Clipestry takes a YouTube talk (default: AWS re:Invent 2026) and uses Gemini to:
 - **You get:** each alert is spoken aloud; changing your picks mid-session changes later commentary without reconnecting.
 - **Powered by:** **Gemini 4 Live** over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech.
 
-### 🌏 Translate briefing
-- **You get:** the briefing in another language.
+### 🌏 Alerts in your language
+- **You get:** choose a language in the copilot and the alerts are translated and spoken in it straight away.
 - **Powered by:** **Gemini 4 Live Translate**, otherwise Gemini 4 Hydrogen text translation.
 
-### ⚖️ Concept Diff
-- **You get:** shared foundation, key differences, trade-offs and a graph delta for any two concepts.
+### ⚖️ Compare two ideas
+- **You get:** pick two ideas (or **⇄ Compare with another idea** from the Now card) for the shared foundation, key differences and trade-offs; related ideas are added to the full map.
 - **Powered by:** **Gemini 4 Neon**, structured JSON output.
 
 ### 🌐 Cross-language compare
@@ -121,13 +140,16 @@ Clipestry takes a YouTube talk (default: AWS re:Invent 2026) and uses Gemini to:
 - **Powered by:** **Gemini 4 Neon** watches both videos; **gemini-embedding-2** aligns the concepts.
 
 ### 🗂️ Conference tab
-- **You get:** scan several talks, mark topics once across all of them, and get the talks ranked for you.
+- **You get:** talks picked for you, a scan of only the talks you choose, one merged topic list with suggested marks, and the talks ranked by your ★ topics.
 - **Powered by:** the same parsed graphs, merged by concept name. Choosing talks costs nothing; only the talks you select are parsed.
+
+### 🗺️ Map mode
+- **You get:** press **M** to see the whole concept map over the video, Esc to return; the player keeps playing in a corner. YouTube's own keyboard shortcuts are turned off so M never mutes the video.
 
 ### ☁️ Hosting
 - **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager**
 
-> Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to a badged fixture instead of failing, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
+> Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to saved results instead of failing, so a rate limit never breaks the UI. When that happens the header says **Offline: showing saved results**.
 
 ## 🧠 How Clipestry uses Gemini
 
@@ -141,14 +163,14 @@ Gemini is the whole intelligence layer: there is no other model and no agent fra
   - Lineage turns on the **Google Search** tool and keeps only sources the search returned
 
 ### `gemini-4-hydrogen`: fast text
-- **Jobs:** personalised analogies, the wording of proactive alerts, text translation
+- **Jobs:** ranking talks and suggesting topic marks from what you said, personalised analogies, the wording of proactive alerts, text translation
 - **How:** `generate_content` with short prompts; alert wording gets about 6 s before a template is used instead
 
 ### `gemini-4-carbon`: fallback
 - **Job:** first fallback when Neon or Hydrogen is rate limited or overloaded (next entry in the `MODEL_FALLBACKS` chain)
 
 ### `gemini-4-live`: the spoken copilot
-- **Jobs:** speaks the alerts in a natural voice; takes your Know/Want picks mid-session so later commentary adapts; also the single narrator of the demo video
+- **Jobs:** speaks the alerts in a natural voice; takes your ✓/★ marks mid-session so later commentary adapts (one Live session per browser); also the single narrator of the demo video
 - **How:** Live API over a WebSocket (AI Studio key route, `v1beta`), audio out plus transcription, first audio in about 1 s; `send_client_content` carries the text to say and the context updates
 
 ### `gemini-4-live-translate`: spoken translation
@@ -174,7 +196,8 @@ Gemini is the whole intelligence layer: there is no other model and no agent fra
 ```mermaid
 flowchart LR
   subgraph Browser
-    UI["React + Vite UI<br/>graph, timeline, chips, copilot"]
+    UI["React + Vite UI<br/>graph, timeline, chips, copilot<br/>your marks in localStorage"]
+    MIC["Speech recognition<br/>(🎤 about you)"]
     YT["YouTube IFrame player"]
     WA["Web Audio chimes and speechSynthesis"]
   end
@@ -188,7 +211,7 @@ flowchart LR
 
   subgraph Google["Google AI"]
     G1["gemini-4-neon<br/>video extraction + grounded lineage"]
-    G2["gemini-4-hydrogen<br/>analogies, alert wording, translate"]
+    G2["gemini-4-hydrogen<br/>talk picks, suggested marks,<br/>analogies, alert wording, translate"]
     G3["gemini-4-live / live-translate<br/>voice + translation"]
     G4["gemini-embedding-2"]
   end
@@ -207,6 +230,7 @@ flowchart LR
   STATIC --> UI
   YT --- UI
   WA --- UI
+  MIC --- UI
   API --> AG
   AG --> G1
   AG --> G2
@@ -234,13 +258,13 @@ flowchart LR
 
 | Data | Cloudflare | Google | Fallback |
 |---|---|---|---|
-| Sessions, concepts, user knowledge, diffs, asset records | D1 tables | Firestore collections `sessions`, `concepts`, `user_knowledge`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
-| Cached discovery, diffs, compares | Workers KV: `discover:<hash>`, `diff:<c1>:<c2>`, `compare:<a>:<b>` | Firestore `kv` collection with an `expires_at` field (7 days) | Same SQLite file |
+| Sessions, concepts, diffs, asset records | D1 tables | Firestore collections `sessions`, `concepts`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
+| Cached discovery, diffs, compares, suggestions | Workers KV: `discover:<hash>`, `diff:<c1>:<c2>`, `compare:<a>:<b>`, `suggest:<hash>`, `rank:<hash>`, `analogy:…` | Firestore `kv` collection with an `expires_at` field (7 days) | Same SQLite file |
 | Generated audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | GCS bucket `<project>-clipestry`, same key layout; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
 
 - **Google access:** `google-cloud-firestore` and `google-cloud-storage` with ADC (`gcloud auth application-default login` locally; on Cloud Run the runtime service account needs `roles/datastore.user` and object access on the bucket). Set `GCS_BUCKET` to override the bucket name.
 - **Caveat:** Cloud Run's local disk is ephemeral. Without `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp` and reads `GEMINI_API_KEY` from Secret Manager.
-- **Caching is shared:** everything is keyed by content (video, concept pair, picks), not by person, so the first visitor pays for a parse and everyone after gets it free. There are no accounts.
+- **Caching is shared, people are not:** caches are keyed by content (video, concept pair, the words of a description), so the first visitor pays for a parse and everyone after gets it free. Your description and marks live only in your browser. There are no accounts.
 
 ## 🧰 Tech stack
 
@@ -249,7 +273,7 @@ flowchart LR
 | Frontend | Vite, React, TypeScript, Tailwind CSS |
 | Graph | `@xyflow/react` (2D interactive graph) |
 | Video | YouTube IFrame Player API (`seekTo`, playback polling) |
-| Audio | Web Audio API chimes, browser `speechSynthesis` fallback |
+| Audio | Web Audio API chimes, browser `speechSynthesis` fallback, browser `SpeechRecognition` for the 🎤 input |
 | Backend | Python 3.11+, FastAPI, httpx |
 | AI | `google-genai` SDK only: `generate_content` (video by URL, Google Search grounding, structured JSON, `thinking_level`), the Live API (WebSocket audio), and `embed_content`. Gemini 4 first, with Gemini 3.x on Vertex AI as fallback. See the model table above |
 | Persistence | Firestore + Cloud Storage (used on Cloud Run); SQLite and local files locally. A Cloudflare D1/KV/R2 backend is implemented but untested and unused |
@@ -259,29 +283,29 @@ flowchart LR
 ## 🚶 User journeys
 
 ### 1. First-time viewer: "Get me to the part I care about"
-1. Open the **Conference** tab and press **Scan** on the recommended talks (parsed ones are free).
-2. Mark a few topics **✓ know** and a few **★ want to learn**.
-3. Open a talk in **Single video** and press play.
-4. The timeline's trigger lanes show where your topics appear, and the copilot speaks at each one.
+1. On **Conference**, press 🎤 and say what you do and what you want, then **Find talks for me**.
+2. Keep the talks picked for you (or **Already parsed (free)**) and press **Scan**.
+3. Glance over the suggested ✓/★ marks and fix any that are wrong.
+4. Open the top-ranked talk and press play: the trigger lanes show where your topics appear, and the copilot speaks at each one.
 
 ### 2. Learner: "Explain it in terms I already understand"
-1. Mark a familiar concept (say, Kubernetes) as **✓ know**.
-2. Click an unfamiliar node in the graph.
-3. The video seeks to that moment, and an analogy card bridges the new idea to the one you know.
+1. Your description already says you run Kubernetes; or mark a topic you know with ✓.
+2. When a new idea comes up, the Now card shows **In your terms:** an analogy from your own work.
+3. Press **M** to see where it sits in the whole talk, Esc to return.
 
 ### 3. Practitioner: "What does this replace?"
-1. Watch the **⚠ Legacy superseded** lane and the graph badges.
-2. Click a dot: the video jumps there, a low caution sound plays, and the old tool and its replacement are highlighted.
-3. Open **Concept Diff**, pick the legacy concept as A and the new one as B, and read the shared foundation, differences and trade-offs.
+1. Watch the **⚠ Legacy superseded** lane; the Now card shows Before → Now.
+2. Click a dot: the video jumps there, a low caution sound plays, and the alert explains the switch.
+3. Press **⇄ Compare with another idea** and read the shared foundation, differences and trade-offs.
 
-### 4. Quiet-room demo: "No microphone, no waiting"
+### 4. Quiet-room demo: "No waiting"
 1. Click **⏭ Next trigger** to step through the four trigger types.
-2. Each one plays its own sound, highlights the graph and shows an alert card. Voice is spoken text-to-speech output, and nothing is recorded.
+2. Each one plays its own sound, moves the Now card and map, and shows an alert card. The mic is only used if you press 🎤.
 
 ### 5. Mid-session change of mind
-1. Flip a topic from neutral to ✓ know while watching.
-2. The live session receives a context update, so later commentary changes immediately without reconnecting.
-3. Pick a language in **Translate briefing** to hear the briefing in Mandarin, Japanese or Spanish.
+1. Open **Your topics** above the video and flip a topic to ✓ or ★.
+2. Your own Live session receives a context update, so later commentary changes without reconnecting.
+3. Choose 中文, 日本語 or Español in the copilot to hear the alerts in that language.
 
 ## 🔑 Gemini route: API key or Vertex AI
 
@@ -300,7 +324,7 @@ uv venv && uv pip install -r requirements.txt
 uvicorn backend.main:app --port 8080
 ```
 
-For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies to 8080). Playtest instructions are in `docs/PLAYTEST.md`. The API contract is in `docs/CONTRACT.md`.
+For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies to 8080). Playtest instructions are in `docs/PLAYTEST.md`. The API contract is in `docs/CONTRACT.md`. Screenshots: `cd tools && npm i && npx playwright install chromium && node screenshots.mjs` (set `CLIPESTRY_URL`; it only uses already-parsed talks).
 
 ## 🧱 Build slices
 
@@ -310,6 +334,8 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 | P1 | Proactive alerts with chimes, Concept Diff |
 | P2 | Live voice, `send_context_update`, translation |
 | P3 | Embedding anchors for analogies |
+| P4 | Lang Compare, Conference tab |
+| P5 | Tell us about you (typed or spoken), picked talks, suggested marks, per-browser profile, map mode |
 
 ## ⚠️ Known limitations
 
@@ -318,4 +344,6 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 - **Video coverage is per window.** Long videos are split into up to 3 windows (~2400 s each) analysed in parallel. If a window fails, the graph notes a "coverage gap" and the partial result is not cached.
 - **Quota (429)** can hit individual windows. Failed windows are retried briefly, then skipped, or the app falls back to the placeholder fixture.
 - **First parse is slow:** about 1 minute when quota is healthy, up to ~10 minutes under load or retries. Later requests come from cache.
-- **Shared state:** picks are stored per video, not per user, so visitors to the same video share them.
+- **No sync across devices:** your description and marks live in one browser; another browser or device starts fresh.
+- **Voice input needs a browser with speech recognition** (Chrome, Edge, Safari); elsewhere the 🎤 button is hidden and you type.
+- **Suggestions are guesses:** talk picks use titles only, and suggested marks are tagged AI until you change them.

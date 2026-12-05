@@ -8,14 +8,14 @@ Status (verified 2026-12-05 against project `affable-fabric-516802-v2`): **Fires
 |---|---|---|---|
 | `sessions` | A discovered video's full concept graph (`graph_json`), source (`live`/`fixture`), title. Id = video id | After every discovery | Opening a graph (`GET /api/graph/{id}`) |
 | `concepts` | One extracted concept (label, summary, start/end seconds, kind, level), a flattened copy of what is in `graph_json`. Id = `session:concept` | After discovery | Querying and joins; the UI reads the graph from `sessions` |
-| `user_knowledge` | The viewer's chip state for one concept: `neutral`, `known` or `want`. Id = `session:concept` | Every chip click | Analogies, proactive alerts, live-voice context |
+| `user_knowledge` | **No longer written.** Older builds kept one shared chip state per concept here; marks now live in each viewer's browser and are sent with each request. Old documents remain and are not read | (never) | (never) |
 | `concept_diffs` | A cached Concept Diff result (JSON) for two concepts in one session. Id = `session:a:b` | After a diff | Repeat diffs |
 | `generated_assets` | A record pointing at an audio object in Cloud Storage (`gcs_key`, public/local `url`, `kind`) | When a narration clip is stored | Replaying narration |
-| `kv` | A cache entry with a 7-day `expires_at`: `discover:<hash>` (graphs), `compare:<a>:<b>` (Lang Compare results), `diff:<c1>:<c2>`. Expiry is checked on read; no TTL policy is configured | After expensive Gemini calls | Before repeating them. This is what makes the keynote load in 0.16 s |
+| `kv` | A cache entry with a 7-day `expires_at`: `discover:<hash>` (graphs), `compare:<a>:<b>` (Lang Compare results), `diff:<c1>:<c2>`, `suggest:<hash>` and `rank:<hash>` (topic marks and talk picks for one description's exact words), `analogy:<session>:<concept>:<anchor>` and `analogy-about:<hash>:<session>:<concept>`. `conference:knowledge` is a leftover from shared marks and is not read. Expiry is checked on read; no TTL policy is configured | After expensive Gemini calls | Before repeating them. This is what makes the keynote load in 0.16 s |
 
 **Cloud Storage** (`gs://affable-fabric-516802-v2-clipestry`) holds generated audio clips (and visual cards from earlier versions) at `clipestry/<session_id>/<timestamp_ms>_<kind>`. A copy is also written to `public/generated_assets/` so the local `/generated_assets` route can serve it.
 
-**Not stored:** video files (never downloaded), and any account data. There is no user table: one shared profile per session, which is enough for the demo.
+**Not stored:** video files (never downloaded), and anything about a viewer. Each browser keeps its own description and ✓/★ marks in localStorage (`clipestry-about`, `clipestry-marks`, `clipestry-why`, plus a random `clipestry-viewer` id that only separates Live voice sessions and fired alerts in memory). The `suggest:`/`rank:` cache keys are hashes of a description's text, so the text itself is not stored.
 
 ## ERD (Firestore)
 
@@ -24,10 +24,8 @@ Firestore has no foreign keys. The relationships below are by field value, and t
 ```mermaid
 erDiagram
   sessions ||--o{ concepts : "session_id"
-  sessions ||--o{ user_knowledge : "session_id"
   sessions ||--o{ concept_diffs : "session_id"
   sessions ||--o{ generated_assets : "session_id"
-  concepts ||--o| user_knowledge : "concept_id"
   generated_assets }o--|| gcs_object : "gcs_key"
 
   sessions {
@@ -48,13 +46,6 @@ erDiagram
     string kind
     int level
   }
-  user_knowledge {
-    string id PK "session:concept"
-    string session_id FK
-    string concept_id FK
-    string state "neutral known want"
-    int updated_at
-  }
   concept_diffs {
     string id PK "session:a:b"
     string session_id FK
@@ -66,7 +57,7 @@ erDiagram
   generated_assets {
     string id PK "hash of gcs_key"
     string session_id FK
-    string kind "card or audio"
+    string kind "audio (card records are from older builds)"
     string gcs_key
     string r2_key "Cloudflare only, null here"
     string url
@@ -74,7 +65,7 @@ erDiagram
   }
   kv {
     string id PK "sanitized key"
-    string k "discover:hash, compare:a:b, diff:c1:c2"
+    string k "discover, compare, diff, suggest, rank, analogy"
     string v "JSON string"
     timestamp expires_at "now + 7 days"
   }

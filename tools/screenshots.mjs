@@ -1,114 +1,78 @@
-// Usage: BASE_URL=http://localhost:8080 node tools/screenshots.mjs [--slice p0|p1|p2|p3]
-import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// README screenshots. Uses only already-parsed talks (stops if Scan would parse anything new) and stubs playback ticks.
+// Run: cd tools && npm i && npx playwright install chromium && CLIPESTRY_URL=http://localhost:8080/ node screenshots.mjs  (needs ffmpeg)
+import { execFileSync } from 'child_process'
+import { chromium } from 'playwright'
+const OUT = new URL('../docs/screenshots', import.meta.url).pathname
+const BASE = process.env.CLIPESTRY_URL || 'http://localhost:8080/'
+const ABOUT = "I'm a backend engineer running Kubernetes and Kafka for a fintech. I want to learn how AWS is building AI chips and data centers, and how agents are secured."
+const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
+const mk = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const p = await c.newPage()
+  let last = 0
+  await p.route('**/api/proactive/tick', async r => {
+    const q = JSON.parse(r.request().postData() || '{}'); if (!q.simulate && !q.trigger) return r.fulfill({ status: 200, contentType: 'application/json', body: '{"event":null}' })
+    if (q.simulate) q.t = last
+    const res = await r.fetch({ postData: JSON.stringify(q) })
+    try { const j = await res.json(); if (j.event && typeof j.event.at_s === 'number') last = j.event.at_s } catch {}
+    await r.fulfill({ response: res }) })
+  await p.goto(BASE, { waitUntil: 'domcontentloaded' }); return p }
 
-const BASE_URL = process.env.BASE_URL || 'http://localhost:8080';
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'screenshots');
-const si = process.argv.indexOf('--slice');
-const slice = si > -1 ? process.argv[si + 1] : 'all';
-const want = (s) => slice === 'all' || slice === s;
-mkdirSync(OUT, { recursive: true });
+// Conference, tall so all four steps show
+const c0 = await mk(1440, 2000)
+await c0.waitForSelector('textarea', { timeout: 60000 })
+await c0.locator('textarea').fill(ABOUT)
+await c0.getByRole('button', { name: 'Find talks for me' }).click()
+await c0.waitForSelector('text=★ for you', { timeout: 60000 })
+await c0.waitForSelector('button:has-text("Find talks for me"):not([disabled])'); await c0.waitForTimeout(2500)
+let safe = false
+for (let k = 0; k < 5 && !safe; k++) { await c0.getByRole('button', { name: 'Already parsed (free)' }).click(); await c0.waitForTimeout(800); safe = /0 new to parse/.test(await c0.locator('body').innerText()) }
+if (!safe) throw new Error('would parse new talks')
+await c0.getByRole('button', { name: /^Scan \d+ selected/ }).click()
+await c0.waitForSelector('text=/Marked \\d+ topic/', { timeout: 90000 })
+// a couple of hand marks so ✓ shows too
+for (const t of ['Agentic AI', 'Amazon Bedrock']) { const chip = c0.locator('span.inline-flex', { hasText: t }).first(); await chip.getByRole('button', { name: 'I know this' }).click().catch(() => {}); await c0.waitForTimeout(250) }
+await c0.waitForTimeout(1500)
+await c0.screenshot({ path: `${OUT}/conference.png` })
+const marks = await c0.evaluate(() => localStorage.getItem('clipestry-marks'))
+const why = await c0.evaluate(() => localStorage.getItem('clipestry-why'))
+await c0.close()
 
-const warn = (m) => console.warn(`WARN: ${m}`);
-const settle = (page, ms = 1200) => page.waitForTimeout(ms);
+// Single video at laptop size, same profile
+const p = await mk(1440, 900)
+await p.evaluate(([m, w, a]) => { localStorage.setItem('clipestry-marks', m); localStorage.setItem('clipestry-why', w); localStorage.setItem('clipestry-about', a); localStorage.setItem('howto-hidden', '1') }, [marks, why, ABOUT])
+await p.reload({ waitUntil: 'domcontentloaded' })
+await p.getByRole('button', { name: /Single video/ }).click(); await p.waitForSelector('select')
+await p.locator('select').first().selectOption('0wajYQ2eZGA'); await p.waitForSelector('text=Now discussing', { timeout: 60000 }); await p.waitForTimeout(2000)
+// "Your topics" panel open
+await p.getByRole('button', { name: /Your topics/ }).click(); await p.waitForTimeout(800)
+{ await p.waitForTimeout(1500); const bb = await p.locator('section.panel:visible', { hasText: 'Your topics' }).first().boundingBox(); await p.screenshot({ path: `${OUT}/your-topics.png`, clip: { x: 0, y: 56, width: 1440, height: Math.min(844, bb.y + bb.height + 12 - 56) } }) }
+await p.getByRole('button', { name: /Your topics/ }).click(); await p.waitForTimeout(400)
+for (let i = 0; i < 3; i++) { await p.getByRole('button', { name: /Next trigger/ }).click(); await p.waitForTimeout(3000) }
+const lum = async () => { const f = `${OUT}/../_p.png`; await p.locator('iframe').first().screenshot({ path: f }); return execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-vf', 'crop=iw*0.8:ih*0.6:iw*0.1:ih*0.1,scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-']).readUInt8(0) }
+for (let k = 0; k < 8 && (await lum()) < 35; k++) await p.waitForTimeout(2500)
+await p.getByRole('button', { name: /Explain this in terms/ }).click().catch(() => {}); await p.waitForTimeout(6000)
+await p.mouse.move(700, 880); await p.waitForTimeout(400)
+await p.screenshot({ path: `${OUT}/single-video.png` })
+await p.keyboard.press('m'); await p.waitForTimeout(2500)
+await p.locator('button.react-flow__controls-fitview').first().click().catch(() => {}); await p.waitForTimeout(1200)
+await p.screenshot({ path: `${OUT}/map-mode.png` })
+await p.keyboard.press('Escape'); await p.waitForTimeout(800)
+await p.getByRole('tab', { name: /Sources/ }).evaluate(e => e.scrollIntoView({ block: 'start' })); await p.waitForTimeout(600)
+await p.screenshot({ path: `${OUT}/sources.png` })
+await p.getByRole('button', { name: /Compare with another idea/ }).click(); await p.waitForTimeout(800)
+const sels = p.locator('select[aria-label="Second idea"]')
+const opts = await sels.locator('option').allInnerTexts(); const target = opts.find(o => /Capacity Drops|Robotic Server|Parallelized/.test(o)) ?? opts[1]
+await sels.selectOption({ label: target })
+await p.getByRole('button', { name: 'Compare', exact: true }).click()
+await p.waitForSelector('text=Shared foundation', { timeout: 90000 }).catch(() => console.log('no diff result')); await p.waitForTimeout(1200)
+await p.getByRole('tab', { name: /Compare two/ }).evaluate(e => e.scrollIntoView({ block: 'start' })); await p.waitForTimeout(500)
+await p.screenshot({ path: `${OUT}/compare-ideas.png` })
 
-// Find first visible match among candidates; returns locator or null.
-async function find(page, label, ...cands) {
-  for (const c of cands) {
-    const l = c.first();
-    try { await l.waitFor({ state: 'visible', timeout: 4000 }); return l; } catch {}
-  }
-  warn(`missing selector: ${label}`);
-  return null;
-}
-const btn = (page, re) => [page.getByRole('button', { name: re }), page.getByText(re)];
-async function click(page, label, re) {
-  const l = await find(page, label, ...btn(page, re));
-  if (!l) return false;
-  try { await l.click({ timeout: 5000 }); await settle(page); return true; }
-  catch (e) { warn(`click failed: ${label}: ${e.message.split('\n')[0]}`); return false; }
-}
-async function shot(page, name) {
-  await page.screenshot({ path: join(OUT, name), fullPage: false });
-  console.log(`saved ${name}`);
-}
-
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-const page = await ctx.newPage();
-page.setDefaultTimeout(8000);
-
-try {
-  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 20000 });
-} catch (e) {
-  console.error(`Cannot reach ${BASE_URL}: ${e.message.split('\n')[0]}`);
-  await browser.close();
-  process.exit(1);
-}
-await settle(page, 1500);
-
-// P0 seed: discovery + chips
-if (want('p0')) {
-  await click(page, 'Discover', /discover/i);
-  await settle(page, 4000);
-  await shot(page, 'p0-seed.png');
-
-  // Set a few chips (known / want)
-  const chips = page.getByRole('button', { name: /^(known|want|neutral)\b|chip/i });
-  const n = await chips.count().catch(() => 0);
-  if (!n) warn('no knowledge chips found');
-  for (let i = 0; i < Math.min(n, 3); i++) {
-    try { await chips.nth(i).click({ timeout: 2000 }); if (i % 2) await chips.nth(i).click({ timeout: 2000 }); } catch {}
-  }
-  await settle(page, 800);
-  // Click a graph node
-  const node = await find(page, 'graph node',
-    page.locator('[data-testid^="node"], .react-flow__node, .node, svg g.node, svg circle'));
-  if (node) { try { await node.click({ timeout: 4000, force: true }); await settle(page, 1500); } catch (e) { warn('node click failed'); } }
-  await shot(page, 'p0-main.png');
-}
-
-if (want('p1')) {
-  if (await click(page, 'Simulate Next Trigger', /simulate next trigger/i)) {
-    await settle(page, 1500);
-    await shot(page, 'p1-alert.png');
-  } else warn('skipping p1-alert.png');
-  try {
-    const g = await (await page.request.post(BASE_URL + '/api/discover', { data: {} })).json();
-    const [a, b] = [g.concepts[0].label, g.concepts[Math.min(5, g.concepts.length - 1)].label];
-    await page.getByPlaceholder('Concept A').fill(a);
-    await page.getByPlaceholder('Concept B').fill(b);
-  } catch (e) { warn('could not fill diff inputs: ' + e.message); }
-  const diffBtn = await find(page, 'Diff', page.getByRole('button', { name: /^diff$/i }));
-  if (diffBtn) {
-    try { await diffBtn.click({ timeout: 4000 }); await settle(page, 3000); await shot(page, 'p1-diff.png'); }
-    catch { warn('skipping p1-diff.png'); }
-  } else warn('skipping p1-diff.png');
-}
-
-if (want('p2')) {
-  const cp = await find(page, 'Copilot', ...btn(page, /copilot|ask|live|narrate|voice/i));
-  if (cp) { try { await cp.click({ timeout: 4000 }); await settle(page, 2500); } catch {} }
-  await shot(page, 'p2-copilot.png');
-}
-
-if (want('p3')) {
-  const c = await find(page, 'Card', ...btn(page, /visual card|share card|card/i));
-  if (c) {
-    try { await c.click({ timeout: 4000 }); await settle(page, 3000); await shot(page, 'p3-card.png'); }
-    catch { warn('skipping p3-card.png'); }
-  } else warn('skipping p3-card.png');
-}
-
-if (want('p4')) {
-if (await click(page, 'Lang Compare tab', /lang compare/i)) {
-  await settle(page, 1000);
-  if (await click(page, 'Find pairs', /find pairs/i)) { await settle(page, 12000); }
-  await shot(page, 'p4-pairs.png');
-  if (await click(page, 'Compare', /^compare$/i)) { await settle(page, 20000); await shot(page, 'p4-compare.png'); }
-} else warn('skipping p4-pairs.png (tab hidden)');
-}
-
-await browser.close();
+// Lang Compare (pairs and comparison are cached for the CEO keynote)
+const q = await mk(1440, 1800)
+await q.locator('nav button', { hasText: 'Lang Compare' }).click(); await q.waitForTimeout(800)
+await q.getByRole('button', { name: '中文' }).click(); await q.getByRole('button', { name: /Find versions/ }).click()
+await q.getByRole('button', { name: 'Compare', exact: true }).first().waitFor({ timeout: 90000 })
+await q.getByRole('button', { name: 'Compare', exact: true }).first().click()
+await q.waitForSelector('text=Slide density', { timeout: 150000 }); await q.waitForTimeout(9000)
+await q.screenshot({ path: `${OUT}/lang-compare.png` })
+console.log('done'); await b.close()
