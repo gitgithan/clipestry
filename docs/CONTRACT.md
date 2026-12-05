@@ -35,3 +35,10 @@ POST /a2a/discovery, /a2a/graph  (A2A JSON-RPC style agent endpoints; GET /a2a/*
 
 ## P3
 POST /api/visual-card {session_id, kind: "diff"|"alert", ref} -> {url, r2_key|null, source}
+
+## Backend additions
+- /api/health also returns `store` ("sqlite"|"cloudflare"), `cloudflare_error`, `models_missing` (["key=model"] not returned by models.list()), `models_check {listed, error}`.
+- /api/translate also returns `source`. Edges with relation SUPERSEDES target a `supersedes[].id` (legacy node), not a concept id.
+- /api/concept/diff `graph_delta.add_nodes` contains stub Concepts (id `free:<text>`) for free-text operands.
+- Live discovery sends only the first 3600s of the video to Gemini (by YouTube URL, never downloaded) at low media resolution.
+- A2A: POST body `{jsonrpc,id,method,params:{message:{parts:[{data:{...}}]}}}`; /a2a/graph data takes `skill` = graph|diff|tick.

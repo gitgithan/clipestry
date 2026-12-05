@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from . import config
 from .agents import discovery_agent, graph_diff_agent, orchestrator
-from .services import gemini_media
+from .services import gemini_media, visual_card
 from .services.cloudflare_store import store
 
 app = FastAPI(title="Clipestry")
@@ -184,6 +184,35 @@ def a2a(agent: str, body: dict):
     if agent not in orchestrator.CARDS:
         raise HTTPException(404, "unknown agent")
     return orchestrator.handle(agent, body)
+
+
+# ---------------- P3 ----------------
+class CardReq(BaseModel):
+    session_id: str
+    kind: str
+    ref: str
+
+
+@app.post("/api/visual-card")
+def visual_card_ep(req: CardReq):
+    g = _graph(req.session_id)
+    cmap = {c["id"]: c for c in g["concepts"]}
+    footer = f"Clipestry | {g['video']['title']}"[:90]
+    if req.kind == "diff":
+        a, _, b = req.ref.partition(":")
+        d = graph_diff_agent.diff(req.session_id, g, a, b)
+        la = cmap[a]["label"] if a in cmap else a
+        lb = cmap[b]["label"] if b in cmap else b
+        rows = [("Shared", d["shared_foundation"])] + [(x["aspect"], f"{x['a'][:60]}  vs  {x['b'][:60]}") for x in d["differences"][:2]]
+        png = visual_card.render(f"{la} vs {lb}", "Concept diff", rows, footer)
+    else:
+        ev = next((e for e in (graph_diff_agent.tick(req.session_id, g, 0, True),) if e["event"]), {"event": None})["event"]
+        c = cmap.get(req.ref)
+        title = c["label"] if c else (ev["headline"] if ev else req.ref)
+        body = c["summary"] if c else (ev["body"] if ev else "")
+        png = visual_card.render(title, "Alert", [("Why it matters", body)], footer)
+    asset = store.put_asset(req.session_id, f"card_{req.kind}", png)
+    return {"url": asset["url"], "r2_key": asset["r2_key"], "source": "fixture"}
 
 
 # ---------------- static ----------------
