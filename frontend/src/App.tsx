@@ -35,6 +35,7 @@ export default function App() {
   const [translating, setTranslating] = useState(false)
   const [narrOff, setNarrOff] = useState(false)
   const [transOff, setTransOff] = useState(false)
+  const visOff = useRef(false)
   const audioEl = useRef<HTMLAudioElement | null>(null)
   const sid = graph?.video.video_id ?? ''
 
@@ -109,6 +110,10 @@ export default function App() {
     const item: AlertItem = { ...ev, uid: ++uid.current }
     setAlerts(a => [item, ...a].slice(0, 30))
     if (lang !== 'en') void translateAlerts([item], lang)
+    if (!visOff.current) void api<{ url: string }>('/api/visual-card', { session_id: sid, kind: 'alert', ref: ev.concept_id }).then(r => {
+      if (unavailable(r)) visOff.current = true
+      else if (r.ok && r.data?.url) setAlerts(a => a.map(x => x.uid === item.uid ? { ...x, image: r.data!.url } : x))
+    })
     setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
     window.clearTimeout(hotTimer.current)
     hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
