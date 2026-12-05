@@ -9,8 +9,6 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta }: Props
   const [res, setRes] = useState<DiffResult | null>(null)
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
   const [hidden, setHidden] = useState(false)
-  const [card, setCard] = useState<string | null>(null)
-  const [visOff, setVisOff] = useState(false)
   const resolve = (v: string) => concepts.find(c => c.label.toLowerCase() === v.trim().toLowerCase() || c.id === v.trim())?.id ?? v.trim()
 
   const run = async () => {
@@ -20,11 +18,7 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta }: Props
     setBusy(false)
     if (unavailable(r)) { setHidden(true); return }
     if (!r.ok || !r.data) { setErr('Diff failed — try again'); return }
-    setRes(r.data); setCard(null)
-    if (!visOff) {
-      const v = await api<{ url: string }>('/api/visual-card', { session_id: sessionId, kind: 'diff', ref: `${resolve(a)}|${resolve(b)}` })
-      if (unavailable(v)) setVisOff(true); else if (v.ok && v.data?.url) setCard(v.data.url)
-    }
+    setRes(r.data)
     if (r.data.graph_delta) onDelta(r.data.graph_delta)
   }
   if (hidden) return null
@@ -52,7 +46,6 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta }: Props
             <ul className="list-disc ml-4 text-slate-300">{(res.tradeoffs ?? []).map((t, i) => <li key={i}>{t}</li>)}</ul></div>
           <div><div className="label text-cyan2">Graph delta</div>
             <p className="text-slate-400">+{res.graph_delta?.add_nodes?.length ?? 0} nodes, +{res.graph_delta?.add_edges?.length ?? 0} edges applied to the live graph (dashed outline).</p></div>
-          {card && <img src={card} alt="Diff visual card" className="w-full rounded-lg border border-white/10" onError={() => setCard(null)} />}
           {res.source && <div className="text-xs text-slate-400">source: {res.source}</div>}
         </div>)}
       </div>

@@ -12,13 +12,13 @@ from pydantic import BaseModel, Field, field_validator
 
 from . import config, guard
 from .agents import discovery_agent, graph_diff_agent
-from .services import conference, gemini_media, langcompare, live_session, visual_card
+from .services import conference, gemini_media, langcompare, live_session
 from .services.cloudflare_store import store
 
 app = FastAPI(title="Clipestry")
 
 # Per-IP limits (requests per minute) for the paths that cost money or time; everything else under /api shares a general cap.
-_RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/visual-card", 6), ("POST", "/api/narrate", 20),
+_RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/narrate", 20),
           ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3), ("POST", "/api/conference/candidates", 6),
           ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/knowledge", 60),
           ("POST", "/api/live/context", 60)]
@@ -306,36 +306,6 @@ class TranslateReq(BaseModel):
 def translate(req: TranslateReq):
     r = graph_diff_agent.translate(req.text, req.lang)
     return {"text": r["text"], "lang": r["lang"], "source": r["source"]}
-
-
-# ---------------- P3 ----------------
-class CardReq(BaseModel):
-    session_id: str
-    kind: str = Field(max_length=24)
-    ref: str = Field(max_length=80)
-
-
-@app.post("/api/visual-card")
-def visual_card_ep(req: CardReq):
-    guard.spend("card")  # image generation is the costliest call; cap it per day
-    g = _graph(req.session_id)
-    cmap = {c["id"]: c for c in g["concepts"]}
-    footer = f"Clipestry | {g['video']['title']}"[:90]
-    if req.kind == "diff":
-        a, _, b = req.ref.partition(":")
-        d = graph_diff_agent.diff(req.session_id, g, a, b)
-        la = cmap[a]["label"] if a in cmap else a
-        lb = cmap[b]["label"] if b in cmap else b
-        rows = [("Shared", d["shared_foundation"])] + [(x["aspect"], f"{x['a'][:60]}  vs  {x['b'][:60]}") for x in d["differences"][:2]]
-        png = visual_card.render(f"{la} vs {lb}", "Concept diff", rows, footer)
-    else:
-        ev = next((e for e in (graph_diff_agent.tick(req.session_id, g, 0, True),) if e["event"]), {"event": None})["event"]
-        c = cmap.get(req.ref)
-        title = c["label"] if c else (ev["headline"] if ev else req.ref)
-        body = c["summary"] if c else (ev["body"] if ev else "")
-        png = visual_card.render(title, "Alert", [("Why it matters", body)], footer)
-    asset = store.put_asset(req.session_id, f"card_{req.kind}", png)
-    return {"url": asset["url"], "r2_key": asset["r2_key"], "source": "fixture"}
 
 
 # ---------------- P4 ----------------

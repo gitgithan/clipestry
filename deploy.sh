@@ -4,7 +4,7 @@
 # One-time prerequisites (IAM, run by a project owner) for the Cloud Run runtime service account:
 #   roles/aiplatform.user, roles/datastore.user, and objectAdmin on gs://${PROJECT}-clipestry
 #
-# Fast path: ffmpeg + Python deps live in a cached base image (rebuilt only when Dockerfile.base or
+# Fast path: Python deps live in a cached base image (rebuilt only when Dockerfile.base or
 # requirements.txt changes); the frontend is built locally; Cloud Build only adds the app files on top.
 set -euo pipefail
 cd "$(dirname "$0")"

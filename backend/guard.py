@@ -116,16 +116,16 @@ def ws_release(ip: str) -> None:
 
 
 # ---------- daily budgets for the expensive generations ----------
-_LIMITS = {"parse": int(os.getenv("MAX_NEW_PARSES_PER_DAY", "60")), "card": int(os.getenv("MAX_CARDS_PER_DAY", "60"))}
-_spent = {"day": date.today(), "parse": 0, "card": 0}
-_WHAT = {"parse": "new video parses", "card": "generated image cards"}
+_LIMITS = {"parse": int(os.getenv("MAX_NEW_PARSES_PER_DAY", "60"))}
+_spent = {"day": date.today(), "parse": 0}
+_WHAT = {"parse": "new video parses"}
 
 
 def spend(kind: str) -> None:
     """Count one expensive generation; 429 once today's budget is gone (cached results never reach this)."""
     with _lock:
         if _spent["day"] != date.today():
-            _spent.update(day=date.today(), parse=0, card=0)
+            _spent.update(day=date.today(), parse=0)
         if _spent[kind] >= _LIMITS[kind]:
             raise HTTPException(429, f"Today's budget for {_WHAT[kind]} is used up. Pre-parsed videos still work; try again tomorrow.")
         _spent[kind] += 1

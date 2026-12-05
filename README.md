@@ -124,10 +124,6 @@ Clipestry takes a YouTube talk (default: AWS re:Invent 2026) and uses Gemini to:
 - **You get:** scan several talks, mark topics once across all of them, and get the talks ranked for you.
 - **Powered by:** the same parsed graphs, merged by concept name. Choosing talks costs nothing; only the talks you select are parsed.
 
-### 🖼️ Visual cards
-- **You get:** a generated explainer image for a diff or an alert.
-- **Powered by:** **Gemini Omni 1.2 Flash** through the Interactions API (about 45-60 s per card), with an image model and then a local drawing as fallbacks.
-
 ### ☁️ Hosting
 - **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager**
 
@@ -162,10 +158,6 @@ Gemini is the whole intelligence layer: there is no other model and no agent fra
 - **Jobs:** aligns concepts across languages in Lang Compare (shared vs unique to each side); picks the closest known concept as the anchor for an analogy
 - **How:** `embed_content`, 3072 dimensions, cosine similarity
 
-### `gemini-omni-1.2-flash`: visual cards
-- **Job:** the explainer image for a diff or an alert
-- **How:** Interactions API returns a short video; the last frame is extracted with ffmpeg. About 45-60 s per card, so it is rate limited and budgeted, with image models and then a local drawing as fallbacks
-
 ### `gemini-3.8-flash` and `gemini-3.8-flash-tts`: last resort
 - **Jobs:** last-resort text fallback, and speech clips for the HTTP narration path (Vertex AI route)
 
@@ -174,7 +166,6 @@ Gemini is the whole intelligence layer: there is no other model and no agent fra
 - **Hydrogen** is fast, so it runs on every click and every alert
 - **Live** runs only while someone is listening
 - **Embeddings** are cheap and make cross-language matching a vector comparison, not another prompt
-- **Omni** is the most expensive call, so cards are on demand and capped per day
 
 **Resilience:** every text call walks `MODEL_FALLBACKS`, and any failure ends in a badged fixture.
 
@@ -200,7 +191,6 @@ flowchart LR
     G2["gemini-4-hydrogen<br/>analogies, alert wording, translate"]
     G3["gemini-4-live / live-translate<br/>voice + translation"]
     G4["gemini-embedding-2"]
-    G5["gemini-omni-1.2-flash<br/>visual cards"]
   end
 
   subgraph Web["Public web"]
@@ -222,7 +212,6 @@ flowchart LR
   AG --> G2
   AG --> G3
   AG --> G4
-  AG --> G5
   AG --> EV
   AG --> YRSS
   API --> STORE
@@ -247,7 +236,7 @@ flowchart LR
 |---|---|---|---|
 | Sessions, concepts, user knowledge, diffs, asset records | D1 tables | Firestore collections `sessions`, `concepts`, `user_knowledge`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
 | Cached discovery, diffs, compares | Workers KV: `discover:<hash>`, `diff:<c1>:<c2>`, `compare:<a>:<b>` | Firestore `kv` collection with an `expires_at` field (7 days) | Same SQLite file |
-| Generated images and audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | GCS bucket `<project>-clipestry`, same key layout; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
+| Generated audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | GCS bucket `<project>-clipestry`, same key layout; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
 
 - **Google access:** `google-cloud-firestore` and `google-cloud-storage` with ADC (`gcloud auth application-default login` locally; on Cloud Run the runtime service account needs `roles/datastore.user` and object access on the bucket). Set `GCS_BUCKET` to override the bucket name.
 - **Caveat:** Cloud Run's local disk is ephemeral. Without `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp` and reads `GEMINI_API_KEY` from Secret Manager.
@@ -262,7 +251,7 @@ flowchart LR
 | Video | YouTube IFrame Player API (`seekTo`, playback polling) |
 | Audio | Web Audio API chimes, browser `speechSynthesis` fallback |
 | Backend | Python 3.11+, FastAPI, httpx |
-| AI | `google-genai` SDK only: `generate_content` (video by URL, Google Search grounding, structured JSON, `thinking_level`), the Live API (WebSocket audio), `embed_content`, and the Interactions API (visual cards). Gemini 4 first, with Gemini 3.x on Vertex AI as fallback. See the model table above |
+| AI | `google-genai` SDK only: `generate_content` (video by URL, Google Search grounding, structured JSON, `thinking_level`), the Live API (WebSocket audio), and `embed_content`. Gemini 4 first, with Gemini 3.x on Vertex AI as fallback. See the model table above |
 | Persistence | Firestore + Cloud Storage (used on Cloud Run); SQLite and local files locally. A Cloudflare D1/KV/R2 backend is implemented but untested and unused |
 | Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
 | Demo tooling | Playwright screenshots, Codespaces devcontainer |
@@ -294,10 +283,6 @@ flowchart LR
 2. The live session receives a context update, so later commentary changes immediately without reconnecting.
 3. Pick a language in **Translate briefing** to hear the briefing in Mandarin, Japanese or Spanish.
 
-### 6. Sharing a takeaway
-1. After a diff or an alert, generate a visual card.
-2. The card is stored in Cloud Storage and shown in the right-hand panel.
-
 ## 🔑 Gemini route: API key or Vertex AI
 
 - **Vertex AI:** set `GEMINI_BACKEND=vertex` and `GOOGLE_CLOUD_PROJECT=<project>`. No API key; usage bills to the project's linked billing account.
@@ -324,7 +309,7 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 | P0 | Discovery, knowledge picker, analogies, YouTube embed, 4-track timeline, 2D graph |
 | P1 | Proactive alerts with chimes, Concept Diff |
 | P2 | Live voice, `send_context_update`, translation |
-| P3 | Embedding anchors, visual cards stored in Cloud Storage |
+| P3 | Embedding anchors for analogies |
 
 ## ⚠️ Known limitations
 

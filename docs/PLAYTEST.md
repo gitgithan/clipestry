@@ -7,7 +7,7 @@
 4. Ports tab: make port 8080 **Public** (the devcontainer already labels it "Clipestry"). Open the printed URL on your laptop or phone. Use headphones.
 
 ## Walk-through
-Discover -> set chips on a few concepts -> play video -> click graph nodes -> Next trigger (x4) -> Diff two concepts -> Copilot/voice -> visual card.
+Discover -> set chips on a few concepts -> play video -> click graph nodes -> Next trigger (x4) -> Diff two concepts -> Copilot/voice.
 
 ## What only a human can judge (tick or write a note)
 - [ ] **Chip cycling clarity**: neutral / known / want is obvious on first sight; one click does what you expect.

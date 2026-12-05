@@ -10,10 +10,10 @@ Status (verified 2026-12-05 against project `affable-fabric-516802-v2`): **Fires
 | `concepts` | One extracted concept (label, summary, start/end seconds, kind, level), a flattened copy of what is in `graph_json`. Id = `session:concept` | After discovery | Querying and joins; the UI reads the graph from `sessions` |
 | `user_knowledge` | The viewer's chip state for one concept: `neutral`, `known` or `want`. Id = `session:concept` | Every chip click | Analogies, proactive alerts, live-voice context |
 | `concept_diffs` | A cached Concept Diff result (JSON) for two concepts in one session. Id = `session:a:b` | After a diff | Repeat diffs |
-| `generated_assets` | A record pointing at an image or audio object in Cloud Storage (`gcs_key`, public/local `url`, `kind`) | When a visual card or clip is stored | Showing cards |
+| `generated_assets` | A record pointing at an audio object in Cloud Storage (`gcs_key`, public/local `url`, `kind`) | When a narration clip is stored | Replaying narration |
 | `kv` | A cache entry with a 7-day `expires_at`: `discover:<hash>` (graphs), `compare:<a>:<b>` (Lang Compare results), `diff:<c1>:<c2>`. Expiry is checked on read; no TTL policy is configured | After expensive Gemini calls | Before repeating them. This is what makes the keynote load in 0.16 s |
 
-**Cloud Storage** (`gs://affable-fabric-516802-v2-clipestry`) holds generated visual cards and audio clips at `clipestry/<session_id>/<timestamp_ms>_<kind>`. A copy is also written to `public/generated_assets/` so the local `/generated_assets` route can serve it.
+**Cloud Storage** (`gs://affable-fabric-516802-v2-clipestry`) holds generated audio clips (and visual cards from earlier versions) at `clipestry/<session_id>/<timestamp_ms>_<kind>`. A copy is also written to `public/generated_assets/` so the local `/generated_assets` route can serve it.
 
 **Not stored:** video files (never downloaded), and any account data. There is no user table: one shared profile per session, which is enough for the demo.
 

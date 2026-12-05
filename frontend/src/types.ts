@@ -17,7 +17,7 @@ export interface ProactiveEvent {
   class: EventClass; concept_id: string; headline: string; body: string; at_s: number
   highlight_nodes: string[]; highlight_edges: string[]
 }
-export interface AlertItem extends ProactiveEvent { uid: number; image?: string | null }
+export interface AlertItem extends ProactiveEvent { uid: number }
 export interface DiffResult {
   shared_foundation: string; differences: { aspect: string; a: string; b: string }[]; tradeoffs: string[]
   graph_delta: { add_nodes: Partial<Concept>[]; add_edges: Edge[] }; source?: Source

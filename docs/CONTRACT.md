@@ -32,7 +32,6 @@ POST /api/live/context {session_id, items: Knowledge[]} -> {ok}   (send_context_
 POST /api/translate {text, lang} -> {text, lang}
 
 ## P3
-POST /api/visual-card {session_id, kind: "diff"|"alert", ref} -> {url, r2_key|null, source}
 
 ## Backend additions
 - /api/health also returns `store` ("sqlite"|"cloudflare"), `cloudflare_error`, `models_missing` (["key=model"] not returned by models.list()), `models_check {listed, error}`.

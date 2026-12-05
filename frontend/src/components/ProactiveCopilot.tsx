@@ -74,7 +74,6 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
                   <div className="text-[13px] font-semibold mt-0.5">{translations[a.uid]?.headline ?? a.headline}</div>
                   <p className="text-[13px] text-slate-300 leading-snug mt-0.5">{translations[a.uid]?.body ?? a.body}</p>
                 </div>
-                {a.image && <img src={a.image} alt="" className="w-24 h-16 object-cover rounded-md border border-white/10 shrink-0 self-center" onError={e => (e.currentTarget.style.display = 'none')} />}
               </div>
             </div>
           )

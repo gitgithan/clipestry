@@ -41,7 +41,6 @@ MODELS = {
     "live": env("MODEL_LIVE", "gemini-4-live"),
     "translate": env("MODEL_TRANSLATE", "gemini-4-hydrogen"),
     "embed": env("MODEL_EMBED", "gemini-embedding-2"),
-    "image": env("MODEL_IMAGE", "gemini-omni-1.2-flash"),
 }
 
 # Ordered fallbacks tried when a model is rate limited / overloaded / unavailable (never block on one model).
