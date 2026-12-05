@@ -3,15 +3,15 @@
 @tailwind utilities;
 
 html, body, #root { height: 100%; }
-body { @apply bg-ink-950 text-slate-200 font-sans antialiased overflow-hidden; 
+body { @apply bg-ink-950 text-slate-100 font-sans antialiased overflow-hidden; 
   background-image: radial-gradient(900px 500px at 15% -10%, rgba(139,124,255,.14), transparent 60%), radial-gradient(800px 500px at 100% 110%, rgba(34,211,238,.09), transparent 60%); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: #2f3556; border-radius: 8px; }
-.panel { @apply rounded-xl border border-white/[0.07] bg-ink-800/80 backdrop-blur; }
-.label { @apply text-[10px] uppercase tracking-[0.14em] text-slate-500 font-medium; }
-.btn { @apply px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-ink-600/70 hover:bg-ink-500 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none; }
+.panel { @apply rounded-xl border border-white/[0.14] bg-ink-800 backdrop-blur; }
+.label { @apply text-xs uppercase tracking-[0.12em] text-slate-300 font-semibold; }
+.btn { @apply px-3 py-1.5 rounded-lg text-sm font-medium text-slate-100 border border-white/20 bg-ink-600 hover:bg-ink-500 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none; }
 .btn-primary { @apply border-transparent bg-gradient-to-r from-accent to-cyan2 text-ink-950 font-semibold hover:brightness-110; }
-.input { @apply w-full rounded-lg bg-ink-900 border border-white/10 px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-accent/70; }
+.input { @apply w-full rounded-lg bg-ink-900 border border-white/25 px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-accent/70; }
 .react-flow__attribution { display: none; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97);} to { opacity: 1; transform: none; } }
 .pop { animation: pop .3s ease-out; }

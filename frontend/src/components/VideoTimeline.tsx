@@ -90,12 +90,12 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
     <div className="space-y-3">
       <div className="panel overflow-hidden relative">
         <div className="aspect-video bg-black"><div ref={host} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>div]:w-full [&>div]:h-full" /></div>
-        {!ready && <div className="absolute inset-0 grid place-items-center text-xs text-slate-500 pointer-events-none">Loading player…</div>}
+        {!ready && <div className="absolute inset-0 grid place-items-center text-xs text-slate-300 pointer-events-none">Loading player…</div>}
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-sm font-semibold truncate">{graph.video.title}</div>
-          <div className="text-[11px] text-slate-500 truncate">{graph.video.channel} · <span className="font-mono">{fmt(t)} / {fmt(dur)}</span></div>
+          <div className="text-[13px] text-slate-300 truncate">{graph.video.channel} · <span className="font-mono">{fmt(t)} / {fmt(dur)}</span></div>
         </div>
         {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate}>⚡ Simulate Next Trigger</button>}
       </div>
@@ -103,7 +103,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         <div className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5">
           {TRACKS.map(tr => (
             <div key={tr.id} className="contents">
-              <div className="text-[10px] leading-tight text-slate-400 self-center font-medium">{tr.name}</div>
+              <div className="text-xs leading-tight text-slate-400 self-center font-medium">{tr.name}</div>
               <div className="relative h-7 rounded-md bg-ink-900/80 cursor-pointer overflow-hidden" onClick={seekFromBar}>
                 {items.filter(i => i.track === tr.id).map((i, k) => {
                   const point = tr.id === 'lineage' || tr.id === 'supersedes'
@@ -114,7 +114,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                   return (
                     <button key={k} title={`${i.label} · ${fmt(i.start_s)}`}
                       onClick={e => { e.stopPropagation(); onSeekItem(i) }}
-                      className={`absolute top-1 bottom-1 rounded text-[9px] font-medium px-1 truncate text-left transition hover:brightness-125 ${point ? 'w-2.5 rounded-full px-0' : ''} ${active ? 'ring-1 ring-white' : ''}`}
+                      className={`absolute top-1 bottom-1 rounded text-[13px] font-medium px-1 truncate text-left transition hover:brightness-125 ${point ? 'w-2.5 rounded-full px-0' : ''} ${active ? 'ring-1 ring-white' : ''}`}
                       style={{ left, width: w, background: col + (active ? 'ff' : '66'), color: active ? '#07080d' : '#e2e8f0', borderLeft: point ? undefined : `2px solid ${col}` }}>
                       {point ? '' : i.label}
                     </button>

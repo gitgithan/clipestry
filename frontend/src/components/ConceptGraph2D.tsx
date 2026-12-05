@@ -15,15 +15,15 @@ function ConceptNode({ data }: NodeProps<Node<NData>>) {
       ${active ? 'shadow-glow scale-105 !border-accent' : ''} ${hot ? 'pulse-ring !border-white' : ''} ${isNew ? 'border-dashed' : ''}
       ${speaking ? 'glow-speak scale-110 !border-cyan2 z-20' : now ? 'glow-now scale-110 !border-accent z-10' : ''}`}>
       {(speaking || now) && (
-        <div className={`absolute -bottom-5 left-0 text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded-full ${speaking ? 'bg-cyan2 text-ink-950' : 'bg-accent text-ink-950'}`}>
+        <div className={`absolute -bottom-5 left-0 text-[13px] font-bold tracking-wider px-1.5 py-0.5 rounded-full ${speaking ? 'bg-cyan2 text-ink-950' : 'bg-accent text-ink-950'}`}>
           {speaking ? '🔊 SPEAKING' : '● NOW'}
         </div>)}
       <Handle type="target" position={Position.Left} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
       <div className="flex items-center gap-1.5">
         <span className={`w-1.5 h-1.5 rounded-full ${state === 'known' ? 'bg-known' : state === 'want' ? 'bg-want' : 'bg-slate-600'}`} />
-        <span className="text-[9px] uppercase tracking-wider text-slate-500">{concept.kind ?? 'CONCEPT'}</span>
+        <span className="text-[13px] uppercase tracking-wider text-slate-300">{concept.kind ?? 'CONCEPT'}</span>
       </div>
-      <div className="text-[12px] font-semibold leading-tight mt-0.5 text-slate-100">{concept.label}</div>
+      <div className="text-[14px] font-semibold leading-tight mt-0.5 text-slate-100">{concept.label}</div>
       {legacy.length > 0 && (
         <div className="absolute -top-2.5 -right-2 rounded-full bg-warn text-ink-950 text-[8px] font-bold px-1.5 py-0.5 shadow" title={legacy.map(l => l.legacy_label).join(', ')}>
           SUPERSEDES {legacy[0].legacy_label.length > 14 ? legacy[0].legacy_label.slice(0, 13) + '…' : legacy[0].legacy_label}
@@ -112,9 +112,9 @@ export default function ConceptGraph2D(p: Props) {
         <Controls showInteractive={false} />
         <Follow id={follow ? p.followId ?? null : null} pos={pos} />
       </ReactFlow>
-      <button className={`btn !py-1 !text-[11px] absolute right-3 bottom-3 ${follow ? 'btn-primary' : ''}`} onClick={() => setFollow(f => !f)}
+      <button className={`btn !py-1 !text-[13px] absolute right-3 bottom-3 ${follow ? 'btn-primary' : ''}`} onClick={() => setFollow(f => !f)}
         title="Glide the map to the concept being discussed or spoken">⌖ Follow {follow ? 'on' : 'off'}</button>
-      <div className="absolute left-3 bottom-3 flex gap-3 text-[10px] text-slate-500 pointer-events-none">
+      <div className="absolute left-3 bottom-3 flex gap-3 text-xs text-slate-300 pointer-events-none">
         <span><i className="inline-block w-3 border-t border-dashed border-slate-500 align-middle" /> relates</span>
         <span><i className="inline-block w-3 border-t border-cyan2 align-middle" /> builds on</span>
         <span><i className="inline-block w-3 border-t border-warn align-middle" /> supersedes</span>
@@ -125,15 +125,15 @@ export default function ConceptGraph2D(p: Props) {
         <div className="absolute right-3 top-3 w-72 panel p-3 pop border-accent/40 shadow-glow">
           <div className="flex justify-between items-start gap-2">
             <div><div className="label">Analogy card</div><div className="text-sm font-semibold">{p.selected.label}</div></div>
-            <button className="text-slate-500 hover:text-white text-xs" onClick={p.onCloseCard}>✕</button>
+            <button className="text-slate-300 hover:text-white text-xs" onClick={p.onCloseCard}>✕</button>
           </div>
-          {p.selected.summary && <p className="text-[11px] text-slate-400 mt-1.5">{p.selected.summary}</p>}
+          {p.selected.summary && <p className="text-[13px] text-slate-400 mt-1.5">{p.selected.summary}</p>}
           <div className="mt-2 rounded-lg bg-ink-900/80 border border-white/5 p-2">
-            {p.analogyLoading ? <span className="text-[11px] text-slate-500">Finding a bridge from what you know…</span>
+            {p.analogyLoading ? <span className="text-[13px] text-slate-300">Finding a bridge from what you know…</span>
               : p.analogy ? (<>
-                {p.analogy.anchor_label && <div className="text-[10px] text-known mb-1">≈ like {p.analogy.anchor_label}</div>}
-                <p className="text-[12px] leading-snug text-slate-200">{p.analogy.text}</p></>)
-              : <span className="text-[11px] text-slate-500">Mark a concept you know to get a personalized analogy.</span>}
+                {p.analogy.anchor_label && <div className="text-xs text-known mb-1">≈ like {p.analogy.anchor_label}</div>}
+                <p className="text-[14px] leading-snug text-slate-200">{p.analogy.text}</p></>)
+              : <span className="text-[13px] text-slate-300">Mark a concept you know to get a personalized analogy.</span>}
           </div>
         </div>
       )}

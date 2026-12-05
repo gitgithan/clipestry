@@ -35,23 +35,23 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
   useEffect(() => { top.current?.scrollTo({ top: 0, behavior: 'smooth' }) }, [alerts.length])
   return (
     <section className="panel p-3 flex flex-col min-h-0 h-full">
-      <div className="flex items-center justify-between mb-2">
-        <span className="label flex items-center gap-1.5"><i className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />Proactive copilot</span>
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-y-1.5 mb-2">
+        <span className="label flex items-center gap-1.5"><i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">5</i>Proactive copilot</span>
+        <div className="flex flex-wrap items-center gap-1.5">
           {canTranslate && (<>
             <select className="input !w-auto !py-1" value={lang} onChange={e => onLang(e.target.value)}>
               {LANGS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
             </select>
             <button className="btn !py-1" disabled={translating || lang === 'en'} onClick={onTranslate}>{translating ? 'Translating…' : 'Translate Briefing'}</button>
           </>)}
-          <span className="text-[10px] text-slate-500" title="Voice path in use: Gemini Live, HTTP TTS, or browser speech">voice: {vm}</span>
+          <span className="text-xs text-slate-300" title="Voice path in use: Gemini Live, HTTP TTS, or browser speech">voice: {vm}</span>
           <button className="btn !py-1" title="Stop whatever is speaking right now" onClick={onStop}>■ Stop audio</button>
           <button className={`btn !py-1 ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice on'}</button>
           {alerts.length > 0 && <button className="btn !py-1" title="Remove all alerts" onClick={onClear}>Clear all ({alerts.length})</button>}
         </div>
       </div>
       <div ref={top} className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
-        {alerts.length === 0 && <p className="text-xs text-slate-600 py-6 text-center">Play the video or hit “Simulate Next Trigger” — the copilot speaks up when the talk touches what you know or want.</p>}
+        {alerts.length === 0 && <p className="text-xs text-slate-400 py-6 text-center">Play the video or hit “Simulate Next Trigger” — the copilot speaks up when the talk touches what you know or want.</p>}
         {alerts.map(a => {
           const s = STYLE[a.class] ?? STYLE.REINFORCES_KNOWN
           return (
@@ -60,11 +60,11 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
               <div className="flex gap-2.5">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}{speakingUid === a.uid ? ' · 🔊 speaking' : ''}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}{speakingUid === a.uid ? ' · 🔊 speaking' : ''}</span>
                     <span className="flex items-center gap-2">
-                      <span className="text-[10px] text-slate-500" title="Where in the talk this moment happens">⏱ {Math.floor(a.at_s / 60)}:{String(Math.floor(a.at_s % 60)).padStart(2, '0')}</span>
-                      <button className="text-[10px] text-slate-500 hover:text-white" title="Replay voice" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶ replay</button>
-                      <button className="text-[13px] leading-none text-slate-500 hover:text-white" title="Dismiss" onClick={e => { e.stopPropagation(); onDismiss(a.uid) }}>×</button>
+                      <span className="text-xs text-slate-300" title="Where in the talk this moment happens">⏱ {Math.floor(a.at_s / 60)}:{String(Math.floor(a.at_s % 60)).padStart(2, '0')}</span>
+                      <button className="text-xs text-slate-300 hover:text-white" title="Replay voice" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶ replay</button>
+                      <button className="text-[13px] leading-none text-slate-300 hover:text-white" title="Dismiss" onClick={e => { e.stopPropagation(); onDismiss(a.uid) }}>×</button>
                     </span>
                   </div>
                   <div className="text-[13px] font-semibold mt-0.5">{translations[a.uid]?.headline ?? a.headline}</div>

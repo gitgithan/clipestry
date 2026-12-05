@@ -50,11 +50,11 @@ function Bars({ title, unit, a, b, max }: { title: string; unit: string; a: numb
   const w = (v: number) => `${Math.max(2, Math.min(100, (v / (max || 1)) * 100))}%`
   const row = (v: number, col: string, tag: string) => (
     <div className="flex items-center gap-2">
-      <span className="w-6 text-[9px] font-mono text-slate-500">{tag}</span>
+      <span className="w-6 text-[13px] font-mono text-slate-300">{tag}</span>
       <div className="flex-1 h-3 rounded bg-ink-900/80 overflow-hidden"><div className="h-full rounded transition-all duration-700" style={{ width: w(v), background: col }} /></div>
-      <span className="w-16 text-right text-[11px] font-mono text-slate-300">{Number.isFinite(v) ? Math.round(v * 10) / 10 : '—'}{unit}</span>
+      <span className="w-16 text-right text-[13px] font-mono text-slate-300">{Number.isFinite(v) ? Math.round(v * 10) / 10 : '—'}{unit}</span>
     </div>)
-  return <div className="space-y-1"><div className="text-[11px] text-slate-400">{title}</div>{row(a, C_A, 'EN')}{row(b, C_B, 'ALT')}</div>
+  return <div className="space-y-1"><div className="text-[13px] text-slate-400">{title}</div>{row(a, C_A, 'EN')}{row(b, C_B, 'ALT')}</div>
 }
 
 interface NData extends Record<string, unknown> { concept: Concept; side: 'shared' | 'a' | 'b'; alt?: string }
@@ -63,9 +63,9 @@ function CNode({ data }: NodeProps<Node<NData>>) {
   return (
     <div className="w-[170px] rounded-xl border bg-ink-700/95 px-3 py-2 cursor-pointer hover:brightness-125" style={{ borderColor: col + 'aa' }}>
       <Handle type="target" position={Position.Left} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
-      <div className="text-[9px] uppercase tracking-wider" style={{ color: col }}>{data.side === 'shared' ? 'shared' : data.side === 'a' ? 'EN only' : 'other only'} · {fmt(data.concept.start_s)}</div>
-      <div className="text-[12px] font-semibold leading-tight mt-0.5 text-slate-100">{data.concept.label}</div>
-      {data.alt && <div className="text-[11px] leading-tight text-slate-400 mt-0.5">{data.alt}</div>}
+      <div className="text-[13px] uppercase tracking-wider" style={{ color: col }}>{data.side === 'shared' ? 'shared' : data.side === 'a' ? 'EN only' : 'other only'} · {fmt(data.concept.start_s)}</div>
+      <div className="text-[14px] font-semibold leading-tight mt-0.5 text-slate-100">{data.concept.label}</div>
+      {data.alt && <div className="text-[13px] leading-tight text-slate-400 mt-0.5">{data.alt}</div>}
       <Handle type="source" position={Position.Right} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
     </div>
   )
@@ -188,34 +188,34 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
           <span className="label">Language</span>
           <div className="flex gap-1">
             {LANGS.map(l => (
-              <button key={l.id} className={`btn !text-[12px] ${lang === l.id ? 'btn-primary' : ''}`} disabled={busy}
+              <button key={l.id} className={`btn !text-[14px] ${lang === l.id ? 'btn-primary' : ''}`} disabled={busy}
                 onClick={() => { setLang(l.id); setPairs(null); setRes(null); setErr('') }}>{l.name}</button>))}
           </div>
-          <span className="text-[11px] text-slate-500">EN video: <span className="font-mono text-slate-300">{enId}</span>{!defaultVideoId && ' (default keynote)'}</span>
+          <span className="text-[13px] text-slate-300">EN video: <span className="font-mono text-slate-300">{enId}</span>{!defaultVideoId && ' (default keynote)'}</span>
           <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : 'Find pairs'}</button>
           {busy && <button className="btn" onClick={cancel}>Cancel</button>}
           {(pairSource || res) && (
-            <span className={`ml-auto font-mono text-[10px] px-2 py-1 rounded-full border ${(res?.source ?? pairSource) === 'live' ? 'border-known/50 text-known bg-known/10' : 'border-want/40 text-want bg-want/10'}`}>
+            <span className={`ml-auto font-mono text-xs px-2 py-1 rounded-full border ${(res?.source ?? pairSource) === 'live' ? 'border-known/50 text-known bg-known/10' : 'border-want/40 text-want bg-want/10'}`}>
               source: {res?.source ?? pairSource}
             </span>)}
         </div>
         {err && <p className="text-xs text-warn mt-2">{err}</p>}
-        {[...pairNotes, ...(res?.notes ?? [])].map((n, i) => <p key={i} className="text-[11px] text-slate-500 mt-1">note: {n}</p>)}
+        {[...pairNotes, ...(res?.notes ?? [])].map((n, i) => <p key={i} className="text-[13px] text-slate-300 mt-1">note: {n}</p>)}
       </section>
 
       {pairs && (
         <section className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-3">
-          {pairs.length === 0 && <div className="panel p-4 text-sm text-slate-500">No pairs found for this language.</div>}
+          {pairs.length === 0 && <div className="panel p-4 text-sm text-slate-300">No pairs found for this language.</div>}
           {pairs.map(p => (
             <div key={p.video_id} className="panel p-3 pop space-y-2">
               <div className="flex items-center gap-2">
-                <span className={`font-mono text-[10px] px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`}>{p.relation}</span>
-                <span className="font-mono text-[10px] text-slate-400">confidence {Math.round(p.confidence * 100)}%</span>
-                <span className="ml-auto font-mono text-[10px] text-slate-500">{p.duration_s != null ? fmt(p.duration_s) : '—'}</span>
+                <span className={`font-mono text-xs px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`}>{p.relation}</span>
+                <span className="font-mono text-xs text-slate-400">confidence {Math.round(p.confidence * 100)}%</span>
+                <span className="ml-auto font-mono text-xs text-slate-300">{p.duration_s != null ? fmt(p.duration_s) : '—'}</span>
               </div>
               <div className="text-[13px] font-semibold leading-snug">{p.title}</div>
-              <div className="text-[11px] text-slate-500">{p.channel} · <span className="font-mono">{p.video_id}</span></div>
-              <ul className="list-disc ml-4 text-[11px] text-slate-400">{(p.reasons ?? []).map((r, i) => <li key={i}>{r}</li>)}</ul>
+              <div className="text-[13px] text-slate-300">{p.channel} · <span className="font-mono">{p.video_id}</span></div>
+              <ul className="list-disc ml-4 text-[13px] text-slate-400">{(p.reasons ?? []).map((r, i) => <li key={i}>{r}</li>)}</ul>
               <button className="btn btn-primary" disabled={busy} onClick={() => compare(p)}>{comparing === p.video_id ? 'Comparing…' : 'Compare'}</button>
             </div>))}
         </section>)}
@@ -236,7 +236,7 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
             <Embed vid={res.a.video_id} label={`EN · ${res.a.title}`} color={C_A} handle={h => { vA.current = h }} />
             <Embed vid={res.b.video_id} label={`${res.b.lang.toUpperCase()} · ${res.b.title}`} color={C_B} handle={h => { vB.current = h }} />
           </div>
-          <p className="text-[11px] text-slate-500 mt-2">Click a concept node or case study to seek the videos.</p>
+          <p className="text-[13px] text-slate-300 mt-2">Click a concept node or case study to seek the videos.</p>
         </section>
 
         {(res.a.summary_en || res.b.summary_en) && (
@@ -259,13 +259,13 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
             <div className="space-y-2 text-[11.5px]">
               <div><b style={{ color: C_A }}>EN</b> <span className="text-slate-300">{res.density.a.visual_style}</span></div>
               <div><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> <span className="text-slate-300">{res.density.b.visual_style}</span></div>
-              {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[10.5px] text-slate-500">{res.density.a.evidence} {res.density.b.evidence}</p>}
+              {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[10.5px] text-slate-300">{res.density.a.evidence} {res.density.b.evidence}</p>}
             </div>
           </div>
         </section>
 
         <section className="panel overflow-hidden">
-          <div className="flex items-center gap-4 px-3 pt-3 text-[11px]">
+          <div className="flex items-center gap-4 px-3 pt-3 text-[13px]">
             <span className="label">Concept coverage</span>
             <span style={{ color: C_SHARED }}>● shared (aligned, label = similarity)</span>
             <span style={{ color: C_A }}>● EN only</span>
@@ -287,8 +287,8 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
               const cell = (cs: (typeof res.case_studies.a)[number] | undefined, side: 'a' | 'b') => cs ? (
                 <button key={side + i} onClick={() => side === 'a' ? seekBoth(cs.at_s) : seekBoth(undefined, cs.at_s)}
                   className={`text-left px-2 py-1.5 mt-1 rounded-lg border hover:brightness-125 ${isShared(cs.name) ? 'border-known/60 bg-known/10' : 'border-white/5 bg-ink-900/60'}`}>
-                  <div className="font-semibold text-slate-100">{cs.name} {isShared(cs.name) && <span className="text-[9px] text-known">SHARED</span>}</div>
-                  <div className="text-[10.5px] text-slate-500">{cs.industry} · {fmt(cs.at_s)}</div>
+                  <div className="font-semibold text-slate-100">{cs.name} {isShared(cs.name) && <span className="text-[13px] text-known">SHARED</span>}</div>
+                  <div className="text-[10.5px] text-slate-300">{cs.industry} · {fmt(cs.at_s)}</div>
                   <div className="text-slate-400">{cs.claim}</div>
                 </button>) : <div key={side + i} />
               return [cell(res.case_studies.a[i], 'a'), cell(res.case_studies.b[i], 'b')]
@@ -308,7 +308,7 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
           <div className="panel p-3">
             <div className="flex items-center mb-2"><span className="label">Takeaways</span>
               <button className="btn ml-auto" onClick={narrate}>{narrating ? 'Narrating…' : 'Narrate takeaways'}</button></div>
-            <ul className="list-disc ml-4 text-[12px] text-slate-300 space-y-1">{res.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
+            <ul className="list-disc ml-4 text-[14px] text-slate-300 space-y-1">{res.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
           </div>
         </section>
       </>)}

@@ -4,6 +4,7 @@ import { api, unavailable } from './api'
 import { normKey } from './types'
 import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
 import DiscoverySeeder from './components/DiscoverySeeder'
+import HowTo from './components/HowTo'
 import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
 import ConceptGraph2D from './components/ConceptGraph2D'
 import ProactiveCopilot from './components/ProactiveCopilot'
@@ -252,22 +253,22 @@ export default function App() {
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-cyan2 shadow-glow" />
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
-          <span className="text-[11px] text-slate-500 hidden md:inline">weave a talk into what you already know</span>
+          <span className="text-[13px] text-slate-300 hidden md:inline">weave a talk into what you already know</span>
           {(cmpOk || confOk) && (
             <nav className="flex gap-1 ml-4">
               {([['single', 'Single video'], ['conference', 'Conference'], ['compare', 'Lang Compare']] as const).filter(([k]) => k === 'single' || (k === 'compare' ? cmpOk : confOk)).map(([k, n]) => (
                 <button key={k} onClick={() => setView(k)}
-                  className={`btn !text-[11px] ${view === k ? 'btn-primary' : ''}`}>{n}</button>))}
+                  className={`btn !text-[13px] ${view === k ? 'btn-primary' : ''}`}>{n}</button>))}
             </nav>)}
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1" title="Audition sound cues">
             <span className="label mr-1">Test sounds</span>
             {(Object.keys(CUES) as (keyof typeof CUES)[]).map(k => (
-              <button key={k} className="btn !px-2 !py-1 !text-[10px]" title={CUES[k].desc} onClick={() => playCue(k, true)}>{CUES[k].label}</button>
+              <button key={k} className="btn !px-2 !py-1 !text-xs" title={CUES[k].desc} onClick={() => playCue(k, true)}>{CUES[k].label}</button>
             ))}
           </div>
-          <span className={`font-mono text-[10px] px-2 py-1 rounded-full border ${source === 'live' ? 'border-known/50 text-known bg-known/10' : 'border-want/40 text-want bg-want/10'}`}>
+          <span className={`font-mono text-xs px-2 py-1 rounded-full border ${source === 'live' ? 'border-known/50 text-known bg-known/10' : 'border-want/40 text-want bg-want/10'}`}>
             source: {source ?? '—'}
           </span>
         </div>
@@ -282,13 +283,19 @@ export default function App() {
         </main>)}
       <main className={`${(view === 'compare' && cmpOk) || (view === 'conference' && confOk) ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(420px,5fr)_7fr] gap-3 p-3`}>
         <div className="min-h-0 overflow-y-auto space-y-3 pr-1">
+          <HowTo steps={[
+            { n: 1, title: 'Pick a talk', hint: 'Choose a pre-parsed video (★) or paste a YouTube link.', done: !!graph },
+            { n: 2, title: 'Mark what you know', hint: 'Click topics: once = ✓ know, twice = ★ want to learn.', done: Object.values(knowledge).some(v => v !== 'neutral') },
+            { n: 3, title: 'Press play', hint: 'The copilot speaks up when your topics come up. Or press ⚡ Simulate.', done: t > 0 || alerts.length > 0 },
+            { n: 4, title: 'Click a concept or moment', hint: 'Click a graph node, alert or timeline bar to jump there and get an analogy.', done: !!selected },
+          ]} />
           <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} onLoad={loadGraph} />
           {graph ? (
             <VideoTimeline ref={video} graph={graph} knowledge={knowledge} activeConceptIds={activeConceptIds}
               onTime={setT} onPlaying={setPlaying} onSeekItem={seekItem}
               onSimulate={tickOff ? undefined : simulate} simulating={simulating} />
           ) : (
-            <div className="panel p-10 text-center text-sm text-slate-500">Hit <b className="text-accent">Discover</b> to find your talk.</div>
+            <div className="panel p-8 text-center text-base text-slate-200"><b className="text-accent">Step 1:</b> choose a pre-parsed video (★) in the dropdown above, or paste a YouTube link and press Parse.</div>
           )}
           {graph && <SourcesPanel graph={graph} onSeek={jumpTo} />}
         </div>
@@ -300,7 +307,7 @@ export default function App() {
                 activeIds={activeConceptIds} hotIds={hot.nodes} hotEdges={hot.edges} newIds={newIds}
                 selected={selected} analogy={analogy} analogyLoading={analogyLoading}
                 onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />
-            ) : <div className="h-full grid place-items-center text-sm text-slate-600">Concept graph appears here</div>}
+            ) : <div className="h-full grid place-items-center text-base text-slate-300 text-center px-8">The concept map appears here once you pick a talk.<br />Each box is an idea from the video; lines show what builds on or replaces what.</div>}
           </div>
           {graph && (
             <div className="h-[290px] shrink-0 grid grid-cols-2 gap-3">

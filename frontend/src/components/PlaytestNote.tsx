@@ -18,7 +18,7 @@ export default function PlaytestNote({ getState, getTime }: { getState: () => un
           <div className="label mb-1.5">Playtest note · t={getTime().toFixed(0)}s</div>
           <textarea className="input h-20 resize-none" autoFocus value={text} onChange={e => setText(e.target.value)} placeholder="What felt off or great?" />
           <div className="flex items-center justify-between mt-2">
-            <span className="text-[10px] text-slate-400">{msg}</span>
+            <span className="text-xs text-slate-400">{msg}</span>
             <button className="btn btn-primary" onClick={send}>Save note</button>
           </div>
         </div>

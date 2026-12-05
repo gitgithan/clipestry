@@ -30,11 +30,11 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta }: Props
   if (hidden) return null
   return (
     <section className="panel p-3 flex flex-col min-h-0 h-full">
-      <span className="label mb-2">Concept diff</span>
+      <span className="label mb-2 flex items-center gap-2"><i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">6</i>Compare two concepts <span className="normal-case tracking-normal font-normal text-slate-300">(optional)</span></span>
       <datalist id="concept-list">{concepts.map(c => <option key={c.id} value={c.label} />)}</datalist>
       <div className="grid grid-cols-[1fr_auto_1fr_auto] gap-2 items-center">
         <input list="concept-list" className="input" placeholder="Concept A" value={a} onChange={e => setA(e.target.value)} />
-        <span className="text-slate-600 text-xs">vs</span>
+        <span className="text-slate-400 text-xs">vs</span>
         <input list="concept-list" className="input" placeholder="Concept B" value={b} onChange={e => setB(e.target.value)} />
         <button className="btn btn-primary" disabled={busy || !a || !b} onClick={run}>{busy ? '…' : 'Diff'}</button>
       </div>
@@ -53,7 +53,7 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta }: Props
           <div><div className="label text-cyan2">Graph delta</div>
             <p className="text-slate-400">+{res.graph_delta?.add_nodes?.length ?? 0} nodes, +{res.graph_delta?.add_edges?.length ?? 0} edges applied to the live graph (dashed outline).</p></div>
           {card && <img src={card} alt="Diff visual card" className="w-full rounded-lg border border-white/10" onError={() => setCard(null)} />}
-          {res.source && <div className="text-[10px] text-slate-600">source: {res.source}</div>}
+          {res.source && <div className="text-xs text-slate-400">source: {res.source}</div>}
         </div>)}
       </div>
     </section>

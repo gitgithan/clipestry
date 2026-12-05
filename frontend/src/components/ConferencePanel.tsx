@@ -94,14 +94,14 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
           </button>
         </div>
         {err && <p className="text-xs text-warn">{err}</p>}
-        {!status?.total && <p className="text-xs text-slate-500">Finds the keynotes and a few shorter sessions from the AWS Events channel and parses them in the background. Already-parsed videos are ready instantly.</p>}
+        {!status?.total && <p className="text-xs text-slate-300">Finds the keynotes and a few shorter sessions from the AWS Events channel and parses them in the background. Already-parsed videos are ready instantly.</p>}
         <div className="space-y-1.5">
           {(status?.videos ?? []).map(v => {
             const pct = v.status === 'done' ? 100 : v.status === 'parsing' ? Math.min(95, (v.elapsed_s / expect(v.duration_s)) * 100) : v.status === 'failed' ? 100 : 4
             return (
-              <div key={v.video_id} className="grid grid-cols-[minmax(0,1fr)_70px_240px_90px] gap-3 items-center text-[11px]">
+              <div key={v.video_id} className="grid grid-cols-[minmax(0,1fr)_70px_240px_90px] gap-3 items-center text-[13px]">
                 <span className="truncate text-slate-200" title={v.title}>{v.title}</span>
-                <span className="font-mono text-slate-500">{dur(v.duration_s)}</span>
+                <span className="font-mono text-slate-300">{dur(v.duration_s)}</span>
                 <div className="h-2 rounded bg-ink-900/80 overflow-hidden">
                   <div className={`h-full rounded transition-all duration-700 ${BAR[v.status]} ${v.status === 'parsing' ? 'animate-pulse' : ''}`} style={{ width: `${pct}%` }} />
                 </div>
@@ -116,17 +116,17 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
       {pool && pool.concepts.length > 0 && (
         <section className="panel p-3 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="label">2 · Pick once, across all {pool.videos.length} videos <span className="normal-case tracking-normal text-slate-600">click to cycle · {pool.concepts.length} concepts</span></span>
-            <span className="text-[10px] text-slate-500"><span className="text-known">✓ already know</span> · <span className="text-want">★ want to learn</span></span>
+            <span className="label">2 · Pick once, across all {pool.videos.length} videos <span className="normal-case tracking-normal text-slate-400">click to cycle · {pool.concepts.length} concepts</span></span>
+            <span className="text-xs text-slate-300"><span className="text-known">✓ already know</span> · <span className="text-want">★ want to learn</span></span>
           </div>
           <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto">
             {pool.concepts.map(c => {
               const s = conf[c.key] ?? 'neutral'
               return (
                 <button key={c.key} title={`${c.summary}\nin ${c.videos.length} video(s)`} onClick={() => chip(c.key)}
-                  className={`px-2.5 py-1 rounded-full border text-[11px] font-medium transition active:scale-95 ${CHIP[s]}`}>
+                  className={`px-2.5 py-1 rounded-full border text-[13px] font-medium transition active:scale-95 ${CHIP[s]}`}>
                   <span className="mr-1 opacity-80">{ICON[s]}</span>{c.label}
-                  {c.videos.length > 1 && <span className="ml-1.5 text-[9px] font-mono opacity-60">×{c.videos.length}</span>}
+                  {c.videos.length > 1 && <span className="ml-1.5 text-[13px] font-mono opacity-60">×{c.videos.length}</span>}
                 </button>)
             })}
           </div>
@@ -139,16 +139,16 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
             {ranked.map((v, i) => (
               <div key={v.video_id} className="rounded-lg border border-white/10 bg-ink-800/60 p-3 space-y-2 flex flex-col">
                 <div className="flex items-start gap-2">
-                  <span className="font-mono text-[10px] text-slate-500 mt-0.5">#{i + 1}</span>
-                  <span className="text-[12px] font-semibold text-slate-100 leading-snug line-clamp-2" title={v.title}>{v.title}</span>
+                  <span className="font-mono text-xs text-slate-300 mt-0.5">#{i + 1}</span>
+                  <span className="text-[14px] font-semibold text-slate-100 leading-snug line-clamp-2" title={v.title}>{v.title}</span>
                 </div>
                 <div className="h-1.5 rounded bg-ink-900/80 overflow-hidden"><div className="h-full bg-gradient-to-r from-accent to-cyan2" style={{ width: `${(v.score / maxScore) * 100}%` }} /></div>
-                <p className="text-[11px] text-slate-400 flex-1">
+                <p className="text-[13px] text-slate-400 flex-1">
                   <b className="text-want">{v.want}</b> thing{v.want === 1 ? '' : 's'} you want to learn, <b className="text-known">{v.known}</b> you know
-                  <span className="text-slate-600"> · score {v.score} · {v.concepts} concepts · {dur(v.duration_s)}</span>
+                  <span className="text-slate-400"> · score {v.score} · {v.concepts} concepts · {dur(v.duration_s)}</span>
                 </p>
                 {(v.wantNames.length > 0 || v.knownNames.length > 0) && (
-                  <p className="text-[10.5px] leading-snug text-slate-500">
+                  <p className="text-[10.5px] leading-snug text-slate-300">
                     {v.wantNames.length > 0 && <span><span className="text-want">★ </span>{v.wantNames.join(', ')}</span>}
                     {v.wantNames.length > 0 && v.knownNames.length > 0 && <br />}
                     {v.knownNames.length > 0 && <span><span className="text-known">✓ </span>{v.knownNames.join(', ')}</span>}
