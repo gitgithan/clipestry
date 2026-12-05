@@ -132,15 +132,21 @@ def _gen(model: str, parts_text: str, video_url: Optional[str] = None, window: O
             extra["media_resolution"] = "MEDIA_RESOLUTION_LOW"
         cfg = types.GenerateContentConfig(thinking_config=types.ThinkingConfig(thinking_level="low"), **extra)
         import time
-        for attempt in range(3):  # retry transient 503/429
-            try:
-                r = gemini_media.client().models.generate_content(model=model, contents=[types.Content(role="user", parts=parts)], config=cfg)
-                return _extract_json(r.text)
-            except Exception as e:
-                if attempt < 2 and any(x in str(e) for x in ("503", "429", "UNAVAILABLE")) and "limit: 0" not in str(e):
-                    time.sleep(8 * (attempt + 1))
-                    continue
-                raise
+        last = None
+        for m in gemini_media.model_chain(model):
+            for attempt in range(2):  # brief retry on the same model, then move to the next model
+                try:
+                    r = gemini_media.client().models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=cfg)
+                    return _extract_json(r.text)
+                except Exception as e:
+                    last = e
+                    if not gemini_media.is_retryable(e):
+                        raise
+                    if attempt == 0 and any(x in str(e) for x in ("503", "UNAVAILABLE")):
+                        time.sleep(4)
+                        continue
+                    break
+        raise last
     except Exception as e:
         _gen.err = f"{type(e).__name__}: {e}"[:240]
         return None

@@ -31,15 +31,16 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 
 ## How Clipestry uses Gemini
 
-Model IDs are env vars (see `.env.example`). They were all confirmed present on our API key via `models.list`. Whether each call succeeds also depends on quota and billing.
+Model IDs are env vars (see `.env.example`). Any rate-limited or unavailable model automatically falls back to the next in `MODEL_FALLBACKS` (default `gemini-3.8-flash`, then `gemini-3.7-flash`). They were all confirmed present on our API key via `models.list`. Whether each call succeeds also depends on quota and billing.
 
 | Model | Used for | How |
 |---|---|---|
 | `gemini-3.8-flash` | Discovery and extraction | Reads the matched YouTube URL (multimodal, with timestamp slicing) and returns structured JSON: `concepts[]`, `lineage[]`, `supersedes[]`, `timeline_tracks[]`. Uses `google_search` grounding to confirm lineage sources and `thinking_level="medium"` |
-| `gemini-4-neon` | Concept Diff and analogies | Takes two concepts plus the user's knowledge set, and returns the structured diff |
+| `gemini-3.8-flash` (diff) | Concept Diff, analogies, cross-language framing | Takes two concepts plus the user's knowledge set and returns the structured diff. `gemini-4-neon` was dropped after repeated 429s |
 | `gemini-embedding-2` | Analogy anchors (P3) | Embeds "Already Know" concepts and new concepts, then picks the closest known concept as the bridge |
 | `gemini-4-live` | Spoken commentary (P2) | Narrates alerts and answers graph questions. `send_context_update` carries chip changes into the live session without reconnecting. Falls back to browser `speechSynthesis` if audio is blocked |
-| `gemini-4-live-translate` | Translate Briefing (P2) | Translates the briefing and voice into the chosen language |
+| `gemini-3.8-flash` (translate) | Translate Briefing (P2) | Translates the briefing into the chosen language. The Live translate model needs the WebSocket Live API and is not wired yet |
+| `gemini-3.8-flash-tts` | Spoken voice (P2) | Generates the audio for alerts and briefings; browser `speechSynthesis` is the fallback |
 | `gemini-omni-1.2-flash` | Visual cards (P3) | Generates diagram cards for a diff or alert |
 
 No retired models and no deprecated `temperature` or `thinking_budget` parameters. Any missing key or failed call degrades to a clearly badged fixture (`source: fixture`) instead of an error.

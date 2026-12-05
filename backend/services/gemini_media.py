@@ -9,6 +9,22 @@ log = logging.getLogger("clipestry.gemini")
 _client = None
 
 
+RETRYABLE = ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE", "NOT_FOUND", "404")
+
+
+def model_chain(model: str) -> list:
+    """The requested model first, then the configured fallbacks (deduped, order kept)."""
+    out = []
+    for m in [model, *config.MODEL_FALLBACKS]:
+        if m and m not in out:
+            out.append(m)
+    return out
+
+
+def is_retryable(e: Exception) -> bool:
+    return any(x in str(e) for x in RETRYABLE)
+
+
 def enabled() -> bool:
     if config.GEMINI_BACKEND == "vertex":
         return bool(config.VERTEX_PROJECT)
@@ -71,8 +87,18 @@ def generate_json(model: str, prompt: str, video_url: Optional[str] = None) -> O
             parts.append(types.Part(file_data=types.FileData(file_uri=video_url, mime_type="video/mp4"),
                                     video_metadata=types.VideoMetadata(start_offset="0s", end_offset="3600s")))
         parts.append(types.Part(text=prompt))
-        r = client().models.generate_content(model=model, contents=[types.Content(role="user", parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
-        return json.loads(r.text)
+        last = None
+        for m in model_chain(model):
+            try:
+                r = client().models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
+                if m != model:
+                    log.warning("generate_json: %s unavailable, used fallback %s", model, m)
+                return json.loads(r.text)
+            except Exception as e:
+                last = e
+                if not is_retryable(e):
+                    raise
+        raise last
     except Exception as e:
         log.warning("generate_json failed: %s", e)
         generate_json.last_error = f"{type(e).__name__}: {e}"[:200]
@@ -86,8 +112,18 @@ def generate_text(model: str, prompt: str) -> Optional[str]:
     if not enabled():
         return None
     try:
-        r = client().models.generate_content(model=model, contents=prompt, config=_cfg(json_out=False))
-        return r.text
+        last = None
+        for m in model_chain(model):
+            try:
+                r = client().models.generate_content(model=m, contents=prompt, config=_cfg(json_out=False))
+                if m != model:
+                    log.warning("generate_text: %s unavailable, used fallback %s", model, m)
+                return r.text
+            except Exception as e:
+                last = e
+                if not is_retryable(e):
+                    raise
+        raise last
     except Exception as e:
         log.warning("generate_text failed: %s", e)
         return None
@@ -116,7 +152,7 @@ def tts(text: str) -> Optional[bytes]:
         import wave
         from google.genai import types
         r = client().models.generate_content(
-            model=config.env("MODEL_TTS", config.MODELS["live"]), contents=text,
+            model=config.MODEL_TTS, contents=text,
             config=types.GenerateContentConfig(response_modalities=["AUDIO"]))
         pcm = r.candidates[0].content.parts[0].inline_data.data
         buf = io.BytesIO()
