@@ -6,7 +6,21 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 
 > Status: hackathon build, developed in four stop-anytime slices (P0 to P3). Screenshots live in `docs/screenshots/`. Dev lessons are in `docs/LESSONS.md`.
 
-## Pain points
+## 📸 Screenshots
+
+**Single video: concept graph, personal analogy, proactive alerts and concept diff on one screen.** Gemini 4 Neon watched the keynote; the alerts are written by Gemini 4 Hydrogen from the viewer's own picks.
+
+![Single video view: concept graph, analogy card, proactive copilot and concept diff](docs/screenshots/p1-diff.png)
+
+**Conference mode: scan several talks, pick concepts once across all of them, and get the videos ranked for you.**
+
+![Conference view: parsed videos, merged concept picker and ranked videos](docs/screenshots/p5-conference.png)
+
+**Lang Compare: an English keynote next to a Chinese recap of the same event.** The slide-density bars, concept-coverage graph, case studies and takeaways sit below the players (cut off here). The pair is a same-event recap, not a dub of the same talk, and the screen labels it `RECAP`.
+
+![Lang Compare view: English keynote and Chinese recap side by side](docs/screenshots/p4-compare.png)
+
+## 😩 Pain points
 
 | Pain | What Clipestry does |
 |---|---|
@@ -17,28 +31,28 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 | "How is X different from Y?" needs a second search | Concept Diff Engine between any two concepts |
 | Watching passively, eyes on screen | Spoken commentary and distinct audio chimes per event type; works in a quiet room (UI clicks, no mic) |
 
-## Features and the Google AI that makes each one possible
+## ✨ Features and the Google AI that makes each one possible
 
 | Feature | What the user gets | Google AI / service behind it |
 |---|---|---|
-| **Video to concept graph** | Paste or pick a talk. Clipestry watches it and builds an interactive 2D graph of its concepts, with a 4-track timeline synced to the video. No video is downloaded. | **Gemini 4 Neon** reads the YouTube URL directly (multimodal video understanding). Long talks are split into time windows and read in parallel, then merged, so an 81-minute keynote is fully covered. |
-| **Lineage: where the ideas came from** | Research papers, open-source projects and engineering blogs that preceded each concept, with links. | **Gemini 4 Neon with Google Search grounding**, which keeps only sources it found through search. |
-| **"Supersedes": what the talk replaces** | Legacy patterns and tools the talk retires, shown as badges and caution alerts. | **Gemini 4 Neon** infers these from the video. They are model judgements, not independently verified. |
-| **Personal knowledge picker** | Mark each concept Already Know, Want to Learn, or neutral. | Stored in **Firestore** (or SQLite locally). |
-| **Personal analogies** | Click any concept and get a short analogy built from something you already know. | **Gemini 4 Hydrogen** writes it from your chips. **gemini-embedding-2** picks the closest known concept to anchor on. |
-| **Proactive alerts with 4 chimes** | While you watch, it flags moments that reinforce what you know, update an assumption, hit something you wanted to learn, or retire a legacy tool. Each has its own sound and a graph highlight. | Moment detection is rules over the graph. The wording is personalised by **Gemini 4 Hydrogen**. |
-| **Spoken companion** | The alert is spoken aloud, and changing your chips mid-session changes later commentary without reconnecting. | **Gemini 4 Live** streams audio over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech. |
-| **Translate briefing** | Hear the briefing in another language. | **Gemini 4 Live Translate** when available, otherwise Gemini 4 Hydrogen text translation. |
-| **Concept Diff** | Pick two concepts and get shared foundation, key differences, trade-offs and a graph delta. | **Gemini 4 Neon**, structured JSON output. |
-| **Cross-language compare** | Put an English talk next to a Chinese or Japanese recap and compare slide density, concepts, case studies and framing. | **Gemini 4 Neon** watches both videos. **gemini-embedding-2** aligns concepts across languages. |
-| **Visual cards** | A generated explainer image for a diff or alert. | **Gemini Omni 1.2 Flash** through the Interactions API (about 45-60 s per card), with an image model and then a local drawing as fallbacks. |
-| **Pre-parsed library** | A dropdown of already-parsed videos that load instantly, and a box to parse any other YouTube video (about 1-2 minutes). | Cached results in **Firestore**, plus shipped fixtures. |
-| **Agents** | Discovery, graph and narration are exposed as agents with A2A endpoints. | **Google ADK** and A2A |
-| **Hosting** | One container serving the app. | **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager** |
+| 🎬 **Video to concept graph** | Paste or pick a talk. Clipestry watches it and builds an interactive 2D graph of its concepts, with a 4-track timeline synced to the video. No video is downloaded. | **Gemini 4 Neon** reads the YouTube URL directly (multimodal video understanding). Long talks are split into time windows and read in parallel, then merged, so an 81-minute keynote is fully covered. |
+| 📚 **Lineage: where the ideas came from** | Research papers, open-source projects and engineering blogs that preceded each concept, with links. | **Gemini 4 Neon with Google Search grounding**, which keeps only sources it found through search. |
+| 🔄 **"Supersedes": what the talk replaces** | Legacy patterns and tools the talk retires, shown as badges and caution alerts. | **Gemini 4 Neon** infers these from the video. They are model judgements, not independently verified. |
+| 🎯 **Personal knowledge picker** | Mark each concept Already Know, Want to Learn, or neutral. | Stored in **Firestore** (or SQLite locally). |
+| 💡 **Personal analogies** | Click any concept and get a short analogy built from something you already know. | **Gemini 4 Hydrogen** writes it from your chips. **gemini-embedding-2** picks the closest known concept to anchor on. |
+| 🔔 **Proactive alerts with 4 chimes** | While you watch, it flags moments that reinforce what you know, update an assumption, hit something you wanted to learn, or retire a legacy tool. Each has its own sound and a graph highlight. | Moment detection is rules over the graph. The wording is personalised by **Gemini 4 Hydrogen**. |
+| 🗣️ **Spoken companion** | The alert is spoken aloud, and changing your chips mid-session changes later commentary without reconnecting. | **Gemini 4 Live** streams audio over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech. |
+| 🌏 **Translate briefing** | Hear the briefing in another language. | **Gemini 4 Live Translate** when available, otherwise Gemini 4 Hydrogen text translation. |
+| ⚖️ **Concept Diff** | Pick two concepts and get shared foundation, key differences, trade-offs and a graph delta. | **Gemini 4 Neon**, structured JSON output. |
+| 🌐 **Cross-language compare** | Put an English talk next to a Chinese or Japanese recap and compare slide density, concepts, case studies and framing. | **Gemini 4 Neon** watches both videos. **gemini-embedding-2** aligns concepts across languages. |
+| 🖼️ **Visual cards** | A generated explainer image for a diff or alert. | **Gemini Omni 1.2 Flash** through the Interactions API (about 45-60 s per card), with an image model and then a local drawing as fallbacks. |
+| 📦 **Pre-parsed library** | A dropdown of already-parsed videos that load instantly, and a box to parse any other YouTube video (about 1-2 minutes). | Cached results in **Firestore**, plus shipped fixtures. |
+| 🤖 **Agents** | Discovery, graph and narration are exposed as agents with A2A endpoints. | **Google ADK** and A2A |
+| ☁️ **Hosting** | One container serving the app. | **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager** |
 
 Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to a badged fixture instead of failing, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
 
-## How Clipestry uses Gemini 4
+## 🧠 How Clipestry uses Gemini 4
 
 Model IDs are env vars (see `.env.example`).
 
@@ -55,7 +69,7 @@ Model IDs are env vars (see `.env.example`).
 
 Gemini 4 is served on the AI Studio API-key route. Gemini 3.x, embeddings, speech and omni use Vertex AI with the service account (no key). Any rate-limited model drops to the next in `MODEL_FALLBACKS`.
 
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
@@ -109,11 +123,11 @@ flowchart LR
   STORE -->|otherwise or on init failure| LOCAL
 ```
 
-### Where Cloud Run fits
+### ☁️ Where Cloud Run fits
 
 One container (`Dockerfile`, port `8080`) builds the Vite frontend and serves it from FastAPI, so the whole app is a single Cloud Run service and the browser sees one origin. Cloud Run is stateless compute only: it runs the API and the ADK/A2A agents and calls Gemini. Deploy with `./deploy.sh`, which runs `gcloud run deploy clipestry --source .`. Secrets such as `GEMINI_API_KEY` should come from Secret Manager, not the image.
 
-### How data persistence works
+### 💾 How data persistence works
 
 All reads and writes go through one store adapter. **This deployment uses Firestore and Cloud Storage; the Cloudflare backend is implemented but has never been run against a real account.** Backend order: Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite. Any init failure falls through to the next backend and the reason shows up in `/api/health` (`store`, `cloudflare_error`). The app never crashes on a bad backend.
 
@@ -127,7 +141,7 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 
 **Caveat:** Cloud Run's local disk is ephemeral. Without Cloudflare keys or `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp` and reads `GEMINI_API_KEY` from Secret Manager.
 
-## Tech stack
+## 🧰 Tech stack
 
 | Layer | Choice |
 |---|---|
@@ -141,7 +155,7 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 | Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
 | Demo tooling | Playwright screenshots, Codespaces devcontainer |
 
-## User journeys
+## 🚶 User journeys
 
 **1. First-time viewer: "Get me to the part I care about"**
 1. Open the app. The AWS re:Invent 2026 channel and event URLs are pre-filled; click **Discover**.
@@ -172,11 +186,11 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 1. After a diff or an alert, generate a visual card.
 2. The card is stored in Cloud Storage and shown in the right-hand panel.
 
-## Gemini route: API key or Vertex AI
+## 🔑 Gemini route: API key or Vertex AI
 
 Set `GEMINI_BACKEND=vertex` plus `GOOGLE_CLOUD_PROJECT=<project>` to call Gemini through Vertex AI with Application Default Credentials. There is no API key, and usage bills to the project's linked billing account. Run `gcloud auth application-default login` once locally. On Cloud Run the service account's credentials are used, so no secret is needed (grant it `roles/aiplatform.user`). Leave it unset to use `GEMINI_API_KEY` (AI Studio). Both routes run the same code; Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately, both handled in `backend/services/gemini_media.py`.
 
-## Run locally
+## ▶️ Run locally
 
 ```bash
 cp .env.example .env            # add GEMINI_API_KEY; everything else is optional
@@ -187,7 +201,7 @@ uvicorn backend.main:app --port 8080
 
 For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies to 8080). Playtest instructions are in `docs/PLAYTEST.md`. The API contract is in `docs/CONTRACT.md`.
 
-## Build slices
+## 🧱 Build slices
 
 | Slice | Scope |
 |---|---|
@@ -196,7 +210,7 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 | P2 | ADK/A2A agents, live voice, `send_context_update`, translation |
 | P3 | Embedding anchors, visual cards stored in Cloud Storage |
 
-## Known limitations
+## ⚠️ Known limitations
 
 - Video coverage is per window: long videos are split into up to 3 windows (~2400s each) analysed in parallel; if a window fails, the graph notes a "coverage gap" for it and the partial result is not cached.
 - Gemini quota (429) can hit individual windows; failed windows are retried briefly, then skipped or the app falls back to the placeholder fixture.
