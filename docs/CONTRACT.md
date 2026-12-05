@@ -16,19 +16,20 @@ Analogy   { concept_id, anchor_concept_id|null, anchor_label, text, source }
 ## P0 endpoints
 POST /api/discover   {youtube_channel_url?, event_url?, video_id?, topic?}  -> Graph   (defaults = AWS re:Invent 2026; video_id forces a video; cached by hash in KV/SQLite)
 GET  /api/graph/{session_id}                                                 -> Graph   (session_id = video_id)
-POST /api/profile/knowledge  {session_id, items: Knowledge[]}                -> {ok, known:[ids], want:[ids]}
-GET  /api/profile/knowledge?session_id=                                      -> {items: Knowledge[]}
-POST /api/analogies  {session_id, concept_ids?: []}                          -> {analogies: Analogy[]}   (bridges to "known" concepts; all non-known if omitted)
+POST /api/analogies  {session_id, concept_ids?: [], knowledge?: {concept_id: "known"|"want"}, about?: str}
+                                                                             -> {analogies: Analogy[]}   (bridges to the viewer's "known" concepts; with none, to their own words in `about` (anchor_label "your work"))
+POST /api/profile/suggest {about: str, topics: [{key, label, summary?}]}     -> {suggestions: [{key, state: "known"|"want", why}], source}
+   Marks are personal and live in the browser (localStorage, by normalized topic label); requests carry them. Nothing about a viewer is stored server-side.
 GET  /api/health                                                             -> {ok, gemini: bool, cloudflare: bool, models:{...}}
 
 ## P1
-POST /api/proactive/tick {session_id, t: seconds, simulate?: bool}  -> {event: null | {class: "REINFORCES_KNOWN"|"UPDATES_PRIOR_BELIEF"|"WANT_TO_LEARN_HIT"|"LEGACY_SUPERSEDED", concept_id, headline, body, at_s, highlight_nodes:[ids], highlight_edges:[ids]}}
-   simulate=true => returns the next not-yet-fired trigger after t (cycles). Non-simulate fires only when t is within 3s of a trigger point, once each.
+POST /api/proactive/tick {session_id, t: seconds, simulate?: bool, trigger?: id, knowledge?: {concept_id: state}, viewer?: browser id}  -> {event: null | {class: "REINFORCES_KNOWN"|"UPDATES_PRIOR_BELIEF"|"WANT_TO_LEARN_HIT"|"LEGACY_SUPERSEDED", concept_id, headline, body, at_s, highlight_nodes:[ids], highlight_edges:[ids]}}
+   simulate=true => returns the next trigger after t (cycles) and marks it fired. trigger=<id> fires that exact trigger. Otherwise fires only when t is within 3s of a trigger point, once each per viewer.
 POST /api/concept/diff {session_id, a: concept_id|free text, b: concept_id|free text} -> {shared_foundation: str, differences: [{aspect,a,b}], tradeoffs: [str], graph_delta: {add_nodes:[], add_edges:[Edge]}, source}
 
 ## P2
 POST /api/narrate {session_id, text, lang?}  -> {audio_url|null, text, lang}  (null => browser speechSynthesis)
-POST /api/live/context {session_id, items: Knowledge[]} -> {ok}   (send_context_update)
+POST /api/live/context {session_id: "<viewer>.<video_id>", items: Knowledge[]} -> {ok, live}   (send_context_update to this viewer's own Live session; not stored)
 POST /api/translate {text, lang} -> {text, lang}
 
 ## P3
@@ -38,6 +39,11 @@ POST /api/translate {text, lang} -> {text, lang}
 - /api/translate also returns `source`. Edges with relation SUPERSEDES target a `supersedes[].id` (legacy node), not a concept id.
 - /api/concept/diff `graph_delta.add_nodes` contains stub Concepts (id `free:<text>`) for free-text operands.
 - Live discovery sends only the first 3600s of the video to Gemini (by YouTube URL, never downloaded) at low media resolution.
+
+## Conference
+POST /api/conference/candidates {about?: str} -> {videos: [{video_id, title, duration_s, parsed, keynote, recommended, why[], est_parse_s}]}   (with about: Gemini picks up to 6 from titles; why[0] = "for you: …"; parses nothing)
+POST /api/conference/scan {video_ids: [..≤10], max_new?: 6} -> parses exactly those talks
+GET  /api/conference/status, GET /api/conference/concepts  (merged topics across scanned talks, keyed by normalized label)
 
 ## P4 — Cross-language compare ("Lang Compare"). Backend: services/langcompare.py; Frontend: LangComparePanel.tsx
 Idea: find the same event/keynote in another language (zh first, ja fallback), have Gemini watch both by YouTube URL, and compare slide density, concepts, case studies and framing. No video download.

@@ -127,7 +127,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate} title="Skip the video to the next moment where the copilot speaks up, and play that alert">⏭ Next trigger</button>}
       </div>
       <div className="panel p-3 select-none relative">
-        <div className="grid grid-cols-[150px_1fr] gap-x-3 gap-y-1.5">
+        <div className="grid grid-cols-[176px_1fr] gap-x-3 gap-y-1.5">
           {TRACKS.map(tr => (
             <div key={tr.id} className="contents">
               <div className="self-center leading-tight"><div className="text-[13px] font-semibold flex items-center gap-1" style={{ color: tr.color }}>{tr.name}
