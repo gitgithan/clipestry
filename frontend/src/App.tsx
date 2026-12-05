@@ -1,11 +1,13 @@
-import { useMemo, useRef, useState } from 'react'
-import { api } from './api'
-import type { Analogy, Concept, Graph, KState, Source, TrackItem } from './types'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { api, unavailable } from './api'
+import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
 import DiscoverySeeder from './components/DiscoverySeeder'
 import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
 import ConceptGraph2D from './components/ConceptGraph2D'
+import ProactiveCopilot from './components/ProactiveCopilot'
+import ConceptDiffPanel from './components/ConceptDiffPanel'
 import PlaytestNote from './components/PlaytestNote'
-import { CUES, playCue } from './utils/soundCues'
+import { CUES, playCue, setMuted } from './utils/soundCues'
 
 export default function App() {
   const [graph, setGraph] = useState<Graph | null>(null)
@@ -17,6 +19,17 @@ export default function App() {
   const [analogy, setAnalogy] = useState<Analogy | null>(null)
   const [analogyLoading, setAnalogyLoading] = useState(false)
   const video = useRef<VideoHandle>(null)
+  const [playing, setPlaying] = useState(false)
+  const [alerts, setAlerts] = useState<AlertItem[]>([])
+  const [hot, setHot] = useState<{ nodes: Set<string>; edges: Set<string> }>({ nodes: new Set(), edges: new Set() })
+  const [extraNodes, setExtraNodes] = useState<Concept[]>([])
+  const [extraEdges, setExtraEdges] = useState<Edge[]>([])
+  const [muted, setMutedState] = useState(false)
+  const [tickOff, setTickOff] = useState(false)
+  const [simulating, setSimulating] = useState(false)
+  const tRef = useRef(0); tRef.current = t
+  const hotTimer = useRef<number>(0)
+  const uid = useRef(0)
   const sid = graph?.video.video_id ?? ''
 
   const discover = async (channel: string, event: string) => {
@@ -24,7 +37,7 @@ export default function App() {
     const r = await api<Graph>('/api/discover', { youtube_channel_url: channel, event_url: event })
     setLoading(false)
     if (!r.ok || !r.data) { setError(`Discovery failed (${r.status || 'network'}). Is the backend running on :8080?`); return }
-    setGraph(r.data); setKnowledge({}); setSelected(null); setAnalogy(null)
+    setGraph(r.data); setKnowledge({}); setAlerts([]); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
   }
 
   const saveKnowledge = useRef<number>(0)
@@ -52,6 +65,44 @@ export default function App() {
     const c = graph?.concepts.find(x => x.id === i.ref_id); if (c) void selectConcept(c)
   }
 
+  const speak = (text: string) => {
+    if (muted || !('speechSynthesis' in window)) return
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text))
+  }
+  const fire = (ev: ProactiveEvent) => {
+    playCue(ev.class)
+    setAlerts(a => [{ ...ev, uid: ++uid.current }, ...a].slice(0, 30))
+    setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
+    window.clearTimeout(hotTimer.current)
+    hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
+    speak(`${ev.headline}. ${ev.body}`)
+  }
+  const tick = async (simulate: boolean) => {
+    if (!sid) return
+    const r = await api<{ event: ProactiveEvent | null }>('/api/proactive/tick', { session_id: sid, t: tRef.current, simulate })
+    if (unavailable(r)) { setTickOff(true); return }
+    const ev = r.data?.event
+    if (ev) { fire(ev); if (simulate && typeof ev.at_s === 'number') video.current?.seekTo(ev.at_s) }
+  }
+  useEffect(() => {
+    if (!playing || !sid || tickOff) return
+    const h = window.setInterval(() => { void tick(false) }, 2000)
+    return () => clearInterval(h)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, sid, tickOff, muted])
+  const simulate = async () => { setSimulating(true); await tick(true); setSimulating(false) }
+  const onDelta = (d: DiffResult['graph_delta']) => {
+    const known = new Set([...(graph?.concepts ?? []), ...extraNodes].map(c => c.id))
+    const nodes = (d.add_nodes ?? []).filter(n => n.id && !known.has(n.id))
+      .map(n => ({ id: n.id!, label: n.label ?? n.id!, summary: n.summary, kind: n.kind ?? 'CONCEPT', level: n.level ?? 2, start_s: n.start_s ?? 0, end_s: n.end_s ?? 0 }))
+    setExtraNodes(x => [...x, ...nodes])
+    setExtraEdges(x => [...x, ...(d.add_edges ?? []).filter(e => !x.some(y => y.id === e.id))])
+  }
+  const allConcepts = useMemo(() => [...(graph?.concepts ?? []), ...extraNodes], [graph, extraNodes])
+  const allEdges = useMemo(() => [...(graph?.edges ?? []), ...extraEdges], [graph, extraEdges])
+  const newIds = useMemo(() => new Set(extraNodes.map(n => n.id)), [extraNodes])
+  const clickAlert = (a: AlertItem) => { const c = allConcepts.find(x => x.id === a.concept_id); if (c) void selectConcept(c) }
   const source: Source | null = graph?.source ?? null
 
   return (
@@ -79,7 +130,8 @@ export default function App() {
           <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} />
           {graph ? (
             <VideoTimeline ref={video} graph={graph} knowledge={knowledge} activeConceptIds={activeConceptIds}
-              onTime={setT} onPlaying={() => {}} onSeekItem={seekItem} />
+              onTime={setT} onPlaying={setPlaying} onSeekItem={seekItem}
+              onSimulate={tickOff ? undefined : simulate} simulating={simulating} />
           ) : (
             <div className="panel p-10 text-center text-sm text-slate-500">Hit <b className="text-accent">Discover</b> to find your talk.</div>
           )}
@@ -87,12 +139,19 @@ export default function App() {
         <div className="min-h-0 flex flex-col gap-3">
           <div className="panel flex-1 min-h-0 overflow-hidden">
             {graph ? (
-              <ConceptGraph2D concepts={graph.concepts} edges={graph.edges} supersedes={graph.supersedes} knowledge={knowledge}
-                activeIds={activeConceptIds} hotIds={new Set()} hotEdges={new Set()} newIds={new Set()}
+              <ConceptGraph2D concepts={allConcepts} edges={allEdges} supersedes={graph.supersedes} knowledge={knowledge}
+                activeIds={activeConceptIds} hotIds={hot.nodes} hotEdges={hot.edges} newIds={newIds}
                 selected={selected} analogy={analogy} analogyLoading={analogyLoading}
                 onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />
             ) : <div className="h-full grid place-items-center text-sm text-slate-600">Concept graph appears here</div>}
           </div>
+          {graph && (
+            <div className="h-[290px] shrink-0 grid grid-cols-2 gap-3">
+              <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) window.speechSynthesis?.cancel() }}
+                onAlertClick={clickAlert} onReplay={a => speak(`${a.headline}. ${a.body}`)} />
+              <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />
+            </div>
+          )}
         </div>
       </main>
       <PlaytestNote getState={() => ({ session_id: sid, knowledge, selected: selected?.id ?? null, source })} getTime={() => t} />

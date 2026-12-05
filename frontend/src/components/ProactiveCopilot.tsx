@@ -1,0 +1,53 @@
+import { useEffect, useRef } from 'react'
+import type { AlertItem, EventClass } from '../types'
+
+const STYLE: Record<EventClass, { color: string; tag: string; icon: string }> = {
+  REINFORCES_KNOWN: { color: '#34d399', tag: 'Reinforces what you know', icon: '✓' },
+  UPDATES_PRIOR_BELIEF: { color: '#8b7cff', tag: 'Updates a prior belief', icon: '↻' },
+  WANT_TO_LEARN_HIT: { color: '#fbbf24', tag: 'You wanted this', icon: '★' },
+  LEGACY_SUPERSEDED: { color: '#fb7185', tag: 'Legacy superseded', icon: '⚠' },
+}
+
+interface Props {
+  alerts: AlertItem[]
+  muted: boolean
+  onMute: (m: boolean) => void
+  onAlertClick: (a: AlertItem) => void
+  onReplay: (a: AlertItem) => void
+}
+
+export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, onReplay }: Props) {
+  const top = useRef<HTMLDivElement>(null)
+  useEffect(() => { top.current?.scrollTo({ top: 0, behavior: 'smooth' }) }, [alerts.length])
+  return (
+    <section className="panel p-3 flex flex-col min-h-0 h-full">
+      <div className="flex items-center justify-between mb-2">
+        <span className="label flex items-center gap-1.5"><i className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />Proactive copilot</span>
+        <div className="flex items-center gap-2">
+          <button className={`btn !py-1 ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice on'}</button>
+        </div>
+      </div>
+      <div ref={top} className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
+        {alerts.length === 0 && <p className="text-xs text-slate-600 py-6 text-center">Play the video or hit “Simulate Next Trigger” — the copilot speaks up when the talk touches what you know or want.</p>}
+        {alerts.map(a => {
+          const s = STYLE[a.class] ?? STYLE.REINFORCES_KNOWN
+          return (
+            <div key={a.uid} className="pop rounded-lg bg-ink-900/80 border border-white/5 p-2.5 cursor-pointer hover:border-white/20"
+              style={{ borderLeft: `3px solid ${s.color}` }} onClick={() => onAlertClick(a)}>
+              <div className="flex gap-2.5">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}</span>
+                    <button className="text-[10px] text-slate-500 hover:text-white" title="Replay voice" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶ replay</button>
+                  </div>
+                  <div className="text-[13px] font-semibold mt-0.5">{a.headline}</div>
+                  <p className="text-[11.5px] text-slate-400 leading-snug mt-0.5">{a.body}</p>
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
