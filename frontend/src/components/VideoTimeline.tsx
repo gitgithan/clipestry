@@ -45,6 +45,16 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   { graph, knowledge, activeConceptIds, onTime, onPlaying, onSimulate, simulating, onSeekItem, overlay, onToggleMap }, ref) {
   const box = useRef<HTMLDivElement>(null)
+  // Clicking the video moves keyboard focus into the YouTube iframe, where our shortcuts never arrive.
+  // Hand focus back to the page right after; clicks on the player (play/pause) still work.
+  useEffect(() => {
+    const onBlur = () => window.setTimeout(() => {
+      const el = document.activeElement
+      if (el instanceof HTMLIFrameElement && host.current?.contains(el)) el.blur()
+    }, 0)
+    window.addEventListener('blur', onBlur)
+    return () => window.removeEventListener('blur', onBlur)
+  }, [])
   useEffect(() => { if (overlay) box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [!!overlay])  // eslint-disable-line react-hooks/exhaustive-deps
   const host = useRef<HTMLDivElement>(null)
   const player = useRef<any>(null)
@@ -64,7 +74,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
       host.current.innerHTML = '<div id="yt-target"></div>'
       player.current = new YT.Player('yt-target', {
         videoId: graph.video.video_id, width: '100%', height: '100%',
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1 },  // YouTube's own keys (M = mute) would clash with ours
         events: {
           onReady: () => { setReady(true); const d = player.current?.getDuration?.(); if (d > 0) setDur(d) },
           onStateChange: (e: any) => cb.current.onPlaying(e.data === 1),
