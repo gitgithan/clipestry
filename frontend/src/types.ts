@@ -22,3 +22,19 @@ export interface DiffResult {
   shared_foundation: string; differences: { aspect: string; a: string; b: string }[]; tradeoffs: string[]
   graph_delta: { add_nodes: Partial<Concept>[]; add_edges: Edge[] }; source?: Source
 }
+
+// P4 Lang Compare
+export type PairRelation = 'DUB' | 'OFFICIAL_LOCAL' | 'RECAP' | 'SAME_EVENT' | string
+export interface LangPair { lang: string; video_id: string; title: string; channel?: string; duration_s: number | null; relation: PairRelation; confidence: number; reasons: string[] }
+export interface CmpProfile { video_id: string; lang: string; title: string; duration_s: number; concepts: Concept[]; summary_en: string }
+export interface CmpDensity { slides_per_min: number; words_per_slide: number; text_heavy_pct: number; visual_style: string; evidence?: string }
+export interface CmpCaseStudy { name: string; industry?: string; claim?: string; at_s: number }
+export interface CompareResult {
+  a: CmpProfile; b: CmpProfile
+  aligned: { a_id: string; b_id: string; similarity: number }[]
+  only_a: Concept[]; only_b: Concept[]
+  density: { a: CmpDensity; b: CmpDensity }
+  case_studies: { a: CmpCaseStudy[]; b: CmpCaseStudy[]; shared: { name: string }[] }
+  framing: { aspect: string; a: string; b: string }[]
+  takeaways: string[]; source: Source; notes?: string[]
+}

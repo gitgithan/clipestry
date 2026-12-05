@@ -6,6 +6,7 @@ import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
 import ConceptGraph2D from './components/ConceptGraph2D'
 import ProactiveCopilot from './components/ProactiveCopilot'
 import ConceptDiffPanel from './components/ConceptDiffPanel'
+import LangComparePanel, { probeCompare } from './components/LangComparePanel'
 import PlaytestNote from './components/PlaytestNote'
 import { CUES, playCue, setMuted } from './utils/soundCues'
 
@@ -38,6 +39,9 @@ export default function App() {
   const visOff = useRef(false)
   const audioEl = useRef<HTMLAudioElement | null>(null)
   const sid = graph?.video.video_id ?? ''
+  const [view, setView] = useState<'single' | 'compare'>('single')
+  const [cmpOk, setCmpOk] = useState(false)
+  useEffect(() => { void probeCompare().then(setCmpOk) }, [])
 
   const discover = async (channel: string, event: string) => {
     setLoading(true); setError(null)
@@ -153,6 +157,12 @@ export default function App() {
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-cyan2 shadow-glow" />
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
           <span className="text-[11px] text-slate-500 hidden md:inline">weave a talk into what you already know</span>
+          {cmpOk && (
+            <nav className="flex gap-1 ml-4">
+              {([['single', 'Single video'], ['compare', 'Lang Compare']] as const).map(([k, n]) => (
+                <button key={k} onClick={() => setView(k)}
+                  className={`btn !text-[11px] ${view === k ? 'btn-primary' : ''}`}>{n}</button>))}
+            </nav>)}
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1" title="Audition sound cues">
@@ -166,7 +176,11 @@ export default function App() {
           </span>
         </div>
       </header>
-      <main className="flex-1 min-h-0 grid grid-cols-[minmax(420px,5fr)_7fr] gap-3 p-3">
+      {cmpOk && view === 'compare' && (
+        <main className="flex-1 min-h-0">
+          <LangComparePanel defaultVideoId={graph?.video.video_id} onUnavailable={() => { setCmpOk(false); setView('single') }} />
+        </main>)}
+      <main className={`${view === 'compare' && cmpOk ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(420px,5fr)_7fr] gap-3 p-3`}>
         <div className="min-h-0 overflow-y-auto space-y-3 pr-1">
           <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} />
           {graph ? (
