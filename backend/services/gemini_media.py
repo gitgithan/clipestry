@@ -26,10 +26,19 @@ def check_models() -> dict:
     if not enabled():
         return {"available": False, "missing": [], "error": "no GEMINI_API_KEY"}
     try:
-        names = set()
-        for m in client().models.list():
-            n = (getattr(m, "name", "") or "")
-            names.add(n.split("/", 1)[-1])
+        # SDK models.list() returns a filtered subset (28 vs 67 via REST), so ask REST directly.
+        import httpx
+        names, token = set(), None
+        for _ in range(10):
+            params = {"pageSize": 200, **({"pageToken": token} if token else {})}
+            r = httpx.get("https://generativelanguage.googleapis.com/v1beta/models", params=params,
+                          headers={"x-goog-api-key": config.GEMINI_API_KEY}, timeout=10)
+            r.raise_for_status()
+            d = r.json()
+            names |= {m["name"].split("/", 1)[-1] for m in d.get("models", [])}
+            token = d.get("nextPageToken")
+            if not token:
+                break
         missing = [f"{k}={v}" for k, v in config.MODELS.items() if v not in names]
         return {"available": True, "missing": missing, "error": None}
     except Exception as e:
