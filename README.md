@@ -2,25 +2,60 @@
 
 **Turn any conference talk into a concept graph that knows what *you* already know, and talks back while you watch.**
 
-Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent 2026), finds the matching session video, and uses Gemini to extract the talk's concepts, their research and open-source lineage, and the legacy tools they replace. You tell it what you already know and what you want to learn. It then explains new ideas through analogies to things you know, flags the moments in the video that matter to you, and shows how two concepts differ.
+> **Status:** hackathon build (JustBuildLah Gemini 4 Hackathon), developed in four stop-anytime slices (P0 to P3).
+> Screenshots are in `docs/screenshots/`. Dev lessons are in `docs/LESSONS.md`.
 
-> Status: hackathon build, developed in four stop-anytime slices (P0 to P3). Screenshots live in `docs/screenshots/`. Dev lessons are in `docs/LESSONS.md`.
+## 🎯 What it does
+
+Clipestry takes a YouTube talk (default: AWS re:Invent 2026) and uses Gemini to:
+
+- **Extract** the talk's concepts, the research and open-source work behind them, and the legacy tools they replace
+- **Learn** what you already know and what you want to learn, from your clicks
+- **Explain** new ideas through analogies to things you know
+- **Speak up** at the moments in the video that matter to you
+- **Compare** any two concepts, or the same event in two languages
+
+## 🚀 How to use it
+
+1. **Conference tab:** choose which talks to scan, then mark the topics you know or want to learn, once for all of them.
+2. **Single video tab:** open a talk. The video plays next to its concept map and a timeline of triggers.
+3. **Listen:** at each trigger the copilot plays a sound and speaks a short, personal alert. Click any trigger dot on the timeline to jump there and hear it.
+4. **Explore:** click a concept for an analogy, open its sources, or diff it against another concept.
 
 ## 📸 Screenshots
 
-**Single video (step 2): the keynote plays while Clipestry maps it.** The concept graph (22 concepts, with `SUPERSEDES` badges), a timeline whose lanes are the four trigger types (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded; click any dot to jump there and hear that alert), an analogy card built from topics you marked as known, the lineage sources, and the proactive copilot's spoken alerts, all on one screen. Gemini 4 Neon read the video, and Gemini 4 Hydrogen wrote the analogy and alert wording.
+### Single video: the keynote plays while Clipestry maps it
+
+- **Concept graph:** 22 concepts, with `SUPERSEDES` badges on what each announcement replaces
+- **Timeline:** one lane for topics, plus one lane per trigger type (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded). **Click any dot to jump there and hear that alert.**
+- **Analogy card:** built from topics you marked as known
+- **Copilot:** spoken alerts, each with its own sound
+- **Models:** Gemini 4 Neon read the video; Gemini 4 Hydrogen wrote the analogy and the alert wording
 
 ![Single video view: keynote playing, concept graph, analogy card, timeline, lineage sources and copilot alerts](docs/screenshots/single-video.png)
 
-**Concepts and where they came from, side by side.** Left: the concept graph, with the red badges marking what each announcement replaces. Right: every lineage source (papers, blogs, open source, each with a link) and all 11 "what this talk replaces" items with jump links. Lineage comes from Gemini 4 Neon with Google Search grounding; the links and supersedes are model output and are not independently verified.
+### Concepts and where they came from
+
+- **Left:** the concept graph; red badges mark what each announcement replaces
+- **Right:** every lineage source (papers, blogs, open source, each with a link) and all 11 "what this talk replaces" items, with jump links
+- **Caveat:** lineage comes from Gemini 4 Neon with Google Search grounding; links and supersedes are model output and are not independently verified
 
 ![Concept graph beside the lineage sources and the supersedes list](docs/screenshots/concepts-lineage.png)
 
-**Conference tab (step 1): choose which talks to scan, mark topics once, get the talks ranked for you.** Nothing is parsed until you press Scan. The checklist shows each talk's length, whether it is already parsed (free) or new, and a recommendation, with quick-select presets, a title filter and a cost estimate. Topics from all scanned talks are merged into one picker, and your ✓ know / ★ want marks carry over when you open a talk in Single video.
+### Conference tab: choose talks, mark topics once, get talks ranked
+
+- **Nothing is parsed until you press Scan**
+- **The checklist** shows each talk's length, whether it is parsed already (free) or new, and a recommendation
+- **Quick select, filter and cost estimate** help you scope the scan
+- **Topics from all scanned talks** merge into one picker; your ✓ and ★ marks carry over to Single video
 
 ![Conference view: choose talks, scan progress, merged topic picker and talks ranked for you](docs/screenshots/conference.png)
 
-**Lang Compare: an English keynote next to a Chinese recap of the same event, with the full comparison.** Both talks, a summary of each, slide density, the concept-coverage graph (shared vs unique to each language) and case studies. Gemini 4 Neon read both videos and `gemini-embedding-2` aligned the concepts across languages. The pair is a same-event recap, not a dub, and the screen labels it `RECAP`.
+### Lang Compare: an English keynote next to a Chinese recap of the same event
+
+- **Shown:** both talks, a summary of each, slide density, concept coverage (shared vs unique to each language) and case studies
+- **Models:** Gemini 4 Neon read both videos; `gemini-embedding-2` aligned the concepts across languages
+- **Note:** the pair is a same-event recap, not a dub, and the screen labels it `RECAP`
 
 ![Lang Compare view: both talks, summaries, slide density, concept coverage and case studies](docs/screenshots/lang-compare.png)
 
@@ -28,51 +63,117 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 
 | Pain | What Clipestry does |
 |---|---|
-| Hour-long keynotes where you only need 5 relevant minutes | A 4-track timeline plus alerts that fire when a concept you care about appears |
-| Talks assume prior knowledge you may not have | Analogies are built from concepts you marked as "Already Know" |
+| Hour-long keynotes where you only need 5 relevant minutes | Trigger lanes on the timeline, and alerts that fire when a topic you care about appears |
+| Talks assume prior knowledge you may not have | Analogies are built from topics you marked as known |
 | New announcements hide what they replace | Explicit `SUPERSEDES` edges and legacy badges |
-| Hard to see where an idea came from | Lineage track: the papers, OSS projects and engineering blogs that came before the talk |
-| "How is X different from Y?" needs a second search | Concept Diff Engine between any two concepts |
-| Watching passively, eyes on screen | Spoken commentary and distinct audio chimes per event type; works in a quiet room (UI clicks, no mic) |
+| Hard to see where an idea came from | Lineage: the papers, open-source projects and engineering blogs that came before the talk |
+| "How is X different from Y?" needs a second search | Concept Diff between any two concepts |
+| Watching passively, eyes on screen | Spoken commentary and a distinct sound per trigger type; works in a quiet room (UI clicks, no mic) |
+| Too many talks to choose from | Conference tab: pick topics once, get the talks ranked for you |
 
-## ✨ Features and the Google AI that makes each one possible
+## ✨ Features and the Google AI behind each
 
-| Feature | What the user gets | Google AI / service behind it |
-|---|---|---|
-| 🎬 **Video to concept graph** | Paste or pick a talk. Clipestry watches it and builds an interactive 2D graph of its concepts, with a 4-track timeline synced to the video. No video is downloaded. | **Gemini 4 Neon** reads the YouTube URL directly (multimodal video understanding). Long talks are split into time windows and read in parallel, then merged, so an 81-minute keynote is fully covered. |
-| 📚 **Lineage: where the ideas came from** | Research papers, open-source projects and engineering blogs that preceded each concept, with links. | **Gemini 4 Neon with Google Search grounding**, which keeps only sources it found through search. |
-| 🔄 **"Supersedes": what the talk replaces** | Legacy patterns and tools the talk retires, shown as badges and caution alerts. | **Gemini 4 Neon** infers these from the video. They are model judgements, not independently verified. |
-| 🎯 **Personal knowledge picker** | Mark each concept Already Know, Want to Learn, or neutral. | Stored in **Firestore** (or SQLite locally). |
-| 💡 **Personal analogies** | Click any concept and get a short analogy built from something you already know. | **Gemini 4 Hydrogen** writes it from your chips. **gemini-embedding-2** picks the closest known concept to anchor on. |
-| 🔔 **Proactive alerts with 4 chimes** | While you watch, it flags moments that reinforce what you know, update an assumption, hit something you wanted to learn, or retire a legacy tool. Each has its own sound and a graph highlight. | Moment detection is rules over the graph. The wording is personalised by **Gemini 4 Hydrogen**. |
-| 🗣️ **Spoken companion** | The alert is spoken aloud, and changing your chips mid-session changes later commentary without reconnecting. | **Gemini 4 Live** streams audio over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech. |
-| 🌏 **Translate briefing** | Hear the briefing in another language. | **Gemini 4 Live Translate** when available, otherwise Gemini 4 Hydrogen text translation. |
-| ⚖️ **Concept Diff** | Pick two concepts and get shared foundation, key differences, trade-offs and a graph delta. | **Gemini 4 Neon**, structured JSON output. |
-| 🌐 **Cross-language compare** | Put an English talk next to a Chinese or Japanese recap and compare slide density, concepts, case studies and framing. | **Gemini 4 Neon** watches both videos. **gemini-embedding-2** aligns concepts across languages. |
-| 🖼️ **Visual cards** | A generated explainer image for a diff or alert. | **Gemini Omni 1.2 Flash** through the Interactions API (about 45-60 s per card), with an image model and then a local drawing as fallbacks. |
-| 📦 **Pre-parsed library** | A dropdown of already-parsed videos that load instantly, and a box to parse any other YouTube video (about 1-2 minutes). | Cached results in **Firestore**, plus shipped fixtures. |
-| ☁️ **Hosting** | One container serving the app. | **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager** |
+### 🎬 Video to concept graph
+- **You get:** an interactive 2D graph of the talk's concepts, with a timeline synced to the video. No video is downloaded.
+- **Powered by:** **Gemini 4 Neon** reads the YouTube URL directly. Long talks are split into time windows and read in parallel, so an 81-minute keynote is fully covered.
 
-Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to a badged fixture instead of failing, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
+### 📚 Lineage: where the ideas came from
+- **You get:** the papers, open-source projects and engineering blogs behind each concept, with links.
+- **Powered by:** **Gemini 4 Neon with Google Search grounding**, keeping only sources it found through search.
+
+### 🔄 Supersedes: what the talk replaces
+- **You get:** legacy patterns and tools the talk retires, as badges and caution alerts.
+- **Powered by:** **Gemini 4 Neon**. These are model judgements, not independently verified.
+
+### 🎯 Personal knowledge picker
+- **You get:** mark each concept ✓ Already know, ★ Want to learn, or neutral.
+- **Stored in:** **Firestore** (or SQLite locally).
+
+### 💡 Personal analogies
+- **You get:** click a concept and read a short analogy built from something you already know.
+- **Powered by:** **Gemini 4 Hydrogen** writes it from your picks; **gemini-embedding-2** picks the closest known concept to anchor on.
+
+### 🔔 Proactive alerts: four triggers
+- **You get:** the copilot speaks up at four kinds of moment, each with its own colour and sound, on its own timeline lane:
+  - ✓ **Familiar ground:** the talk reaches a topic you know
+  - ★ **You wanted this:** the talk reaches a topic you want to learn
+  - 📚 **Where it came from:** a paper, blog or project behind an idea is mentioned
+  - ⚠ **Legacy superseded:** the talk replaces an older tool
+- **Powered by:** moment detection is rules over the graph; the wording is personalised by **Gemini 4 Hydrogen**.
+
+### 🗣️ Spoken companion
+- **You get:** each alert is spoken aloud; changing your picks mid-session changes later commentary without reconnecting.
+- **Powered by:** **Gemini 4 Live** over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech.
+
+### 🌏 Translate briefing
+- **You get:** the briefing in another language.
+- **Powered by:** **Gemini 4 Live Translate**, otherwise Gemini 4 Hydrogen text translation.
+
+### ⚖️ Concept Diff
+- **You get:** shared foundation, key differences, trade-offs and a graph delta for any two concepts.
+- **Powered by:** **Gemini 4 Neon**, structured JSON output.
+
+### 🌐 Cross-language compare
+- **You get:** an English talk next to a Chinese or Japanese recap, compared on slide density, concepts, case studies and framing.
+- **Powered by:** **Gemini 4 Neon** watches both videos; **gemini-embedding-2** aligns the concepts.
+
+### 🗂️ Conference tab
+- **You get:** scan several talks, mark topics once across all of them, and get the talks ranked for you.
+- **Powered by:** the same parsed graphs, merged by concept name. Choosing talks costs nothing; only the talks you select are parsed.
+
+### 🖼️ Visual cards
+- **You get:** a generated explainer image for a diff or an alert.
+- **Powered by:** **Gemini Omni 1.2 Flash** through the Interactions API (about 45-60 s per card), with an image model and then a local drawing as fallbacks.
+
+### ☁️ Hosting
+- **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager**
+
+> Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to a badged fixture instead of failing, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
 
 ## 🧠 How Clipestry uses Gemini
 
-Gemini is the whole intelligence layer: there is no other model and no agent framework. Seven model families are used, each picked for a job. Model IDs are env vars (see `.env.example`), so a model can be swapped without code changes.
+Gemini is the whole intelligence layer: there is no other model and no agent framework. Model IDs are env vars (see `.env.example`), so a model can be swapped without code changes.
 
-| Model | Job in Clipestry | How it is called |
-|---|---|---|
-| **`gemini-4-neon`** (reasoning, multimodal) | The heavy lifting: reads the YouTube video and extracts concepts, timestamps and relations; finds lineage (papers, blogs, open source) and the "supersedes" list; Concept Diff; cross-language framing and case studies in Lang Compare | `generate_content` with the video passed by URL (no download). Long talks are cut into up to 3 time windows (`video_metadata` start/end) read in parallel and merged. Structured JSON output, `thinking_level="low"`, and `media_resolution` low to keep long videos affordable. Lineage turns on the **Google Search** tool and keeps only sources the search returned |
-| **`gemini-4-hydrogen`** (fast) | Latency-sensitive text: personalised analogies, the wording of proactive alerts, text translation | `generate_content` with short prompts. Alert wording gets about 6 s before a template is used instead |
-| **`gemini-4-carbon`** | First fallback when Neon or Hydrogen is rate limited or overloaded | Next entry in the `MODEL_FALLBACKS` chain |
-| **`gemini-4-live`** | The spoken proactive copilot: alerts are spoken in a natural voice, and the viewer's Know/Want picks are injected mid-session so later commentary adapts. Also the single narrator of the demo video | Live API over a WebSocket (AI Studio key route, `v1beta`), audio out plus transcription, first audio in about 1 s. `send_client_content` carries the text to say and the context updates |
-| **`gemini-4-live-translate`** | Spoken translation of the briefing | Live API. Falls back to Hydrogen text translation if the live session does not answer |
-| **`gemini-embedding-2`** | Aligns concepts across languages in Lang Compare (shared vs unique to each side); picks the closest known concept as the anchor for an analogy | `embed_content`, 3072 dimensions, cosine similarity |
-| **`gemini-omni-1.2-flash`** | Visual cards for a diff or an alert | Interactions API; returns a short video, and the last frame is extracted with ffmpeg. About 45-60 s per card, so it is rate limited and budgeted, with image models and then a local drawing as fallbacks |
-| **`gemini-3.8-flash`** / **`gemini-3.8-flash-tts`** | Last-resort text fallback, and speech clips for the HTTP narration path | Vertex AI route |
+### `gemini-4-neon`: reasoning and multimodal (the heavy lifting)
+- **Jobs:** reads the video and extracts concepts, timestamps and relations; finds lineage and the supersedes list; Concept Diff; cross-language framing and case studies
+- **How:** `generate_content` with the video passed by URL (no download)
+  - Long talks are cut into up to 3 time windows (`video_metadata` start/end), read in parallel and merged
+  - Structured JSON output, `thinking_level="low"`, and low `media_resolution` keep long videos affordable
+  - Lineage turns on the **Google Search** tool and keeps only sources the search returned
 
-**Why this split:** Neon is slow and accurate, so it runs once per video and its result is cached for everyone. Hydrogen is fast, so it runs on every click and every alert. Live runs only while someone is listening. Embeddings are cheap and make cross-language matching a vector comparison, not another prompt. Omni is the most expensive call, so cards are on demand and capped per day.
+### `gemini-4-hydrogen`: fast text
+- **Jobs:** personalised analogies, the wording of proactive alerts, text translation
+- **How:** `generate_content` with short prompts; alert wording gets about 6 s before a template is used instead
 
-**Resilience:** every text call walks `MODEL_FALLBACKS`, and any failure ends in a badged fixture, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
+### `gemini-4-carbon`: fallback
+- **Job:** first fallback when Neon or Hydrogen is rate limited or overloaded (next entry in the `MODEL_FALLBACKS` chain)
+
+### `gemini-4-live`: the spoken copilot
+- **Jobs:** speaks the alerts in a natural voice; takes your Know/Want picks mid-session so later commentary adapts; also the single narrator of the demo video
+- **How:** Live API over a WebSocket (AI Studio key route, `v1beta`), audio out plus transcription, first audio in about 1 s; `send_client_content` carries the text to say and the context updates
+
+### `gemini-4-live-translate`: spoken translation
+- **Job:** spoken translation of the briefing; falls back to Hydrogen text translation if the live session does not answer
+
+### `gemini-embedding-2`: embeddings
+- **Jobs:** aligns concepts across languages in Lang Compare (shared vs unique to each side); picks the closest known concept as the anchor for an analogy
+- **How:** `embed_content`, 3072 dimensions, cosine similarity
+
+### `gemini-omni-1.2-flash`: visual cards
+- **Job:** the explainer image for a diff or an alert
+- **How:** Interactions API returns a short video; the last frame is extracted with ffmpeg. About 45-60 s per card, so it is rate limited and budgeted, with image models and then a local drawing as fallbacks
+
+### `gemini-3.8-flash` and `gemini-3.8-flash-tts`: last resort
+- **Jobs:** last-resort text fallback, and speech clips for the HTTP narration path (Vertex AI route)
+
+### Why this split
+- **Neon** is slow and accurate, so it runs once per video and the result is cached for everyone
+- **Hydrogen** is fast, so it runs on every click and every alert
+- **Live** runs only while someone is listening
+- **Embeddings** are cheap and make cross-language matching a vector comparison, not another prompt
+- **Omni** is the most expensive call, so cards are on demand and capped per day
+
+**Resilience:** every text call walks `MODEL_FALLBACKS`, and any failure ends in a badged fixture.
 
 ## 🏗️ Architecture
 
@@ -128,11 +229,16 @@ flowchart LR
 
 ### ☁️ Where Cloud Run fits
 
-One container (`Dockerfile`, port `8080`) builds the Vite frontend and serves it from FastAPI, so the whole app is a single Cloud Run service and the browser sees one origin. Cloud Run is stateless compute only: it runs the API and calls Gemini. Deploy with `./deploy.sh`, which runs `gcloud run deploy clipestry --source .`. Secrets such as `GEMINI_API_KEY` should come from Secret Manager, not the image.
+- **One container** (`Dockerfile`, port `8080`) builds the Vite frontend and serves it from FastAPI, so the app is a single Cloud Run service and the browser sees one origin
+- **Stateless compute only:** it runs the API and calls Gemini
+- **Deploy:** `./deploy.sh`, which runs `gcloud run deploy clipestry --source .`
+- **Secrets** such as `GEMINI_API_KEY` come from Secret Manager, not the image
 
 ### 💾 How data persistence works
 
-All reads and writes go through one store adapter. **This deployment uses Firestore and Cloud Storage; the Cloudflare backend is implemented but has never been run against a real account.** Backend order: Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite. Any init failure falls through to the next backend and the reason shows up in `/api/health` (`store`, `cloudflare_error`). The app never crashes on a bad backend.
+- **One store adapter** handles all reads and writes. This deployment uses **Firestore and Cloud Storage**; the Cloudflare backend is implemented but has never been run against a real account.
+- **Backend order:** Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite
+- **Failures fall through** to the next backend, and the reason shows in `/api/health` (`store`, `cloudflare_error`); the app never crashes on a bad backend
 
 | Data | Cloudflare | Google | Fallback |
 |---|---|---|---|
@@ -140,9 +246,9 @@ All reads and writes go through one store adapter. **This deployment uses Firest
 | Cached discovery, diffs, compares | Workers KV: `discover:<hash>`, `diff:<c1>:<c2>`, `compare:<a>:<b>` | Firestore `kv` collection with an `expires_at` field (7 days) | Same SQLite file |
 | Generated images and audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | GCS bucket `<project>-clipestry`, same key layout; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
 
-Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `google-cloud-storage` with ADC (`gcloud auth application-default login` locally, the runtime service account on Cloud Run, which needs `roles/datastore.user` and object access on the bucket). Set `GCS_BUCKET` to override the bucket name.
-
-**Caveat:** Cloud Run's local disk is ephemeral. Without Cloudflare keys or `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp` and reads `GEMINI_API_KEY` from Secret Manager.
+- **Google access:** `google-cloud-firestore` and `google-cloud-storage` with ADC (`gcloud auth application-default login` locally; on Cloud Run the runtime service account needs `roles/datastore.user` and object access on the bucket). Set `GCS_BUCKET` to override the bucket name.
+- **Caveat:** Cloud Run's local disk is ephemeral. Without `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp` and reads `GEMINI_API_KEY` from Secret Manager.
+- **Caching is shared:** everything is keyed by content (video, concept pair, picks), not by person, so the first visitor pays for a parse and everyone after gets it free. There are no accounts.
 
 ## 🧰 Tech stack
 
@@ -160,38 +266,42 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 
 ## 🚶 User journeys
 
-**1. First-time viewer: "Get me to the part I care about"**
-1. Open the app. The AWS re:Invent 2026 channel and event URLs are pre-filled; click **Discover**.
-2. Clipestry matches the keynote video and shows its concepts as chips.
-3. Mark a few chips **Already Know** and a few **Want to Learn**.
-4. Press play. The timeline's Personal Match track shows where your topics appear, and alerts fire when they do.
+### 1. First-time viewer: "Get me to the part I care about"
+1. Open the **Conference** tab and press **Scan** on the recommended talks (parsed ones are free).
+2. Mark a few topics **✓ know** and a few **★ want to learn**.
+3. Open a talk in **Single video** and press play.
+4. The timeline's trigger lanes show where your topics appear, and the copilot speaks at each one.
 
-**2. Learner: "Explain it in terms I already understand"**
-1. Mark a familiar concept (say, Kubernetes) as **Already Know**.
+### 2. Learner: "Explain it in terms I already understand"
+1. Mark a familiar concept (say, Kubernetes) as **✓ know**.
 2. Click an unfamiliar node in the graph.
-3. The video seeks to that moment and an analogy card bridges the new idea to the one you know.
+3. The video seeks to that moment, and an analogy card bridges the new idea to the one you know.
 
-**3. Practitioner: "What does this replace?"**
-1. Watch the Supersedes/Legacy track and graph badges.
-2. A `LEGACY_SUPERSEDED` alert plays a low caution chime and highlights the old tool and its replacement.
-3. Open the Concept Diff, pick the legacy concept as A and the new one as B, and read the shared foundation, differences and trade-offs. The graph updates with the delta.
+### 3. Practitioner: "What does this replace?"
+1. Watch the **⚠ Legacy superseded** lane and the graph badges.
+2. Click a dot: the video jumps there, a low caution sound plays, and the old tool and its replacement are highlighted.
+3. Open **Concept Diff**, pick the legacy concept as A and the new one as B, and read the shared foundation, differences and trade-offs.
 
-**4. Quiet-room demo: "No microphone, no waiting"**
-1. Click **⏭ Next trigger** to step through the four trigger types (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded).
-2. Each one plays its own chime, updates the graph and shows an alert card. Voice is spoken text-to-speech output, and nothing is recorded.
+### 4. Quiet-room demo: "No microphone, no waiting"
+1. Click **⏭ Next trigger** to step through the four trigger types.
+2. Each one plays its own sound, highlights the graph and shows an alert card. Voice is spoken text-to-speech output, and nothing is recorded.
 
-**5. Mid-session change of mind (P2)**
-1. Flip a chip from Neutral to Already Know while watching.
+### 5. Mid-session change of mind
+1. Flip a topic from neutral to ✓ know while watching.
 2. The live session receives a context update, so later commentary changes immediately without reconnecting.
-3. Pick a language in **Translate Briefing** to hear the briefing in Mandarin, Japanese or Spanish.
+3. Pick a language in **Translate briefing** to hear the briefing in Mandarin, Japanese or Spanish.
 
-**6. Sharing a takeaway (P3)**
+### 6. Sharing a takeaway
 1. After a diff or an alert, generate a visual card.
 2. The card is stored in Cloud Storage and shown in the right-hand panel.
 
 ## 🔑 Gemini route: API key or Vertex AI
 
-Set `GEMINI_BACKEND=vertex` plus `GOOGLE_CLOUD_PROJECT=<project>` to call Gemini through Vertex AI with Application Default Credentials. There is no API key, and usage bills to the project's linked billing account. Run `gcloud auth application-default login` once locally. On Cloud Run the service account's credentials are used, so no secret is needed (grant it `roles/aiplatform.user`). Leave it unset to use `GEMINI_API_KEY` (AI Studio). Both routes run the same code; Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately, both handled in `backend/services/gemini_media.py`.
+- **Vertex AI:** set `GEMINI_BACKEND=vertex` and `GOOGLE_CLOUD_PROJECT=<project>`. No API key; usage bills to the project's linked billing account.
+  - Run `gcloud auth application-default login` once locally.
+  - On Cloud Run the service account's credentials are used (grant it `roles/aiplatform.user`), so no secret is needed.
+- **AI Studio:** leave it unset and use `GEMINI_API_KEY`.
+- **Same code on both routes.** Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately; both are handled in the Gemini wrapper.
 
 ## ▶️ Run locally
 
@@ -215,8 +325,9 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 
 ## ⚠️ Known limitations
 
-- **No agent framework.** Discovery, graph, diff and proactive logic are plain Python functions behind a REST API. An earlier build had A2A-style endpoints and a Google ADK root agent; nothing used them, so they were removed.
-- **Lineage links and supersedes are model output.** Lineage comes from Gemini with Google Search grounding and links are not independently checked; supersedes carry no source quote yet.
-- Video coverage is per window: long videos are split into up to 3 windows (~2400s each) analysed in parallel; if a window fails, the graph notes a "coverage gap" for it and the partial result is not cached.
-- Gemini quota (429) can hit individual windows; failed windows are retried briefly, then skipped or the app falls back to the placeholder fixture.
-- The first live discovery of a video takes a while (up to ~10 minutes under load or retries; ~1 minute when quota is healthy); later requests are served from cache.
+- **No agent framework.** Discovery, graph, diff and proactive logic are plain Python functions behind a REST API. An earlier build had A2A-style endpoints and a Google ADK agent; nothing used them, so they were removed.
+- **Lineage and supersedes are model output.** Links are not independently checked, and supersedes carry no source quote yet.
+- **Video coverage is per window.** Long videos are split into up to 3 windows (~2400 s each) analysed in parallel. If a window fails, the graph notes a "coverage gap" and the partial result is not cached.
+- **Quota (429)** can hit individual windows. Failed windows are retried briefly, then skipped, or the app falls back to the placeholder fixture.
+- **First parse is slow:** about 1 minute when quota is healthy, up to ~10 minutes under load or retries. Later requests come from cache.
+- **Shared state:** picks are stored per video, not per user, so visitors to the same video share them.
