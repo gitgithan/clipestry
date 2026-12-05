@@ -43,3 +43,9 @@ DEFAULT_VIDEO_ID = "9veA7yyX3q4"
 DEFAULT_CHANNEL_URL = "https://www.youtube.com/@AWSEventsChannel"
 DEFAULT_EVENT_URL = "https://reinvent.awsevents.com/"
 CATALOG_URL = "https://registration.awsevents.com/flow/awsevents/reinvent2026/eventcatalog/page/eventcatalog"
+
+# Google Cloud persistence (Firestore + Cloud Storage). Used when STORE_BACKEND=gcp or GOOGLE_CLOUD_PROJECT is set.
+STORE_BACKEND = env("STORE_BACKEND").lower()
+GCP_PROJECT = env("GOOGLE_CLOUD_PROJECT") or env("GCLOUD_PROJECT")
+GCS_BUCKET = env("GCS_BUCKET") or (f"{GCP_PROJECT}-clipestry" if GCP_PROJECT else "")
+GCP_REQUESTED = STORE_BACKEND == "gcp" or bool(env("GOOGLE_CLOUD_PROJECT"))

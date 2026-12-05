@@ -1,4 +1,5 @@
-"""One interface, two backends: Cloudflare (D1/KV/R2 via REST) or local SQLite + files.
+"""One interface, three backends: Cloudflare (D1/KV/R2), Google (Firestore + GCS) or local SQLite + files.
+Selection: Cloudflare > Google > SQLite; init failures fall through with a recorded reason.
 Every public method swallows backend errors and falls back to local; it never raises."""
 import json
 import sqlite3
@@ -83,16 +84,45 @@ class Store:
     def __init__(self):
         self.local = _Local()
         self.cf: Optional[_Cloudflare] = None
-        self.cf_error: Optional[str] = None
+        self.gcp = None
+        self._cf_error: Optional[str] = None
+        self.gcp_error: Optional[str] = None
         if config.CLOUDFLARE_ENABLED:
             try:
                 self.cf = _Cloudflare()
             except Exception as e:  # never crash
-                self.cf_error = f"{type(e).__name__}: {e}"
+                self._cf_error = f"{type(e).__name__}: {e}"
+        if not self.cf and config.GCP_REQUESTED:
+            try:
+                from .gcp_store import _Gcp
+                self.gcp = _Gcp()
+            except BaseException as e:  # never crash (missing deps, no ADC, API disabled, no bucket)
+                if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                    raise
+                self.gcp_error = f"{type(e).__name__}: {str(e)[:300]}"
+
+    @property
+    def cf_error(self) -> Optional[str]:
+        """Last remote-backend problem; /api/health surfaces this (Cloudflare, else Google init/runtime error)."""
+        return self._cf_error or (f"gcp: {self.gcp_error}" if self.gcp_error else None)
+
+    @cf_error.setter
+    def cf_error(self, v: Optional[str]) -> None:
+        self._cf_error = v
 
     @property
     def backend(self) -> str:
-        return "cloudflare" if self.cf else "sqlite"
+        return "cloudflare" if self.cf else "gcp" if self.gcp else "sqlite"
+
+    def _gcp_do(self, fn: str, *a):
+        """Run a Google backend call; record errors, never raise."""
+        if not self.gcp:
+            return None
+        try:
+            return getattr(self.gcp, fn)(*a)
+        except Exception as e:
+            self.gcp_error = f"{fn}: {type(e).__name__}: {str(e)[:200]}"
+            return None
 
     def _both(self, fn: str, *a):
         """Write to local always; mirror to Cloudflare if available."""
@@ -106,7 +136,7 @@ class Store:
 
     # ---- KV ----
     def kv_get(self, key: str) -> Optional[Any]:
-        for b in ([self.cf] if self.cf else []) + [self.local]:
+        for b in ([self.cf] if self.cf else []) + ([self.gcp] if self.gcp else []) + [self.local]:
             try:
                 v = b.kv_get(key)
                 if v:
@@ -117,6 +147,7 @@ class Store:
 
     def kv_put(self, key: str, val: Any) -> None:
         self._both("kv_put", key, json.dumps(val))
+        self._gcp_do("kv_put", key, json.dumps(val))
 
     # ---- sessions / graph ----
     def put_graph(self, session_id: str, graph: dict) -> None:
@@ -126,8 +157,12 @@ class Store:
         for c in graph["concepts"]:
             self._both("sql", "INSERT OR REPLACE INTO concepts VALUES(?,?,?,?,?,?,?,?)",
                        [session_id, c["id"], c["label"], c["summary"], c["start_s"], c["end_s"], c["kind"], c["level"]])
+        self._gcp_do("put_graph", session_id, graph, now)
 
     def get_graph(self, session_id: str) -> Optional[dict]:
+        g = self._gcp_do("get_graph", session_id)
+        if g:
+            return g
         for b in ([self.cf] if self.cf else []) + [self.local]:
             try:
                 r = b.sql("SELECT graph_json FROM sessions WHERE session_id=?", [session_id])
@@ -143,8 +178,12 @@ class Store:
         for it in items:
             self._both("sql", "INSERT OR REPLACE INTO user_knowledge VALUES(?,?,?,?)",
                        [session_id, it["concept_id"], it["state"], now])
+        self._gcp_do("set_knowledge", session_id, items, now)
 
     def get_knowledge(self, session_id: str) -> list[dict]:
+        r = self._gcp_do("get_knowledge", session_id)
+        if r:
+            return r
         rows = self.local.sql("SELECT concept_id, state FROM user_knowledge WHERE session_id=?", [session_id])
         return [{"concept_id": r["concept_id"], "state": r["state"]} for r in rows]
 
@@ -156,6 +195,7 @@ class Store:
         self.kv_put(f"diff:{a}:{b}", diff)
         self._both("sql", "INSERT OR REPLACE INTO concept_diffs VALUES(?,?,?,?,?,?)",
                    [f"{a}:{b}", session_id, a, b, json.dumps(diff), int(time.time() * 1000)])
+        self._gcp_do("put_diff", session_id, a, b, diff, int(time.time() * 1000))
 
     # ---- assets (R2 or local files) ----
     def put_asset(self, session_id: str, kind: str, data: bytes, ext: str = "png",
@@ -172,9 +212,16 @@ class Store:
                 stored_r2 = r2_key
             except Exception as e:
                 self.cf_error = f"r2: {e}"
+        gcs_key = None
+        if self.gcp:
+            g = self._gcp_do("put_asset", session_id, kind, data, content_type, ts)
+            if g:
+                gcs_key = g["gs"]
+                url = g["signed_url"] or url  # else the local copy served by the /generated_assets mount
+                self._gcp_do("record_asset", gcs_key, session_id, kind, url, ts)
         self._both("sql", "INSERT OR REPLACE INTO generated_assets VALUES(?,?,?,?,?)",
-                   [r2_key, session_id, kind, url, ts])
-        return {"url": url, "r2_key": stored_r2}
+                   [gcs_key or r2_key, session_id, kind, url, ts])
+        return {"url": url, "r2_key": stored_r2, "gcs_key": gcs_key}
 
 
 store = Store()

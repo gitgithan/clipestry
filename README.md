@@ -76,6 +76,7 @@ flowchart LR
 
   subgraph Persistence
     CF["Cloudflare D1 + KV + R2<br/>(via REST, optional)"]
+    GCP["Firestore + Cloud Storage<br/>(Google, via ADC)"]
     LOCAL["SQLite + local files<br/>(fallback, ephemeral on Cloud Run)"]
   end
 
@@ -92,8 +93,9 @@ flowchart LR
   AG --> EV
   AG --> YRSS
   API --> STORE
-  STORE -->|keys set| CF
-  STORE -->|keys missing| LOCAL
+  STORE -->|CLOUDFLARE_* set| CF
+  STORE -->|STORE_BACKEND=gcp| GCP
+  STORE -->|otherwise or on init failure| LOCAL
 ```
 
 ### Where Cloud Run fits
@@ -102,17 +104,17 @@ One container (`Dockerfile`, port `8080`) builds the Vite frontend and serves it
 
 ### How data persistence works
 
-All reads and writes go through one store adapter with two backends.
+All reads and writes go through one store adapter. Backend order: Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite. Any init failure falls through to the next backend and the reason shows up in `/api/health` (`store`, `cloudflare_error`). The app never crashes on a bad backend.
 
-| Data | Cloudflare backend (keys set) | Fallback (keys missing) |
-|---|---|---|
-| Sessions, concepts, user knowledge, diffs, asset records | D1 tables `sessions`, `concepts`, `user_knowledge`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
-| Cached discovery results and diffs | Workers KV: `discover:<hash>`, `diff:<c1>:<c2>` | Same SQLite file |
-| Generated images and audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | `public/generated_assets/` |
+| Data | Cloudflare | Google | Fallback |
+|---|---|---|---|
+| Sessions, concepts, user knowledge, diffs, asset records | D1 tables | Firestore collections `sessions`, `concepts`, `user_knowledge`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
+| Cached discovery, diffs, compares | Workers KV: `discover:<hash>`, `diff:<c1>:<c2>`, `compare:<a>:<b>` | Firestore `kv` collection with an `expires_at` field (7 days) | Same SQLite file |
+| Generated images and audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | GCS bucket `<project>-clipestry`, same key layout; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
 
-The backend talks to Cloudflare over its REST API, so Cloud Run never runs on Cloudflare. It only reaches out to it for storage.
+Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `google-cloud-storage` with ADC (`gcloud auth application-default login` locally, the runtime service account on Cloud Run, which needs `roles/datastore.user` and object access on the bucket). Set `GCS_BUCKET` to override the bucket name.
 
-**Caveat:** Cloud Run's local disk is ephemeral. If the Cloudflare keys are not configured on Cloud Run, the SQLite fallback works, but data is lost when the instance restarts or scales to zero. For a durable deploy, set the `CLOUDFLARE_*` and R2 variables on the service. If you would rather keep everything inside Google Cloud, the same adapter could target Firestore and Cloud Storage. That is not built.
+**Caveat:** Cloud Run's local disk is ephemeral. Without Cloudflare keys or `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp` and reads `GEMINI_API_KEY` from Secret Manager.
 
 ## Tech stack
 
@@ -124,7 +126,7 @@ The backend talks to Cloudflare over its REST API, so Cloud Run never runs on Cl
 | Audio | Web Audio API chimes, browser `speechSynthesis` fallback |
 | Backend | Python 3.11+, FastAPI, httpx |
 | AI | `google-genai` SDK, `google-adk` agents, A2A endpoints (`/a2a/discovery`, `/a2a/graph`) |
-| Persistence | Cloudflare D1, Workers KV, R2 over REST; SQLite and local files as fallback |
+| Persistence | Firestore + Cloud Storage, or Cloudflare D1, Workers KV, R2 over REST; SQLite and local files as fallback |
 | Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
 | Demo tooling | Playwright screenshots, Codespaces devcontainer |
 
