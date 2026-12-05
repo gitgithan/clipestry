@@ -164,6 +164,30 @@ def embed(texts: list[str]) -> Optional[list[list[float]]]:
         return None
 
 
+def _trim_tts_tail(pcm: bytes, rate: int = 24000) -> bytes:
+    """gemini-3.8-flash-tts appends a fixed ~150 ms loud noise burst (audible as a buzz) after a stretch of EXACT digital
+    silence, which natural speech never contains. Cut at that silence and fade out the last 30 ms."""
+    import array
+    import math
+    a = array.array("h")
+    a.frombytes(pcm[: len(pcm) // 2 * 2])
+    win = int(rate * 0.02)
+    if len(a) < win * 20:
+        return pcm
+    rms = [math.sqrt(sum(x * x for x in a[i:i + win]) / win) / 32768 for i in range(0, len(a) - win + 1, win)]
+    tail_from = max(0, len(rms) - int(0.8 / 0.02))  # the burst always sits in the last 0.8 s
+    cut = len(a)
+    for i in range(tail_from, len(rms)):
+        if rms[i] < 0.0005 and any(r > 0.3 for r in rms[i + 1:]):
+            cut = (i + 1) * win  # keep that one silent window, drop everything after it
+            break
+    a = a[:cut]
+    fade = min(len(a), int(rate * 0.03))
+    for k in range(fade):
+        a[len(a) - fade + k] = int(a[len(a) - fade + k] * (1 - (k + 1) / fade))
+    return a.tobytes()
+
+
 def tts(text: str) -> Optional[bytes]:
     """Return WAV bytes or None."""
     if not enabled():
@@ -175,7 +199,7 @@ def tts(text: str) -> Optional[bytes]:
         r = client().models.generate_content(
             model=config.MODEL_TTS, contents=text,
             config=types.GenerateContentConfig(response_modalities=["AUDIO"]))
-        pcm = r.candidates[0].content.parts[0].inline_data.data
+        pcm = _trim_tts_tail(r.candidates[0].content.parts[0].inline_data.data)
         buf = io.BytesIO()
         with wave.open(buf, "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)

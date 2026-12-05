@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { liveSay, liveTranslate, setMode } from './utils/liveVoice'
+import { liveSay, liveTranslate, setMode, stopLive } from './utils/liveVoice'
 import { api, unavailable } from './api'
+import { normKey } from './types'
 import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
 import DiscoverySeeder from './components/DiscoverySeeder'
 import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
@@ -8,6 +9,7 @@ import ConceptGraph2D from './components/ConceptGraph2D'
 import ProactiveCopilot from './components/ProactiveCopilot'
 import ConceptDiffPanel from './components/ConceptDiffPanel'
 import LangComparePanel, { probeCompare } from './components/LangComparePanel'
+import ConferencePanel, { probeConference } from './components/ConferencePanel'
 import PlaytestNote from './components/PlaytestNote'
 import { CUES, playCue, setMuted } from './utils/soundCues'
 
@@ -40,9 +42,26 @@ export default function App() {
   const visOff = useRef(false)
   const audioEl = useRef<HTMLAudioElement | null>(null)
   const sid = graph?.video.video_id ?? ''
-  const [view, setView] = useState<'single' | 'compare'>('single')
+  const [view, setView] = useState<'single' | 'compare' | 'conference'>('single')
   const [cmpOk, setCmpOk] = useState(false)
-  useEffect(() => { void probeCompare().then(setCmpOk) }, [])
+  const [confOk, setConfOk] = useState(false)
+  const [conf, setConf] = useState<Record<string, KState>>({})
+  useEffect(() => { void probeCompare().then(setCmpOk); void probeConference().then(setConfOk) }, [])
+
+  /** Load an already-parsed graph by id (dropdown / conference Open). Keeps knowledge: stored per-video + conference label-level picks. */
+  const loadGraph = async (id: string): Promise<boolean> => {
+    setLoading(true); setError(null)
+    const r = await api<Graph>(`/api/graph/${encodeURIComponent(id)}`)
+    if (!r.ok || !r.data?.concepts) { setLoading(false); setError(`Could not load ${id} (${r.status || 'network'})`); return false }
+    const kr = await api<{ items: { concept_id: string; state: KState }[] }>(`/api/profile/knowledge?session_id=${encodeURIComponent(id)}`)
+    const k: Record<string, KState> = {}
+    for (const i of kr.data?.items ?? []) k[i.concept_id] = i.state
+    for (const c of r.data.concepts) { const s = conf[normKey(c.label)]; if (s) k[c.id] = s }
+    setLoading(false)
+    setGraph(r.data); setKnowledge(k); setAlerts([]); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
+    return true
+  }
+  const openFromConference = async (id: string) => { if (await loadGraph(id)) setView('single') }
 
   const discover = async (channel: string, event: string) => {
     setLoading(true); setError(null)
@@ -78,6 +97,8 @@ export default function App() {
     video.current?.seekTo(i.start_s)
     const c = graph?.concepts.find(x => x.id === i.ref_id); if (c) void selectConcept(c)
   }
+
+  const stopAudio = () => { window.speechSynthesis?.cancel(); audioEl.current?.pause(); stopLive() }
 
   const localSpeak = (text: string, l: string) => {
     if (!('speechSynthesis' in window)) return
@@ -117,7 +138,7 @@ export default function App() {
   const fire = (ev: ProactiveEvent) => {
     playCue(ev.class)
     const item: AlertItem = { ...ev, uid: ++uid.current }
-    setAlerts(a => [item, ...a].slice(0, 30))
+    setAlerts(a => [item, ...a].slice(0, 8))
     if (lang !== 'en') void translateAlerts([item], lang)
     if (!visOff.current) void api<{ url: string }>('/api/visual-card', { session_id: sid, kind: 'alert', ref: ev.concept_id }).then(r => {
       if (unavailable(r)) visOff.current = true
@@ -162,9 +183,9 @@ export default function App() {
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-cyan2 shadow-glow" />
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
           <span className="text-[11px] text-slate-500 hidden md:inline">weave a talk into what you already know</span>
-          {cmpOk && (
+          {(cmpOk || confOk) && (
             <nav className="flex gap-1 ml-4">
-              {([['single', 'Single video'], ['compare', 'Lang Compare']] as const).map(([k, n]) => (
+              {([['single', 'Single video'], ['conference', 'Conference'], ['compare', 'Lang Compare']] as const).filter(([k]) => k === 'single' || (k === 'compare' ? cmpOk : confOk)).map(([k, n]) => (
                 <button key={k} onClick={() => setView(k)}
                   className={`btn !text-[11px] ${view === k ? 'btn-primary' : ''}`}>{n}</button>))}
             </nav>)}
@@ -185,9 +206,13 @@ export default function App() {
         <main className="flex-1 min-h-0">
           <LangComparePanel defaultVideoId={graph?.video.video_id} onUnavailable={() => { setCmpOk(false); setView('single') }} />
         </main>)}
-      <main className={`${view === 'compare' && cmpOk ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(420px,5fr)_7fr] gap-3 p-3`}>
+      {confOk && view === 'conference' && (
+        <main className="flex-1 min-h-0">
+          <ConferencePanel conf={conf} setConf={setConf} onOpen={openFromConference} onUnavailable={() => { setConfOk(false); setView('single') }} />
+        </main>)}
+      <main className={`${(view === 'compare' && cmpOk) || (view === 'conference' && confOk) ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(420px,5fr)_7fr] gap-3 p-3`}>
         <div className="min-h-0 overflow-y-auto space-y-3 pr-1">
-          <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} />
+          <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} onLoad={loadGraph} />
           {graph ? (
             <VideoTimeline ref={video} graph={graph} knowledge={knowledge} activeConceptIds={activeConceptIds}
               onTime={setT} onPlaying={setPlaying} onSeekItem={seekItem}
@@ -207,10 +232,11 @@ export default function App() {
           </div>
           {graph && (
             <div className="h-[290px] shrink-0 grid grid-cols-2 gap-3">
-              <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) { window.speechSynthesis?.cancel(); audioEl.current?.pause() } }}
+              <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) stopAudio() }}
                 onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`) }}
                 lang={lang} onLang={l => { setLang(l); void translateAlerts(alerts, l) }} translating={translating}
-                onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff} />
+                onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
+                onDismiss={uid => setAlerts(a => a.filter(x => x.uid !== uid))} onClear={() => setAlerts([])} onStop={stopAudio} />
               <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />
             </div>
           )}

@@ -21,10 +21,13 @@ interface Props {
   translating: boolean
   translations: Record<number, { headline: string; body: string }>
   canTranslate: boolean
+  onDismiss: (uid: number) => void
+  onClear: () => void
+  onStop: () => void
 }
 const LANGS: [string, string][] = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['ja', '日本語'], ['zh', '中文'], ['hi', 'हिन्दी'], ['pt', 'Português'], ['ko', '한국어']]
 
-export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, onReplay, lang, onLang, onTranslate, translating, translations, canTranslate }: Props) {
+export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, onReplay, lang, onLang, onTranslate, translating, translations, canTranslate, onDismiss, onClear, onStop }: Props) {
   const [vm, setVm] = useState<VoiceMode>(getMode())
   useEffect(() => onMode(setVm), [])
   const top = useRef<HTMLDivElement>(null)
@@ -41,7 +44,9 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
             <button className="btn !py-1" disabled={translating || lang === 'en'} onClick={onTranslate}>{translating ? 'Translating…' : 'Translate Briefing'}</button>
           </>)}
           <span className="text-[10px] text-slate-500" title="Voice path in use: Gemini Live, HTTP TTS, or browser speech">voice: {vm}</span>
+          <button className="btn !py-1" title="Stop whatever is speaking right now" onClick={onStop}>■ Stop audio</button>
           <button className={`btn !py-1 ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice on'}</button>
+          {alerts.length > 0 && <button className="btn !py-1" title="Remove all alerts" onClick={onClear}>Clear all ({alerts.length})</button>}
         </div>
       </div>
       <div ref={top} className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
@@ -55,7 +60,10 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}</span>
-                    <button className="text-[10px] text-slate-500 hover:text-white" title="Replay voice" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶ replay</button>
+                    <span className="flex items-center gap-2">
+                      <button className="text-[10px] text-slate-500 hover:text-white" title="Replay voice" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶ replay</button>
+                      <button className="text-[13px] leading-none text-slate-500 hover:text-white" title="Dismiss" onClick={e => { e.stopPropagation(); onDismiss(a.uid) }}>×</button>
+                    </span>
                   </div>
                   <div className="text-[13px] font-semibold mt-0.5">{translations[a.uid]?.headline ?? a.headline}</div>
                   <p className="text-[11.5px] text-slate-400 leading-snug mt-0.5">{translations[a.uid]?.body ?? a.body}</p>
