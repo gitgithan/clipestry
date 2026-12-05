@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+data/*.db
+data/playtest.jsonl
+__pycache__
+.venv
+public/generated_assets/*
+!public/generated_assets/.gitkeep
