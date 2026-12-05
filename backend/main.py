@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from . import config
 from .agents import discovery_agent, graph_diff_agent, orchestrator
-from .services import gemini_media, langcompare, live_session, visual_card
+from .services import conference, gemini_media, langcompare, live_session, visual_card
 from .services.cloudflare_store import store
 
 app = FastAPI(title="Clipestry")
@@ -57,16 +57,26 @@ seed_preparsed()
 
 @app.get("/api/sessions")
 def list_sessions():
-    """Pre-parsed / previously parsed videos for the dropdown."""
-    seeded = set()
-    for f in PREPARSED_DIR.glob("*.json"):
-        seeded.add(f.stem)
-    rows = store.local.sql(
-        "SELECT s.session_id AS id, s.title AS title, s.source AS source, s.created_at AS created_at, "
-        "json_array_length(json_extract(s.graph_json, '$.concepts')) AS concepts "
-        "FROM sessions s WHERE s.session_id NOT LIKE 'zz_%' ORDER BY s.created_at DESC")
-    return {"sessions": [{"video_id": r["id"], "title": r["title"], "source": r["source"], "concepts": r["concepts"],
-                          "preparsed": r["id"] in seeded} for r in rows if r["concepts"]]}
+    """Pre-parsed / previously parsed videos for the dropdown (shipped files + whatever is in the local store)."""
+    out = {}
+    for f in sorted(PREPARSED_DIR.glob("*.json")):
+        try:
+            g = json.loads(f.read_text())
+            out[g["video"]["video_id"]] = {"video_id": g["video"]["video_id"], "title": g["video"]["title"], "source": g.get("source"),
+                                           "concepts": len(g["concepts"]), "preparsed": True}
+        except Exception:
+            continue
+    try:
+        rows = store.local.sql(
+            "SELECT s.session_id AS id, s.title AS title, s.source AS source, "
+            "json_array_length(json_extract(s.graph_json, '$.concepts')) AS concepts "
+            "FROM sessions s WHERE s.session_id NOT LIKE 'zz_%' ORDER BY s.created_at DESC")
+        for r in rows:
+            if r["concepts"] and r["id"] not in out:
+                out[r["id"]] = {"video_id": r["id"], "title": r["title"], "source": r["source"], "concepts": r["concepts"], "preparsed": False}
+    except Exception as e:
+        log.warning("sessions query failed: %s", e)
+    return {"sessions": list(out.values())}
 
 
 @app.get("/api/graph/{session_id}")
@@ -327,6 +337,50 @@ class CompareReq(BaseModel):
 @app.post("/api/compare")
 def compare(req: CompareReq):
     return langcompare.compare(req.a_video_id, req.b_video_id, req.a_lang or "en", req.b_lang, req.window_s or 900)
+
+
+# ---------------- Conference mode ----------------
+class ConfScanReq(BaseModel):
+    channel: Optional[str] = None
+    event: Optional[str] = None
+    limit: int = 6
+    prefer_short: bool = True
+    max_new: Optional[int] = None
+
+
+@app.post("/api/conference/scan")
+def conference_scan(req: ConfScanReq):
+    vids = conference.scan(req.channel, req.event, req.limit, req.prefer_short, req.max_new)
+    return {"videos": vids}
+
+
+@app.get("/api/conference/status")
+def conference_status():
+    return conference.status()
+
+
+@app.get("/api/conference/concepts")
+def conference_concepts():
+    return conference.concepts()
+
+
+class ConfKItem(BaseModel):
+    key: str
+    state: str
+
+
+class ConfKReq(BaseModel):
+    items: list[ConfKItem]
+
+
+@app.post("/api/conference/knowledge")
+def conference_set_knowledge(req: ConfKReq):
+    return {"ok": True, "states": conference.set_knowledge([i.model_dump() for i in req.items])}
+
+
+@app.get("/api/conference/knowledge")
+def conference_get_knowledge():
+    return {"states": conference.get_knowledge()}
 
 
 # ---------------- static ----------------
