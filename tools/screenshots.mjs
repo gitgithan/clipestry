@@ -107,6 +107,7 @@ if (await click(page, 'Lang Compare tab', /lang compare/i)) {
   await settle(page, 1000);
   if (await click(page, 'Find pairs', /find pairs/i)) { await settle(page, 12000); }
   await shot(page, 'p4-pairs.png');
+  if (await click(page, 'Compare', /^compare$/i)) { await settle(page, 20000); await shot(page, 'p4-compare.png'); }
 } else warn('skipping p4-pairs.png (tab hidden)');
 }
 

@@ -28,3 +28,10 @@
 **Quotable**
 - "The model names I couldn't verify all existed. The check that said they didn't was the bug."
 - "Same keynote, different language is not the same presentation, and a 14x duration gap proves it."
+
+## Switching Gemini route mid-flight
+- **Technical:** Moving from an AI Studio key (free tier, 429s) to Vertex AI with ADC took one config flag, but exposed three provider differences the key path had hidden: Vertex requires a `role` on content, an explicit `mime_type` on YouTube `file_data`, and aggregates a multi-item embedding list into ONE vector. Same SDK, same model names, different contracts: test every call shape on both routes.
+- **Resilience beats loyalty to a model:** when `gemini-4-neon` kept returning 429, the user said "don't use neon, stick to the next available model." A fallback chain (`MODEL_FALLBACKS`) means any rate-limited model drops to the next one, with a log line. Result: the full cross-language compare went from "quota-crippled" to live in 42 s.
+- **A model that exists may not do the job:** `gemini-4-live` and `gemini-4-live-translate` only support the WebSocket Live API; `gemini-omni-1.2-flash` only the Interactions API. We got live translation and speech from `gemini-3.8-flash` and `gemini-3.8-flash-tts` instead (the TTS model appeared in the model list; nobody had asked for it).
+- **Billing UI vs billing reality:** AI Studio showed "Free" and offered only the user's personal billing account while Google Cloud showed the project already linked to the event-credit account. The risk was clicking Continue on the default and silently moving the project off the credits. Read-only `gcloud billing projects describe` settled it.
+- Visible bug caught by looking at the screenshot: the English panel header says "re:Invent 2024" because it uses Gemini's own summary title. Always eyeball generated labels.
