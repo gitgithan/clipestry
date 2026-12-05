@@ -7,3 +7,4 @@ __pycache__
 .venv
 public/generated_assets/*
 !public/generated_assets/.gitkeep
+demo-video/
