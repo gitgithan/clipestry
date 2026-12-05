@@ -8,7 +8,7 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 
 ## 📸 Screenshots
 
-**Single video: the keynote plays while Clipestry maps it.** The concept graph (22 concepts, with `SUPERSEDES` badges), the 4-track timeline synced to the video, an analogy card built from concepts the viewer marked as known, the lineage sources, and the proactive copilot's spoken alerts, all on one screen. Gemini 4 Neon read the video, and Gemini 4 Hydrogen wrote the analogy and alert wording.
+**Single video (step 2): the keynote plays while Clipestry maps it.** The concept graph (22 concepts, with `SUPERSEDES` badges), a timeline whose lanes are the four trigger types (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded; click any dot to jump there and hear that alert), an analogy card built from topics you marked as known, the lineage sources, and the proactive copilot's spoken alerts, all on one screen. Gemini 4 Neon read the video, and Gemini 4 Hydrogen wrote the analogy and alert wording.
 
 ![Single video view: keynote playing, concept graph, analogy card, timeline, lineage sources and copilot alerts](docs/screenshots/single-video.png)
 
@@ -16,9 +16,9 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 
 ![Concept graph beside the lineage sources and the supersedes list](docs/screenshots/concepts-lineage.png)
 
-**Conference mode: scan several talks, pick concepts once across all of them, and get the videos ranked for you.**
+**Conference tab (step 1): choose which talks to scan, mark topics once, get the talks ranked for you.** Nothing is parsed until you press Scan. The checklist shows each talk's length, whether it is already parsed (free) or new, and a recommendation, with quick-select presets, a title filter and a cost estimate. Topics from all scanned talks are merged into one picker, and your ✓ know / ★ want marks carry over when you open a talk in Single video.
 
-![Conference view: parsed videos, merged concept picker and ranked videos](docs/screenshots/p5-conference.png)
+![Conference view: choose talks, scan progress, merged topic picker and talks ranked for you](docs/screenshots/conference.png)
 
 **Lang Compare: an English keynote next to a Chinese recap of the same event, with the full comparison.** Both talks, a summary of each, slide density, the concept-coverage graph (shared vs unique to each language) and case studies. Gemini 4 Neon read both videos and `gemini-embedding-2` aligned the concepts across languages. The pair is a same-event recap, not a dub, and the screen labels it `RECAP`.
 
