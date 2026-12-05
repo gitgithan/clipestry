@@ -1,4 +1,5 @@
 import json
+import logging
 import time
 from typing import Any, Optional
 
@@ -34,6 +35,38 @@ class DiscoverReq(BaseModel):
 @app.post("/api/discover")
 def discover(req: DiscoverReq):
     return discovery_agent.run(req.model_dump(exclude_none=True))
+
+
+log = logging.getLogger("clipestry")
+PREPARSED_DIR = config.FIXTURES_DIR / "preparsed"
+
+
+def seed_preparsed() -> None:
+    """Load shipped, pre-parsed graphs into the store when missing, so a cold deploy (empty store/cache) still has them."""
+    for f in sorted(PREPARSED_DIR.glob("*.json")):
+        try:
+            g = json.loads(f.read_text())
+            if not store.get_graph(g["video"]["video_id"]):
+                store.put_graph(g["video"]["video_id"], g)
+        except Exception as e:  # never block startup
+            log.warning("seed %s failed: %s", f.name, e)
+
+
+seed_preparsed()
+
+
+@app.get("/api/sessions")
+def list_sessions():
+    """Pre-parsed / previously parsed videos for the dropdown."""
+    seeded = set()
+    for f in PREPARSED_DIR.glob("*.json"):
+        seeded.add(f.stem)
+    rows = store.local.sql(
+        "SELECT s.session_id AS id, s.title AS title, s.source AS source, s.created_at AS created_at, "
+        "(SELECT COUNT(*) FROM concepts c WHERE c.session_id=s.session_id) AS concepts "
+        "FROM sessions s WHERE s.session_id NOT LIKE 'zz_%' ORDER BY s.created_at DESC")
+    return {"sessions": [{"video_id": r["id"], "title": r["title"], "source": r["source"], "concepts": r["concepts"],
+                          "preparsed": r["id"] in seeded} for r in rows if r["concepts"]]}
 
 
 @app.get("/api/graph/{session_id}")

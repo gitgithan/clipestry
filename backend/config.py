@@ -41,17 +41,19 @@ R2_BUCKET = env("R2_BUCKET", "clipestry")
 CLOUDFLARE_ENABLED = bool(CF_ACCOUNT and CF_TOKEN and CF_D1 and CF_KV)
 
 MODELS = {
-    "discovery": env("MODEL_DISCOVERY", "gemini-3.8-flash"),
-    "diff": env("MODEL_DIFF", "gemini-3.8-flash"),
+    "discovery": env("MODEL_DISCOVERY", "gemini-4-neon"),
+    "diff": env("MODEL_DIFF", "gemini-4-neon"),
     "live": env("MODEL_LIVE", "gemini-4-live"),
-    "translate": env("MODEL_TRANSLATE", "gemini-3.8-flash"),
+    "translate": env("MODEL_TRANSLATE", "gemini-4-hydrogen"),
     "embed": env("MODEL_EMBED", "gemini-embedding-2"),
     "image": env("MODEL_IMAGE", "gemini-omni-1.2-flash"),
 }
 
 # Ordered fallbacks tried when a model is rate limited / overloaded / unavailable (never block on one model).
-MODEL_FALLBACKS = [m.strip() for m in env("MODEL_FALLBACKS", "gemini-3.8-flash,gemini-3.7-flash").split(",") if m.strip()]
+MODEL_FALLBACKS = [m.strip() for m in env("MODEL_FALLBACKS", "gemini-4-carbon,gemini-4-hydrogen,gemini-3.8-flash").split(",") if m.strip()]
 MODEL_TTS = env("MODEL_TTS", "gemini-3.8-flash-tts")
+# Fast Gemini 4 model for latency-sensitive text: personalised analogies and proactive alert wording.
+MODEL_FAST = env("MODEL_FAST", "gemini-4-hydrogen")
 
 DEFAULT_VIDEO_ID = "0wajYQ2eZGA"  # "AWS re:Invent 2026 - Technical Innovations Keynote", ~4846s
 DEFAULT_CHANNEL_URL = "https://www.youtube.com/@AWSEventsChannel"

@@ -252,13 +252,45 @@ def build_graph(video_id: str, meta: dict, notes: list[str]) -> dict:
     return g
 
 
+def enrich_lineage(g: dict) -> dict:
+    """Second pass: Google-Search-grounded lineage (earlier papers / OSS / blogs) so the Research/Blog track and
+    UPDATES_PRIOR_BELIEF alerts have real, linkable sources. Runs once per cached graph; never raises."""
+    if any(str(n).startswith("lineage:") for n in g.get("notes", [])):
+        return g
+    from . import langcompare
+    cmap = {c["id"]: c for c in g["concepts"]}
+    listing = "\n".join(f'- id={c["id"]}: {c["label"]} - {c["summary"][:160]}' for c in g["concepts"][:14])
+    prompt = ("These concepts were presented in a 2026 AWS re:Invent talk. For each one where you can FIND, via search, a real earlier "
+              "RESEARCH_PAPER, OSS_PROJECT or ENGINEERING_BLOG that preceded it (published before December 2026), give it. "
+              "Only include entries you verified through search results with a working URL; skip any concept you are unsure about. "
+              'Return ONLY JSON: {"lineage":[{"concept_id":str,"kind":"RESEARCH_PAPER|OSS_PROJECT|ENGINEERING_BLOG","title":str,"url":str,"year":int}]}\n' + listing)
+    out = langcompare._gen(config.MODELS["discovery"], prompt, grounding=True)
+    items = (out or {}).get("lineage") if isinstance(out, dict) else None
+    good = []
+    for it in items or []:
+        try:
+            if it["concept_id"] in cmap and it["kind"] in ("RESEARCH_PAPER", "OSS_PROJECT", "ENGINEERING_BLOG") \
+                    and str(it["url"]).startswith("http") and it["title"]:
+                good.append({"id": f"l{len(good) + 1}", "concept_id": it["concept_id"], "kind": it["kind"], "title": str(it["title"])[:140],
+                             "url": it["url"], "year": int(it["year"]), "at_s": cmap[it["concept_id"]]["start_s"]})
+        except Exception:
+            continue
+    g["lineage"] = good[:6]
+    g["timeline_tracks"] = _tracks(g)
+    g.setdefault("notes", []).append(f"lineage: {len(g['lineage'])} grounded sources" if good else f"lineage: none verified ({langcompare._gen.err or 'no results'})"[:160])
+    return g
+
+
 def discover(req: dict) -> dict:
     norm = {"channel": (req.get("youtube_channel_url") or config.DEFAULT_CHANNEL_URL).rstrip("/"),
             "event": (req.get("event_url") or config.DEFAULT_EVENT_URL).rstrip("/"),
-            "video": req.get("video_id") or "", "default": config.DEFAULT_VIDEO_ID, "topic": (req.get("topic") or "").strip().lower()}
+            "video": req.get("video_id") or "", "default": config.DEFAULT_VIDEO_ID, "model": config.MODELS["discovery"], "topic": (req.get("topic") or "").strip().lower()}
     key = "discover:" + hashlib.sha1(json.dumps([norm, gemini_media.enabled()], sort_keys=True).encode()).hexdigest()[:16]
     cached = store.kv_get(key)
     if cached and cached.get("video", {}).get("video_id"):
+        if gemini_media.enabled() and cached.get("source") == "live" and not any(str(n).startswith("lineage:") for n in cached.get("notes", [])):
+            cached = enrich_lineage(cached)
+            store.kv_put(key, cached)
         store.put_graph(cached["video"]["video_id"], cached)
         return cached
 
@@ -331,6 +363,8 @@ def discover(req: dict) -> dict:
     g["match"] = {"score": score, "reasons": reasons}
     g["notes"] = list(dict.fromkeys(g["notes"]))
     partial = g.pop("_partial", False)
+    if gemini_media.enabled() and g.get("source") == "live":
+        g = enrich_lineage(g)
     store.put_graph(vid, g)
     if not partial and not (gemini_media.enabled() and g["source"] == "fixture"):  # don't cache degraded results
         store.kv_put(key, g)

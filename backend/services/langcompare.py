@@ -136,7 +136,7 @@ def _gen(model: str, parts_text: str, video_url: Optional[str] = None, window: O
         for m in gemini_media.model_chain(model):
             for attempt in range(2):  # brief retry on the same model, then move to the next model
                 try:
-                    r = gemini_media.client().models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=cfg)
+                    r = gemini_media.client_for(m).models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=cfg)
                     return _extract_json(r.text)
                 except Exception as e:
                     last = e

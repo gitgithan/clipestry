@@ -1,5 +1,6 @@
 """Gemini access. Everything here degrades to None/False when no key or on failure."""
 import json
+import threading
 import logging
 from typing import Any, Optional
 
@@ -7,6 +8,7 @@ from .. import config
 
 log = logging.getLogger("clipestry.gemini")
 _client = None
+_lock = threading.Lock()  # concurrent requests must not race to create (and garbage-collect) the shared client
 
 
 RETRYABLE = ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE", "NOT_FOUND", "404")
@@ -34,12 +36,31 @@ def enabled() -> bool:
 def client():
     global _client
     if _client is None and enabled():
-        from google import genai
-        if config.GEMINI_BACKEND == "vertex":
-            _client = genai.Client(vertexai=True, project=config.VERTEX_PROJECT, location=config.VERTEX_LOCATION)
-        else:
-            _client = genai.Client(api_key=config.GEMINI_API_KEY)
+        with _lock:
+            if _client is None:
+                from google import genai
+                if config.GEMINI_BACKEND == "vertex":
+                    _client = genai.Client(vertexai=True, project=config.VERTEX_PROJECT, location=config.VERTEX_LOCATION)
+                else:
+                    _client = genai.Client(api_key=config.GEMINI_API_KEY)
     return _client
+
+
+_key_client = None
+
+
+def client_for(model: str):
+    """Gemini 4 models are served on the AI Studio key route (Vertex says 'not found' / 429); everything else uses
+    the configured default route (Vertex ADC when GEMINI_BACKEND=vertex)."""
+    global _key_client
+    if model.startswith("gemini-4") and config.GEMINI_API_KEY:
+        if _key_client is None:
+            with _lock:
+                if _key_client is None:
+                    from google import genai
+                    _key_client = genai.Client(api_key=config.GEMINI_API_KEY, vertexai=False)
+        return _key_client
+    return client()
 
 
 def check_models() -> dict:
@@ -90,7 +111,7 @@ def generate_json(model: str, prompt: str, video_url: Optional[str] = None) -> O
         last = None
         for m in model_chain(model):
             try:
-                r = client().models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
+                r = client_for(m).models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
                 if m != model:
                     log.warning("generate_json: %s unavailable, used fallback %s", model, m)
                 return json.loads(r.text)
@@ -115,7 +136,7 @@ def generate_text(model: str, prompt: str) -> Optional[str]:
         last = None
         for m in model_chain(model):
             try:
-                r = client().models.generate_content(model=m, contents=prompt, config=_cfg(json_out=False))
+                r = client_for(m).models.generate_content(model=m, contents=prompt, config=_cfg(json_out=False))
                 if m != model:
                     log.warning("generate_text: %s unavailable, used fallback %s", model, m)
                 return r.text

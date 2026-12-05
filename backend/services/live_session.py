@@ -30,17 +30,22 @@ class LiveUnavailable(Exception):
 
 
 def available() -> bool:
-    return bool(config.GEMINI_API_KEY or (config.GEMINI_BACKEND == "vertex" and config.VERTEX_PROJECT))
+    return bool(config.GEMINI_API_KEY or config.VERTEX_PROJECT)
+
+
+def _routes() -> list:
+    """Gemini 4 Live is served on the AI Studio key route ("key"), not on Vertex; Vertex locations are the fallback."""
+    return (["key"] if config.GEMINI_API_KEY else []) + (LOCATIONS if config.VERTEX_PROJECT else [])
 
 
 def _client(location: str):
-    if config.GEMINI_BACKEND == "vertex":
-        if location not in _clients:
-            _clients[location] = genai.Client(vertexai=True, project=config.VERTEX_PROJECT, location=location)
-        return _clients[location]
-    if "key" not in _clients:  # AI Studio route has no location
-        _clients["key"] = genai.Client(api_key=config.GEMINI_API_KEY)
-    return _clients["key"]
+    if location == "key":
+        if "key" not in _clients:
+            _clients["key"] = genai.Client(api_key=config.GEMINI_API_KEY, vertexai=False, http_options={"api_version": "v1beta"})
+        return _clients["key"]
+    if location not in _clients:
+        _clients[location] = genai.Client(vertexai=True, project=config.VERTEX_PROJECT, location=location)
+    return _clients[location]
 
 
 def _cfg(instruction: str) -> types.LiveConnectConfig:
@@ -54,7 +59,7 @@ def _cfg(instruction: str) -> types.LiveConnectConfig:
 async def _open(stack: AsyncExitStack, kind: str, instruction: str):
     """Connect on the cached route, else probe model x location. Returns (session, model, location)."""
     models = VOICE_MODELS if kind == "voice" else TRANSLATE_MODELS
-    pairs = [_route[kind]] if kind in _route else [(m, l) for m in models for l in (LOCATIONS if config.GEMINI_BACKEND == "vertex" else [""])]
+    pairs = [_route[kind]] if kind in _route else [(m, l) for m in models for l in _routes()]
     err: Optional[Exception] = None
     for model, loc in pairs:
         try:

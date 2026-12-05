@@ -40,15 +40,42 @@ def _pick_anchor(c: dict, known: list[dict]) -> tuple[dict | None, bool]:
     return scored[0], False
 
 
+def _gen_analogies(session_id: str, pairs: list[tuple]) -> dict:
+    """pairs: [(target_concept, anchor_concept)] -> {target_id: text}. One Gemini call for the uncached ones."""
+    got, todo = {}, []
+    for c, a in pairs:
+        cached = store.kv_get(f"analogy:{session_id}:{c['id']}:{a['id']}")
+        if cached:
+            got[c["id"]] = cached
+        else:
+            todo.append((c, a))
+    if todo and gemini_media.enabled():
+        body = "\n".join(f'- concept_id={c["id"]}\n  NEW: {c["label"]}: {c["summary"][:220]}\n  KNOWN to the viewer: {a["label"]}: {a["summary"][:220]}' for c, a in todo[:8])
+        out = gemini_media.generate_json(config.MODEL_FAST,
+            "You explain new technical ideas to a viewer using something they already know. For each item write a concrete analogy of 2 short sentences "
+            "(max 55 words): what the NEW idea shares with the KNOWN one, then the one thing that is genuinely new. Plain words, no hype, "
+            "do not invent facts beyond the descriptions. Return ONLY JSON: {\"analogies\":[{\"concept_id\":str,\"text\":str}]}\n" + body)
+        for it in (out or {}).get("analogies", []) if isinstance(out, dict) else []:
+            if it.get("concept_id") in {c["id"] for c, _ in todo} and it.get("text"):
+                got[it["concept_id"]] = str(it["text"]).strip()
+                a = next(a for c, a in todo if c["id"] == it["concept_id"])
+                store.kv_put(f"analogy:{session_id}:{it['concept_id']}:{a['id']}", got[it["concept_id"]])
+    return got
+
+
 def analogies(session_id: str, graph: dict, concept_ids: list[str] | None) -> list[dict]:
     kn = {k["concept_id"]: k["state"] for k in store.get_knowledge(session_id)}
     cmap = {c["id"]: c for c in graph["concepts"]}
     known = [cmap[i] for i, s in kn.items() if s == "known" and i in cmap]
     targets = [cmap[i] for i in (concept_ids or [c["id"] for c in graph["concepts"] if kn.get(c["id"]) != "known"]) if i in cmap]
     out = []
-    for c in targets:
-        anchor, emb = _pick_anchor(c, [k for k in known if k["id"] != c["id"]])
-        if anchor:
+    picked = [(c, *_pick_anchor(c, [k for k in known if k["id"] != c["id"]])) for c in targets]
+    gen = _gen_analogies(session_id, [(c, a) for c, a, _ in picked if a])
+    for c, anchor, emb in picked:
+        if anchor and c["id"] in gen:
+            out.append({"concept_id": c["id"], "anchor_concept_id": anchor["id"], "anchor_label": anchor["label"],
+                        "text": gen[c["id"]], "source": "live"})
+        elif anchor:
             text = (f"If you already know {anchor['label']}, think of {c['label']} as the next step: "
                     f"{anchor['label']} covers {anchor['summary'].rstrip('.').lower()}; "
                     f"{c['label']} builds on that idea by {c['summary'].rstrip('.').lower()}.")
@@ -111,6 +138,54 @@ def _triggers(graph: dict, kn: dict[str, str]) -> list[dict]:
     return sorted(out, key=lambda t: t["at_s"])
 
 
+_pool = None
+_TONE = {"REINFORCES_KNOWN": "affirming: the talk now covers something the viewer already knows; say what to listen for that is new",
+         "UPDATES_PRIOR_BELIEF": "gently corrective: the history of this idea may change what the viewer assumed",
+         "WANT_TO_LEARN_HIT": "excited but concrete: the viewer wanted to learn this and it starts now; say what they will get",
+         "LEGACY_SUPERSEDED": "cautionary: an older tool or pattern is being replaced; say what to stop doing"}
+
+
+def _alert_text(session_id: str, graph: dict, kn: dict, trig: dict) -> dict | None:
+    """Personalised spoken alert from Gemini (cached per trigger + viewer knowledge)."""
+    cmap = {c["id"]: c for c in graph["concepts"]}
+    known = sorted(cmap[i]["label"] for i, st in kn.items() if st == "known" and i in cmap)
+    want = sorted(cmap[i]["label"] for i, st in kn.items() if st == "want" and i in cmap)
+    import hashlib
+    ck = f"alert:{session_id}:{trig['id']}:" + hashlib.sha1("|".join(known + ["#"] + want).encode()).hexdigest()[:10]
+    hit = store.kv_get(ck)
+    if hit:
+        return hit
+    out = gemini_media.generate_json(config.MODEL_FAST,
+        f"You are a live companion whispering alerts to someone watching a tech talk. Class: {trig['class']} ({_TONE[trig['class']]}).\n"
+        f"Moment: {trig['headline']}. Facts: {trig['body'][:400]}\n"
+        f"Viewer already knows: {', '.join(known[:8]) or 'nothing marked'}. Viewer wants to learn: {', '.join(want[:8]) or 'nothing marked'}.\n"
+        'Write a headline (max 9 words) and a spoken body (max 28 words, one or two sentences, mention a known concept only if it truly helps). '
+        'Use only the facts given. Return ONLY JSON: {"headline":str,"body":str}')
+    if isinstance(out, dict) and out.get("headline") and out.get("body"):
+        res = {"headline": str(out["headline"]).strip(), "body": str(out["body"]).strip()}
+        store.kv_put(ck, res)
+        return res
+    return None
+
+
+def _enrich(session_id: str, graph: dict, kn: dict, trig: dict, wait_s: float = 6.0) -> dict:
+    """Replace the template headline/body with Gemini text when it arrives in time; otherwise keep the template
+    (the call keeps running and caches, so the next trigger of the same kind is instant)."""
+    global _pool
+    if not gemini_media.enabled():
+        return trig
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as _TO
+    _pool = _pool or ThreadPoolExecutor(max_workers=4)
+    fut = _pool.submit(_alert_text, session_id, graph, kn, trig)
+    try:
+        r = fut.result(timeout=wait_s)
+    except _TO:
+        return trig
+    except Exception:
+        return trig
+    return {**trig, **r, "text_source": "live"} if r else trig
+
+
 def tick(session_id: str, graph: dict, t: float, simulate: bool) -> dict:
     kn = {k["concept_id"]: k["state"] for k in store.get_knowledge(session_id)}
     trig = _triggers(graph, kn)
@@ -124,6 +199,7 @@ def tick(session_id: str, graph: dict, t: float, simulate: bool) -> dict:
         if not nxt:
             return {"event": None}
         fired.add(nxt["id"])
+    nxt = _enrich(session_id, graph, kn, nxt)
     return {"event": {k: v for k, v in nxt.items() if k != "id"}}
 
 
