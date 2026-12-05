@@ -25,6 +25,8 @@ export default function App() {
   const [analogyLoading, setAnalogyLoading] = useState(false)
   const video = useRef<VideoHandle>(null)
   const [playing, setPlaying] = useState(false)
+  const [speakingId, setSpeakingId] = useState<string | null>(null)   // concept of the alert being voiced right now
+  const [speakingUid, setSpeakingUid] = useState<number | null>(null) // the alert card being voiced right now
   const [alerts, setAlerts] = useState<AlertItem[]>([])
   const [hot, setHot] = useState<{ nodes: Set<string>; edges: Set<string> }>({ nodes: new Set(), edges: new Set() })
   const [extraNodes, setExtraNodes] = useState<Concept[]>([])
@@ -85,6 +87,12 @@ export default function App() {
     void api('/api/live/context', { session_id: sid, items: Object.entries(k).map(([concept_id, state]) => ({ concept_id, state })) })
   }
 
+  // The one concept the video is discussing right now: among those active at the playhead, the one that started last.
+  const nowId = useMemo(() => {
+    if (!graph || t <= 0) return null
+    const live = graph.concepts.filter(c => t >= c.start_s && t < c.end_s).sort((a, b) => b.start_s - a.start_s)
+    return live[0]?.id ?? null
+  }, [graph, t])
   const activeConceptIds = useMemo(() => new Set((graph?.concepts ?? []).filter(c => t >= c.start_s && t < c.end_s).map(c => c.id)), [graph, t])
 
   const selectConcept = async (c: Concept) => {
@@ -95,15 +103,18 @@ export default function App() {
     setAnalogy(r.data?.analogies?.find(a => a.concept_id === c.id) ?? r.data?.analogies?.[0] ?? null)
   }
   const seekItem = (i: TrackItem) => {
-    video.current?.seekTo(i.start_s)
-    const c = graph?.concepts.find(x => x.id === i.ref_id); if (c) void selectConcept(c)
+    // lineage / supersedes dots carry their own id; resolve the concept they belong to
+    const cid = i.track === 'lineage' ? graph?.lineage.find(l => l.id === i.ref_id)?.concept_id
+      : i.track === 'supersedes' ? graph?.supersedes.find(s => s.id === i.ref_id)?.concept_id : i.ref_id
+    const c = graph?.concepts.find(x => x.id === cid); if (c) void selectConcept(c)
+    video.current?.seekTo(i.start_s)  // after selecting, so the marker's own time wins over the concept's start
   }
 
   // Voice queue: cards speak one after another (never overlapping). Stop/Clear/Mute drop the whole queue;
   // closing a card skips it (if speaking) or removes it (if waiting).
   const epoch = useRef(0)  // bumped on every stop/skip; speech work started before it is abandoned
   const endRes = useRef<(() => void) | null>(null)  // resolves the utterance currently being waited on
-  const q = useRef<{ uid: number | null; text: string; l: string }[]>([])
+  const q = useRef<{ uid: number | null; text: string; l: string; cid: string | null }[]>([])
   const cur = useRef<number | null>(null)
   const running = useRef(false)
   const skipCurrent = () => {
@@ -157,14 +168,14 @@ export default function App() {
     try {
       while (q.current.length) {
         const it = q.current.shift()!
-        cur.current = it.uid
+        cur.current = it.uid; setSpeakingUid(it.uid); setSpeakingId(it.cid)
         try { await speakOne(it.text, it.l) } catch { /* keep the queue moving */ }
       }
-    } finally { cur.current = null; running.current = false }
+    } finally { cur.current = null; running.current = false; setSpeakingUid(null); setSpeakingId(null) }
   }
-  const speak = async (text: string, l = lang, uid: number | null = null) => {
+  const speak = async (text: string, l = lang, uid: number | null = null, cid: string | null = null) => {
     if (muted) return
-    q.current.push({ uid, text, l }); void pump()
+    q.current.push({ uid, text, l, cid }); void pump()
   }
   const translateOne = async (text: string, l: string) => {
     const lt = await liveTranslate(sid, text, l)
@@ -192,7 +203,7 @@ export default function App() {
     setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
     window.clearTimeout(hotTimer.current)
     hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
-    void speak(`${ev.headline}. ${ev.body}`, lang, item.uid)
+    void speak(`${ev.headline}. ${ev.body}`, lang, item.uid, ev.concept_id)
   }
   const tick = async (simulate: boolean) => {
     if (!sid) return
@@ -218,7 +229,21 @@ export default function App() {
   const allConcepts = useMemo(() => [...(graph?.concepts ?? []), ...extraNodes], [graph, extraNodes])
   const allEdges = useMemo(() => [...(graph?.edges ?? []), ...extraEdges], [graph, extraEdges])
   const newIds = useMemo(() => new Set(extraNodes.map(n => n.id)), [extraNodes])
-  const clickAlert = (a: AlertItem) => { const c = allConcepts.find(x => x.id === a.concept_id); if (c) void selectConcept(c) }
+  // Clicking a moment: jump the video to it, show its concept, and pulse the nodes the alert is about.
+  const clickAlert = (a: AlertItem) => {
+    const c = allConcepts.find(x => x.id === a.concept_id)
+    if (c) void selectConcept(c)
+    if (typeof a.at_s === 'number') video.current?.seekTo(a.at_s)
+    setHot({ nodes: new Set(a.highlight_nodes ?? [a.concept_id]), edges: new Set(a.highlight_edges ?? []) })
+    window.clearTimeout(hotTimer.current)
+    hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
+  }
+  // Jump to a time and show the concept it belongs to (Sources panel links).
+  const jumpTo = (s: number, cid?: string) => {
+    const c = cid ? allConcepts.find(x => x.id === cid) : undefined
+    if (c) void selectConcept(c)
+    video.current?.seekTo(s)
+  }
   const source: Source | null = graph?.source ?? null
 
   return (
@@ -265,12 +290,13 @@ export default function App() {
           ) : (
             <div className="panel p-10 text-center text-sm text-slate-500">Hit <b className="text-accent">Discover</b> to find your talk.</div>
           )}
-          {graph && <SourcesPanel graph={graph} onSeek={s => video.current?.seekTo(s)} />}
+          {graph && <SourcesPanel graph={graph} onSeek={jumpTo} />}
         </div>
         <div className="min-h-0 flex flex-col gap-3">
           <div className="panel flex-1 min-h-0 overflow-hidden">
             {graph ? (
               <ConceptGraph2D concepts={allConcepts} edges={allEdges} supersedes={graph.supersedes} knowledge={knowledge}
+                nowId={nowId} speakingId={speakingId} followId={speakingId ?? (playing ? nowId : null)}
                 activeIds={activeConceptIds} hotIds={hot.nodes} hotEdges={hot.edges} newIds={newIds}
                 selected={selected} analogy={analogy} analogyLoading={analogyLoading}
                 onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />
@@ -279,7 +305,7 @@ export default function App() {
           {graph && (
             <div className="h-[290px] shrink-0 grid grid-cols-2 gap-3">
               <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) stopAudio() }}
-                onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`, lang, a.uid) }}
+                speakingUid={speakingUid} onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`, lang, a.uid, a.concept_id) }}
                 lang={lang} onLang={l => { setLang(l); void translateAlerts(alerts, l) }} translating={translating}
                 onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
                 onDismiss={uid => { q.current = q.current.filter(x => x.uid !== uid); if (cur.current === uid) skipCurrent(); setAlerts(a => a.filter(x => x.uid !== uid)) }} onClear={() => { stopAudio(); setAlerts([]) }} onStop={stopAudio} />

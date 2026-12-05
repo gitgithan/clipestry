@@ -15,5 +15,9 @@ body { @apply bg-ink-950 text-slate-200 font-sans antialiased overflow-hidden;
 .react-flow__attribution { display: none; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97);} to { opacity: 1; transform: none; } }
 .pop { animation: pop .3s ease-out; }
+@keyframes glow-now { 0%,100% { box-shadow: 0 0 10px 2px rgba(139,124,255,.55), 0 0 0 2px rgba(139,124,255,.9);} 50% { box-shadow: 0 0 28px 8px rgba(139,124,255,.8), 0 0 0 2px rgba(196,181,253,1);} }
+@keyframes glow-speak { 0%,100% { box-shadow: 0 0 12px 3px rgba(34,211,238,.6), 0 0 0 2px rgba(34,211,238,.95);} 50% { box-shadow: 0 0 34px 11px rgba(34,211,238,.85), 0 0 0 2px rgba(165,243,252,1);} }
+.glow-now { animation: glow-now 1.8s ease-in-out infinite; }
+.glow-speak { animation: glow-speak 1s ease-in-out infinite; }
 @keyframes pulse-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(139,124,255,.55);} 50% { box-shadow: 0 0 0 8px rgba(139,124,255,0);} }
 .pulse-ring { animation: pulse-ring 1.4s infinite; }

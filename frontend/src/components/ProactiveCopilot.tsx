@@ -14,6 +14,7 @@ interface Props {
   muted: boolean
   onMute: (m: boolean) => void
   onAlertClick: (a: AlertItem) => void
+  speakingUid?: number | null
   onReplay: (a: AlertItem) => void
   lang: string
   onLang: (l: string) => void
@@ -27,7 +28,7 @@ interface Props {
 }
 const LANGS: [string, string][] = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['ja', '日本語'], ['zh', '中文'], ['hi', 'हिन्दी'], ['pt', 'Português'], ['ko', '한국어']]
 
-export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, onReplay, lang, onLang, onTranslate, translating, translations, canTranslate, onDismiss, onClear, onStop }: Props) {
+export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, speakingUid, onReplay, lang, onLang, onTranslate, translating, translations, canTranslate, onDismiss, onClear, onStop }: Props) {
   const [vm, setVm] = useState<VoiceMode>(getMode())
   useEffect(() => onMode(setVm), [])
   const top = useRef<HTMLDivElement>(null)
@@ -54,13 +55,14 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
         {alerts.map(a => {
           const s = STYLE[a.class] ?? STYLE.REINFORCES_KNOWN
           return (
-            <div key={a.uid} className="pop rounded-lg bg-ink-900/80 border border-white/5 p-2.5 cursor-pointer hover:border-white/20"
-              style={{ borderLeft: `3px solid ${s.color}` }} onClick={() => onAlertClick(a)}>
+            <div key={a.uid} className={`pop rounded-lg bg-ink-900/80 border p-2.5 cursor-pointer hover:border-white/20 ${speakingUid === a.uid ? 'border-cyan2/70 shadow-[0_0_14px_rgba(34,211,238,.35)]' : 'border-white/5'}`}
+              style={{ borderLeft: `3px solid ${s.color}` }} onClick={() => onAlertClick(a)} title="Click to jump the video to this moment">
               <div className="flex gap-2.5">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}{speakingUid === a.uid ? ' · 🔊 speaking' : ''}</span>
                     <span className="flex items-center gap-2">
+                      <span className="text-[10px] text-slate-500" title="Where in the talk this moment happens">⏱ {Math.floor(a.at_s / 60)}:{String(Math.floor(a.at_s % 60)).padStart(2, '0')}</span>
                       <button className="text-[10px] text-slate-500 hover:text-white" title="Replay voice" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶ replay</button>
                       <button className="text-[13px] leading-none text-slate-500 hover:text-white" title="Dismiss" onClick={e => { e.stopPropagation(); onDismiss(a.uid) }}>×</button>
                     </span>

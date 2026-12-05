@@ -8,7 +8,7 @@ const KIND: Record<string, { label: string; cls: string }> = {
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /** Lists everything the timeline only shows as thin markers: where each idea came from, and what the talk replaces. */
-export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: (s: number) => void }) {
+export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: (s: number, conceptId?: string) => void }) {
   const label = (id: string) => graph.concepts.find(c => c.id === id)?.label ?? id
   const lin = [...graph.lineage].sort((a, b) => a.at_s - b.at_s)
   const sup = [...graph.supersedes].sort((a, b) => a.at_s - b.at_s)
@@ -34,7 +34,7 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
                 {l.url && /^https?:\/\//i.test(l.url) ? <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sky-300 hover:underline">{l.title}</a> : <span className="text-slate-200">{l.title}</span>}
                 {l.year ? <span className="text-slate-500"> ({l.year})</span> : null}
                 <div className="text-[11px] text-slate-500 ml-1">behind <b className="text-slate-300 font-medium">{label(l.concept_id)}</b> ·{' '}
-                  <button className="text-accent hover:underline" onClick={() => onSeek(l.at_s)}>jump to {mmss(l.at_s)}</button></div>
+                  <button className="text-accent hover:underline" onClick={() => onSeek(l.at_s, l.concept_id)}>jump to {mmss(l.at_s)}</button></div>
               </li>)
           })}
         </ul>
@@ -50,7 +50,7 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
               <span className="text-slate-200">{s.legacy_label}</span>
               <span className="text-slate-500"> → </span><b className="text-slate-300 font-medium">{label(s.concept_id)}</b>
               {s.note ? <div className="text-[11px] text-slate-500 ml-1">{s.note}</div> : null}
-              <button className="text-[11px] text-accent hover:underline ml-1" onClick={() => onSeek(s.at_s)}>jump to {mmss(s.at_s)}</button>
+              <button className="text-[11px] text-accent hover:underline ml-1" onClick={() => onSeek(s.at_s, s.concept_id)}>jump to {mmss(s.at_s)}</button>
             </li>))}
         </ul>
         {sup.length > 0 && <p className="text-[10px] text-slate-600 mt-1.5">Model judgement from the video; no source quote is attached yet.</p>}
