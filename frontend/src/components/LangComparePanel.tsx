@@ -7,7 +7,7 @@ import { playCue } from '../utils/soundCues'
 
 const DEFAULT_EN = 'Q4zmoZfJdEs'
 const LANGS = [{ id: 'zh', name: '中文', speech: 'zh-CN' }, { id: 'ja', name: '日本語', speech: 'ja-JP' }]
-const C_SHARED = '#34d399', C_A = '#8b7cff', C_B = '#fbbf24'
+const C_SHARED = '#15803d', C_A = '#3b5fa0', C_B = '#b45309'
 const STATUS = ['Fetching both videos by URL…', 'Gemini is watching the English video…', 'Gemini is watching the other-language video…',
   'Reading slides and counting words…', 'Aligning concepts across languages…', 'Comparing case studies and framing…', 'Almost there — writing takeaways…']
 const REL_STYLE: Record<string, string> = {
@@ -37,7 +37,7 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
   return (
     <div className="min-w-0">
       <div className="label mb-1" style={{ color }}>{label}</div>
-      <div className="aspect-video rounded-lg overflow-hidden border border-white/10 bg-black">
+      <div className="aspect-video rounded-lg overflow-hidden border border-black/10 bg-black">
         <iframe ref={ref} key={vid} className="w-full h-full" title={label}
           src={`https://www.youtube.com/embed/${encodeURIComponent(vid)}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1`}
           allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
@@ -61,7 +61,7 @@ interface NData extends Record<string, unknown> { concept: Concept; side: 'share
 function CNode({ data }: NodeProps<Node<NData>>) {
   const col = data.side === 'shared' ? C_SHARED : data.side === 'a' ? C_A : C_B
   return (
-    <div className="w-[170px] rounded-xl border bg-ink-700/95 px-3 py-2 cursor-pointer hover:brightness-125" style={{ borderColor: col + 'aa' }}>
+    <div className="w-[170px] rounded-xl border bg-ink-700/95 px-3 py-2 cursor-pointer hover:brightness-95" style={{ borderColor: col + 'aa' }}>
       <Handle type="target" position={Position.Left} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
       <div className="text-[13px] uppercase tracking-wider" style={{ color: col }}>{data.side === 'shared' ? 'shared' : data.side === 'a' ? 'EN only' : 'other only'} · {fmt(data.concept.start_s)}</div>
       <div className="text-[14px] font-semibold leading-tight mt-0.5 text-slate-100">{data.concept.label}</div>
@@ -152,7 +152,7 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
       nodes.push({ id: 'a:' + ca.id, type: 'c', position: { x: 0, y }, data: { concept: ca, side: 'shared' } })
       nodes.push({ id: 'b:' + cb.id, type: 'c', position: { x: 420, y }, data: { concept: cb, side: 'shared' } })
       edges.push({ id: `al:${ca.id}:${cb.id}`, source: 'a:' + ca.id, target: 'b:' + cb.id, label: al.similarity.toFixed(2),
-        style: { stroke: C_SHARED, strokeWidth: 2 }, labelStyle: { fill: C_SHARED, fontSize: 10, fontWeight: 700 }, labelBgStyle: { fill: '#0b0d15' } })
+        style: { stroke: C_SHARED, strokeWidth: 2 }, labelStyle: { fill: C_SHARED, fontSize: 10, fontWeight: 700 }, labelBgStyle: { fill: '#ffffff' } })
       y += 90
     })
     const sa = new Set(res.aligned.map(x => x.a_id)), sb = new Set(res.aligned.map(x => x.b_id))
@@ -209,7 +209,7 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
           {pairs.map(p => (
             <div key={p.video_id} className="panel p-3 pop space-y-2">
               <div className="flex items-center gap-2">
-                <span className={`font-mono text-xs px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`}>{p.relation}</span>
+                <span className={`font-mono text-xs px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-black/20 text-slate-300'}`}>{p.relation}</span>
                 <span className="font-mono text-xs text-slate-400">confidence {Math.round(p.confidence * 100)}%</span>
                 <span className="ml-auto font-mono text-xs text-slate-300">{p.duration_s != null ? fmt(p.duration_s) : '—'}</span>
               </div>
@@ -274,7 +274,7 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
           <div className="h-[460px]">
             <ReactFlow key={res.a.video_id + res.b.video_id} nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.12 }}
               onNodeClick={onNode} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.2}>
-              <Background color="#232842" gap={22} /><Controls showInteractive={false} />
+              <Background color="#c3c8d0" gap={22} /><Controls showInteractive={false} />
             </ReactFlow>
           </div>
         </section>
@@ -286,7 +286,7 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
             {Array.from({ length: Math.max(res.case_studies.a.length, res.case_studies.b.length) }).map((_, i) => {
               const cell = (cs: (typeof res.case_studies.a)[number] | undefined, side: 'a' | 'b') => cs ? (
                 <button key={side + i} onClick={() => side === 'a' ? seekBoth(cs.at_s) : seekBoth(undefined, cs.at_s)}
-                  className={`text-left px-2 py-1.5 mt-1 rounded-lg border hover:brightness-125 ${isShared(cs.name) ? 'border-known/60 bg-known/10' : 'border-white/5 bg-ink-900/60'}`}>
+                  className={`text-left px-2 py-1.5 mt-1 rounded-lg border hover:brightness-95 ${isShared(cs.name) ? 'border-known/60 bg-known/10' : 'border-black/5 bg-ink-900/60'}`}>
                   <div className="font-semibold text-slate-100">{cs.name} {isShared(cs.name) && <span className="text-[13px] text-known">SHARED</span>}</div>
                   <div className="text-[10.5px] text-slate-300">{cs.industry} · {fmt(cs.at_s)}</div>
                   <div className="text-slate-400">{cs.claim}</div>
@@ -299,7 +299,7 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
         <section className="grid grid-cols-2 gap-3">
           <div className="panel p-3">
             <div className="label mb-2">Framing differences</div>
-            <div className="rounded-lg overflow-hidden border border-white/5 text-[11.5px]">
+            <div className="rounded-lg overflow-hidden border border-black/5 text-[11.5px]">
               {res.framing.map((f, i) => (
                 <div key={i} className="grid grid-cols-[90px_1fr_1fr] gap-2 px-2 py-1.5 odd:bg-ink-900/60">
                   <b className="text-slate-400">{f.aspect}</b><span>{f.a}</span><span>{f.b}</span></div>))}

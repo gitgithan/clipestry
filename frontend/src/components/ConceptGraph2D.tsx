@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ReactFlow, Background, Controls, Handle, Position, MarkerType, useReactFlow, type Node, type Edge as RFEdge, type NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
+import { KindIcon, KIND_NAME, kindOf } from '../utils/kinds'
 import type { Analogy, Concept, Edge, KState, Supersede } from '../types'
 
 interface NData extends Record<string, unknown> {
@@ -9,23 +10,23 @@ interface NData extends Record<string, unknown> {
 
 function ConceptNode({ data }: NodeProps<Node<NData>>) {
   const { concept, state, active, hot, legacy, isNew, now, speaking } = data
-  const ring = state === 'known' ? 'border-known/70' : state === 'want' ? 'border-want/80' : 'border-white/15'
+  const ring = state === 'known' ? 'border-known/70' : state === 'want' ? 'border-want/80' : 'border-black/15'
   return (
-    <div className={`relative w-[150px] rounded-xl border bg-ink-700/95 px-3 py-2 transition-all duration-300 ${ring}
-      ${active ? 'shadow-glow scale-105 !border-accent' : ''} ${hot ? 'pulse-ring !border-white' : ''} ${isNew ? 'border-dashed' : ''}
+    <div className={`relative w-[150px] rounded-xl border bg-white/90 px-3 py-2 transition-all duration-300 ${ring}
+      ${active ? 'shadow-glow scale-105 !border-accent' : ''} ${hot ? 'pulse-ring !border-accent' : ''} ${isNew ? 'border-dashed' : ''}
       ${speaking ? 'glow-speak scale-110 !border-cyan2 z-20' : now ? 'glow-now scale-110 !border-accent z-10' : ''}`}>
       {(speaking || now) && (
-        <div className={`absolute -bottom-5 left-0 text-[13px] font-bold tracking-wider px-1.5 py-0.5 rounded-full ${speaking ? 'bg-cyan2 text-ink-950' : 'bg-accent text-ink-950'}`}>
+        <div className={`absolute -bottom-5 left-0 text-[13px] font-bold tracking-wider px-1.5 py-0.5 rounded-full ${speaking ? 'bg-cyan2 text-white' : 'bg-accent text-white'}`}>
           {speaking ? '🔊 SPEAKING' : '● NOW'}
         </div>)}
       <Handle type="target" position={Position.Left} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
       <div className="flex items-center gap-1.5">
         <span className={`w-1.5 h-1.5 rounded-full ${state === 'known' ? 'bg-known' : state === 'want' ? 'bg-want' : 'bg-slate-600'}`} />
-        <span className="text-[13px] uppercase tracking-wider text-slate-300">{concept.kind ?? 'CONCEPT'}</span>
+        <KindIcon kind={concept.kind} size={12} color="#41464f" /><span className="text-[11px] uppercase tracking-wider text-slate-300">{KIND_NAME[kindOf(concept.kind)]}</span>
       </div>
       <div className="text-[14px] font-semibold leading-tight mt-0.5 text-slate-100">{concept.label}</div>
       {legacy.length > 0 && (
-        <div className="absolute -top-2.5 -right-2 rounded-full bg-warn text-ink-950 text-[8px] font-bold px-1.5 py-0.5 shadow" title={legacy.map(l => l.legacy_label).join(', ')}>
+        <div className="absolute -top-2.5 -right-2 rounded-full bg-warn text-white text-[8px] font-bold px-1.5 py-0.5 shadow" title={legacy.map(l => l.legacy_label).join(', ')}>
           SUPERSEDES {legacy[0].legacy_label.length > 14 ? legacy[0].legacy_label.slice(0, 13) + '…' : legacy[0].legacy_label}
         </div>
       )}
@@ -55,7 +56,7 @@ interface Props {
   onNodeClick: (c: Concept) => void; onCloseCard: () => void
 }
 
-const REL_COLOR: Record<string, string> = { RELATES: '#475069', BUILDS_ON: '#22d3ee', SUPERSEDES: '#fb7185' }
+const REL_COLOR: Record<string, string> = { RELATES: '#9aa0aa', BUILDS_ON: '#6b3fd1', SUPERSEDES: '#b42318' }
 
 export default function ConceptGraph2D(p: Props) {
   // Dependency-free layered layout: columns by BFS depth over directed edges (fallback: level), rows by start time.
@@ -93,11 +94,11 @@ export default function ConceptGraph2D(p: Props) {
   const edges: RFEdge[] = useMemo(() => p.edges.filter(e => ids.has(e.source) && ids.has(e.target)).map(e => {
     const hot = p.hotEdges.has(e.id)
     const live = hot || (p.activeIds.has(e.source) && p.activeIds.has(e.target))
-    const col = hot ? '#ffffff' : live ? '#8b7cff' : REL_COLOR[e.relation] ?? '#475069'
+    const col = hot ? '#101318' : live ? '#24324a' : REL_COLOR[e.relation] ?? '#9aa0aa'
     return {
       id: e.id, source: e.source, target: e.target, animated: live || e.relation === 'SUPERSEDES',
       label: e.relation === 'SUPERSEDES' ? 'SUPERSEDES' : undefined,
-      labelStyle: { fill: '#fb7185', fontSize: 9, fontWeight: 700 }, labelBgStyle: { fill: '#0b0d15' },
+      labelStyle: { fill: '#b42318', fontSize: 9, fontWeight: 700 }, labelBgStyle: { fill: '#ffffff' },
       style: { stroke: col, strokeWidth: hot ? 3 : live ? 2.2 : 1.4, strokeDasharray: e.relation === 'RELATES' ? '4 4' : undefined },
       markerEnd: { type: MarkerType.ArrowClosed, color: col, width: 14, height: 14 },
     }
@@ -108,7 +109,7 @@ export default function ConceptGraph2D(p: Props) {
     <div className="relative w-full h-full">
       <ReactFlow key={p.concepts.length > 0 ? 'g' : 'e'} nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.15 }}
         onNodeClick={(_, n) => p.onNodeClick((n.data as NData).concept)} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.3}>
-        <Background color="#232842" gap={22} />
+        <Background color="#c3c8d0" gap={22} />
         <Controls showInteractive={false} />
         <Follow id={follow ? p.followId ?? null : null} pos={pos} />
       </ReactFlow>
@@ -125,10 +126,10 @@ export default function ConceptGraph2D(p: Props) {
         <div className="absolute right-3 top-3 w-72 panel p-3 pop border-accent/40 shadow-glow">
           <div className="flex justify-between items-start gap-2">
             <div><div className="label">Analogy card</div><div className="text-sm font-semibold">{p.selected.label}</div></div>
-            <button className="text-slate-300 hover:text-white text-xs" onClick={p.onCloseCard}>✕</button>
+            <button className="text-slate-300 hover:text-slate-50 text-xs" onClick={p.onCloseCard}>✕</button>
           </div>
           {p.selected.summary && <p className="text-[13px] text-slate-400 mt-1.5">{p.selected.summary}</p>}
-          <div className="mt-2 rounded-lg bg-ink-900/80 border border-white/5 p-2">
+          <div className="mt-2 rounded-lg bg-ink-900/80 border border-black/5 p-2">
             {p.analogyLoading ? <span className="text-[13px] text-slate-300">Finding a bridge from what you know…</span>
               : p.analogy ? (<>
                 {p.analogy.anchor_label && <div className="text-xs text-known mb-1">≈ like {p.analogy.anchor_label}</div>}

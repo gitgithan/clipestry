@@ -1,9 +1,13 @@
+import type { ReactNode } from 'react'
 import type { Graph } from '../types'
 
-const KIND: Record<string, { label: string; cls: string }> = {
-  RESEARCH_PAPER: { label: 'paper', cls: 'bg-violet-500/20 text-violet-300' },
-  ENGINEERING_BLOG: { label: 'blog', cls: 'bg-cyan-500/20 text-cyan-300' },
-  OSS_PROJECT: { label: 'open source', cls: 'bg-emerald-500/20 text-emerald-300' },
+// Told apart by fill first: Paper solid, Blog outlined, Code dark.
+const DOC = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true"><path d="M6 2.5h8l4 4v15H6z" /><path d="M9 11h6M9 14.5h6M9 18h4" /></svg>
+const FEED = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b3fd1" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" /><circle cx="6" cy="18" r="1.6" fill="#6b3fd1" /></svg>
+const KIND: Record<string, { label: string; tile: string; icon: ReactNode }> = {
+  RESEARCH_PAPER: { label: 'Paper', tile: 'bg-cyan2', icon: DOC },
+  ENGINEERING_BLOG: { label: 'Blog', tile: 'bg-white border-2 border-cyan2', icon: FEED },
+  OSS_PROJECT: { label: 'Code', tile: 'bg-slate-100', icon: <span className="font-mono text-[11px] font-bold text-white">&lt;/&gt;</span> },
 }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
@@ -13,7 +17,7 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
   const lin = [...graph.lineage].sort((a, b) => a.at_s - b.at_s)
   const sup = [...graph.supersedes].sort((a, b) => a.at_s - b.at_s)
   return (
-    <div className="panel p-3 space-y-3">
+    <div className="space-y-3">
       {(graph.match || (graph.notes?.length ?? 0) > 0) && (
         <details className="text-[13px] text-slate-400">
           <summary className="cursor-pointer text-xs uppercase tracking-widest text-slate-300">How this talk was chosen{graph.match ? ` · match ${Math.round(graph.match.score * (graph.match.score <= 1 ? 100 : 1))}%` : ''}</summary>
@@ -27,13 +31,13 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
         {lin.length === 0 && <p className="text-[13px] text-slate-300">No earlier papers, blogs or projects found for this talk.</p>}
         <ul className="space-y-1.5">
           {lin.map(l => {
-            const k = KIND[l.kind] ?? { label: l.kind.toLowerCase(), cls: 'bg-slate-500/20 text-slate-300' }
+            const k = KIND[l.kind] ?? { label: l.kind.toLowerCase(), tile: 'bg-black/10', icon: <span /> }
             return (
-              <li key={l.id} className="text-[14px] leading-snug">
-                <span className={`text-xs px-1.5 py-0.5 rounded mr-1.5 ${k.cls}`}>{k.label}</span>
-                {l.url && /^https?:\/\//i.test(l.url) ? <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sky-300 hover:underline">{l.title}</a> : <span className="text-slate-200">{l.title}</span>}
-                {l.year ? <span className="text-slate-300"> ({l.year})</span> : null}
-                <div className="text-[13px] text-slate-300 ml-1">behind <b className="text-slate-300 font-medium">{label(l.concept_id)}</b> ·{' '}
+              <li key={l.id} className="text-[14px] leading-snug grid grid-cols-[30px_minmax(0,1fr)] gap-x-2.5 items-start">
+                <span className={`w-[30px] h-[30px] rounded-md grid place-items-center row-span-2 box-border ${k.tile}`} title={k.label}>{k.icon}</span>
+                <span><b className="text-xs font-bold text-slate-300 mr-1.5">{k.label}{l.year ? ` · ${l.year}` : ''}</b>
+                {l.url && /^https?:\/\//i.test(l.url) ? <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sky-700 hover:underline">{l.title}</a> : <span className="text-slate-200">{l.title}</span>}</span>
+                <div className="text-[13px] text-slate-300">behind <b className="text-slate-300 font-medium">{label(l.concept_id)}</b> ·{' '}
                   <button className="text-accent hover:underline" onClick={() => onSeek(l.at_s, l.concept_id)}>jump to {mmss(l.at_s)}</button></div>
               </li>)
           })}
@@ -46,7 +50,7 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
         <ul className="space-y-1.5">
           {sup.map(s => (
             <li key={s.id} className="text-[14px] leading-snug">
-              <span className="text-xs px-1.5 py-0.5 rounded mr-1.5 bg-rose-500/20 text-rose-300">replaces</span>
+              <span className="text-xs font-bold px-1.5 py-0.5 rounded mr-1.5 border border-dashed border-warn bg-warn/10 text-warn">replaces</span>
               <span className="text-slate-200">{s.legacy_label}</span>
               <span className="text-slate-300"> → </span><b className="text-slate-300 font-medium">{label(s.concept_id)}</b>
               {s.note ? <div className="text-[13px] text-slate-300 ml-1">{s.note}</div> : null}

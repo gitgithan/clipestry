@@ -30,7 +30,7 @@ function loadYT(): Promise<any> {
 type Lane = 'concept' | 'known' | 'want' | 'lineage' | 'supersedes'
 // Lane 1 is what the talk covers; lanes 2-5 are the four trigger types, in the same colours as the alerts and the sound buttons.
 const TRACKS: { id: Lane; name: string; sub: string; color: string; point: boolean }[] = [
-  { id: 'concept', name: 'Topics in the talk', sub: 'what is covered when', color: '#8b7cff', point: false },
+  { id: 'concept', name: 'Topics in the talk', sub: 'what is covered when', color: '#24324a', point: false },
   { id: 'known', name: `${TRIGGERS.REINFORCES_KNOWN.icon} ${TRIGGERS.REINFORCES_KNOWN.name}`, sub: 'topics you marked know', color: TRIGGERS.REINFORCES_KNOWN.color, point: true },
   { id: 'want', name: `${TRIGGERS.WANT_TO_LEARN_HIT.icon} ${TRIGGERS.WANT_TO_LEARN_HIT.name}`, sub: 'topics you marked want', color: TRIGGERS.WANT_TO_LEARN_HIT.color, point: true },
   { id: 'lineage', name: `${TRIGGERS.UPDATES_PRIOR_BELIEF.icon} ${TRIGGERS.UPDATES_PRIOR_BELIEF.name}`, sub: 'papers, blogs, open source', color: TRIGGERS.UPDATES_PRIOR_BELIEF.color, point: true },
@@ -114,12 +114,12 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                   const left = pct(i.start_s)
                   const w = point ? undefined : `max(6px, ${pct(Math.max(0, i.end_s - i.start_s))})`
                   const active = activeConceptIds.has(i.ref_id)
-                  const col = i.st === 'want' ? '#fbbf24' : i.st === 'known' ? '#34d399' : tr.color
+                  const col = i.st === 'want' ? TRIGGERS.WANT_TO_LEARN_HIT.color : i.st === 'known' ? TRIGGERS.REINFORCES_KNOWN.color : tr.color
                   return (
                     <button key={k} title={point ? `${tr.name} at ${fmt(i.start_s)}: ${i.label}. Click to jump here and hear this alert` : `${i.label} · ${fmt(i.start_s)}`}
                       onClick={e => { e.stopPropagation(); onSeekItem(i) }}
-                      className={`absolute top-1 bottom-1 rounded text-[13px] font-medium px-1 truncate text-left transition hover:brightness-125 ${point ? 'w-3.5 h-3.5 !top-1/2 !bottom-auto -translate-y-1/2 -ml-[7px] rounded-full px-0 ring-1 ring-white/40 hover:ring-2 hover:ring-white hover:scale-125 cursor-pointer' : ''} ${active ? 'ring-1 ring-white' : ''}`}
-                      style={{ left, width: w, background: col + (active ? 'ff' : '66'), color: active ? '#07080d' : '#e2e8f0', borderLeft: point ? undefined : `2px solid ${col}` }}>
+                      className={`absolute top-1 bottom-1 rounded text-[13px] font-medium px-1 truncate text-left transition hover:brightness-95 ${point ? 'w-3.5 h-3.5 !top-1/2 !bottom-auto -translate-y-1/2 -ml-[7px] rounded-full px-0 ring-1 ring-black/30 hover:ring-2 hover:ring-black/60 hover:scale-125 cursor-pointer' : ''} ${active ? 'ring-1 ring-black/50' : ''}`}
+                      style={{ left, width: w, background: col + (active ? 'ff' : '66'), color: active ? '#ffffff' : '#101318', borderLeft: point ? undefined : `2px solid ${col}` }}>
                       {point ? '' : i.label}
                     </button>
                   )
@@ -129,8 +129,8 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
           ))}
         </div>
         <div className="absolute inset-y-3 left-[162px] right-3 pointer-events-none">
-          <div className="absolute top-0 bottom-0 w-px bg-white shadow-[0_0_8px_2px_rgba(255,255,255,.6)]" style={{ left: pct(t) }}>
-            <div className="absolute -top-1 -left-[3px] w-[7px] h-[7px] rounded-full bg-white" />
+          <div className="absolute top-0 bottom-0 w-0.5 bg-slate-100 shadow-[0_0_6px_1px_rgba(16,19,24,.35)]" style={{ left: pct(t) }}>
+            <div className="absolute -top-1 -left-[3px] w-[7px] h-[7px] rounded-full bg-slate-100" />
           </div>
         </div>
       </div>

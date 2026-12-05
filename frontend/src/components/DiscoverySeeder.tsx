@@ -4,7 +4,7 @@ import type { Concept, Graph, KState, SessionRow } from '../types'
 
 const NEXT: Record<KState, KState> = { neutral: 'known', known: 'want', want: 'neutral' }
 const CHIP: Record<KState, string> = {
-  neutral: 'border-white/25 bg-ink-700 text-slate-200 hover:border-white/50',
+  neutral: 'border-black/25 bg-ink-700 text-slate-200 hover:border-black/50',
   known: 'border-known/60 bg-known/15 text-known',
   want: 'border-want/70 bg-want/15 text-want',
 }
@@ -52,7 +52,7 @@ export default function DiscoverySeeder({ graph, knowledge, loading, error, onDi
   return (
     <section className="panel p-3 space-y-2.5">
       <div className="flex items-center justify-between">
-        <span className="label flex items-center gap-2"><i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">1</i>Pick a talk</span>
+        <span className="label flex items-center gap-2"><i className="not-italic w-5 h-5 rounded-full bg-accent text-white grid place-items-center text-xs font-bold">1</i>Pick a talk</span>
         {graph?.match && <span className="text-xs text-slate-400">match <b className="text-accent">{Math.round(graph.match.score * (graph.match.score <= 1 ? 100 : 1))}%</b></span>}
       </div>
       <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
@@ -86,7 +86,7 @@ export default function DiscoverySeeder({ graph, knowledge, loading, error, onDi
       {graph && (
         <div className="space-y-1.5 pop">
           <div className="flex items-center justify-between">
-            <span className="label flex items-center gap-2"><i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">2</i>What do you already know? <span className="normal-case tracking-normal text-slate-300 font-normal">click a topic: once = ✓ know, twice = ★ want to learn</span></span>
+            <span className="label flex items-center gap-2"><i className="not-italic w-5 h-5 rounded-full bg-accent text-white grid place-items-center text-xs font-bold">2</i>What do you already know? <span className="normal-case tracking-normal text-slate-300 font-normal">click a topic: once = ✓ know, twice = ★ want to learn</span></span>
             <span className="text-xs text-slate-300"><span className="text-known">✓ already know</span> · <span className="text-want">★ want to learn</span></span>
           </div>
           <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">

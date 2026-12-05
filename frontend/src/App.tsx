@@ -14,6 +14,8 @@ import SourcesPanel from './components/SourcesPanel'
 import LangComparePanel, { probeCompare } from './components/LangComparePanel'
 import ConferencePanel, { probeConference } from './components/ConferencePanel'
 import PlaytestNote from './components/PlaytestNote'
+import NowCard from './components/NowCard'
+import MiniMap from './components/MiniMap'
 import { CUES, playCue, setMuted } from './utils/soundCues'
 
 export default function App() {
@@ -51,6 +53,8 @@ export default function App() {
   const [cmpOk, setCmpOk] = useState(false)
   const [confOk, setConfOk] = useState(false)
   const [conf, setConf] = useState<Record<string, KState>>({})
+  const [leftTab, setLeftTab] = useState<'sources' | 'map' | 'diff'>('sources')
+  const [follow, setFollow] = useState(true)
   useEffect(() => { void probeCompare().then(setCmpOk); void probeConference().then(ok => { setConfOk(ok); if (ok) setView('conference') }) }, [])  // conference first: choose talks and topics, then open one
 
   /** Load an already-parsed graph by id (dropdown / conference Open). Keeps knowledge: stored per-video + conference label-level picks. */
@@ -98,7 +102,12 @@ export default function App() {
   const activeConceptIds = useMemo(() => new Set((graph?.concepts ?? []).filter(c => t >= c.start_s && t < c.end_s).map(c => c.id)), [graph, t])
 
   const selectConcept = async (c: Concept) => {
-    setSelected(c); setAnalogy(null); video.current?.seekTo(c.start_s)
+    video.current?.seekTo(c.start_s)
+    await explain(c)
+  }
+  // Analogy for a concept without moving the video (the Now card's "Explain in terms I know").
+  const explain = async (c: Concept) => {
+    setSelected(c); setAnalogy(null)
     setAnalogyLoading(true)
     const r = await api<{ analogies: Analogy[] }>('/api/analogies', { session_id: sid, concept_ids: [c.id] })
     setAnalogyLoading(false)
@@ -252,10 +261,13 @@ export default function App() {
     video.current?.seekTo(s)
   }
   const source: Source | null = graph?.source ?? null
+  // The idea the right rail is about: with Follow on, whatever is spoken or discussed; otherwise the one you picked.
+  const centerId = follow ? (speakingId ?? nowId ?? selected?.id ?? null) : (selected?.id ?? nowId)
+  const center = allConcepts.find(c => c.id === centerId) ?? null
 
   return (
     <div className="h-full flex flex-col">
-      <header className="h-14 shrink-0 flex items-center justify-between px-5 border-b border-white/[0.06]">
+      <header className="h-14 shrink-0 flex items-center justify-between px-5 border-b border-black/10 bg-white/55 backdrop-blur-xl">
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-cyan2 shadow-glow" />
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
@@ -287,13 +299,13 @@ export default function App() {
         <main className="flex-1 min-h-0">
           <ConferencePanel conf={conf} setConf={setConf} onOpen={openFromConference} onUnavailable={() => { setConfOk(false); setView('single') }} />
         </main>)}
-      <main className={`${(view === 'compare' && cmpOk) || (view === 'conference' && confOk) ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(420px,5fr)_7fr] gap-3 p-3`}>
+      <main className={`${(view === 'compare' && cmpOk) || (view === 'conference' && confOk) ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)_400px] gap-4 px-5 py-4`}>
         <div className="min-h-0 overflow-y-auto space-y-3 pr-1">
           <HowTo steps={[
             { n: 1, title: 'Pick a talk', hint: 'Choose a pre-parsed video (★) or paste a YouTube link.', done: !!graph },
             { n: 2, title: 'Mark what you know', hint: 'Click topics: once = ✓ know, twice = ★ want to learn.', done: Object.values(knowledge).some(v => v !== 'neutral') },
             { n: 3, title: 'Press play', hint: 'The copilot speaks at each trigger dot on the timeline. Or press ⏭ Next trigger to jump to one.', done: t > 0 || alerts.length > 0 },
-            { n: 4, title: 'Click a concept or moment', hint: 'Click a graph node, alert or timeline bar to jump there and get an analogy.', done: !!selected },
+            { n: 4, title: 'Click a concept or moment', hint: 'Click a map node, alert or timeline dot to jump there and get an analogy.', done: !!selected },
           ]} />
           <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} onLoad={loadGraph} />
           {graph ? (
@@ -303,29 +315,39 @@ export default function App() {
           ) : (
             <div className="panel p-8 text-center text-base text-slate-200"><b className="text-accent">Step 1:</b> choose a pre-parsed video (★) in the dropdown above, or paste a YouTube link and press Parse.</div>
           )}
-          {graph && <SourcesPanel graph={graph} onSeek={jumpTo} />}
-        </div>
-        <div className="min-h-0 flex flex-col gap-3">
-          <div className="panel flex-1 min-h-0 overflow-hidden">
-            {graph ? (
-              <ConceptGraph2D concepts={allConcepts} edges={allEdges} supersedes={graph.supersedes} knowledge={knowledge}
-                nowId={nowId} speakingId={speakingId} followId={speakingId ?? (playing ? nowId : null)}
-                activeIds={activeConceptIds} hotIds={hot.nodes} hotEdges={hot.edges} newIds={newIds}
-                selected={selected} analogy={analogy} analogyLoading={analogyLoading}
-                onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />
-            ) : <div className="h-full grid place-items-center text-base text-slate-300 text-center px-8">The concept map appears here once you pick a talk.<br />Each box is an idea from the video; lines show what builds on or replaces what.</div>}
-          </div>
           {graph && (
-            <div className="h-[290px] shrink-0 grid grid-cols-2 gap-3">
+            <section className="panel p-3">
+              <div role="tablist" className="flex gap-1 border-b border-black/10 mb-3 -mx-3 px-3">
+                {([['sources', `Sources & what it replaces · ${graph.lineage.length + graph.supersedes.length}`], ['map', `Full concept map · ${allConcepts.length}`], ['diff', 'Compare two concepts']] as const).map(([k, n]) => (
+                  <button key={k} role="tab" aria-selected={leftTab === k} onClick={() => setLeftTab(k)}
+                    className={`px-3 py-2 -mb-px text-sm font-semibold border-b-2 ${leftTab === k ? 'border-accent text-slate-100' : 'border-transparent text-slate-300 hover:text-slate-100'}`}>{n}</button>))}
+              </div>
+              {leftTab === 'sources' && <SourcesPanel graph={graph} onSeek={jumpTo} />}
+              {leftTab === 'map' && (
+                <div className="h-[560px] -mx-1">
+                  <ConceptGraph2D concepts={allConcepts} edges={allEdges} supersedes={graph.supersedes} knowledge={knowledge}
+                    nowId={nowId} speakingId={speakingId} followId={speakingId ?? (playing ? nowId : null)}
+                    activeIds={activeConceptIds} hotIds={hot.nodes} hotEdges={hot.edges} newIds={newIds}
+                    selected={selected} analogy={analogy} analogyLoading={analogyLoading}
+                    onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />
+                </div>)}
+              {leftTab === 'diff' && <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />}
+            </section>)}
+        </div>
+        <aside className="min-h-0 flex flex-col gap-3">
+          {graph ? (<>
+            <NowCard graph={graph} concept={center} knowledge={knowledge} analogy={analogy} analogyLoading={analogyLoading} onPick={selectConcept} onExplain={c => void explain(c)} />
+            <MiniMap concepts={allConcepts} edges={allEdges} knowledge={knowledge} center={center} follow={follow} onFollow={setFollow}
+              onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setLeftTab('map')} />
+            <div className="flex-1 min-h-0">
               <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) stopAudio() }}
                 speakingUid={speakingUid} onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`, lang, a.uid, a.concept_id) }}
                 lang={lang} onLang={l => { setLang(l); void translateAlerts(alerts, l) }} translating={translating}
                 onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
                 onDismiss={uid => { q.current = q.current.filter(x => x.uid !== uid); if (cur.current === uid) skipCurrent(); setAlerts(a => a.filter(x => x.uid !== uid)) }} onClear={() => { stopAudio(); setAlerts([]) }} onStop={stopAudio} />
-              <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />
             </div>
-          )}
-        </div>
+          </>) : <div className="panel p-6 text-[14px] text-slate-300 leading-relaxed"><b className="text-slate-100">This side follows the talk.</b><br />Once you pick a talk: what is being discussed now, a small map around that idea, and the copilot's spoken alerts.</div>}
+        </aside>
       </main>
       <PlaytestNote getState={() => ({ session_id: sid, knowledge, selected: selected?.id ?? null, source })} getTime={() => t} />
     </div>
