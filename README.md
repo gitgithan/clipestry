@@ -17,33 +17,43 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 | "How is X different from Y?" needs a second search | Concept Diff Engine between any two concepts |
 | Watching passively, eyes on screen | Spoken commentary and distinct audio chimes per event type; works in a quiet room (UI clicks, no mic) |
 
-## Features
+## Features and the Google AI that makes each one possible
 
-- **Discovery and matching:** reads the event page and catalog, reads the channel's RSS feed, and scores videos on title, year, upload window and session-code or speaker overlap. It never downloads video.
-- **Knowledge picker:** every extracted concept is a 3-state chip: Neutral, Already Know or Want to Learn.
-- **Analogy engine:** concrete bridges from unfamiliar concepts to your known ones.
-- **Concept graph (2D):** interactive `@xyflow/react` graph. Clicking a node seeks the video and shows its analogy card.
-- **4-track timeline:** Concept, Research/Blog Lineage, Supersedes/Legacy and Personal Match, synced to the player.
-- **Proactive watcher:** classifies moments as `REINFORCES_KNOWN`, `UPDATES_PRIOR_BELIEF`, `WANT_TO_LEARN_HIT` or `LEGACY_SUPERSEDED`. Each has its own chime, a graph update and an alert card. A "Simulate Next Trigger" button makes this demoable without waiting.
-- **Concept Diff:** shared foundation, key differences, trade-offs and graph delta.
-- **Voice, live context and translation (P2):** spoken commentary, context updates when you change chips mid-session, and a Translate Briefing dropdown.
-- **Semantic anchors and visual cards (P3):** embedding-picked analogy anchors, and generated diagram cards.
-
-## How Clipestry uses Gemini
-
-Model IDs are env vars (see `.env.example`). Any rate-limited or unavailable model automatically falls back to the next in `MODEL_FALLBACKS` (default `gemini-3.8-flash`, then `gemini-3.7-flash`). They were all confirmed present on our API key via `models.list`. Whether each call succeeds also depends on quota and billing.
-
-| Model | Used for | How |
+| Feature | What the user gets | Google AI / service behind it |
 |---|---|---|
-| `gemini-3.8-flash` | Discovery and extraction | Reads the matched YouTube URL (multimodal, with timestamp slicing) and returns structured JSON: `concepts[]`, `lineage[]`, `supersedes[]`, `timeline_tracks[]`. Uses `google_search` grounding to confirm lineage sources and `thinking_level="medium"` |
-| `gemini-3.8-flash` (diff) | Concept Diff, analogies, cross-language framing | Takes two concepts plus the user's knowledge set and returns the structured diff. `gemini-4-neon` was dropped after repeated 429s |
-| `gemini-embedding-2` | Analogy anchors (P3) | Embeds "Already Know" concepts and new concepts, then picks the closest known concept as the bridge |
-| `gemini-4-live` | Spoken commentary (P2) | Narrates alerts and answers graph questions. `send_context_update` carries chip changes into the live session without reconnecting. Falls back to browser `speechSynthesis` if audio is blocked |
-| `gemini-3.8-flash` (translate) | Translate Briefing (P2) | Translates the briefing into the chosen language. The Live translate model needs the WebSocket Live API and is not wired yet |
-| `gemini-3.8-flash-tts` | Spoken voice (P2) | Generates the audio for alerts and briefings; browser `speechSynthesis` is the fallback |
-| `gemini-omni-1.2-flash` | Visual cards (P3) | Generates diagram cards for a diff or alert |
+| **Video to concept graph** | Paste or pick a talk. Clipestry watches it and builds an interactive 2D graph of its concepts, with a 4-track timeline synced to the video. No video is downloaded. | **Gemini 4 Neon** reads the YouTube URL directly (multimodal video understanding). Long talks are split into time windows and read in parallel, then merged, so an 81-minute keynote is fully covered. |
+| **Lineage: where the ideas came from** | Research papers, open-source projects and engineering blogs that preceded each concept, with links. | **Gemini 4 Neon with Google Search grounding**, which keeps only sources it found through search. |
+| **"Supersedes": what the talk replaces** | Legacy patterns and tools the talk retires, shown as badges and caution alerts. | **Gemini 4 Neon** infers these from the video. They are model judgements, not independently verified. |
+| **Personal knowledge picker** | Mark each concept Already Know, Want to Learn, or neutral. | Stored in **Firestore** (or SQLite locally). |
+| **Personal analogies** | Click any concept and get a short analogy built from something you already know. | **Gemini 4 Hydrogen** writes it from your chips. **gemini-embedding-2** picks the closest known concept to anchor on. |
+| **Proactive alerts with 4 chimes** | While you watch, it flags moments that reinforce what you know, update an assumption, hit something you wanted to learn, or retire a legacy tool. Each has its own sound and a graph highlight. | Moment detection is rules over the graph. The wording is personalised by **Gemini 4 Hydrogen**. |
+| **Spoken companion** | The alert is spoken aloud, and changing your chips mid-session changes later commentary without reconnecting. | **Gemini 4 Live** streams audio over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech. |
+| **Translate briefing** | Hear the briefing in another language. | **Gemini 4 Live Translate** when available, otherwise Gemini 4 Hydrogen text translation. |
+| **Concept Diff** | Pick two concepts and get shared foundation, key differences, trade-offs and a graph delta. | **Gemini 4 Neon**, structured JSON output. |
+| **Cross-language compare** | Put an English talk next to a Chinese or Japanese recap and compare slide density, concepts, case studies and framing. | **Gemini 4 Neon** watches both videos. **gemini-embedding-2** aligns concepts across languages. |
+| **Visual cards** | A generated explainer image for a diff or alert. | **Gemini Omni 1.2 Flash** through the Interactions API (about 45-60 s per card), with an image model and then a local drawing as fallbacks. |
+| **Pre-parsed library** | A dropdown of already-parsed videos that load instantly, and a box to parse any other YouTube video (about 1-2 minutes). | Cached results in **Firestore**, plus shipped fixtures. |
+| **Agents** | Discovery, graph and narration are exposed as agents with A2A endpoints. | **Google ADK** and A2A |
+| **Hosting** | One container serving the app. | **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager** |
 
-No retired models and no deprecated `temperature` or `thinking_budget` parameters. Any missing key or failed call degrades to a clearly badged fixture (`source: fixture`) instead of an error.
+Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to a badged fixture instead of failing, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
+
+## How Clipestry uses Gemini 4
+
+Model IDs are env vars (see `.env.example`).
+
+| Model | Job | Notes |
+|---|---|---|
+| `gemini-4-neon` | Video extraction (windowed), grounded lineage, Concept Diff, cross-language framing | `thinking_level` supported. Reads YouTube by URL |
+| `gemini-4-hydrogen` | Personal analogies, proactive alert wording, text translation | Fast; used where latency matters |
+| `gemini-4-carbon` | First fallback for the above | |
+| `gemini-4-live` | Spoken companion over WebSocket, mid-session context updates | AI Studio key route; first audio in about 1 s |
+| `gemini-4-live-translate` | Live translation | Wired; falls back to `gemini-4-hydrogen` text translation when the live session does not answer |
+| `gemini-embedding-2` | Cross-lingual concept alignment, analogy anchors | 3072 dimensions |
+| `gemini-omni-1.2-flash` | Visual cards | Interactions API; returns a short video, from which the last frame is extracted with ffmpeg |
+| `gemini-3.8-flash` / `gemini-3.8-flash-tts` | Last-resort text fallback; speech clips | Vertex AI route |
+
+Gemini 4 is served on the AI Studio API-key route. Gemini 3.x, embeddings, speech and omni use Vertex AI with the service account (no key). Any rate-limited model drops to the next in `MODEL_FALLBACKS`.
 
 ## Architecture
 
