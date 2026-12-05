@@ -1,0 +1,118 @@
+import { useMemo } from 'react'
+import { ReactFlow, Background, Controls, Handle, Position, MarkerType, type Node, type Edge as RFEdge, type NodeProps } from '@xyflow/react'
+import '@xyflow/react/dist/style.css'
+import type { Analogy, Concept, Edge, KState, Supersede } from '../types'
+
+interface NData extends Record<string, unknown> {
+  concept: Concept; state: KState; active: boolean; hot: boolean; legacy: Supersede[]; isNew: boolean
+}
+
+function ConceptNode({ data }: NodeProps<Node<NData>>) {
+  const { concept, state, active, hot, legacy, isNew } = data
+  const ring = state === 'known' ? 'border-known/70' : state === 'want' ? 'border-want/80' : 'border-white/15'
+  return (
+    <div className={`relative w-[150px] rounded-xl border bg-ink-700/95 px-3 py-2 transition-all duration-300 ${ring}
+      ${active ? 'shadow-glow scale-105 !border-accent' : ''} ${hot ? 'pulse-ring !border-white' : ''} ${isNew ? 'border-dashed' : ''}`}>
+      <Handle type="target" position={Position.Left} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
+      <div className="flex items-center gap-1.5">
+        <span className={`w-1.5 h-1.5 rounded-full ${state === 'known' ? 'bg-known' : state === 'want' ? 'bg-want' : 'bg-slate-600'}`} />
+        <span className="text-[9px] uppercase tracking-wider text-slate-500">{concept.kind ?? 'CONCEPT'}</span>
+      </div>
+      <div className="text-[12px] font-semibold leading-tight mt-0.5 text-slate-100">{concept.label}</div>
+      {legacy.length > 0 && (
+        <div className="absolute -top-2.5 -right-2 rounded-full bg-warn text-ink-950 text-[8px] font-bold px-1.5 py-0.5 shadow" title={legacy.map(l => l.legacy_label).join(', ')}>
+          SUPERSEDES {legacy[0].legacy_label.length > 14 ? legacy[0].legacy_label.slice(0, 13) + '…' : legacy[0].legacy_label}
+        </div>
+      )}
+      <Handle type="source" position={Position.Right} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
+    </div>
+  )
+}
+const nodeTypes = { concept: ConceptNode }
+
+interface Props {
+  concepts: Concept[]; edges: Edge[]; supersedes: Supersede[]
+  knowledge: Record<string, KState>
+  activeIds: Set<string>; hotIds: Set<string>; hotEdges: Set<string>; newIds: Set<string>
+  selected: Concept | null; analogy: Analogy | null; analogyLoading: boolean
+  onNodeClick: (c: Concept) => void; onCloseCard: () => void
+}
+
+const REL_COLOR: Record<string, string> = { RELATES: '#475069', BUILDS_ON: '#22d3ee', SUPERSEDES: '#fb7185' }
+
+export default function ConceptGraph2D(p: Props) {
+  // Dependency-free layered layout: columns by BFS depth over directed edges (fallback: level), rows by start time.
+  const pos = useMemo(() => {
+    const ids = new Set(p.concepts.map(c => c.id))
+    const indeg: Record<string, number> = {}; const out: Record<string, string[]> = {}
+    p.concepts.forEach(c => { indeg[c.id] = 0; out[c.id] = [] })
+    p.edges.forEach(e => { if (ids.has(e.source) && ids.has(e.target) && e.source !== e.target) { out[e.source].push(e.target); indeg[e.target]++ } })
+    const depth: Record<string, number> = {}
+    const q = p.concepts.filter(c => indeg[c.id] === 0).map(c => c.id)
+    q.forEach(id => (depth[id] = 0))
+    for (let i = 0; i < q.length; i++) for (const n of out[q[i]]) {
+      if (depth[n] === undefined || depth[n] < depth[q[i]] + 1) { if (depth[q[i]] + 1 < 6) depth[n] = depth[q[i]] + 1 }
+      if (!q.includes(n) && q.length < 400) q.push(n)
+    }
+    const cols: Record<number, Concept[]> = {}
+    p.concepts.forEach(c => { const d = depth[c.id] ?? Math.max(0, (c.level ?? 1) - 1); (cols[d] ??= []).push(c) })
+    const res: Record<string, { x: number; y: number }> = {}
+    Object.entries(cols).forEach(([d, list]) => {
+      list.sort((a, b) => a.start_s - b.start_s)
+      list.forEach((c, i) => { res[c.id] = { x: Number(d) * 230, y: i * 100 + (Number(d) % 2) * 40 } })
+    })
+    return res
+  }, [p.concepts, p.edges])
+
+  const nodes: Node<NData>[] = useMemo(() => p.concepts.map(c => ({
+    id: c.id, type: 'concept', position: pos[c.id] ?? { x: 0, y: 0 },
+    data: { concept: c, state: p.knowledge[c.id] ?? 'neutral', active: p.activeIds.has(c.id), hot: p.hotIds.has(c.id),
+      legacy: p.supersedes.filter(s => s.concept_id === c.id), isNew: p.newIds.has(c.id) },
+  })), [p.concepts, pos, p.knowledge, p.activeIds, p.hotIds, p.supersedes, p.newIds])
+
+  const ids = new Set(p.concepts.map(c => c.id))
+  const edges: RFEdge[] = useMemo(() => p.edges.filter(e => ids.has(e.source) && ids.has(e.target)).map(e => {
+    const hot = p.hotEdges.has(e.id)
+    const live = hot || (p.activeIds.has(e.source) && p.activeIds.has(e.target))
+    const col = hot ? '#ffffff' : live ? '#8b7cff' : REL_COLOR[e.relation] ?? '#475069'
+    return {
+      id: e.id, source: e.source, target: e.target, animated: live || e.relation === 'SUPERSEDES',
+      label: e.relation === 'SUPERSEDES' ? 'SUPERSEDES' : undefined,
+      labelStyle: { fill: '#fb7185', fontSize: 9, fontWeight: 700 }, labelBgStyle: { fill: '#0b0d15' },
+      style: { stroke: col, strokeWidth: hot ? 3 : live ? 2.2 : 1.4, strokeDasharray: e.relation === 'RELATES' ? '4 4' : undefined },
+      markerEnd: { type: MarkerType.ArrowClosed, color: col, width: 14, height: 14 },
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [p.edges, p.concepts, p.hotEdges, p.activeIds])
+
+  return (
+    <div className="relative w-full h-full">
+      <ReactFlow key={p.concepts.length > 0 ? 'g' : 'e'} nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.15 }}
+        onNodeClick={(_, n) => p.onNodeClick((n.data as NData).concept)} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.3}>
+        <Background color="#232842" gap={22} />
+        <Controls showInteractive={false} />
+      </ReactFlow>
+      <div className="absolute left-3 bottom-3 flex gap-3 text-[10px] text-slate-500 pointer-events-none">
+        <span><i className="inline-block w-3 border-t border-dashed border-slate-500 align-middle" /> relates</span>
+        <span><i className="inline-block w-3 border-t border-cyan2 align-middle" /> builds on</span>
+        <span><i className="inline-block w-3 border-t border-warn align-middle" /> supersedes</span>
+      </div>
+      {p.selected && (
+        <div className="absolute right-3 top-3 w-72 panel p-3 pop border-accent/40 shadow-glow">
+          <div className="flex justify-between items-start gap-2">
+            <div><div className="label">Analogy card</div><div className="text-sm font-semibold">{p.selected.label}</div></div>
+            <button className="text-slate-500 hover:text-white text-xs" onClick={p.onCloseCard}>✕</button>
+          </div>
+          {p.selected.summary && <p className="text-[11px] text-slate-400 mt-1.5">{p.selected.summary}</p>}
+          <div className="mt-2 rounded-lg bg-ink-900/80 border border-white/5 p-2">
+            {p.analogyLoading ? <span className="text-[11px] text-slate-500">Finding a bridge from what you know…</span>
+              : p.analogy ? (<>
+                {p.analogy.anchor_label && <div className="text-[10px] text-known mb-1">≈ like {p.analogy.anchor_label}</div>}
+                <p className="text-[12px] leading-snug text-slate-200">{p.analogy.text}</p></>)
+              : <span className="text-[11px] text-slate-500">Mark a concept you know to get a personalized analogy.</span>}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

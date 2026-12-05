@@ -1,0 +1,136 @@
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import type { Graph, KState, TrackItem } from '../types'
+
+declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
+
+export interface VideoHandle { seekTo: (s: number) => void }
+interface Props {
+  graph: Graph
+  knowledge: Record<string, KState>
+  activeConceptIds: Set<string>
+  onTime: (t: number) => void
+  onPlaying: (p: boolean) => void
+  onSimulate?: () => void
+  simulating?: boolean
+  onSeekItem: (item: TrackItem) => void
+}
+
+let ytPromise: Promise<any> | null = null
+function loadYT(): Promise<any> {
+  if (window.YT?.Player) return Promise.resolve(window.YT)
+  if (!ytPromise) ytPromise = new Promise(res => {
+    const prev = window.onYouTubeIframeAPIReady
+    window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT) }
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s)
+  })
+  return ytPromise
+}
+
+const TRACKS: { id: TrackItem['track']; name: string; color: string }[] = [
+  { id: 'concept', name: 'Concept', color: '#8b7cff' },
+  { id: 'lineage', name: 'Research / Blog Lineage', color: '#22d3ee' },
+  { id: 'supersedes', name: 'Supersedes / Legacy', color: '#fb7185' },
+  { id: 'personal', name: 'Personal Match', color: '#34d399' },
+]
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
+  { graph, knowledge, activeConceptIds, onTime, onPlaying, onSimulate, simulating, onSeekItem }, ref) {
+  const host = useRef<HTMLDivElement>(null)
+  const player = useRef<any>(null)
+  const [t, setT] = useState(0)
+  const [dur, setDur] = useState(graph.video.duration_s || 1)
+  const [ready, setReady] = useState(false)
+  const cb = useRef({ onTime, onPlaying }); cb.current = { onTime, onPlaying }
+
+  const seek = (s: number) => { try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } setT(s); cb.current.onTime(s) }
+  useImperativeHandle(ref, () => ({ seekTo: seek }))
+
+  useEffect(() => {
+    let dead = false; let timer: number
+    setReady(false)
+    loadYT().then(YT => {
+      if (dead || !host.current) return
+      host.current.innerHTML = '<div id="yt-target"></div>'
+      player.current = new YT.Player('yt-target', {
+        videoId: graph.video.video_id, width: '100%', height: '100%',
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        events: {
+          onReady: () => { setReady(true); const d = player.current?.getDuration?.(); if (d > 0) setDur(d) },
+          onStateChange: (e: any) => cb.current.onPlaying(e.data === 1),
+        },
+      })
+      timer = window.setInterval(() => {
+        const p = player.current
+        if (p?.getCurrentTime) { const c = p.getCurrentTime(); setT(c); cb.current.onTime(c) }
+      }, 250)
+    }).catch(() => {})
+    return () => { dead = true; clearInterval(timer); try { player.current?.destroy() } catch { /* */ } player.current = null }
+  }, [graph.video.video_id])
+
+  useEffect(() => { setDur(graph.video.duration_s || 1) }, [graph.video.duration_s])
+
+  // Personal track: derived from the user's chips; falls back to backend items when no chips are set.
+  const items = useMemo(() => {
+    const base = graph.timeline_tracks.filter(i => i.track !== 'personal')
+    const mine = graph.concepts.filter(c => (knowledge[c.id] ?? 'neutral') !== 'neutral')
+      .map<TrackItem & { st: KState }>(c => ({ track: 'personal', ref_id: c.id, label: c.label, start_s: c.start_s, end_s: c.end_s, st: knowledge[c.id] }))
+    const backend = graph.timeline_tracks.filter(i => i.track === 'personal')
+    return [...base, ...(mine.length ? mine : backend)] as (TrackItem & { st?: KState })[]
+  }, [graph, knowledge])
+
+  const pct = (s: number) => `${Math.min(100, Math.max(0, (s / dur) * 100))}%`
+  const seekFromBar = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const s = ((e.clientX - r.left) / r.width) * dur
+    seek(s)
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="panel overflow-hidden relative">
+        <div className="aspect-video bg-black"><div ref={host} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>div]:w-full [&>div]:h-full" /></div>
+        {!ready && <div className="absolute inset-0 grid place-items-center text-xs text-slate-500 pointer-events-none">Loading player…</div>}
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-sm font-semibold truncate">{graph.video.title}</div>
+          <div className="text-[11px] text-slate-500 truncate">{graph.video.channel} · <span className="font-mono">{fmt(t)} / {fmt(dur)}</span></div>
+        </div>
+        {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate}>⚡ Simulate Next Trigger</button>}
+      </div>
+      <div className="panel p-3 select-none relative">
+        <div className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5">
+          {TRACKS.map(tr => (
+            <div key={tr.id} className="contents">
+              <div className="text-[10px] leading-tight text-slate-400 self-center font-medium">{tr.name}</div>
+              <div className="relative h-7 rounded-md bg-ink-900/80 cursor-pointer overflow-hidden" onClick={seekFromBar}>
+                {items.filter(i => i.track === tr.id).map((i, k) => {
+                  const point = tr.id === 'lineage' || tr.id === 'supersedes'
+                  const left = pct(i.start_s)
+                  const w = point ? undefined : `max(6px, ${pct(Math.max(0, i.end_s - i.start_s))})`
+                  const active = activeConceptIds.has(i.ref_id)
+                  const col = i.st === 'want' ? '#fbbf24' : i.st === 'known' ? '#34d399' : tr.color
+                  return (
+                    <button key={k} title={`${i.label} · ${fmt(i.start_s)}`}
+                      onClick={e => { e.stopPropagation(); onSeekItem(i) }}
+                      className={`absolute top-1 bottom-1 rounded text-[9px] font-medium px-1 truncate text-left transition hover:brightness-125 ${point ? 'w-2.5 rounded-full px-0' : ''} ${active ? 'ring-1 ring-white' : ''}`}
+                      style={{ left, width: w, background: col + (active ? 'ff' : '66'), color: active ? '#07080d' : '#e2e8f0', borderLeft: point ? undefined : `2px solid ${col}` }}>
+                      {point ? '' : i.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-y-3 left-[108px] right-3 pointer-events-none">
+          <div className="absolute top-0 bottom-0 w-px bg-white shadow-[0_0_8px_2px_rgba(255,255,255,.6)]" style={{ left: pct(t) }}>
+            <div className="absolute -top-1 -left-[3px] w-[7px] h-[7px] rounded-full bg-white" />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+})
+export default VideoTimeline
