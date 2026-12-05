@@ -3,7 +3,6 @@ uvicorn[standard]
 httpx
 pydantic
 google-genai
-google-adk
 pillow
 python-dotenv
 google-cloud-firestore

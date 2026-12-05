@@ -51,27 +51,28 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 | 🌐 **Cross-language compare** | Put an English talk next to a Chinese or Japanese recap and compare slide density, concepts, case studies and framing. | **Gemini 4 Neon** watches both videos. **gemini-embedding-2** aligns concepts across languages. |
 | 🖼️ **Visual cards** | A generated explainer image for a diff or alert. | **Gemini Omni 1.2 Flash** through the Interactions API (about 45-60 s per card), with an image model and then a local drawing as fallbacks. |
 | 📦 **Pre-parsed library** | A dropdown of already-parsed videos that load instantly, and a box to parse any other YouTube video (about 1-2 minutes). | Cached results in **Firestore**, plus shipped fixtures. |
-| 🤖 **Agent endpoints** | Discovery and graph/diff/tick are reachable by other agents through two A2A-style JSON-RPC endpoints, each with an agent card. The app's own UI calls the REST API directly, not these. | A2A-style endpoints (hand-written, not the official A2A SDK). An ADK root agent is defined but not yet wired into any request path. |
 | ☁️ **Hosting** | One container serving the app. | **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager** |
 
 Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to a badged fixture instead of failing, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
 
-## 🧠 How Clipestry uses Gemini 4
+## 🧠 How Clipestry uses Gemini
 
-Model IDs are env vars (see `.env.example`).
+Gemini is the whole intelligence layer: there is no other model and no agent framework. Seven model families are used, each picked for a job. Model IDs are env vars (see `.env.example`), so a model can be swapped without code changes.
 
-| Model | Job | Notes |
+| Model | Job in Clipestry | How it is called |
 |---|---|---|
-| `gemini-4-neon` | Video extraction (windowed), grounded lineage, Concept Diff, cross-language framing | `thinking_level` supported. Reads YouTube by URL |
-| `gemini-4-hydrogen` | Personal analogies, proactive alert wording, text translation | Fast; used where latency matters |
-| `gemini-4-carbon` | First fallback for the above | |
-| `gemini-4-live` | Spoken companion over WebSocket, mid-session context updates | AI Studio key route; first audio in about 1 s |
-| `gemini-4-live-translate` | Live translation | Wired; falls back to `gemini-4-hydrogen` text translation when the live session does not answer |
-| `gemini-embedding-2` | Cross-lingual concept alignment, analogy anchors | 3072 dimensions |
-| `gemini-omni-1.2-flash` | Visual cards | Interactions API; returns a short video, from which the last frame is extracted with ffmpeg |
-| `gemini-3.8-flash` / `gemini-3.8-flash-tts` | Last-resort text fallback; speech clips | Vertex AI route |
+| **`gemini-4-neon`** (reasoning, multimodal) | The heavy lifting: reads the YouTube video and extracts concepts, timestamps and relations; finds lineage (papers, blogs, open source) and the "supersedes" list; Concept Diff; cross-language framing and case studies in Lang Compare | `generate_content` with the video passed by URL (no download). Long talks are cut into up to 3 time windows (`video_metadata` start/end) read in parallel and merged. Structured JSON output, `thinking_level="low"`, and `media_resolution` low to keep long videos affordable. Lineage turns on the **Google Search** tool and keeps only sources the search returned |
+| **`gemini-4-hydrogen`** (fast) | Latency-sensitive text: personalised analogies, the wording of proactive alerts, text translation | `generate_content` with short prompts. Alert wording gets about 6 s before a template is used instead |
+| **`gemini-4-carbon`** | First fallback when Neon or Hydrogen is rate limited or overloaded | Next entry in the `MODEL_FALLBACKS` chain |
+| **`gemini-4-live`** | The spoken proactive copilot: alerts are spoken in a natural voice, and the viewer's Know/Want picks are injected mid-session so later commentary adapts. Also the single narrator of the demo video | Live API over a WebSocket (AI Studio key route, `v1beta`), audio out plus transcription, first audio in about 1 s. `send_client_content` carries the text to say and the context updates |
+| **`gemini-4-live-translate`** | Spoken translation of the briefing | Live API. Falls back to Hydrogen text translation if the live session does not answer |
+| **`gemini-embedding-2`** | Aligns concepts across languages in Lang Compare (shared vs unique to each side); picks the closest known concept as the anchor for an analogy | `embed_content`, 3072 dimensions, cosine similarity |
+| **`gemini-omni-1.2-flash`** | Visual cards for a diff or an alert | Interactions API; returns a short video, and the last frame is extracted with ffmpeg. About 45-60 s per card, so it is rate limited and budgeted, with image models and then a local drawing as fallbacks |
+| **`gemini-3.8-flash`** / **`gemini-3.8-flash-tts`** | Last-resort text fallback, and speech clips for the HTTP narration path | Vertex AI route |
 
-Gemini 4 is served on the AI Studio API-key route. Gemini 3.x, embeddings, speech and omni use Vertex AI with the service account (no key). Any rate-limited model drops to the next in `MODEL_FALLBACKS`.
+**Why this split:** Neon is slow and accurate, so it runs once per video and its result is cached for everyone. Hydrogen is fast, so it runs on every click and every alert. Live runs only while someone is listening. Embeddings are cheap and make cross-language matching a vector comparison, not another prompt. Omni is the most expensive call, so cards are on demand and capped per day.
+
+**Resilience:** every text call walks `MODEL_FALLBACKS`, and any failure ends in a badged fixture, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
 
 ## 🏗️ Architecture
 
@@ -84,15 +85,15 @@ flowchart LR
   end
 
   subgraph CloudRun["Google Cloud Run (port 8080)"]
-    API["FastAPI<br/>/api and /a2a"]
+    API["FastAPI<br/>/api"]
     STATIC["Serves built frontend"]
-    AG["Agent modules (plain Python)<br/>discovery, graph/diff/tick, A2A handlers"]
+    AG["Service modules (plain Python)<br/>discovery, graph/diff/tick, compare"]
     STORE["Store adapter"]
   end
 
   subgraph Google["Google AI"]
-    G1["gemini-3.8-flash<br/>extraction + grounding"]
-    G2["gemini-4-neon<br/>diff + analogies"]
+    G1["gemini-4-neon<br/>video extraction + grounded lineage"]
+    G2["gemini-4-hydrogen<br/>analogies, alert wording, translate"]
     G3["gemini-4-live / live-translate<br/>voice + translation"]
     G4["gemini-embedding-2"]
     G5["gemini-omni-1.2-flash<br/>visual cards"]
@@ -127,7 +128,7 @@ flowchart LR
 
 ### ☁️ Where Cloud Run fits
 
-One container (`Dockerfile`, port `8080`) builds the Vite frontend and serves it from FastAPI, so the whole app is a single Cloud Run service and the browser sees one origin. Cloud Run is stateless compute only: it runs the API and the ADK/A2A agents and calls Gemini. Deploy with `./deploy.sh`, which runs `gcloud run deploy clipestry --source .`. Secrets such as `GEMINI_API_KEY` should come from Secret Manager, not the image.
+One container (`Dockerfile`, port `8080`) builds the Vite frontend and serves it from FastAPI, so the whole app is a single Cloud Run service and the browser sees one origin. Cloud Run is stateless compute only: it runs the API and calls Gemini. Deploy with `./deploy.sh`, which runs `gcloud run deploy clipestry --source .`. Secrets such as `GEMINI_API_KEY` should come from Secret Manager, not the image.
 
 ### 💾 How data persistence works
 
@@ -152,7 +153,7 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 | Video | YouTube IFrame Player API (`seekTo`, playback polling) |
 | Audio | Web Audio API chimes, browser `speechSynthesis` fallback |
 | Backend | Python 3.11+, FastAPI, httpx |
-| AI | `google-genai` SDK, A2A-style endpoints (`/a2a/discovery`, `/a2a/graph`); `google-adk` is installed with one root agent defined but unused |
+| AI | `google-genai` SDK only: `generate_content` (video by URL, Google Search grounding, structured JSON, `thinking_level`), the Live API (WebSocket audio), `embed_content`, and the Interactions API (visual cards). Gemini 4 first, with Gemini 3.x on Vertex AI as fallback. See the model table above |
 | Persistence | Firestore + Cloud Storage (used on Cloud Run); SQLite and local files locally. A Cloudflare D1/KV/R2 backend is implemented but untested and unused |
 | Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
 | Demo tooling | Playwright screenshots, Codespaces devcontainer |
@@ -209,12 +210,12 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 |---|---|
 | P0 | Discovery, knowledge picker, analogies, YouTube embed, 4-track timeline, 2D graph |
 | P1 | Proactive alerts with chimes, Concept Diff |
-| P2 | A2A-style agent endpoints, live voice, `send_context_update`, translation |
+| P2 | Live voice, `send_context_update`, translation |
 | P3 | Embedding anchors, visual cards stored in Cloud Storage |
 
 ## ⚠️ Known limitations
 
-- **ADK and A2A are thin.** The two A2A endpoints are a hand-written JSON-RPC wrapper over the same functions the UI uses. A Google ADK root agent (`clipestry_root`, two tools) is defined in `backend/agents/orchestrator.py` but nothing runs it, and the planned `ProactiveLiveNarratorAgent` was never built. Discovery, graph and proactive logic are plain Python.
+- **No agent framework.** Discovery, graph, diff and proactive logic are plain Python functions behind a REST API. An earlier build had A2A-style endpoints and a Google ADK root agent; nothing used them, so they were removed.
 - **Lineage links and supersedes are model output.** Lineage comes from Gemini with Google Search grounding and links are not independently checked; supersedes carry no source quote yet.
 - Video coverage is per window: long videos are split into up to 3 windows (~2400s each) analysed in parallel; if a window fails, the graph notes a "coverage gap" for it and the partial result is not cached.
 - Gemini quota (429) can hit individual windows; failed windows are retried briefly, then skipped or the app falls back to the placeholder fixture.

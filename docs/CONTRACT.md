@@ -1,5 +1,5 @@
 # Clipestry API contract (P0 → P3). Source of truth for backend + frontend agents.
-All JSON. Backend on :8080 (`uvicorn backend.main:app --port 8080`), Vite dev on :5173 proxies `/api`, `/a2a`, `/generated_assets` to :8080.
+All JSON. Backend on :8080 (`uvicorn backend.main:app --port 8080`), Vite dev on :5173 proxies `/api`, `/generated_assets` to :8080.
 Every response that depends on Gemini includes `"source": "live" | "fixture"` so the UI can show a badge. Missing keys => fixture, never a 500.
 
 ## Types
@@ -31,7 +31,6 @@ POST /api/concept/diff {session_id, a: concept_id|free text, b: concept_id|free 
 POST /api/narrate {session_id, text, lang?}  -> {audio_url|null, text, lang}  (null => browser speechSynthesis)
 POST /api/live/context {session_id, items: Knowledge[]} -> {ok}   (send_context_update)
 POST /api/translate {text, lang} -> {text, lang}
-POST /a2a/discovery, /a2a/graph  (A2A JSON-RPC style agent endpoints; GET /a2a/*/.well-known/agent.json cards)
 
 ## P3
 POST /api/visual-card {session_id, kind: "diff"|"alert", ref} -> {url, r2_key|null, source}
@@ -41,7 +40,6 @@ POST /api/visual-card {session_id, kind: "diff"|"alert", ref} -> {url, r2_key|nu
 - /api/translate also returns `source`. Edges with relation SUPERSEDES target a `supersedes[].id` (legacy node), not a concept id.
 - /api/concept/diff `graph_delta.add_nodes` contains stub Concepts (id `free:<text>`) for free-text operands.
 - Live discovery sends only the first 3600s of the video to Gemini (by YouTube URL, never downloaded) at low media resolution.
-- A2A: POST body `{jsonrpc,id,method,params:{message:{parts:[{data:{...}}]}}}`; /a2a/graph data takes `skill` = graph|diff|tick.
 
 ## P4 — Cross-language compare ("Lang Compare"). Backend: services/langcompare.py; Frontend: LangComparePanel.tsx
 Idea: find the same event/keynote in another language (zh first, ja fallback), have Gemini watch both by YouTube URL, and compare slide density, concepts, case studies and framing. No video download.

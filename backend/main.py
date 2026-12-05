@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from . import config, guard
-from .agents import discovery_agent, graph_diff_agent, orchestrator
+from .agents import discovery_agent, graph_diff_agent
 from .services import conference, gemini_media, langcompare, live_session, visual_card
 from .services.cloudflare_store import store
 
@@ -21,13 +21,13 @@ app = FastAPI(title="Clipestry")
 _RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/visual-card", 6), ("POST", "/api/narrate", 20),
           ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3),
           ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/knowledge", 60),
-          ("POST", "/api/live/context", 60), ("POST", "/a2a/", 10)]
+          ("POST", "/api/live/context", 60)]
 
 
 @app.middleware("http")
 async def rate_limit(request: Request, call_next):
     path = request.url.path
-    if path.startswith(("/api/", "/a2a/")):
+    if path.startswith("/api/"):
         ip = guard.client_ip(request)
         wait = 0.0
         for method, prefix, limit in _RULES:
@@ -318,20 +318,6 @@ class TranslateReq(BaseModel):
 def translate(req: TranslateReq):
     r = graph_diff_agent.translate(req.text, req.lang)
     return {"text": r["text"], "lang": r["lang"], "source": r["source"]}
-
-
-@app.get("/a2a/{agent}/.well-known/agent.json")
-def agent_card(agent: str):
-    if agent not in orchestrator.CARDS:
-        raise HTTPException(404, "unknown agent")
-    return orchestrator.CARDS[agent]
-
-
-@app.post("/a2a/{agent}")
-def a2a(agent: str, body: dict):
-    if agent not in orchestrator.CARDS:
-        raise HTTPException(404, "unknown agent")
-    return orchestrator.handle(agent, body)
 
 
 # ---------------- P3 ----------------

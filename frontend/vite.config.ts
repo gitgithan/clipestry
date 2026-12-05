@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { '/api': target, '/a2a': target, '/ws': { target, ws: true }, '/generated_assets': target },
+    proxy: { '/api': target, '/ws': { target, ws: true }, '/generated_assets': target },
   },
   build: { outDir: 'dist' },
 })
