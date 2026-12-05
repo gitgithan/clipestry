@@ -42,3 +42,22 @@ POST /api/visual-card {session_id, kind: "diff"|"alert", ref} -> {url, r2_key|nu
 - /api/concept/diff `graph_delta.add_nodes` contains stub Concepts (id `free:<text>`) for free-text operands.
 - Live discovery sends only the first 3600s of the video to Gemini (by YouTube URL, never downloaded) at low media resolution.
 - A2A: POST body `{jsonrpc,id,method,params:{message:{parts:[{data:{...}}]}}}`; /a2a/graph data takes `skill` = graph|diff|tick.
+
+## P4 — Cross-language compare ("Lang Compare"). Backend: services/langcompare.py; Frontend: LangComparePanel.tsx
+Idea: find the same event/keynote in another language (zh first, ja fallback), have Gemini watch both by YouTube URL, and compare slide density, concepts, case studies and framing. No video download.
+Verified candidate pairs (seed as fixture + try live search first):
+  zh: EN Q4zmoZfJdEs (CEO Keynote) <-> ZH EppbuUW2aNY (404K recap, 10:28)
+  ja: EN 4AiKCcx825g (Developer Keynote) <-> JA duKQWmQvZlU (Classmethod recap, 7:11)
+  ja: EN Q4zmoZfJdEs <-> JA 9gaNrMCXM7A (ねころびAWS CEO recap, 5:36)
+Relations are honest: "DUB" | "OFFICIAL_LOCAL" | "RECAP" | "SAME_EVENT". These are RECAPs, not dubs. YouTube search results localise titles (same videoId, translated title), so never infer a language from the title alone: use Gemini + script detection.
+POST /api/pairs/find {video_id, languages?: ["zh","ja"]} -> {pairs:[{lang, video_id, title, channel, duration_s|null, relation, confidence, reasons:[str]}], source, notes:[str]}
+POST /api/compare {a_video_id, b_video_id, a_lang?:"en", b_lang?, window_s?: 900} -> {
+   a: Profile, b: Profile,
+   aligned: [{a_id, b_id, similarity}], only_a:[Concept], only_b:[Concept],      // cross-lingual alignment with gemini-embedding-2 (fixture: label token overlap)
+   density: {a: Density, b: Density},
+   case_studies: {a:[CaseStudy], b:[CaseStudy], shared:[{name}]},
+   framing: [{aspect, a, b}], takeaways:[str], source, notes:[str]}
+ Profile   {video_id, lang, title, duration_s, concepts:[Concept], summary_en}   // summary_en always English
+ Density   {slides_per_min, words_per_slide, text_heavy_pct, visual_style, evidence:str}
+ CaseStudy {name, industry, claim, at_s}
+ Slow path (~1 min, live Gemini): run both profiles in parallel threads, cache in KV key compare:<a>:<b>. Long videos: only the first window_s seconds via video offsets. First call may be slow, so the UI shows progress; fixture mode returns instantly with source:"fixture".
