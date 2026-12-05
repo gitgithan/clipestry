@@ -114,6 +114,51 @@ The backend talks to Cloudflare over its REST API, so Cloud Run never runs on Cl
 
 **Caveat:** Cloud Run's local disk is ephemeral. If the Cloudflare keys are not configured on Cloud Run, the SQLite fallback works, but data is lost when the instance restarts or scales to zero. For a durable deploy, set the `CLOUDFLARE_*` and R2 variables on the service. If you would rather keep everything inside Google Cloud, the same adapter could target Firestore and Cloud Storage. That is not built.
 
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | Vite, React, TypeScript, Tailwind CSS |
+| Graph | `@xyflow/react` (2D interactive graph) |
+| Video | YouTube IFrame Player API (`seekTo`, playback polling) |
+| Audio | Web Audio API chimes, browser `speechSynthesis` fallback |
+| Backend | Python 3.11+, FastAPI, httpx |
+| AI | `google-genai` SDK, `google-adk` agents, A2A endpoints (`/a2a/discovery`, `/a2a/graph`) |
+| Persistence | Cloudflare D1, Workers KV, R2 over REST; SQLite and local files as fallback |
+| Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
+| Demo tooling | Playwright screenshots, Codespaces devcontainer |
+
+## User journeys
+
+**1. First-time viewer: "Get me to the part I care about"**
+1. Open the app. The AWS re:Invent 2026 channel and event URLs are pre-filled; click **Discover**.
+2. Clipestry matches the keynote video and shows its concepts as chips.
+3. Mark a few chips **Already Know** and a few **Want to Learn**.
+4. Press play. The timeline's Personal Match track shows where your topics appear, and alerts fire when they do.
+
+**2. Learner: "Explain it in terms I already understand"**
+1. Mark a familiar concept (say, Kubernetes) as **Already Know**.
+2. Click an unfamiliar node in the graph.
+3. The video seeks to that moment and an analogy card bridges the new idea to the one you know.
+
+**3. Practitioner: "What does this replace?"**
+1. Watch the Supersedes/Legacy track and graph badges.
+2. A `LEGACY_SUPERSEDED` alert plays a low caution chime and highlights the old tool and its replacement.
+3. Open the Concept Diff, pick the legacy concept as A and the new one as B, and read the shared foundation, differences and trade-offs. The graph updates with the delta.
+
+**4. Quiet-room demo: "No microphone, no waiting"**
+1. Click **Simulate Next Trigger** to step through the four alert types.
+2. Each one plays its own chime, updates the graph and shows an alert card. Voice is spoken text-to-speech output, and nothing is recorded.
+
+**5. Mid-session change of mind (P2)**
+1. Flip a chip from Neutral to Already Know while watching.
+2. The live session receives a context update, so later commentary changes immediately without reconnecting.
+3. Pick a language in **Translate Briefing** to hear the briefing in Mandarin, Japanese or Spanish.
+
+**6. Sharing a takeaway (P3)**
+1. After a diff or an alert, generate a visual card.
+2. The card is stored in R2 and shown in the right-hand panel.
+
 ## Run locally
 
 ```bash
