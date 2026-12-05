@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 
 import httpx
 
-from .. import config
+from .. import config, guard
 from . import gemini_media
 from .cloudflare_store import store
 
@@ -17,10 +17,19 @@ TOKENS = {"re:invent", "reinvent", "2026", "aws", "keynote"}
 
 
 def _get(url: str) -> Optional[httpx.Response]:
+    """GET with manual redirects: every hop must be a public http(s) address (blocks SSRF via event_url / redirects)."""
     try:
-        return httpx.get(url, headers=UA, timeout=8, follow_redirects=True)
+        for _ in range(5):
+            if not guard.safe_public_url(url):
+                return None
+            r = httpx.get(url, headers=UA, timeout=8, follow_redirects=False)
+            if r.is_redirect and r.headers.get("location"):
+                url = str(httpx.URL(url).join(r.headers["location"]))
+                continue
+            return r
     except Exception:
         return None
+    return None
 
 
 def oembed(video_id: str) -> Optional[dict]:
@@ -359,6 +368,8 @@ def discover(req: dict) -> dict:
     else:
         notes.append("oEmbed fetch failed; title/channel unverified")
 
+    if gemini_media.enabled():
+        guard.spend("parse")  # cache miss: a real Gemini parse is about to run; count it against today's budget
     g = build_graph(vid, meta, notes)
     g["match"] = {"score": score, "reasons": reasons}
     g["notes"] = list(dict.fromkeys(g["notes"]))

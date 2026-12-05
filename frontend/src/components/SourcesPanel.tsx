@@ -31,7 +31,7 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
             return (
               <li key={l.id} className="text-[12px] leading-snug">
                 <span className={`text-[10px] px-1.5 py-0.5 rounded mr-1.5 ${k.cls}`}>{k.label}</span>
-                {l.url ? <a href={l.url} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline">{l.title}</a> : <span className="text-slate-200">{l.title}</span>}
+                {l.url && /^https?:\/\//i.test(l.url) ? <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sky-300 hover:underline">{l.title}</a> : <span className="text-slate-200">{l.title}</span>}
                 {l.year ? <span className="text-slate-500"> ({l.year})</span> : null}
                 <div className="text-[11px] text-slate-500 ml-1">behind <b className="text-slate-300 font-medium">{label(l.concept_id)}</b> ·{' '}
                   <button className="text-accent hover:underline" onClick={() => onSeek(l.at_s)}>jump to {mmss(l.at_s)}</button></div>

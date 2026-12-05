@@ -3,23 +3,49 @@ import logging
 import time
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from urllib.parse import urlparse
 
-from . import config
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, field_validator
+
+from . import config, guard
 from .agents import discovery_agent, graph_diff_agent, orchestrator
 from .services import conference, gemini_media, langcompare, live_session, visual_card
 from .services.cloudflare_store import store
 
 app = FastAPI(title="Clipestry")
 
+# Per-IP limits (requests per minute) for the paths that cost money or time; everything else under /api shares a general cap.
+_RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/visual-card", 6), ("POST", "/api/narrate", 20),
+          ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3),
+          ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/knowledge", 60),
+          ("POST", "/api/live/context", 60), ("POST", "/a2a/", 10)]
+
+
+@app.middleware("http")
+async def rate_limit(request: Request, call_next):
+    path = request.url.path
+    if path.startswith(("/api/", "/a2a/")):
+        ip = guard.client_ip(request)
+        wait = 0.0
+        for method, prefix, limit in _RULES:
+            if request.method == method and path.startswith(prefix):
+                wait = guard.hit(ip, prefix, limit)
+                break
+        wait = wait or guard.hit(ip, "all", 300)
+        if wait:
+            return JSONResponse({"detail": "Too many requests, slow down."}, status_code=429, headers={"Retry-After": str(int(wait) + 1)})
+    return await call_next(request)
+
 
 def _graph(session_id: str) -> dict:
     g = store.get_graph(session_id)
     if not g:
         # lazy: any video_id gets a graph
+        if not guard.VIDEO_ID_RE.match(session_id):
+            raise HTTPException(404, "unknown session")
         g = discovery_agent.run({"video_id": session_id})
     return g
 
@@ -29,7 +55,11 @@ class DiscoverReq(BaseModel):
     youtube_channel_url: Optional[str] = None
     event_url: Optional[str] = None
     video_id: Optional[str] = None
-    topic: Optional[str] = None
+    topic: Optional[str] = Field(None, max_length=200)
+
+    _v = field_validator("video_id")(lambda cls, v: guard.check_video_id(v))
+    _c = field_validator("youtube_channel_url")(lambda cls, v: guard.check_youtube_url(v))
+    _e = field_validator("event_url")(lambda cls, v: guard.check_public_url(v))
 
 
 @app.post("/api/discover")
@@ -85,13 +115,15 @@ def get_graph(session_id: str):
 
 
 class KnowledgeItem(BaseModel):
-    concept_id: str
-    state: str
+    concept_id: str = Field(max_length=80)
+    state: str = Field(max_length=16)
 
 
 class KnowledgeReq(BaseModel):
     session_id: str
-    items: list[KnowledgeItem]
+    items: list[KnowledgeItem] = Field(max_length=300)
+
+    _s = field_validator("session_id")(lambda cls, v: guard.check_session_id(v))
 
 
 @app.post("/api/profile/knowledge")
@@ -104,6 +136,8 @@ def set_knowledge(req: KnowledgeReq):
 
 @app.get("/api/profile/knowledge")
 def get_knowledge(session_id: str):
+    if not guard.SESSION_RE.match(session_id):
+        raise HTTPException(422, "invalid session id")
     return {"items": store.get_knowledge(session_id)}
 
 
@@ -158,8 +192,8 @@ def tick(req: TickReq):
 
 class DiffReq(BaseModel):
     session_id: str
-    a: str
-    b: str
+    a: str = Field(max_length=200)
+    b: str = Field(max_length=200)
 
 
 @app.post("/api/concept/diff")
@@ -170,8 +204,8 @@ def concept_diff(req: DiffReq):
 # ---------------- P2 ----------------
 class NarrateReq(BaseModel):
     session_id: str
-    text: str
-    lang: Optional[str] = "en"
+    text: str = Field(max_length=800)
+    lang: Optional[str] = Field("en", max_length=8)
 
 
 @app.post("/api/narrate")
@@ -214,6 +248,18 @@ async def live_context(req: LiveCtxReq):
 
 @app.websocket("/ws/live")
 async def ws_live(ws: WebSocket, session_id: str = "default"):
+    ip = guard.client_ip(ws)
+    origin, host = ws.headers.get("origin"), ws.headers.get("host")
+    if (origin and urlparse(origin).netloc != host) or not guard.SESSION_RE.match(session_id) or not guard.ws_acquire(ip):
+        await ws.close(code=1008)  # foreign origin, bad id, or too many open voice sessions from this IP
+        return
+    try:
+        await _ws_live_body(ws, session_id)
+    finally:
+        guard.ws_release(ip)
+
+
+async def _ws_live_body(ws: WebSocket, session_id: str):
     await ws.accept()
 
     async def err(msg: str):
@@ -237,15 +283,17 @@ async def ws_live(ws: WebSocket, session_id: str = "default"):
             msg = await ws.receive_json()
             t = msg.get("type")
             try:
-                if t == "say":
-                    async for f in live.send_text(str(msg.get("text", "")), str(msg.get("lang", "en"))):
+                if t in ("say", "translate") and guard.hit(guard.client_ip(ws), "ws_say", 25):
+                    await err("slow down: too many voice requests")
+                elif t == "say":
+                    async for f in live.send_text(str(msg.get("text", ""))[:800], str(msg.get("lang", "en"))[:8]):
                         await ws.send_json(f)
                     await ws.send_json({"type": "done", "first_audio_ms": live.first_audio_ms})
                 elif t == "context":
                     await live.send_context_update(msg.get("items") or [])
                     await ws.send_json({"type": "done"})
                 elif t == "translate":
-                    out = await live_session.translate(str(msg.get("text", "")), str(msg.get("lang", "en")))
+                    out = await live_session.translate(str(msg.get("text", ""))[:2000], str(msg.get("lang", "en"))[:8])
                     await ws.send_json({"type": "text", "text": out, "translated": True})
                     await ws.send_json({"type": "done"})
                 else:
@@ -262,8 +310,8 @@ async def ws_live(ws: WebSocket, session_id: str = "default"):
 
 
 class TranslateReq(BaseModel):
-    text: str
-    lang: str
+    text: str = Field(max_length=2000)
+    lang: str = Field(max_length=8)
 
 
 @app.post("/api/translate")
@@ -289,12 +337,13 @@ def a2a(agent: str, body: dict):
 # ---------------- P3 ----------------
 class CardReq(BaseModel):
     session_id: str
-    kind: str
-    ref: str
+    kind: str = Field(max_length=24)
+    ref: str = Field(max_length=80)
 
 
 @app.post("/api/visual-card")
 def visual_card_ep(req: CardReq):
+    guard.spend("card")  # image generation is the costliest call; cap it per day
     g = _graph(req.session_id)
     cmap = {c["id"]: c for c in g["concepts"]}
     footer = f"Clipestry | {g['video']['title']}"[:90]
@@ -318,7 +367,9 @@ def visual_card_ep(req: CardReq):
 # ---------------- P4 ----------------
 class PairsReq(BaseModel):
     video_id: str
-    languages: Optional[list[str]] = None
+    languages: Optional[list[str]] = Field(None, max_length=4)
+
+    _v = field_validator("video_id")(lambda cls, v: guard.check_video_id(v))
 
 
 @app.post("/api/pairs/find")
@@ -330,8 +381,10 @@ class CompareReq(BaseModel):
     a_video_id: str
     b_video_id: str
     a_lang: Optional[str] = "en"
-    b_lang: Optional[str] = None
-    window_s: Optional[int] = 900
+    b_lang: Optional[str] = Field(None, max_length=8)
+    window_s: Optional[int] = Field(900, ge=60, le=1800)
+
+    _a = field_validator("a_video_id", "b_video_id")(lambda cls, v: guard.check_video_id(v))
 
 
 @app.post("/api/compare")
@@ -343,9 +396,12 @@ def compare(req: CompareReq):
 class ConfScanReq(BaseModel):
     channel: Optional[str] = None
     event: Optional[str] = None
-    limit: int = 6
+    limit: int = Field(6, ge=1, le=10)
     prefer_short: bool = True
-    max_new: Optional[int] = None
+    max_new: Optional[int] = Field(None, ge=0, le=6)
+
+    _c = field_validator("channel")(lambda cls, v: guard.check_youtube_url(v))
+    _e = field_validator("event")(lambda cls, v: guard.check_public_url(v))
 
 
 @app.post("/api/conference/scan")

@@ -7,6 +7,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PROJECT="${GOOGLE_CLOUD_PROJECT:-$(gcloud config get-value project 2>/dev/null)}"
 gcloud run deploy clipestry --source . --region "${REGION:-asia-southeast1}" --allow-unauthenticated \
-  --port 8080 --memory 1Gi --timeout 300 --cpu 2 \
+  --port 8080 --memory 1Gi --timeout 300 --cpu 2 --max-instances 3 \
   --set-secrets "GEMINI_API_KEY=GEMINI_API_KEY:latest" \
   --set-env-vars "GEMINI_BACKEND=vertex,GOOGLE_CLOUD_PROJECT=${PROJECT},GEMINI_LOCATION=global,STORE_BACKEND=gcp,GCS_BUCKET=${GCS_BUCKET:-${PROJECT}-clipestry}" </dev/null
