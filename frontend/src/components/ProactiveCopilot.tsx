@@ -43,7 +43,7 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
           </>)}
           <span className="text-[11px] text-slate-300" title="Voice path in use: Gemini Live, HTTP TTS, or browser speech">{vm}</span>
           <button className="btn !py-0.5 !px-2 !text-xs" title="Stop whatever is speaking right now" onClick={onStop}>■ Stop</button>
-          <button className={`btn !py-1 ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice'}</button>
+          <button className={`btn !py-0.5 !px-2 !text-xs ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice'}</button>
           {alerts.length > 0 && <button className="btn !py-0.5 !px-2 !text-xs" title="Remove all alerts" onClick={onClear}>Clear ({alerts.length})</button>}
         </div>
       </div>
@@ -64,8 +64,8 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
               <div className="flex gap-2.5">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}{speakingUid === a.uid ? ' · 🔊 speaking' : ''}</span>
-                    <span className="flex items-center gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}{speakingUid === a.uid ? ' · 🔊' : ''}</span>
+                    <span className="flex items-center gap-2 shrink-0 whitespace-nowrap">
                       <span className="text-xs text-slate-300" title="Where in the talk this moment happens">⏱ {Math.floor(a.at_s / 60)}:{String(Math.floor(a.at_s % 60)).padStart(2, '0')}</span>
                       <button className="text-xs text-slate-300 hover:text-slate-50" title="Replay voice" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶ replay</button>
                       <button className="text-[13px] leading-none text-slate-300 hover:text-slate-50" title="Dismiss" onClick={e => { e.stopPropagation(); onDismiss(a.uid) }}>×</button>
