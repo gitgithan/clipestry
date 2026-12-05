@@ -86,7 +86,7 @@ flowchart LR
   end
 
   subgraph Persistence
-    CF["Cloudflare D1 + KV + R2<br/>(via REST, optional)"]
+    CF["Cloudflare D1 + KV + R2<br/>(implemented, NOT used in the demo)"]
     GCP["Firestore + Cloud Storage<br/>(Google, via ADC)"]
     LOCAL["SQLite + local files<br/>(fallback, ephemeral on Cloud Run)"]
   end
@@ -115,7 +115,7 @@ One container (`Dockerfile`, port `8080`) builds the Vite frontend and serves it
 
 ### How data persistence works
 
-All reads and writes go through one store adapter. Backend order: Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite. Any init failure falls through to the next backend and the reason shows up in `/api/health` (`store`, `cloudflare_error`). The app never crashes on a bad backend.
+All reads and writes go through one store adapter. **This deployment uses Firestore and Cloud Storage; the Cloudflare backend is implemented but has never been run against a real account.** Backend order: Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite. Any init failure falls through to the next backend and the reason shows up in `/api/health` (`store`, `cloudflare_error`). The app never crashes on a bad backend.
 
 | Data | Cloudflare | Google | Fallback |
 |---|---|---|---|
@@ -137,7 +137,7 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 | Audio | Web Audio API chimes, browser `speechSynthesis` fallback |
 | Backend | Python 3.11+, FastAPI, httpx |
 | AI | `google-genai` SDK, `google-adk` agents, A2A endpoints (`/a2a/discovery`, `/a2a/graph`) |
-| Persistence | Firestore + Cloud Storage, or Cloudflare D1, Workers KV, R2 over REST; SQLite and local files as fallback |
+| Persistence | Firestore + Cloud Storage (used on Cloud Run); SQLite and local files locally. A Cloudflare D1/KV/R2 backend is implemented but untested and unused |
 | Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
 | Demo tooling | Playwright screenshots, Codespaces devcontainer |
 
@@ -170,7 +170,7 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 
 **6. Sharing a takeaway (P3)**
 1. After a diff or an alert, generate a visual card.
-2. The card is stored in R2 and shown in the right-hand panel.
+2. The card is stored in Cloud Storage and shown in the right-hand panel.
 
 ## Gemini route: API key or Vertex AI
 
@@ -194,7 +194,7 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 | P0 | Discovery, knowledge picker, analogies, YouTube embed, 4-track timeline, 2D graph |
 | P1 | Proactive alerts with chimes, Concept Diff |
 | P2 | ADK/A2A agents, live voice, `send_context_update`, translation |
-| P3 | Embedding anchors, visual cards stored in R2 |
+| P3 | Embedding anchors, visual cards stored in Cloud Storage |
 
 ## Known limitations
 
