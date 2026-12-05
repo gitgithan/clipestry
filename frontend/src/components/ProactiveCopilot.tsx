@@ -14,16 +14,29 @@ interface Props {
   onMute: (m: boolean) => void
   onAlertClick: (a: AlertItem) => void
   onReplay: (a: AlertItem) => void
+  lang: string
+  onLang: (l: string) => void
+  onTranslate: () => void
+  translating: boolean
+  translations: Record<number, { headline: string; body: string }>
+  canTranslate: boolean
 }
+const LANGS: [string, string][] = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['ja', '日本語'], ['zh', '中文'], ['hi', 'हिन्दी'], ['pt', 'Português'], ['ko', '한국어']]
 
-export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, onReplay }: Props) {
+export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, onReplay, lang, onLang, onTranslate, translating, translations, canTranslate }: Props) {
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.scrollTo({ top: 0, behavior: 'smooth' }) }, [alerts.length])
   return (
     <section className="panel p-3 flex flex-col min-h-0 h-full">
       <div className="flex items-center justify-between mb-2">
         <span className="label flex items-center gap-1.5"><i className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />Proactive copilot</span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          {canTranslate && (<>
+            <select className="input !w-auto !py-1" value={lang} onChange={e => onLang(e.target.value)}>
+              {LANGS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+            </select>
+            <button className="btn !py-1" disabled={translating || lang === 'en'} onClick={onTranslate}>{translating ? 'Translating…' : 'Translate Briefing'}</button>
+          </>)}
           <button className={`btn !py-1 ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice on'}</button>
         </div>
       </div>
@@ -40,8 +53,8 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
                     <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: s.color }}>{s.icon} {s.tag}</span>
                     <button className="text-[10px] text-slate-500 hover:text-white" title="Replay voice" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶ replay</button>
                   </div>
-                  <div className="text-[13px] font-semibold mt-0.5">{a.headline}</div>
-                  <p className="text-[11.5px] text-slate-400 leading-snug mt-0.5">{a.body}</p>
+                  <div className="text-[13px] font-semibold mt-0.5">{translations[a.uid]?.headline ?? a.headline}</div>
+                  <p className="text-[11.5px] text-slate-400 leading-snug mt-0.5">{translations[a.uid]?.body ?? a.body}</p>
                 </div>
               </div>
             </div>

@@ -30,6 +30,12 @@ export default function App() {
   const tRef = useRef(0); tRef.current = t
   const hotTimer = useRef<number>(0)
   const uid = useRef(0)
+  const [lang, setLang] = useState('en')
+  const [trans, setTrans] = useState<Record<number, { headline: string; body: string }>>({})
+  const [translating, setTranslating] = useState(false)
+  const [narrOff, setNarrOff] = useState(false)
+  const [transOff, setTransOff] = useState(false)
+  const audioEl = useRef<HTMLAudioElement | null>(null)
   const sid = graph?.video.video_id ?? ''
 
   const discover = async (channel: string, event: string) => {
@@ -49,6 +55,8 @@ export default function App() {
       const items = Object.entries(k).map(([concept_id, state]) => ({ concept_id, state }))
       void api('/api/profile/knowledge', { session_id: sid, items })
     }, 300)
+    // P2: push the changed profile to the live session immediately
+    void api('/api/live/context', { session_id: sid, items: Object.entries(k).map(([concept_id, state]) => ({ concept_id, state })) })
   }
 
   const activeConceptIds = useMemo(() => new Set((graph?.concepts ?? []).filter(c => t >= c.start_s && t < c.end_s).map(c => c.id)), [graph, t])
@@ -65,18 +73,46 @@ export default function App() {
     const c = graph?.concepts.find(x => x.id === i.ref_id); if (c) void selectConcept(c)
   }
 
-  const speak = (text: string) => {
-    if (muted || !('speechSynthesis' in window)) return
+  const localSpeak = (text: string, l: string) => {
+    if (!('speechSynthesis' in window)) return
     window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text))
+    const u = new SpeechSynthesisUtterance(text); u.lang = l
+    window.speechSynthesis.speak(u)
+  }
+  const speak = async (text: string, l = lang) => {
+    if (muted) return
+    audioEl.current?.pause()
+    if (!narrOff) {
+      const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, lang: l })
+      if (unavailable(r)) setNarrOff(true)
+      else if (r.ok && r.data) {
+        if (r.data.audio_url) { const a = new Audio(r.data.audio_url); audioEl.current = a; a.play().catch(() => localSpeak(r.data!.text || text, l)); return }
+        localSpeak(r.data.text || text, l); return
+      }
+    }
+    localSpeak(text, l)
+  }
+  const translateOne = async (text: string, l: string) => {
+    const r = await api<{ text: string }>('/api/translate', { text, lang: l })
+    if (unavailable(r)) setTransOff(true)
+    return r.ok && r.data?.text ? r.data.text : text
+  }
+  const translateAlerts = async (list: AlertItem[], l: string) => {
+    if (l === 'en') { setTrans({}); return }
+    setTranslating(true)
+    const out: Record<number, { headline: string; body: string }> = {}
+    await Promise.all(list.map(async a => { out[a.uid] = { headline: await translateOne(a.headline, l), body: await translateOne(a.body, l) } }))
+    setTrans(t => ({ ...t, ...out })); setTranslating(false)
   }
   const fire = (ev: ProactiveEvent) => {
     playCue(ev.class)
-    setAlerts(a => [{ ...ev, uid: ++uid.current }, ...a].slice(0, 30))
+    const item: AlertItem = { ...ev, uid: ++uid.current }
+    setAlerts(a => [item, ...a].slice(0, 30))
+    if (lang !== 'en') void translateAlerts([item], lang)
     setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
     window.clearTimeout(hotTimer.current)
     hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
-    speak(`${ev.headline}. ${ev.body}`)
+    void speak(`${ev.headline}. ${ev.body}`)
   }
   const tick = async (simulate: boolean) => {
     if (!sid) return
@@ -90,7 +126,7 @@ export default function App() {
     const h = window.setInterval(() => { void tick(false) }, 2000)
     return () => clearInterval(h)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, sid, tickOff, muted])
+  }, [playing, sid, tickOff, muted, lang, narrOff])
   const simulate = async () => { setSimulating(true); await tick(true); setSimulating(false) }
   const onDelta = (d: DiffResult['graph_delta']) => {
     const known = new Set([...(graph?.concepts ?? []), ...extraNodes].map(c => c.id))
@@ -147,8 +183,10 @@ export default function App() {
           </div>
           {graph && (
             <div className="h-[290px] shrink-0 grid grid-cols-2 gap-3">
-              <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) window.speechSynthesis?.cancel() }}
-                onAlertClick={clickAlert} onReplay={a => speak(`${a.headline}. ${a.body}`)} />
+              <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) { window.speechSynthesis?.cancel(); audioEl.current?.pause() } }}
+                onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`) }}
+                lang={lang} onLang={l => { setLang(l); void translateAlerts(alerts, l) }} translating={translating}
+                onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff} />
               <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />
             </div>
           )}
