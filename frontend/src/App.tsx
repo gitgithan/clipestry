@@ -8,6 +8,7 @@ import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
 import ConceptGraph2D from './components/ConceptGraph2D'
 import ProactiveCopilot from './components/ProactiveCopilot'
 import ConceptDiffPanel from './components/ConceptDiffPanel'
+import SourcesPanel from './components/SourcesPanel'
 import LangComparePanel, { probeCompare } from './components/LangComparePanel'
 import ConferencePanel, { probeConference } from './components/ConferencePanel'
 import PlaytestNote from './components/PlaytestNote'
@@ -220,6 +221,7 @@ export default function App() {
           ) : (
             <div className="panel p-10 text-center text-sm text-slate-500">Hit <b className="text-accent">Discover</b> to find your talk.</div>
           )}
+          {graph && <SourcesPanel graph={graph} onSeek={s => video.current?.seekTo(s)} />}
         </div>
         <div className="min-h-0 flex flex-col gap-3">
           <div className="panel flex-1 min-h-0 overflow-hidden">

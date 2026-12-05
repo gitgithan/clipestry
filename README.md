@@ -47,7 +47,7 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 | 🌐 **Cross-language compare** | Put an English talk next to a Chinese or Japanese recap and compare slide density, concepts, case studies and framing. | **Gemini 4 Neon** watches both videos. **gemini-embedding-2** aligns concepts across languages. |
 | 🖼️ **Visual cards** | A generated explainer image for a diff or alert. | **Gemini Omni 1.2 Flash** through the Interactions API (about 45-60 s per card), with an image model and then a local drawing as fallbacks. |
 | 📦 **Pre-parsed library** | A dropdown of already-parsed videos that load instantly, and a box to parse any other YouTube video (about 1-2 minutes). | Cached results in **Firestore**, plus shipped fixtures. |
-| 🤖 **Agents** | Discovery, graph and narration are exposed as agents with A2A endpoints. | **Google ADK** and A2A |
+| 🤖 **Agent endpoints** | Discovery and graph/diff/tick are reachable by other agents through two A2A-style JSON-RPC endpoints, each with an agent card. The app's own UI calls the REST API directly, not these. | A2A-style endpoints (hand-written, not the official A2A SDK). An ADK root agent is defined but not yet wired into any request path. |
 | ☁️ **Hosting** | One container serving the app. | **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager** |
 
 Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to a badged fixture instead of failing, so a rate limit never breaks the UI. The header badge shows `source: live` or `fixture`.
@@ -82,7 +82,7 @@ flowchart LR
   subgraph CloudRun["Google Cloud Run (port 8080)"]
     API["FastAPI<br/>/api and /a2a"]
     STATIC["Serves built frontend"]
-    AG["ADK agents<br/>DiscoveryMatcher, GraphDiff, ProactiveLiveNarrator"]
+    AG["Agent modules (plain Python)<br/>discovery, graph/diff/tick, A2A handlers"]
     STORE["Store adapter"]
   end
 
@@ -100,7 +100,6 @@ flowchart LR
   end
 
   subgraph Persistence
-    CF["Cloudflare D1 + KV + R2<br/>(implemented, NOT used in the demo)"]
     GCP["Firestore + Cloud Storage<br/>(Google, via ADC)"]
     LOCAL["SQLite + local files<br/>(fallback, ephemeral on Cloud Run)"]
   end
@@ -118,7 +117,6 @@ flowchart LR
   AG --> EV
   AG --> YRSS
   API --> STORE
-  STORE -->|CLOUDFLARE_* set| CF
   STORE -->|STORE_BACKEND=gcp| GCP
   STORE -->|otherwise or on init failure| LOCAL
 ```
@@ -150,7 +148,7 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 | Video | YouTube IFrame Player API (`seekTo`, playback polling) |
 | Audio | Web Audio API chimes, browser `speechSynthesis` fallback |
 | Backend | Python 3.11+, FastAPI, httpx |
-| AI | `google-genai` SDK, `google-adk` agents, A2A endpoints (`/a2a/discovery`, `/a2a/graph`) |
+| AI | `google-genai` SDK, A2A-style endpoints (`/a2a/discovery`, `/a2a/graph`); `google-adk` is installed with one root agent defined but unused |
 | Persistence | Firestore + Cloud Storage (used on Cloud Run); SQLite and local files locally. A Cloudflare D1/KV/R2 backend is implemented but untested and unused |
 | Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
 | Demo tooling | Playwright screenshots, Codespaces devcontainer |
@@ -207,11 +205,13 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 |---|---|
 | P0 | Discovery, knowledge picker, analogies, YouTube embed, 4-track timeline, 2D graph |
 | P1 | Proactive alerts with chimes, Concept Diff |
-| P2 | ADK/A2A agents, live voice, `send_context_update`, translation |
+| P2 | A2A-style agent endpoints, live voice, `send_context_update`, translation |
 | P3 | Embedding anchors, visual cards stored in Cloud Storage |
 
 ## ⚠️ Known limitations
 
+- **ADK and A2A are thin.** The two A2A endpoints are a hand-written JSON-RPC wrapper over the same functions the UI uses. A Google ADK root agent (`clipestry_root`, two tools) is defined in `backend/agents/orchestrator.py` but nothing runs it, and the planned `ProactiveLiveNarratorAgent` was never built. Discovery, graph and proactive logic are plain Python.
+- **Lineage links and supersedes are model output.** Lineage comes from Gemini with Google Search grounding and links are not independently checked; supersedes carry no source quote yet.
 - Video coverage is per window: long videos are split into up to 3 windows (~2400s each) analysed in parallel; if a window fails, the graph notes a "coverage gap" for it and the partial result is not cached.
 - Gemini quota (429) can hit individual windows; failed windows are retried briefly, then skipped or the app falls back to the placeholder fixture.
 - The first live discovery of a video takes a while (up to ~10 minutes under load or retries; ~1 minute when quota is healthy); later requests are served from cache.
