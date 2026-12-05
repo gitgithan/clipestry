@@ -21,6 +21,16 @@ def env(name: str, default: str = "") -> str:
 
 
 GEMINI_API_KEY = env("GEMINI_API_KEY")
+# GEMINI_BACKEND=vertex uses Vertex AI with Application Default Credentials (no API key, bills the project's
+# linked billing account). Default: "key" if GEMINI_API_KEY is set, else "vertex" when GEMINI_BACKEND says so.
+GEMINI_BACKEND = (env("GEMINI_BACKEND") or ("key" if GEMINI_API_KEY else "")).lower()
+VERTEX_PROJECT = env("GOOGLE_CLOUD_PROJECT") or env("GCP_PROJECT")
+VERTEX_LOCATION = env("GEMINI_LOCATION", "global")
+if GEMINI_BACKEND == "vertex":  # make google-adk follow the same route
+    os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "true")
+    os.environ.setdefault("GOOGLE_CLOUD_LOCATION", VERTEX_LOCATION)
+    if VERTEX_PROJECT:
+        os.environ.setdefault("GOOGLE_CLOUD_PROJECT", VERTEX_PROJECT)
 YOUTUBE_API_KEY = env("YOUTUBE_API_KEY")
 
 CF_ACCOUNT = env("CLOUDFLARE_ACCOUNT_ID")

@@ -161,6 +161,10 @@ Cloudflare is reached over REST. Google uses `google-cloud-firestore` and `googl
 1. After a diff or an alert, generate a visual card.
 2. The card is stored in R2 and shown in the right-hand panel.
 
+## Gemini route: API key or Vertex AI
+
+Set `GEMINI_BACKEND=vertex` plus `GOOGLE_CLOUD_PROJECT=<project>` to call Gemini through Vertex AI with Application Default Credentials. There is no API key, and usage bills to the project's linked billing account. Run `gcloud auth application-default login` once locally. On Cloud Run the service account's credentials are used, so no secret is needed (grant it `roles/aiplatform.user`). Leave it unset to use `GEMINI_API_KEY` (AI Studio). Both routes run the same code; Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately, both handled in `backend/services/gemini_media.py`.
+
 ## Run locally
 
 ```bash

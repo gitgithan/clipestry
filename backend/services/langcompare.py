@@ -121,7 +121,7 @@ def _gen(model: str, parts_text: str, video_url: Optional[str] = None, window: O
             kw = {}
             if window:
                 kw["video_metadata"] = types.VideoMetadata(start_offset=f"{window[0]}s", end_offset=f"{window[1]}s")
-            parts.append(types.Part(file_data=types.FileData(file_uri=video_url), **kw))
+            parts.append(types.Part(file_data=types.FileData(file_uri=video_url, mime_type="video/mp4"), **kw))
         parts.append(types.Part(text=parts_text))
         extra = {}
         if grounding:
@@ -134,7 +134,7 @@ def _gen(model: str, parts_text: str, video_url: Optional[str] = None, window: O
         import time
         for attempt in range(3):  # retry transient 503/429
             try:
-                r = gemini_media.client().models.generate_content(model=model, contents=[types.Content(parts=parts)], config=cfg)
+                r = gemini_media.client().models.generate_content(model=model, contents=[types.Content(role="user", parts=parts)], config=cfg)
                 return _extract_json(r.text)
             except Exception as e:
                 if attempt < 2 and any(x in str(e) for x in ("503", "429", "UNAVAILABLE")) and "limit: 0" not in str(e):

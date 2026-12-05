@@ -10,6 +10,8 @@ _client = None
 
 
 def enabled() -> bool:
+    if config.GEMINI_BACKEND == "vertex":
+        return bool(config.VERTEX_PROJECT)
     return bool(config.GEMINI_API_KEY)
 
 
@@ -17,7 +19,10 @@ def client():
     global _client
     if _client is None and enabled():
         from google import genai
-        _client = genai.Client(api_key=config.GEMINI_API_KEY)
+        if config.GEMINI_BACKEND == "vertex":
+            _client = genai.Client(vertexai=True, project=config.VERTEX_PROJECT, location=config.VERTEX_LOCATION)
+        else:
+            _client = genai.Client(api_key=config.GEMINI_API_KEY)
     return _client
 
 
@@ -25,6 +30,8 @@ def check_models() -> dict:
     """Return {'available': bool, 'missing': [model names], 'error': str|None}."""
     if not enabled():
         return {"available": False, "missing": [], "error": "no GEMINI_API_KEY"}
+    if config.GEMINI_BACKEND == "vertex":  # Vertex has no flat models.list for these; report which route is active
+        return {"available": True, "missing": [], "error": None, "route": f"vertex:{config.VERTEX_PROJECT}/{config.VERTEX_LOCATION}"}
     try:
         # SDK models.list() returns a filtered subset (28 vs 67 via REST), so ask REST directly.
         import httpx
@@ -61,10 +68,10 @@ def generate_json(model: str, prompt: str, video_url: Optional[str] = None) -> O
         from google.genai import types
         parts = []
         if video_url:  # passed by reference; we never download video
-            parts.append(types.Part(file_data=types.FileData(file_uri=video_url),
+            parts.append(types.Part(file_data=types.FileData(file_uri=video_url, mime_type="video/mp4"),
                                     video_metadata=types.VideoMetadata(start_offset="0s", end_offset="3600s")))
         parts.append(types.Part(text=prompt))
-        r = client().models.generate_content(model=model, contents=[types.Content(parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
+        r = client().models.generate_content(model=model, contents=[types.Content(role="user", parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
         return json.loads(r.text)
     except Exception as e:
         log.warning("generate_json failed: %s", e)
@@ -91,7 +98,10 @@ def embed(texts: list[str]) -> Optional[list[list[float]]]:
         return None
     try:
         r = client().models.embed_content(model=config.MODELS["embed"], contents=texts)
-        return [e.values for e in r.embeddings]
+        vecs = [e.values for e in r.embeddings]
+        if len(vecs) != len(texts):  # Vertex aggregates a multi-item list into ONE embedding: embed items one by one
+            vecs = [client().models.embed_content(model=config.MODELS["embed"], contents=[t]).embeddings[0].values for t in texts]
+        return vecs
     except Exception as e:
         log.warning("embed failed: %s", e)
         return None
