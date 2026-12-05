@@ -2,12 +2,12 @@ import type { ReactNode } from 'react'
 import type { Graph } from '../types'
 
 // Told apart by fill first: Paper solid, Blog outlined, Code dark.
-const DOC = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true"><path d="M6 2.5h8l4 4v15H6z" /><path d="M9 11h6M9 14.5h6M9 18h4" /></svg>
-const FEED = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b3fd1" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" /><circle cx="6" cy="18" r="1.6" fill="#6b3fd1" /></svg>
+const DOC = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e1116" strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true"><path d="M6 2.5h8l4 4v15H6z" /><path d="M9 11h6M9 14.5h6M9 18h4" /></svg>
+const FEED = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a68bff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" /><circle cx="6" cy="18" r="1.6" fill="#a68bff" /></svg>
 const KIND: Record<string, { label: string; tile: string; icon: ReactNode }> = {
   RESEARCH_PAPER: { label: 'Paper', tile: 'bg-cyan2', icon: DOC },
-  ENGINEERING_BLOG: { label: 'Blog', tile: 'bg-white border-2 border-cyan2', icon: FEED },
-  OSS_PROJECT: { label: 'Code', tile: 'bg-slate-100', icon: <span className="font-mono text-[11px] font-bold text-white">&lt;/&gt;</span> },
+  ENGINEERING_BLOG: { label: 'Blog', tile: 'bg-ink-950 border-2 border-cyan2', icon: FEED },
+  OSS_PROJECT: { label: 'Code', tile: 'bg-slate-100', icon: <span className="font-mono text-[11px] font-bold text-ink-950">&lt;/&gt;</span> },
 }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
@@ -36,7 +36,7 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
               <li key={l.id} className="text-[14px] leading-snug grid grid-cols-[30px_minmax(0,1fr)] gap-x-2.5 items-start">
                 <span className={`w-[30px] h-[30px] rounded-md grid place-items-center row-span-2 box-border ${k.tile}`} title={k.label}>{k.icon}</span>
                 <span><b className="text-xs font-bold text-slate-300 mr-1.5">{k.label}{l.year ? ` · ${l.year}` : ''}</b>
-                {l.url && /^https?:\/\//i.test(l.url) ? <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sky-700 hover:underline">{l.title}</a> : <span className="text-slate-200">{l.title}</span>}</span>
+                {l.url && /^https?:\/\//i.test(l.url) ? <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sky-300 hover:underline">{l.title}</a> : <span className="text-slate-200">{l.title}</span>}</span>
                 <div className="text-[13px] text-slate-300">behind <b className="text-slate-300 font-medium">{label(l.concept_id)}</b> ·{' '}
                   <button className="text-accent hover:underline" onClick={() => onSeek(l.at_s, l.concept_id)}>jump to {mmss(l.at_s)}</button></div>
               </li>)

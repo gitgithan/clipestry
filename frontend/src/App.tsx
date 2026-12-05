@@ -267,7 +267,7 @@ export default function App() {
 
   return (
     <div className="h-full flex flex-col">
-      <header className="h-14 shrink-0 flex items-center justify-between px-5 border-b border-black/10 bg-white/55 backdrop-blur-xl">
+      <header className="h-14 shrink-0 flex items-center justify-between px-5 border-b border-white/10 bg-ink-900/70 backdrop-blur-xl">
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-cyan2 shadow-glow" />
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
@@ -317,7 +317,7 @@ export default function App() {
           )}
           {graph && (
             <section className="panel p-3">
-              <div role="tablist" className="flex gap-1 border-b border-black/10 mb-3 -mx-3 px-3">
+              <div role="tablist" className="flex gap-1 border-b border-white/10 mb-3 -mx-3 px-3">
                 {([['sources', `Sources & what it replaces · ${graph.lineage.length + graph.supersedes.length}`], ['map', `Full concept map · ${allConcepts.length}`], ['diff', 'Compare two concepts']] as const).map(([k, n]) => (
                   <button key={k} role="tab" aria-selected={leftTab === k} onClick={() => setLeftTab(k)}
                     className={`px-3 py-2 -mb-px text-sm font-semibold border-b-2 ${leftTab === k ? 'border-accent text-slate-100' : 'border-transparent text-slate-300 hover:text-slate-100'}`}>{n}</button>))}

@@ -39,10 +39,10 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
       {sup && (
         <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_20px_minmax(0,1fr)] items-center gap-1.5 text-[13px] font-semibold">
           <span className="px-2.5 py-1.5 rounded-md border border-dashed border-warn bg-warn/10 text-warn" title={sup.note}><span className="block text-[10px] tracking-[0.08em]">BEFORE</span><span className="line-clamp-1">{sup.legacy_label}</span></span>
-          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 7h14M11 2l5 5-5 5" stroke="#41464f" strokeWidth="2" fill="none" /></svg>
+          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 7h14M11 2l5 5-5 5" stroke="#aab4c2" strokeWidth="2" fill="none" /></svg>
           <span className="px-2.5 py-1.5 rounded-md border border-accent bg-accent/10 text-accent"><span className="block text-[10px] tracking-[0.08em]">NOW</span><span className="line-clamp-1">{c.label}</span></span>
         </div>)}
-      <div className="mt-2.5 rounded-lg bg-white/60 border border-black/5 px-3 py-2 text-[13px] leading-snug">
+      <div className="mt-2.5 rounded-lg bg-ink-950/50 border border-white/5 px-3 py-2 text-[13px] leading-snug">
         {mine ? <><b className="text-known">In your terms{mine.anchor_label ? `, like ${mine.anchor_label}` : ''}:</b> {mine.text}</>
           : analogyLoading ? <span className="text-slate-300">Finding a bridge from what you know…</span>
           : <button className="text-accent font-semibold hover:underline" onClick={() => onExplain(c)}>Explain this in terms I know →</button>}

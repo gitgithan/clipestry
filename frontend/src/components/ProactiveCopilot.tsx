@@ -53,13 +53,13 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
           const s = STYLE[a.class] ?? STYLE.REINFORCES_KNOWN
           if (idx > 0 && speakingUid !== a.uid) return (
             <button key={a.uid} onClick={() => onAlertClick(a)} title="Click to jump the video to this moment"
-              className="w-full flex items-center gap-2.5 min-h-[34px] px-2 rounded-md hover:bg-white/70 text-left text-[13px] font-semibold">
+              className="w-full flex items-center gap-2.5 min-h-[34px] px-2 rounded-md hover:bg-white/5 text-left text-[13px] font-semibold">
               <i className="w-2 h-2 rounded-full shrink-0" style={{ background: s.color }} />
               <span className="flex-1 truncate">{translations[a.uid]?.headline ?? a.headline}</span>
               <span className="text-xs text-slate-300 font-medium">{Math.floor(a.at_s / 60)}:{String(Math.floor(a.at_s % 60)).padStart(2, '0')}</span>
             </button>)
           return (
-            <div key={a.uid} className={`pop rounded-lg bg-ink-900/80 border p-2.5 cursor-pointer hover:border-black/20 ${speakingUid === a.uid ? 'border-cyan2/70 shadow-[0_0_14px_rgba(107,63,209,.3)]' : 'border-black/5'}`}
+            <div key={a.uid} className={`pop rounded-lg bg-ink-900/80 border p-2.5 cursor-pointer hover:border-white/20 ${speakingUid === a.uid ? 'border-cyan2/70 shadow-[0_0_14px_rgba(166,139,255,.35)]' : 'border-white/5'}`}
               style={{ borderLeft: `3px solid ${s.color}` }} onClick={() => onAlertClick(a)} title="Click to jump the video to this moment">
               <div className="flex gap-2.5">
                 <div className="flex-1 min-w-0">
@@ -74,7 +74,7 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
                   <div className="text-[13px] font-semibold mt-0.5">{translations[a.uid]?.headline ?? a.headline}</div>
                   <p className="text-[13px] text-slate-300 leading-snug mt-0.5">{translations[a.uid]?.body ?? a.body}</p>
                 </div>
-                {a.image && <img src={a.image} alt="" className="w-24 h-16 object-cover rounded-md border border-black/10 shrink-0 self-center" onError={e => (e.currentTarget.style.display = 'none')} />}
+                {a.image && <img src={a.image} alt="" className="w-24 h-16 object-cover rounded-md border border-white/10 shrink-0 self-center" onError={e => (e.currentTarget.style.display = 'none')} />}
               </div>
             </div>
           )

@@ -4,7 +4,7 @@ import type { ConfPool, ConfStatus, KState } from '../types'
 
 const NEXT: Record<KState, KState> = { neutral: 'known', known: 'want', want: 'neutral' }
 const CHIP: Record<KState, string> = {
-  neutral: 'border-black/25 bg-ink-700 text-slate-200 hover:border-black/50',
+  neutral: 'border-white/25 bg-ink-700 text-slate-200 hover:border-white/50',
   known: 'border-known/60 bg-known/15 text-known',
   want: 'border-want/70 bg-want/15 text-want',
 }
@@ -23,7 +23,7 @@ interface Cand {
   score: number; why: string[]; est_parse_s: number
 }
 const MAX_NEW = 6
-const Num = ({ n }: { n: number }) => <i className="not-italic w-5 h-5 rounded-full bg-accent text-white grid place-items-center text-xs font-bold">{n}</i>
+const Num = ({ n }: { n: number }) => <i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">{n}</i>
 
 interface Props { conf: Record<string, KState>; setConf: (k: Record<string, KState>) => void; onOpen: (videoId: string) => void; onUnavailable: () => void }
 
@@ -143,20 +143,20 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
           {shown.map(c => {
             const on = sel.has(c.video_id)
             return (
-              <label key={c.video_id} className={`grid grid-cols-[22px_minmax(0,1fr)_64px_minmax(0,300px)] gap-3 items-center rounded-lg border px-2.5 py-1.5 cursor-pointer text-[14px] ${on ? 'border-accent/70 bg-accent/10' : 'border-black/15 bg-ink-900 hover:border-black/40'}`}>
-                <input type="checkbox" className="w-4 h-4 accent-[#24324a]" checked={on} onChange={() => toggle(c.video_id)} />
+              <label key={c.video_id} className={`grid grid-cols-[22px_minmax(0,1fr)_64px_minmax(0,300px)] gap-3 items-center rounded-lg border px-2.5 py-1.5 cursor-pointer text-[14px] ${on ? 'border-accent/70 bg-accent/10' : 'border-white/15 bg-ink-900 hover:border-white/40'}`}>
+                <input type="checkbox" className="w-4 h-4 accent-[#5b9bff]" checked={on} onChange={() => toggle(c.video_id)} />
                 <span className="truncate text-slate-100" title={c.title}>{c.title}</span>
                 <span className="font-mono text-slate-300 text-[13px]">{dur(c.duration_s)}</span>
                 <span className="flex flex-wrap gap-1 justify-end">
-                  {c.recommended && <span className="text-xs px-1.5 rounded bg-accent/25 text-accent">recommended</span>}
-                  {c.parsed ? <span className="text-xs px-1.5 rounded bg-known/20 text-known">parsed · free</span>
-                    : <span className="text-xs px-1.5 rounded bg-want/20 text-want">{c.why.find(w => w.includes('parse') || w.includes('skipped')) ?? 'new'}</span>}
-                  {c.keynote && <span className="text-xs px-1.5 rounded bg-black/5 text-slate-200">keynote</span>}
+                  {c.recommended && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-ink-950">★ recommended</span>}
+                  {c.parsed ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-known text-ink-950">✓ parsed · free</span>
+                    : <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-want text-ink-950">{c.why.find(w => w.includes('parse') || w.includes('skipped')) ?? 'new'}</span>}
+                  {c.keynote && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-cyan2 text-ink-950">keynote</span>}
                 </span>
               </label>)
           })}
         </div>
-        <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-black/10">
+        <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-white/10">
           <p className="text-[14px] text-slate-200">
             <b>{chosen.length}</b> selected · <span className="text-known">{free} already parsed (free)</span> · <span className="text-want">{fresh.length} new to parse{fresh.length ? ` ≈ ${estMin} min` : ''}</span>
             {fresh.length > MAX_NEW && <span className="text-warn"> · only the first {MAX_NEW} new talks will be parsed, deselect some to choose which</span>}
@@ -211,7 +211,7 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
           <span className="label flex items-center gap-2"><Num n={3} />Talks ranked for you <span className="normal-case tracking-normal font-normal text-slate-300">then open one in Single video; your picks come with you</span></span>
           <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5">
             {ranked.map((v, i) => (
-              <div key={v.video_id} className="rounded-lg border border-black/10 bg-ink-800/60 p-3 space-y-2 flex flex-col">
+              <div key={v.video_id} className="rounded-lg border border-white/10 bg-ink-800/60 p-3 space-y-2 flex flex-col">
                 <div className="flex items-start gap-2">
                   <span className="font-mono text-xs text-slate-300 mt-0.5">#{i + 1}</span>
                   <span className="text-[14px] font-semibold text-slate-100 leading-snug line-clamp-2" title={v.title}>{v.title}</span>
