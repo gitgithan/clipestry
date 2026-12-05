@@ -21,7 +21,25 @@ def _font(size: int, bold=False):
         return ImageFont.load_default()
 
 
+last_source = "fixture"  # "live" when the last card came from an image model
+
+
 def render(title: str, subtitle: str, rows: list[tuple[str, str]], footer: str) -> bytes:
+    """Omni/image model first; any failure falls back to the Pillow card."""
+    global last_source
+    last_source = "fixture"
+    try:
+        from . import omni_card
+        png = omni_card.generate(title, subtitle, rows)
+        if png:
+            last_source = "live"
+            return png
+    except Exception:
+        pass
+    return render_pillow(title, subtitle, rows, footer)
+
+
+def render_pillow(title: str, subtitle: str, rows: list[tuple[str, str]], footer: str) -> bytes:
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, 14, H], fill=ACC)
