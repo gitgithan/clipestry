@@ -202,8 +202,8 @@ export default function App() {
           </span>
         </div>
       </header>
-      {cmpOk && view === 'compare' && (
-        <main className="flex-1 min-h-0">
+      {cmpOk && (  /* stays mounted (just hidden) so found pairs and compare results survive tab switches */
+        <main className={`${view === 'compare' ? '' : 'hidden'} flex-1 min-h-0`}>
           <LangComparePanel defaultVideoId={graph?.video.video_id} onUnavailable={() => { setCmpOk(false); setView('single') }} />
         </main>)}
       {confOk && view === 'conference' && (

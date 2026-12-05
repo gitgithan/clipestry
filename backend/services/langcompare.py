@@ -166,6 +166,20 @@ def _oembed_title(vid: str) -> str:
 
 
 # ---------- pairs/find ----------
+def find_pairs(video_id: str, languages: Optional[list[str]] = None) -> dict:
+    """Cached wrapper: the search + Gemini confirmation is slow, and the UI probes this endpoint on every page load."""
+    langs = ",".join(sorted(l for l in (languages or ["zh", "ja"])))
+    key = f"pairs:{video_id or 'default'}:{langs}"
+    hit = store.kv_get(key)
+    if hit and hit.get("pairs"):
+        return hit
+    res = _find_pairs_uncached(video_id, languages)
+    degraded = any(("429" in n) or ("failed" in n.lower()) or ("RESOURCE_EXHAUSTED" in n) for n in res.get("notes", []))
+    if res.get("pairs") and not degraded:
+        store.kv_put(key, res)
+    return res
+
+
 def _duration_gate(pair: dict, en_dur: Optional[int]) -> dict:
     """Same-presentation pairs have similar lengths. Ratio >1.5x or <0.67x vs the English video => RECAP, confidence <= 0.3."""
     d = pair.get("duration_s")
@@ -209,7 +223,7 @@ def _judge(en_id: str, title_en: str, cands: list[dict], lang: str) -> dict:
     return {r["video_id"]: r for r in res if isinstance(r, dict) and r.get("video_id")} if isinstance(res, list) else {}
 
 
-def find_pairs(video_id: str, languages: Optional[list[str]] = None) -> dict:
+def _find_pairs_uncached(video_id: str, languages: Optional[list[str]] = None) -> dict:
     langs = [l for l in (languages or ["zh", "ja"]) if l in KEYWORDS]
     notes: list[str] = []
     live_used = False
