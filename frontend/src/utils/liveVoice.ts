@@ -52,6 +52,9 @@ function playPcm(b64: string, rate: number) {
   sources.push(src); src.onended = () => { sources = sources.filter(x => x !== src) }
 }
 
+/** True once all scheduled live audio has finished playing. */
+export const liveIdle = () => !ctx || ctx.currentTime >= playHead - 0.05
+
 /** Silence everything now: scheduled audio, frames still streaming in (socket is dropped), and queued requests. */
 export function stopLive() {
   sources.forEach(s => { try { s.stop() } catch { /* ended */ } }); sources = []; playHead = 0

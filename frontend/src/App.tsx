@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { liveSay, liveTranslate, setMode, stopLive } from './utils/liveVoice'
+import { liveIdle, liveSay, liveTranslate, setMode, stopLive } from './utils/liveVoice'
 import { api, unavailable } from './api'
 import { normKey } from './types'
 import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
@@ -99,32 +99,72 @@ export default function App() {
     const c = graph?.concepts.find(x => x.id === i.ref_id); if (c) void selectConcept(c)
   }
 
-  const epoch = useRef(0)  // bumped by every stop; async speech work started before it is dropped
-  const stopAudio = () => { epoch.current++; window.speechSynthesis?.cancel(); audioEl.current?.pause(); audioEl.current = null; stopLive() }
-
-  const localSpeak = (text: string, l: string) => {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text); u.lang = l
-    window.speechSynthesis.speak(u)
+  // Voice queue: cards speak one after another (never overlapping). Stop/Clear/Mute drop the whole queue;
+  // closing a card skips it (if speaking) or removes it (if waiting).
+  const epoch = useRef(0)  // bumped on every stop/skip; speech work started before it is abandoned
+  const endRes = useRef<(() => void) | null>(null)  // resolves the utterance currently being waited on
+  const q = useRef<{ uid: number | null; text: string; l: string }[]>([])
+  const cur = useRef<number | null>(null)
+  const running = useRef(false)
+  const skipCurrent = () => {
+    epoch.current++; window.speechSynthesis?.cancel(); audioEl.current?.pause(); audioEl.current = null; stopLive()
+    const r = endRes.current; endRes.current = null; r?.()
   }
-  const speak = async (text: string, l = lang) => {
-    if (muted) return
-    stopAudio()  // latest card wins: never let two voices overlap
+  const stopAudio = () => { q.current = []; skipCurrent() }
+
+  const localSpeak = (text: string, l: string) => new Promise<void>(res => {
+    if (!('speechSynthesis' in window)) return res()
+    window.speechSynthesis.cancel()
+    endRes.current = res
+    const u = new SpeechSynthesisUtterance(text); u.lang = l
+    u.onend = () => res(); u.onerror = () => res()
+    window.speechSynthesis.speak(u)
+  })
+  const waitLiveEnd = (my: number) => new Promise<void>(res => {
+    endRes.current = res
+    const poll = () => { if (epoch.current !== my || liveIdle()) return res(); window.setTimeout(poll, 100) }
+    poll()
+  })
+  // Speak one utterance and resolve when it has finished playing (or was stopped).
+  const speakOne = async (text: string, l: string) => {
     const my = epoch.current
-    if (await liveSay(sid, text, l)) return
-    if (epoch.current !== my) return  // stopped or replaced while waiting
+    if (await liveSay(sid, text, l)) { await waitLiveEnd(my); return }
+    if (epoch.current !== my) return  // stopped while waiting
     setMode(narrOff ? 'browser' : 'tts')
     if (!narrOff) {
       const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, lang: l })
       if (epoch.current !== my) return
       if (unavailable(r)) setNarrOff(true)
       else if (r.ok && r.data) {
-        if (r.data.audio_url) { const a = new Audio(r.data.audio_url); audioEl.current = a; a.play().catch(() => { if (epoch.current === my) localSpeak(r.data!.text || text, l) }); return }
-        localSpeak(r.data.text || text, l); return
+        if (r.data.audio_url) {
+          const url = r.data.audio_url, fallback = r.data.text || text
+          await new Promise<void>(res => {
+            endRes.current = res
+            const a = new Audio(url); audioEl.current = a
+            a.onended = () => res(); a.onerror = () => res()
+            a.play().catch(() => { if (epoch.current === my) void localSpeak(fallback, l).then(res); else res() })
+          })
+          return
+        }
+        await localSpeak(r.data.text || text, l); return
       }
     }
-    localSpeak(text, l)
+    await localSpeak(text, l)
+  }
+  const pump = async () => {
+    if (running.current) return
+    running.current = true
+    try {
+      while (q.current.length) {
+        const it = q.current.shift()!
+        cur.current = it.uid
+        try { await speakOne(it.text, it.l) } catch { /* keep the queue moving */ }
+      }
+    } finally { cur.current = null; running.current = false }
+  }
+  const speak = async (text: string, l = lang, uid: number | null = null) => {
+    if (muted) return
+    q.current.push({ uid, text, l }); void pump()
   }
   const translateOne = async (text: string, l: string) => {
     const lt = await liveTranslate(sid, text, l)
@@ -152,7 +192,7 @@ export default function App() {
     setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
     window.clearTimeout(hotTimer.current)
     hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
-    void speak(`${ev.headline}. ${ev.body}`)
+    void speak(`${ev.headline}. ${ev.body}`, lang, item.uid)
   }
   const tick = async (simulate: boolean) => {
     if (!sid) return
@@ -239,10 +279,10 @@ export default function App() {
           {graph && (
             <div className="h-[290px] shrink-0 grid grid-cols-2 gap-3">
               <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) stopAudio() }}
-                onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`) }}
+                onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`, lang, a.uid) }}
                 lang={lang} onLang={l => { setLang(l); void translateAlerts(alerts, l) }} translating={translating}
                 onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
-                onDismiss={uid => { stopAudio(); setAlerts(a => a.filter(x => x.uid !== uid)) }} onClear={() => { stopAudio(); setAlerts([]) }} onStop={stopAudio} />
+                onDismiss={uid => { q.current = q.current.filter(x => x.uid !== uid); if (cur.current === uid) skipCurrent(); setAlerts(a => a.filter(x => x.uid !== uid)) }} onClear={() => { stopAudio(); setAlerts([]) }} onStop={stopAudio} />
               <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />
             </div>
           )}
