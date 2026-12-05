@@ -155,6 +155,16 @@ def _gen(model: str, parts_text: str, video_url: Optional[str] = None, window: O
 _gen.err = None
 
 
+def _oembed_title(vid: str) -> str:
+    """The real YouTube title (Gemini's own summary title can be wrong, e.g. the wrong year)."""
+    try:
+        import httpx
+        r = httpx.get("https://www.youtube.com/oembed", params={"url": f"https://www.youtube.com/watch?v={vid}", "format": "json"}, timeout=6)
+        return r.json().get("title") or ""
+    except Exception:
+        return ""
+
+
 # ---------- pairs/find ----------
 def _duration_gate(pair: dict, en_dur: Optional[int]) -> dict:
     """Same-presentation pairs have similar lengths. Ratio >1.5x or <0.67x vs the English video => RECAP, confidence <= 0.3."""
@@ -350,9 +360,9 @@ def compare(a_id: str, b_id: str, a_lang: str = "en", b_lang: Optional[str] = No
             da = db = None
             _gen.err = f"{type(e).__name__}: {e}"[:200]
         if da and db:
-            pa = {"video_id": a_id, "lang": a_lang, "title": da.get("title") or "", "duration_s": int(da.get("duration_s") or 0),
+            pa = {"video_id": a_id, "lang": a_lang, "title": _oembed_title(a_id) or da.get("title") or "", "duration_s": int(da.get("duration_s") or 0),
                   "concepts": da["concepts"], "summary_en": da.get("summary_en", "")}
-            pb = {"video_id": b_id, "lang": b_lang, "title": db.get("title") or "", "duration_s": int(db.get("duration_s") or 0),
+            pb = {"video_id": b_id, "lang": b_lang, "title": _oembed_title(b_id) or db.get("title") or "", "duration_s": int(db.get("duration_s") or 0),
                   "concepts": db["concepts"], "summary_en": db.get("summary_en", "")}
             al, oa, ob, how = align(pa["concepts"], pb["concepts"])
             ca, cb = da.get("case_studies") or [], db.get("case_studies") or []
