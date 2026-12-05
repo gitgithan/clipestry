@@ -2,14 +2,14 @@ import json
 import time
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import config
 from .agents import discovery_agent, graph_diff_agent, orchestrator
-from .services import gemini_media, langcompare, visual_card
+from .services import gemini_media, langcompare, live_session, visual_card
 from .services.cloudflare_store import store
 
 app = FastAPI(title="Clipestry")
@@ -153,12 +153,69 @@ _live_ctx: dict = {}
 
 
 @app.post("/api/live/context")
-def live_context(req: LiveCtxReq):
+async def live_context(req: LiveCtxReq):
     # send_context_update: persist knowledge and remember it for the live session
     items = [i.model_dump() for i in req.items]
     store.set_knowledge(req.session_id, items)
     _live_ctx[req.session_id] = items
-    return {"ok": True}
+    live = live_session.active(req.session_id)
+    pushed = False
+    if live:
+        try:
+            await live.send_context_update(items)
+            pushed = True
+        except Exception:  # noqa: BLE001
+            await live_session.drop_session(req.session_id)
+    return {"ok": True, "live": pushed}
+
+
+@app.websocket("/ws/live")
+async def ws_live(ws: WebSocket, session_id: str = "default"):
+    await ws.accept()
+
+    async def err(msg: str):
+        await ws.send_json({"type": "error", "message": msg, "fallback": True})
+
+    if not live_session.available():
+        await err("live unavailable: no Gemini credentials")
+        await ws.close()
+        return
+    try:
+        live = await live_session.get_session(session_id)
+        await ws.send_json({"type": "ready", "model": live.model, "location": live.location})
+        if _live_ctx.get(session_id):
+            await live.send_context_update(_live_ctx[session_id])
+    except Exception as e:  # noqa: BLE001
+        await err(str(e)[:200])
+        await ws.close()
+        return
+    try:
+        while True:
+            msg = await ws.receive_json()
+            t = msg.get("type")
+            try:
+                if t == "say":
+                    async for f in live.send_text(str(msg.get("text", "")), str(msg.get("lang", "en"))):
+                        await ws.send_json(f)
+                    await ws.send_json({"type": "done", "first_audio_ms": live.first_audio_ms})
+                elif t == "context":
+                    await live.send_context_update(msg.get("items") or [])
+                    await ws.send_json({"type": "done"})
+                elif t == "translate":
+                    out = await live_session.translate(str(msg.get("text", "")), str(msg.get("lang", "en")))
+                    await ws.send_json({"type": "text", "text": out, "translated": True})
+                    await ws.send_json({"type": "done"})
+                else:
+                    await err(f"unknown type {t}")
+            except WebSocketDisconnect:
+                raise
+            except Exception as e:  # noqa: BLE001
+                await live_session.drop_session(session_id)
+                await err(str(e)[:200])
+                await ws.close()
+                return
+    except WebSocketDisconnect:
+        pass
 
 
 class TranslateReq(BaseModel):

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { getMode, onMode, type VoiceMode } from '../utils/liveVoice'
 import type { AlertItem, EventClass } from '../types'
 
 const STYLE: Record<EventClass, { color: string; tag: string; icon: string }> = {
@@ -24,6 +25,8 @@ interface Props {
 const LANGS: [string, string][] = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['ja', '日本語'], ['zh', '中文'], ['hi', 'हिन्दी'], ['pt', 'Português'], ['ko', '한국어']]
 
 export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, onReplay, lang, onLang, onTranslate, translating, translations, canTranslate }: Props) {
+  const [vm, setVm] = useState<VoiceMode>(getMode())
+  useEffect(() => onMode(setVm), [])
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.scrollTo({ top: 0, behavior: 'smooth' }) }, [alerts.length])
   return (
@@ -37,6 +40,7 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
             </select>
             <button className="btn !py-1" disabled={translating || lang === 'en'} onClick={onTranslate}>{translating ? 'Translating…' : 'Translate Briefing'}</button>
           </>)}
+          <span className="text-[10px] text-slate-500" title="Voice path in use: Gemini Live, HTTP TTS, or browser speech">voice: {vm}</span>
           <button className={`btn !py-1 ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice on'}</button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { liveSay, liveTranslate, setMode } from './utils/liveVoice'
 import { api, unavailable } from './api'
 import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
 import DiscoverySeeder from './components/DiscoverySeeder'
@@ -87,6 +88,8 @@ export default function App() {
   const speak = async (text: string, l = lang) => {
     if (muted) return
     audioEl.current?.pause()
+    if (await liveSay(sid, text, l)) return
+    setMode(narrOff ? 'browser' : 'tts')
     if (!narrOff) {
       const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, lang: l })
       if (unavailable(r)) setNarrOff(true)
@@ -98,6 +101,8 @@ export default function App() {
     localSpeak(text, l)
   }
   const translateOne = async (text: string, l: string) => {
+    const lt = await liveTranslate(sid, text, l)
+    if (lt) return lt
     const r = await api<{ text: string }>('/api/translate', { text, lang: l })
     if (unavailable(r)) setTransOff(true)
     return r.ok && r.data?.text ? r.data.text : text
