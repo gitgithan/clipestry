@@ -1,0 +1,109 @@
+"""Gemini access. Everything here degrades to None/False when no key or on failure."""
+import json
+import logging
+from typing import Any, Optional
+
+from .. import config
+
+log = logging.getLogger("clipestry.gemini")
+_client = None
+
+
+def enabled() -> bool:
+    return bool(config.GEMINI_API_KEY)
+
+
+def client():
+    global _client
+    if _client is None and enabled():
+        from google import genai
+        _client = genai.Client(api_key=config.GEMINI_API_KEY)
+    return _client
+
+
+def check_models() -> dict:
+    """Return {'available': bool, 'missing': [model names], 'error': str|None}."""
+    if not enabled():
+        return {"available": False, "missing": [], "error": "no GEMINI_API_KEY"}
+    try:
+        names = set()
+        for m in client().models.list():
+            n = (getattr(m, "name", "") or "")
+            names.add(n.split("/", 1)[-1])
+        missing = [f"{k}={v}" for k, v in config.MODELS.items() if v not in names]
+        return {"available": True, "missing": missing, "error": None}
+    except Exception as e:
+        return {"available": False, "missing": [], "error": f"{type(e).__name__}: {e}"[:300]}
+
+
+def _cfg(json_out: bool = True, **extra):
+    from google.genai import types
+    kw = dict(thinking_config=types.ThinkingConfig(thinking_level="low"), **extra)
+    if json_out:
+        kw["response_mime_type"] = "application/json"
+    return types.GenerateContentConfig(**kw)
+
+
+def generate_json(model: str, prompt: str, video_url: Optional[str] = None) -> Optional[Any]:
+    """Live JSON generation; returns parsed JSON or None on any failure (caller falls back to fixture)."""
+    if not enabled():
+        return None
+    try:
+        from google.genai import types
+        parts = []
+        if video_url:  # passed by reference; we never download video
+            parts.append(types.Part(file_data=types.FileData(file_uri=video_url),
+                                    video_metadata=types.VideoMetadata(start_offset="0s", end_offset="3600s")))
+        parts.append(types.Part(text=prompt))
+        r = client().models.generate_content(model=model, contents=[types.Content(parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
+        return json.loads(r.text)
+    except Exception as e:
+        log.warning("generate_json failed: %s", e)
+        generate_json.last_error = f"{type(e).__name__}: {e}"[:200]
+        return None
+
+
+generate_json.last_error = None
+
+
+def generate_text(model: str, prompt: str) -> Optional[str]:
+    if not enabled():
+        return None
+    try:
+        r = client().models.generate_content(model=model, contents=prompt, config=_cfg(json_out=False))
+        return r.text
+    except Exception as e:
+        log.warning("generate_text failed: %s", e)
+        return None
+
+
+def embed(texts: list[str]) -> Optional[list[list[float]]]:
+    if not enabled():
+        return None
+    try:
+        r = client().models.embed_content(model=config.MODELS["embed"], contents=texts)
+        return [e.values for e in r.embeddings]
+    except Exception as e:
+        log.warning("embed failed: %s", e)
+        return None
+
+
+def tts(text: str) -> Optional[bytes]:
+    """Return WAV bytes or None."""
+    if not enabled():
+        return None
+    try:
+        import io
+        import wave
+        from google.genai import types
+        r = client().models.generate_content(
+            model=config.env("MODEL_TTS", config.MODELS["live"]), contents=text,
+            config=types.GenerateContentConfig(response_modalities=["AUDIO"]))
+        pcm = r.candidates[0].content.parts[0].inline_data.data
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+        return buf.getvalue()
+    except Exception as e:
+        log.warning("tts failed: %s", e)
+        return None

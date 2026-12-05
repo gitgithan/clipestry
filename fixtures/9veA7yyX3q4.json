@@ -1,0 +1,498 @@
+{
+ "video": {
+  "video_id": "9veA7yyX3q4",
+  "title": "Technical Innovations Keynote | AWS re:Invent 2026",
+  "channel": "AWS Events",
+  "duration_s": 3600,
+  "url": "https://www.youtube.com/watch?v=9veA7yyX3q4"
+ },
+ "session": {
+  "title": "Technical Innovations Keynote",
+  "level": "300",
+  "speakers": [],
+  "abstract": "Placeholder: session metadata was not extracted."
+ },
+ "concepts": [
+  {
+   "id": "c_transformer",
+   "label": "Transformer foundations",
+   "summary": "Attention-based sequence models that underpin modern generative AI; the base layer the rest of the talk builds on.",
+   "start_s": 60,
+   "end_s": 300,
+   "kind": "CONCEPT",
+   "level": 1,
+   "related": [
+    "c_rag",
+    "c_agents"
+   ]
+  },
+  {
+   "id": "c_vector",
+   "label": "Vector search & embeddings",
+   "summary": "Representing text and media as vectors so similar meaning can be retrieved by nearest-neighbour search.",
+   "start_s": 300,
+   "end_s": 660,
+   "kind": "TECHNIQUE",
+   "level": 2,
+   "related": [
+    "c_rag"
+   ]
+  },
+  {
+   "id": "c_rag",
+   "label": "Retrieval-augmented generation",
+   "summary": "Grounding model output in retrieved documents instead of relying on parametric memory alone.",
+   "start_s": 660,
+   "end_s": 1080,
+   "kind": "TECHNIQUE",
+   "level": 2,
+   "related": [
+    "c_vector",
+    "c_agents"
+   ]
+  },
+  {
+   "id": "c_agents",
+   "label": "Agentic AI runtimes",
+   "summary": "Managed runtimes that let models plan, call tools and keep state across multi-step tasks.",
+   "start_s": 1080,
+   "end_s": 1560,
+   "kind": "SERVICE",
+   "level": 3,
+   "related": [
+    "c_tools",
+    "c_rag",
+    "c_serverless"
+   ]
+  },
+  {
+   "id": "c_tools",
+   "label": "Tool use & orchestration protocols",
+   "summary": "Standard ways for agents to discover and invoke tools and to hand work to other agents.",
+   "start_s": 1560,
+   "end_s": 1980,
+   "kind": "TECHNIQUE",
+   "level": 3,
+   "related": [
+    "c_agents",
+    "c_evals"
+   ]
+  },
+  {
+   "id": "c_serverless",
+   "label": "Serverless containers",
+   "summary": "Running container workloads without managing clusters, scaling to zero between requests.",
+   "start_s": 1980,
+   "end_s": 2400,
+   "kind": "SERVICE",
+   "level": 2,
+   "related": [
+    "c_agents",
+    "c_pipelines"
+   ]
+  },
+  {
+   "id": "c_pipelines",
+   "label": "Event-driven data pipelines",
+   "summary": "Streaming and event triggers that keep indexes and features fresh as data changes.",
+   "start_s": 2400,
+   "end_s": 2760,
+   "kind": "SERVICE",
+   "level": 2,
+   "related": [
+    "c_serverless",
+    "c_vector"
+   ]
+  },
+  {
+   "id": "c_evals",
+   "label": "Evaluation & guardrails",
+   "summary": "Measuring quality and enforcing safety policy on model and agent behaviour before and after launch.",
+   "start_s": 2760,
+   "end_s": 3120,
+   "kind": "CONCEPT",
+   "level": 2,
+   "related": [
+    "c_tools",
+    "c_obs"
+   ]
+  },
+  {
+   "id": "c_cost",
+   "label": "Cost-aware inference scaling",
+   "summary": "Matching model size, batching and capacity to the workload to control inference spend.",
+   "start_s": 3120,
+   "end_s": 3400,
+   "kind": "CONCEPT",
+   "level": 2,
+   "related": [
+    "c_serverless"
+   ]
+  },
+  {
+   "id": "c_obs",
+   "label": "Observability for AI workloads",
+   "summary": "Tracing prompts, tool calls and latency end to end so agent behaviour can be debugged in production.",
+   "start_s": 3400,
+   "end_s": 3600,
+   "kind": "TECHNIQUE",
+   "level": 2,
+   "related": [
+    "c_evals",
+    "c_agents"
+   ]
+  }
+ ],
+ "lineage": [
+  {
+   "id": "l1",
+   "concept_id": "c_transformer",
+   "kind": "RESEARCH_PAPER",
+   "title": "Attention Is All You Need",
+   "url": "https://arxiv.org/abs/1706.03762",
+   "year": 2017,
+   "at_s": 90
+  },
+  {
+   "id": "l2",
+   "concept_id": "c_vector",
+   "kind": "RESEARCH_PAPER",
+   "title": "Efficient and robust approximate nearest neighbor search using HNSW graphs",
+   "url": "https://arxiv.org/abs/1603.09320",
+   "year": 2016,
+   "at_s": 330
+  },
+  {
+   "id": "l3",
+   "concept_id": "c_rag",
+   "kind": "RESEARCH_PAPER",
+   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "year": 2020,
+   "at_s": 700
+  },
+  {
+   "id": "l4",
+   "concept_id": "c_tools",
+   "kind": "RESEARCH_PAPER",
+   "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+   "url": "https://arxiv.org/abs/2210.03629",
+   "year": 2022,
+   "at_s": 1600
+  },
+  {
+   "id": "l5",
+   "concept_id": "c_serverless",
+   "kind": "OSS_PROJECT",
+   "title": "Kubernetes",
+   "url": "https://github.com/kubernetes/kubernetes",
+   "year": 2014,
+   "at_s": 2050
+  },
+  {
+   "id": "l6",
+   "concept_id": "c_obs",
+   "kind": "OSS_PROJECT",
+   "title": "OpenTelemetry",
+   "url": "https://opentelemetry.io/",
+   "year": 2019,
+   "at_s": 3430
+  },
+  {
+   "id": "l7",
+   "concept_id": "c_evals",
+   "kind": "ENGINEERING_BLOG",
+   "title": "Holistic evaluation of language models (HELM)",
+   "url": "https://crfm.stanford.edu/helm/",
+   "year": 2022,
+   "at_s": 2800
+  }
+ ],
+ "supersedes": [
+  {
+   "id": "s1",
+   "concept_id": "c_agents",
+   "legacy_label": "Hand-rolled orchestration",
+   "note": "Glue scripts and bespoke state machines that wire model calls together are replaced by a managed agent runtime.",
+   "at_s": 1150
+  },
+  {
+   "id": "s2",
+   "concept_id": "c_serverless",
+   "legacy_label": "Self-managed cluster provisioning",
+   "note": "Capacity planning and node management give way to scale-to-zero container services.",
+   "at_s": 2100
+  },
+  {
+   "id": "s3",
+   "concept_id": "c_rag",
+   "legacy_label": "Keyword-only search",
+   "note": "Lexical matching alone is supplemented by semantic retrieval over embeddings.",
+   "at_s": 760
+  },
+  {
+   "id": "s4",
+   "concept_id": "c_pipelines",
+   "legacy_label": "Cron-driven batch ETL",
+   "note": "Nightly batch jobs are replaced by event-driven updates.",
+   "at_s": 2480
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "source": "c_rag",
+   "target": "c_vector",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e2",
+   "source": "c_agents",
+   "target": "c_tools",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e3",
+   "source": "c_agents",
+   "target": "c_rag",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e4",
+   "source": "c_agents",
+   "target": "c_serverless",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e5",
+   "source": "c_pipelines",
+   "target": "c_serverless",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e6",
+   "source": "c_pipelines",
+   "target": "c_vector",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e7",
+   "source": "c_evals",
+   "target": "c_tools",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e8",
+   "source": "c_evals",
+   "target": "c_obs",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e9",
+   "source": "c_cost",
+   "target": "c_serverless",
+   "relation": "RELATES"
+  },
+  {
+   "id": "e_b1",
+   "source": "c_rag",
+   "target": "c_vector",
+   "relation": "BUILDS_ON"
+  },
+  {
+   "id": "e_b2",
+   "source": "c_agents",
+   "target": "c_tools",
+   "relation": "BUILDS_ON"
+  },
+  {
+   "id": "e_b3",
+   "source": "c_agents",
+   "target": "c_rag",
+   "relation": "BUILDS_ON"
+  },
+  {
+   "id": "e_s1",
+   "source": "c_agents",
+   "target": "s1",
+   "relation": "SUPERSEDES"
+  },
+  {
+   "id": "e_s2",
+   "source": "c_serverless",
+   "target": "s2",
+   "relation": "SUPERSEDES"
+  },
+  {
+   "id": "e_s3",
+   "source": "c_rag",
+   "target": "s3",
+   "relation": "SUPERSEDES"
+  },
+  {
+   "id": "e_s4",
+   "source": "c_pipelines",
+   "target": "s4",
+   "relation": "SUPERSEDES"
+  }
+ ],
+ "timeline_tracks": [
+  {
+   "track": "concept",
+   "ref_id": "c_transformer",
+   "label": "Transformer foundations",
+   "start_s": 60,
+   "end_s": 300
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_vector",
+   "label": "Vector search & embeddings",
+   "start_s": 300,
+   "end_s": 660
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_rag",
+   "label": "Retrieval-augmented generation",
+   "start_s": 660,
+   "end_s": 1080
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_agents",
+   "label": "Agentic AI runtimes",
+   "start_s": 1080,
+   "end_s": 1560
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_tools",
+   "label": "Tool use & orchestration protocols",
+   "start_s": 1560,
+   "end_s": 1980
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_serverless",
+   "label": "Serverless containers",
+   "start_s": 1980,
+   "end_s": 2400
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_pipelines",
+   "label": "Event-driven data pipelines",
+   "start_s": 2400,
+   "end_s": 2760
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_evals",
+   "label": "Evaluation & guardrails",
+   "start_s": 2760,
+   "end_s": 3120
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_cost",
+   "label": "Cost-aware inference scaling",
+   "start_s": 3120,
+   "end_s": 3400
+  },
+  {
+   "track": "concept",
+   "ref_id": "c_obs",
+   "label": "Observability for AI workloads",
+   "start_s": 3400,
+   "end_s": 3600
+  },
+  {
+   "track": "lineage",
+   "ref_id": "l1",
+   "label": "Attention Is All You Need (2017)",
+   "start_s": 90,
+   "end_s": 150
+  },
+  {
+   "track": "lineage",
+   "ref_id": "l2",
+   "label": "Efficient and robust approximate nearest neighbor search using HNSW graphs (2016)",
+   "start_s": 330,
+   "end_s": 390
+  },
+  {
+   "track": "lineage",
+   "ref_id": "l3",
+   "label": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020)",
+   "start_s": 700,
+   "end_s": 760
+  },
+  {
+   "track": "lineage",
+   "ref_id": "l4",
+   "label": "ReAct: Synergizing Reasoning and Acting in Language Models (2022)",
+   "start_s": 1600,
+   "end_s": 1660
+  },
+  {
+   "track": "lineage",
+   "ref_id": "l5",
+   "label": "Kubernetes (2014)",
+   "start_s": 2050,
+   "end_s": 2110
+  },
+  {
+   "track": "lineage",
+   "ref_id": "l6",
+   "label": "OpenTelemetry (2019)",
+   "start_s": 3430,
+   "end_s": 3490
+  },
+  {
+   "track": "lineage",
+   "ref_id": "l7",
+   "label": "Holistic evaluation of language models (HELM) (2022)",
+   "start_s": 2800,
+   "end_s": 2860
+  },
+  {
+   "track": "supersedes",
+   "ref_id": "s1",
+   "label": "Hand-rolled orchestration",
+   "start_s": 1150,
+   "end_s": 1210
+  },
+  {
+   "track": "supersedes",
+   "ref_id": "s2",
+   "label": "Self-managed cluster provisioning",
+   "start_s": 2100,
+   "end_s": 2160
+  },
+  {
+   "track": "supersedes",
+   "ref_id": "s3",
+   "label": "Keyword-only search",
+   "start_s": 760,
+   "end_s": 820
+  },
+  {
+   "track": "supersedes",
+   "ref_id": "s4",
+   "label": "Cron-driven batch ETL",
+   "start_s": 2480,
+   "end_s": 2540
+  }
+ ],
+ "source": "fixture",
+ "match": {
+  "score": 1.0,
+  "reasons": [
+   "fixture"
+  ]
+ },
+ "notes": [
+  "placeholder fixture, not extracted from the video"
+ ]
+}

@@ -1,0 +1,45 @@
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+except Exception:  # pragma: no cover
+    pass
+
+DATA_DIR = ROOT / "data"
+FIXTURES_DIR = ROOT / "fixtures"
+ASSETS_DIR = ROOT / "public" / "generated_assets"
+FRONTEND_DIST = ROOT / "frontend" / "dist"
+for _d in (DATA_DIR, ASSETS_DIR):
+    _d.mkdir(parents=True, exist_ok=True)
+
+
+def env(name: str, default: str = "") -> str:
+    return (os.environ.get(name) or default).strip()
+
+
+GEMINI_API_KEY = env("GEMINI_API_KEY")
+YOUTUBE_API_KEY = env("YOUTUBE_API_KEY")
+
+CF_ACCOUNT = env("CLOUDFLARE_ACCOUNT_ID")
+CF_TOKEN = env("CLOUDFLARE_API_TOKEN")
+CF_D1 = env("CLOUDFLARE_D1_DATABASE_ID")
+CF_KV = env("CLOUDFLARE_KV_NAMESPACE_ID")
+R2_BUCKET = env("R2_BUCKET", "clipestry")
+CLOUDFLARE_ENABLED = bool(CF_ACCOUNT and CF_TOKEN and CF_D1 and CF_KV)
+
+MODELS = {
+    "discovery": env("MODEL_DISCOVERY", "gemini-3.8-flash"),
+    "diff": env("MODEL_DIFF", "gemini-4-neon"),
+    "live": env("MODEL_LIVE", "gemini-4-live"),
+    "translate": env("MODEL_TRANSLATE", "gemini-4-live-translate"),
+    "embed": env("MODEL_EMBED", "gemini-embedding-2"),
+    "image": env("MODEL_IMAGE", "gemini-omni-1.2-flash"),
+}
+
+DEFAULT_VIDEO_ID = "9veA7yyX3q4"
+DEFAULT_CHANNEL_URL = "https://www.youtube.com/@AWSEventsChannel"
+DEFAULT_EVENT_URL = "https://reinvent.awsevents.com/"
+CATALOG_URL = "https://registration.awsevents.com/flow/awsevents/reinvent2026/eventcatalog/page/eventcatalog"

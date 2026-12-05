@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+pydantic
+google-genai
+google-adk
+pillow
+python-dotenv

@@ -8,5 +8,5 @@
   "portsAttributes": {
     "8080": { "label": "Clipestry", "visibility": "public", "onAutoForward": "openBrowser" }
   },
-  "postCreateCommand": "(test -f backend/requirements.txt && pip install -r backend/requirements.txt || pip install fastapi 'uvicorn[standard]' httpx pydantic python-dotenv) && (test -f frontend/package.json && cd frontend && npm install || true)"
+  "postCreateCommand": "(test -f requirements.txt && pip install -r requirements.txt || pip install fastapi 'uvicorn[standard]' httpx pydantic python-dotenv) && (test -f frontend/package.json && cd frontend && npm install || true)"
 }

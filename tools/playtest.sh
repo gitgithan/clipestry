@@ -17,9 +17,9 @@ fi
 if [ ! -d .venv ]; then python3 -m venv .venv; fi
 # shellcheck disable=SC1091
 . .venv/bin/activate
-if [ -f backend/requirements.txt ]; then
-  if [ ! -f .venv/.deps-ok ] || [ backend/requirements.txt -nt .venv/.deps-ok ]; then
-    pip install -q -r backend/requirements.txt </dev/null && touch .venv/.deps-ok
+if [ -f requirements.txt ]; then
+  if [ ! -f .venv/.deps-ok ] || [ requirements.txt -nt .venv/.deps-ok ]; then
+    pip install -q -r requirements.txt </dev/null && touch .venv/.deps-ok
   fi
 elif [ ! -f .venv/.deps-ok ]; then
   pip install -q fastapi "uvicorn[standard]" httpx pydantic python-dotenv </dev/null && touch .venv/.deps-ok
