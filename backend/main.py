@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from . import config
 from .agents import discovery_agent, graph_diff_agent, orchestrator
-from .services import gemini_media, visual_card
+from .services import gemini_media, langcompare, visual_card
 from .services.cloudflare_store import store
 
 app = FastAPI(title="Clipestry")
@@ -213,6 +213,30 @@ def visual_card_ep(req: CardReq):
         png = visual_card.render(title, "Alert", [("Why it matters", body)], footer)
     asset = store.put_asset(req.session_id, f"card_{req.kind}", png)
     return {"url": asset["url"], "r2_key": asset["r2_key"], "source": "fixture"}
+
+
+# ---------------- P4 ----------------
+class PairsReq(BaseModel):
+    video_id: str
+    languages: Optional[list[str]] = None
+
+
+@app.post("/api/pairs/find")
+def pairs_find(req: PairsReq):
+    return langcompare.find_pairs(req.video_id, req.languages)
+
+
+class CompareReq(BaseModel):
+    a_video_id: str
+    b_video_id: str
+    a_lang: Optional[str] = "en"
+    b_lang: Optional[str] = None
+    window_s: Optional[int] = 900
+
+
+@app.post("/api/compare")
+def compare(req: CompareReq):
+    return langcompare.compare(req.a_video_id, req.b_video_id, req.a_lang or "en", req.b_lang, req.window_s or 900)
 
 
 # ---------------- static ----------------
