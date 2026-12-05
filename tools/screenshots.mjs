@@ -75,7 +75,13 @@ if (want('p1')) {
     await settle(page, 1500);
     await shot(page, 'p1-alert.png');
   } else warn('skipping p1-alert.png');
-  const diffBtn = await find(page, 'Diff', ...btn(page, /\bdiff\b|compare/i));
+  try {
+    const g = await (await page.request.post(BASE_URL + '/api/discover', { data: {} })).json();
+    const [a, b] = [g.concepts[0].label, g.concepts[Math.min(5, g.concepts.length - 1)].label];
+    await page.getByPlaceholder('Concept A').fill(a);
+    await page.getByPlaceholder('Concept B').fill(b);
+  } catch (e) { warn('could not fill diff inputs: ' + e.message); }
+  const diffBtn = await find(page, 'Diff', page.getByRole('button', { name: /^diff$/i }));
   if (diffBtn) {
     try { await diffBtn.click({ timeout: 4000 }); await settle(page, 3000); await shot(page, 'p1-diff.png'); }
     catch { warn('skipping p1-diff.png'); }
@@ -94,6 +100,14 @@ if (want('p3')) {
     try { await c.click({ timeout: 4000 }); await settle(page, 3000); await shot(page, 'p3-card.png'); }
     catch { warn('skipping p3-card.png'); }
   } else warn('skipping p3-card.png');
+}
+
+if (want('p4')) {
+if (await click(page, 'Lang Compare tab', /lang compare/i)) {
+  await settle(page, 1000);
+  if (await click(page, 'Find pairs', /find pairs/i)) { await settle(page, 12000); }
+  await shot(page, 'p4-pairs.png');
+} else warn('skipping p4-pairs.png (tab hidden)');
 }
 
 await browser.close();
