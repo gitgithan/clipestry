@@ -1,5 +1,7 @@
 import { forwardRef, type ReactNode, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { TRIGGERS } from '../utils/triggers'
+import { playCue } from '../utils/soundCues'
+import type { EventClass } from '../types'
 import type { Graph, KState, TrackItem } from '../types'
 
 declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
@@ -39,6 +41,7 @@ const TRACKS: { id: Lane; name: string; sub: string; color: string; point: boole
   { id: 'lineage', name: `${TRIGGERS.UPDATES_PRIOR_BELIEF.icon} ${TRIGGERS.UPDATES_PRIOR_BELIEF.name}`, sub: 'papers, blogs, open source', color: TRIGGERS.UPDATES_PRIOR_BELIEF.color, point: true },
   { id: 'supersedes', name: `${TRIGGERS.LEGACY_SUPERSEDED.icon} ${TRIGGERS.LEGACY_SUPERSEDED.name}`, sub: 'what it replaces', color: TRIGGERS.LEGACY_SUPERSEDED.color, point: true },
 ]
+const LANE_CLASS: Partial<Record<Lane, EventClass>> = { known: 'REINFORCES_KNOWN', want: 'WANT_TO_LEARN_HIT', lineage: 'UPDATES_PRIOR_BELIEF', supersedes: 'LEGACY_SUPERSEDED' }
 const laneOf = (i: TrackItem & { st?: KState }): Lane => i.track === 'personal' ? (i.st === 'known' ? 'known' : 'want') : i.track
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
@@ -127,7 +130,8 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         <div className="grid grid-cols-[150px_1fr] gap-x-3 gap-y-1.5">
           {TRACKS.map(tr => (
             <div key={tr.id} className="contents">
-              <div className="self-center leading-tight"><div className="text-[13px] font-semibold" style={{ color: tr.color }}>{tr.name}</div><div className="text-xs text-slate-400">{tr.sub}</div></div>
+              <div className="self-center leading-tight"><div className="text-[13px] font-semibold flex items-center gap-1" style={{ color: tr.color }}>{tr.name}
+                {LANE_CLASS[tr.id] && <button type="button" className="ml-auto w-5 h-5 rounded-full grid place-items-center text-[9px] border border-white/15 text-slate-300 hover:text-slate-50 hover:border-white/40" title="Hear this trigger's sound" aria-label={`Hear the ${tr.name} sound`} onClick={() => playCue(LANE_CLASS[tr.id]!, true)}>▶</button>}</div><div className="text-xs text-slate-400">{tr.sub}</div></div>
               <div className="relative h-7 rounded-md bg-ink-900/80 cursor-pointer overflow-hidden" onClick={seekFromBar}>
                 {items.filter(i => laneOf(i) === tr.id).map((i, k) => {
                   const point = tr.point

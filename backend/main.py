@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from . import config, guard
 from .agents import discovery_agent, graph_diff_agent
-from .services import conference, gemini_media, langcompare, live_session
+from .services import conference, gemini_media, langcompare, live_session, profile
 from .services.cloudflare_store import store
 
 app = FastAPI(title="Clipestry")
@@ -20,7 +20,7 @@ app = FastAPI(title="Clipestry")
 # Per-IP limits (requests per minute) for the paths that cost money or time; everything else under /api shares a general cap.
 _RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/narrate", 20),
           ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3), ("POST", "/api/conference/candidates", 6),
-          ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/knowledge", 60),
+          ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/suggest", 10),
           ("POST", "/api/live/context", 60)]
 
 
@@ -119,36 +119,24 @@ class KnowledgeItem(BaseModel):
     state: str = Field(max_length=16)
 
 
-class KnowledgeReq(BaseModel):
-    session_id: str
-    items: list[KnowledgeItem] = Field(max_length=300)
-
-    _s = field_validator("session_id")(lambda cls, v: guard.check_session_id(v))
-
-
-@app.post("/api/profile/knowledge")
-def set_knowledge(req: KnowledgeReq):
-    store.set_knowledge(req.session_id, [i.model_dump() for i in req.items])
-    items = store.get_knowledge(req.session_id)
-    return {"ok": True, "known": [i["concept_id"] for i in items if i["state"] == "known"],
-            "want": [i["concept_id"] for i in items if i["state"] == "want"]}
-
-
-@app.get("/api/profile/knowledge")
-def get_knowledge(session_id: str):
-    if not guard.SESSION_RE.match(session_id):
-        raise HTTPException(422, "invalid session id")
-    return {"items": store.get_knowledge(session_id)}
+def _kn(v: Optional[dict]) -> dict:
+    """A viewer's marks sent with a request: {concept_id: known|want}, bounded and cleaned."""
+    if not v:
+        return {}
+    if len(v) > 300:
+        raise HTTPException(422, "too many marks")
+    return {str(k)[:80]: s for k, s in v.items() if s in ("known", "want")}
 
 
 class AnalogyReq(BaseModel):
     session_id: str
     concept_ids: Optional[list[str]] = None
+    knowledge: Optional[dict[str, str]] = None   # this viewer's marks
 
 
 @app.post("/api/analogies")
 def analogies(req: AnalogyReq):
-    return {"analogies": graph_diff_agent.analogies(req.session_id, _graph(req.session_id), req.concept_ids)}
+    return {"analogies": graph_diff_agent.analogies(req.session_id, _graph(req.session_id), req.concept_ids, _kn(req.knowledge))}
 
 
 _health_cache: dict = {"t": 0, "v": None}
@@ -171,11 +159,15 @@ class TickReq(BaseModel):
     t: float
     simulate: bool = False
     trigger: Optional[str] = Field(None, max_length=60)   # fire this exact trigger (a clicked timeline dot)
+    knowledge: Optional[dict[str, str]] = None              # this viewer's marks
+    viewer: Optional[str] = Field(None, max_length=40)      # random per-browser id, keeps "already fired" separate per viewer
+
+    _v = field_validator("viewer")(lambda cls, v: guard.check_session_id(v) if v else v)
 
 
 @app.post("/api/proactive/tick")
 def tick(req: TickReq):
-    return graph_diff_agent.tick(req.session_id, _graph(req.session_id), req.t, req.simulate, req.trigger)
+    return graph_diff_agent.tick(req.session_id, _graph(req.session_id), req.t, req.simulate, req.trigger, _kn(req.knowledge), req.viewer)
 
 
 class DiffReq(BaseModel):
@@ -211,7 +203,7 @@ def narrate(req: NarrateReq):
 
 class LiveCtxReq(BaseModel):
     session_id: str
-    items: list[KnowledgeItem]
+    items: list[KnowledgeItem] = Field(max_length=300)
 
 
 _live_ctx: dict = {}
@@ -219,9 +211,8 @@ _live_ctx: dict = {}
 
 @app.post("/api/live/context")
 async def live_context(req: LiveCtxReq):
-    # send_context_update: persist knowledge and remember it for the live session
+    # send_context_update: remember this viewer's marks for their own live session (not stored)
     items = [i.model_dump() for i in req.items]
-    store.set_knowledge(req.session_id, items)
     _live_ctx[req.session_id] = items
     live = live_session.active(req.session_id)
     pushed = False
@@ -343,6 +334,7 @@ class ConfScanReq(BaseModel):
     limit: int = Field(6, ge=1, le=10)
     prefer_short: bool = True
     max_new: Optional[int] = Field(None, ge=0, le=6)
+    about: Optional[str] = Field(None, max_length=600)   # the viewer's own words, to rank talks for them
     video_ids: Optional[list[str]] = Field(None, max_length=10)   # exact talks to scan (from /api/conference/candidates)
 
     @field_validator("video_ids")
@@ -363,7 +355,17 @@ def conference_scan(req: ConfScanReq):
 @app.post("/api/conference/candidates")
 def conference_candidates(req: ConfScanReq):
     """Free step before scanning: the talks the user can choose from, with why each is or is not recommended."""
-    return {"videos": conference.candidates(req.channel, req.event, req.limit)}
+    vids = conference.candidates(req.channel, req.event, req.limit)
+    if req.about and req.about.strip():   # rank by what the viewer said, from titles only (nothing is parsed)
+        picks = profile.rank_talks(req.about, [{"video_id": v["video_id"], "title": v["title"]} for v in vids])["picks"]
+        if picks:
+            order = list(picks)
+            for v in vids:
+                v["recommended"] = v["video_id"] in picks
+                if v["video_id"] in picks:
+                    v["why"] = [f"for you: {picks[v['video_id']]}"] + v["why"]
+            vids.sort(key=lambda v: (order.index(v["video_id"]) if v["video_id"] in picks else 99))
+    return {"videos": vids}
 
 
 @app.get("/api/conference/status")
@@ -376,23 +378,21 @@ def conference_concepts():
     return conference.concepts()
 
 
-class ConfKItem(BaseModel):
-    key: str
-    state: str
+class SuggestTopic(BaseModel):
+    key: str = Field(max_length=120)
+    label: str = Field(max_length=160)
+    summary: Optional[str] = Field("", max_length=400)
 
 
-class ConfKReq(BaseModel):
-    items: list[ConfKItem]
+class SuggestReq(BaseModel):
+    about: str = Field(max_length=600)
+    topics: list[SuggestTopic] = Field(max_length=150)
 
 
-@app.post("/api/conference/knowledge")
-def conference_set_knowledge(req: ConfKReq):
-    return {"ok": True, "states": conference.set_knowledge([i.model_dump() for i in req.items])}
-
-
-@app.get("/api/conference/knowledge")
-def conference_get_knowledge():
-    return {"states": conference.get_knowledge()}
+@app.post("/api/profile/suggest")
+def profile_suggest(req: SuggestReq):
+    """From the viewer's own words, suggest topics they know or want to learn; they confirm on screen."""
+    return profile.suggest(req.about, [t.model_dump() for t in req.topics])
 
 
 # ---------------- static ----------------

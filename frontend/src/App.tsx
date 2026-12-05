@@ -5,7 +5,7 @@ import { normKey } from './types'
 import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
 import DiscoverySeeder from './components/DiscoverySeeder'
 import HowTo from './components/HowTo'
-import { TRIGGERS, TRIGGER_ORDER } from './utils/triggers'
+import { liveKey, loadAbout, loadMarks, loadWhy, saveAbout, saveMarks, saveWhy, viewer } from './utils/profile'
 import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
 import ConceptGraph2D from './components/ConceptGraph2D'
 import ProactiveCopilot from './components/ProactiveCopilot'
@@ -15,13 +15,12 @@ import LangComparePanel, { probeCompare } from './components/LangComparePanel'
 import ConferencePanel, { probeConference } from './components/ConferencePanel'
 import NowCard from './components/NowCard'
 import MiniMap from './components/MiniMap'
-import { CUES, playCue, setMuted } from './utils/soundCues'
+import { playCue, setMuted } from './utils/soundCues'
 
 export default function App() {
   const [graph, setGraph] = useState<Graph | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [knowledge, setKnowledge] = useState<Record<string, KState>>({})
   const [t, setT] = useState(0)
   const [selected, setSelected] = useState<Concept | null>(null)
   const [analogy, setAnalogy] = useState<Analogy | null>(null)
@@ -50,47 +49,59 @@ export default function App() {
   const [view, setView] = useState<'single' | 'compare' | 'conference'>('single')
   const [cmpOk, setCmpOk] = useState(false)
   const [confOk, setConfOk] = useState(false)
-  const [conf, setConf] = useState<Record<string, KState>>({})
+  // One profile for everything, kept in this browser: marks by topic name, plus what the viewer told us.
+  const [conf, setConf] = useState<Record<string, KState>>(loadMarks)
+  const [about, setAboutS] = useState(loadAbout)
+  const [why, setWhy] = useState<Record<string, string>>(loadWhy)
+  useEffect(() => saveMarks(conf), [conf])
+  useEffect(() => saveWhy(why), [why])
+  const setAbout = (v: string) => { setAboutS(v); saveAbout(v) }
+  const setMark = (key: string, st: KState) => {
+    setConf(m => { const n = { ...m }; if (st === 'neutral') delete n[key]; else n[key] = st; return n })
+    setWhy(w => { if (!(key in w)) return w; const n = { ...w }; delete n[key]; return n })   // a hand-made choice is no longer "suggested"
+  }
+  /** Ask Gemini which of these topics the viewer knows or wants, from their own words; fills only unmarked topics. */
+  const suggestMarks = async (topics: { key: string; label: string; summary?: string }[]): Promise<number> => {
+    if (!about.trim() || !topics.length) return 0
+    const r = await api<{ suggestions: { key: string; state: KState; why: string }[] }>('/api/profile/suggest', { about: about.trim(), topics: topics.slice(0, 150) })
+    const sug = (r.data?.suggestions ?? []).filter(x => !conf[x.key])
+    if (!sug.length) return 0
+    setConf(m => { const n = { ...m }; for (const x of sug) n[x.key] = x.state; return n })
+    setWhy(w => { const n = { ...w }; for (const x of sug) n[x.key] = x.why; return n })
+    return sug.length
+  }
   const [leftTab, setLeftTab] = useState<'sources' | 'diff'>('sources')
+  const [diffA, setDiffA] = useState<string | undefined>(undefined)
+  const tabsRef = useRef<HTMLElement>(null)
   const [mapMode, setMapMode] = useState(false)  // full concept map over the video; player shrinks to a corner
   const [follow, setFollow] = useState(true)
   useEffect(() => { void probeCompare().then(setCmpOk); void probeConference().then(ok => { setConfOk(ok); if (ok) setView('conference') }) }, [])  // conference first: choose talks and topics, then open one
 
-  /** Load an already-parsed graph by id (dropdown / conference Open). Keeps knowledge: stored per-video + conference label-level picks. */
+  /** Load an already-parsed graph by id (dropdown / conference Open). Marks come from this browser's profile, by topic name. */
   const loadGraph = async (id: string): Promise<boolean> => {
     setLoading(true); setError(null)
     const r = await api<Graph>(`/api/graph/${encodeURIComponent(id)}`)
-    if (!r.ok || !r.data?.concepts) { setLoading(false); setError(`Could not load ${id} (${r.status || 'network'})`); return false }
-    const kr = await api<{ items: { concept_id: string; state: KState }[] }>(`/api/profile/knowledge?session_id=${encodeURIComponent(id)}`)
-    const k: Record<string, KState> = {}
-    for (const i of kr.data?.items ?? []) k[i.concept_id] = i.state
-    for (const c of r.data.concepts) { const s = conf[normKey(c.label)]; if (s) k[c.id] = s }
     setLoading(false)
-    setGraph(r.data); setKnowledge(k); setAlerts([]); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
+    if (!r.ok || !r.data?.concepts) { setError(`Could not load ${id} (${r.status || 'network'})`); return false }
+    setGraph(r.data); setAlerts([]); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
     return true
   }
   const openFromConference = async (id: string) => { if (await loadGraph(id)) setView('single') }
 
-  const discover = async (channel: string, event: string) => {
-    setLoading(true); setError(null)
-    const r = await api<Graph>('/api/discover', { youtube_channel_url: channel, event_url: event })
-    setLoading(false)
-    if (!r.ok || !r.data) { setError(`Discovery failed (${r.status || 'network'}). Is the backend running on :8080?`); return }
-    setGraph(r.data); setKnowledge({}); setAlerts([]); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
-  }
-
-  const saveKnowledge = useRef<number>(0)
-  const onChip = (c: Concept, next: KState) => {
-    const k = { ...knowledge, [c.id]: next }
-    setKnowledge(k)
-    window.clearTimeout(saveKnowledge.current)
-    saveKnowledge.current = window.setTimeout(() => {
-      const items = Object.entries(k).map(([concept_id, state]) => ({ concept_id, state }))
-      void api('/api/profile/knowledge', { session_id: sid, items })
-    }, 300)
-    // P2: push the changed profile to the live session immediately
-    void api('/api/live/context', { session_id: sid, items: Object.entries(k).map(([concept_id, state]) => ({ concept_id, state })) })
-  }
+  // This video's marks, by concept id, derived from the profile (so marking in either tab is the same thing).
+  const knowledge = useMemo(() => {
+    const k: Record<string, KState> = {}
+    for (const c of [...(graph?.concepts ?? []), ...extraNodes]) { const st = conf[normKey(c.label)]; if (st) k[c.id] = st }
+    return k
+  }, [graph, extraNodes, conf])
+  const kRef = useRef(knowledge); kRef.current = knowledge
+  const onChip = (c: Concept, next: KState) => setMark(normKey(c.label), next)
+  // Push changed marks to this viewer's own live voice session immediately (nothing is stored server-side).
+  useEffect(() => {
+    if (!sid) return
+    void api('/api/live/context', { session_id: liveKey(sid), items: Object.entries(knowledge).map(([concept_id, state]) => ({ concept_id, state })) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [knowledge])
 
   // The one concept the video is discussing right now: among those active at the playhead, the one that started last.
   const nowId = useMemo(() => {
@@ -108,7 +119,7 @@ export default function App() {
   const explain = async (c: Concept) => {
     setSelected(c); setAnalogy(null)
     setAnalogyLoading(true)
-    const r = await api<{ analogies: Analogy[] }>('/api/analogies', { session_id: sid, concept_ids: [c.id] })
+    const r = await api<{ analogies: Analogy[] }>('/api/analogies', { session_id: sid, concept_ids: [c.id], knowledge: kRef.current })
     setAnalogyLoading(false)
     setAnalogy(r.data?.analogies?.find(a => a.concept_id === c.id) ?? r.data?.analogies?.[0] ?? null)
   }
@@ -154,7 +165,7 @@ export default function App() {
   // Speak one utterance and resolve when it has finished playing (or was stopped).
   const speakOne = async (text: string, l: string) => {
     const my = epoch.current
-    if (await liveSay(sid, text, l)) { await waitLiveEnd(my); return }
+    if (await liveSay(liveKey(sid), text, l)) { await waitLiveEnd(my); return }
     if (epoch.current !== my) return  // stopped while waiting
     setMode(narrOff ? 'browser' : 'tts')
     if (!narrOff) {
@@ -193,7 +204,7 @@ export default function App() {
     q.current.push({ uid, text, l, cid }); void pump()
   }
   const translateOne = async (text: string, l: string) => {
-    const lt = await liveTranslate(sid, text, l)
+    const lt = await liveTranslate(liveKey(sid), text, l)
     if (lt) return lt
     const r = await api<{ text: string }>('/api/translate', { text, lang: l })
     if (unavailable(r)) setTransOff(true)
@@ -218,7 +229,7 @@ export default function App() {
   }
   const tick = async (simulate: boolean, trigger?: string) => {
     if (!sid) return
-    const r = await api<{ event: ProactiveEvent | null }>('/api/proactive/tick', { session_id: sid, t: tRef.current, simulate, ...(trigger ? { trigger } : {}) })
+    const r = await api<{ event: ProactiveEvent | null }>('/api/proactive/tick', { session_id: sid, t: tRef.current, simulate, knowledge: kRef.current, viewer, ...(trigger ? { trigger } : {}) })
     if (unavailable(r)) { setTickOff(true); return }
     const ev = r.data?.event
     if (ev) { fire(ev); if ((simulate || trigger) && typeof ev.at_s === 'number') video.current?.seekTo(ev.at_s) }
@@ -278,43 +289,36 @@ export default function App() {
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-cyan2 shadow-glow" />
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
-          <span className="text-[13px] text-slate-300 hidden 2xl:inline">weave a talk into what you already know</span>
+          <span className="text-[13px] text-slate-300 hidden xl:inline">AWS re:Invent 2026</span>
           {(cmpOk || confOk) && (
             <nav className="flex gap-1 ml-4">
-              {([['conference', '① Conference', 'Choose which talks to scan and mark the topics you know or want, once for all talks'], ['single', '② Single video', 'Watch one talk with the concept map, timeline and spoken alerts'], ['compare', '③ Lang Compare', 'Compare the same event in two languages']] as const).filter(([k]) => k === 'single' || (k === 'compare' ? cmpOk : confOk)).map(([k, n, tip]) => (
+              {([['conference', '① Conference', 'Tell us about you, choose talks to scan, check your topics once for all talks'], ['single', '② Single video', 'Watch one talk with the concept map, timeline and spoken alerts'], ['compare', '③ Lang Compare', 'Compare the same event in two languages']] as const).filter(([k]) => k === 'single' || (k === 'compare' ? cmpOk : confOk)).map(([k, n, tip]) => (
                 <button key={k} title={tip} onClick={() => setView(k)}
                   className={`btn !text-[13px] ${view === k ? 'btn-primary' : ''}`}>{n}</button>))}
             </nav>)}
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1" title="Audition sound cues">
-            <span className="label mr-1">Trigger sounds</span>
-            {TRIGGER_ORDER.map(k => (
-              <button key={k} className="btn !px-2 !py-1 !text-xs" title={`${CUES[k].label}: plays when ${TRIGGERS[k].when}`} onClick={() => playCue(k, true)}><span style={{ color: TRIGGERS[k].color }}>{TRIGGERS[k].icon}</span> {CUES[k].label}</button>
-            ))}
-          </div>
-          <span className={`font-mono text-xs px-2 py-1 rounded-full border ${source === 'live' ? 'border-known/50 text-known bg-known/10' : 'border-want/40 text-want bg-want/10'}`}>
-            source: {source ?? '—'}
-          </span>
+          {source === 'fixture' && <span className="text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10" title="Gemini could not be reached, so saved results are shown">Offline: showing saved results</span>}
         </div>
       </header>
       {cmpOk && (  /* stays mounted (just hidden) so found pairs and compare results survive tab switches */
         <main className={`${view === 'compare' ? '' : 'hidden'} flex-1 min-h-0`}>
-          <LangComparePanel defaultVideoId={graph?.video.video_id} onUnavailable={() => { setCmpOk(false); setView('single') }} />
+          <LangComparePanel defaultVideoId={graph?.video.video_id} defaultTitle={graph?.video.title} onUnavailable={() => { setCmpOk(false); setView('single') }} />
         </main>)}
       {confOk && view === 'conference' && (
         <main className="flex-1 min-h-0">
-          <ConferencePanel conf={conf} setConf={setConf} onOpen={openFromConference} onUnavailable={() => { setConfOk(false); setView('single') }} />
+          <ConferencePanel conf={conf} setMark={setMark} why={why} about={about} setAbout={setAbout} onSuggest={suggestMarks} onOpen={openFromConference} onUnavailable={() => { setConfOk(false); setView('single') }} />
         </main>)}
       <main className={`${(view === 'compare' && cmpOk) || (view === 'conference' && confOk) ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)_400px] gap-4 px-5 py-4`}>
         <div className="min-h-0 overflow-y-auto space-y-3 pr-1">
           <HowTo steps={[
             { n: 1, title: 'Pick a talk', hint: 'Choose a pre-parsed video (★) or paste a YouTube link.', done: !!graph },
-            { n: 2, title: 'Mark what you know', hint: 'Click topics: once = ✓ know, twice = ★ want to learn.', done: Object.values(knowledge).some(v => v !== 'neutral') },
+            { n: 2, title: 'Your topics', hint: 'Open “Your topics”: say what you work on and get marks suggested, or press ✓ / ★ on topics yourself.', done: Object.values(knowledge).some(v => v !== 'neutral') },
             { n: 3, title: 'Press play', hint: 'The copilot speaks at each trigger dot on the timeline. Or press ⏭ Next trigger to jump to one.', done: t > 0 || alerts.length > 0 },
             { n: 4, title: 'Click a concept or moment', hint: 'Click a map node, alert or timeline dot to jump there and get an analogy.', done: !!selected },
           ]} />
-          <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} onLoad={loadGraph} />
+          <DiscoverySeeder graph={graph} knowledge={knowledge} error={error} onChip={onChip} onLoad={loadGraph} about={about} setAbout={setAbout} why={why}
+            onSuggest={() => suggestMarks(allConcepts.map(c => ({ key: normKey(c.label), label: c.label, summary: c.summary })))} />
           {graph ? (
             <VideoTimeline ref={video} graph={graph} knowledge={knowledge} activeConceptIds={activeConceptIds}
               onTime={setT} onPlaying={setPlaying} onSeekItem={seekItem} onToggleMap={() => setMapMode(m => !m)}
@@ -329,19 +333,20 @@ export default function App() {
             <div className="panel p-8 text-center text-base text-slate-200"><b className="text-accent">Step 1:</b> choose a pre-parsed video (★) in the dropdown above, or paste a YouTube link and press Parse.</div>
           )}
           {graph && (
-            <section className="panel p-3">
+            <section ref={tabsRef} className="panel p-3 scroll-mt-3">
               <div role="tablist" className="flex gap-1 border-b border-white/10 mb-3 -mx-3 px-3">
                 {([['sources', `Sources & what it replaces · ${graph.lineage.length + graph.supersedes.length}`], ['diff', 'Compare two concepts']] as const).map(([k, n]) => (
                   <button key={k} role="tab" aria-selected={leftTab === k} onClick={() => setLeftTab(k)}
                     className={`px-3 py-2 -mb-px text-sm font-semibold border-b-2 ${leftTab === k ? 'border-accent text-slate-100' : 'border-transparent text-slate-300 hover:text-slate-100'}`}>{n}</button>))}
               </div>
               {leftTab === 'sources' && <SourcesPanel graph={graph} onSeek={jumpTo} />}
-              {leftTab === 'diff' && <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />}
+              {leftTab === 'diff' && <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} initialA={diffA} />}
             </section>)}
         </div>
         <aside className="min-h-0 flex flex-col gap-3">
           {graph ? (<>
-            <NowCard graph={graph} concept={center} knowledge={knowledge} analogy={analogy} analogyLoading={analogyLoading} onPick={selectConcept} onExplain={c => void explain(c)} />
+            <NowCard graph={graph} concept={center} knowledge={knowledge} analogy={analogy} analogyLoading={analogyLoading} onPick={selectConcept} onExplain={c => void explain(c)}
+              onCompare={c => { setDiffA(c.id); setLeftTab('diff'); window.setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }} />
             <MiniMap concepts={allConcepts} edges={allEdges} knowledge={knowledge} center={center} follow={follow} onFollow={setFollow}
               onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setMapMode(true)} />
             <div className="flex-1 min-h-0">

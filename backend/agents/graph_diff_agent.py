@@ -63,8 +63,8 @@ def _gen_analogies(session_id: str, pairs: list[tuple]) -> dict:
     return got
 
 
-def analogies(session_id: str, graph: dict, concept_ids: list[str] | None) -> list[dict]:
-    kn = {k["concept_id"]: k["state"] for k in store.get_knowledge(session_id)}
+def analogies(session_id: str, graph: dict, concept_ids: list[str] | None, kn: dict | None = None) -> list[dict]:
+    kn = dict(kn or {})   # this viewer's marks, sent with the request (never shared between viewers)
     cmap = {c["id"]: c for c in graph["concepts"]}
     known = [cmap[i] for i, s in kn.items() if s == "known" and i in cmap]
     targets = [cmap[i] for i in (concept_ids or [c["id"] for c in graph["concepts"] if kn.get(c["id"]) != "known"]) if i in cmap]
@@ -186,8 +186,9 @@ def _enrich(session_id: str, graph: dict, kn: dict, trig: dict, wait_s: float = 
     return {**trig, **r, "text_source": "live"} if r else trig
 
 
-def tick(session_id: str, graph: dict, t: float, simulate: bool, trigger: str | None = None) -> dict:
-    kn = {k["concept_id"]: k["state"] for k in store.get_knowledge(session_id)}
+def tick(session_id: str, graph: dict, t: float, simulate: bool, trigger: str | None = None, kn: dict | None = None, viewer: str | None = None) -> dict:
+    kn = dict(kn or {})   # this viewer's marks, sent with the request
+    fk = f"{viewer}.{session_id}" if viewer else session_id   # what has already fired, per viewer
     trig = _triggers(graph, kn)
     if not trig:
         return {"event": None}
@@ -195,11 +196,11 @@ def tick(session_id: str, graph: dict, t: float, simulate: bool, trigger: str | 
         nxt = next((x for x in trig if x["id"] == trigger), None)
         if not nxt:
             return {"event": None}
-        _fired.setdefault(session_id, set()).add(nxt["id"])   # the playing video must not fire it a second time on arrival
+        _fired.setdefault(fk, set()).add(nxt["id"])   # the playing video must not fire it a second time on arrival
     elif simulate:
         nxt = next((x for x in trig if x["at_s"] > t), trig[0])
     else:
-        fired = _fired.setdefault(session_id, set())
+        fired = _fired.setdefault(fk, set())
         nxt = next((x for x in trig if abs(x["at_s"] - t) <= 3 and x["id"] not in fired), None)
         if not nxt:
             return {"event": None}

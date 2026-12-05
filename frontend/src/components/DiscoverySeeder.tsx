@@ -1,28 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, unavailable } from '../api'
 import type { Concept, Graph, KState, SessionRow } from '../types'
-
-const NEXT: Record<KState, KState> = { neutral: 'known', known: 'want', want: 'neutral' }
-const CHIP: Record<KState, string> = {
-  neutral: 'border-white/25 bg-ink-700 text-slate-200 hover:border-white/50',
-  known: 'border-known/60 bg-known/15 text-known',
-  want: 'border-want/70 bg-want/15 text-want',
-}
-const ICON: Record<KState, string> = { neutral: '○', known: '✓', want: '★' }
+import { normKey } from '../types'
+import AboutYou from './AboutYou'
+import TopicChip from './TopicChip'
 
 interface Props {
   graph: Graph | null
   knowledge: Record<string, KState>
-  loading: boolean
   error: string | null
-  onDiscover: (channel: string, event: string) => void
   onChip: (c: Concept, next: KState) => void
   onLoad?: (videoId: string) => Promise<boolean>
+  about: string; setAbout: (s: string) => void
+  onSuggest: () => Promise<number>; why: Record<string, string>
 }
 
-export default function DiscoverySeeder({ graph, knowledge, loading, error, onDiscover, onChip, onLoad }: Props) {
-  const [channel, setChannel] = useState('https://www.youtube.com/@AWSEventsChannel')
-  const [event, setEvent] = useState('https://reinvent.awsevents.com/')
+export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoad, about, setAbout, onSuggest, why }: Props) {
+  const [suggesting, setSuggesting] = useState(false)
+  const [sugMsg, setSugMsg] = useState<string | null>(null)
+  const suggest = async () => { setSuggesting(true); setSugMsg(null); const n = await onSuggest(); setSuggesting(false)
+    setSugMsg(n > 0 ? `Marked ${n} topic${n === 1 ? '' : 's'} from what you said (tagged AI). Change any that are wrong.` : 'No confident matches; mark topics yourself or add more detail.') }
   const [sessions, setSessions] = useState<SessionRow[] | null>(null)
   const [picked, setPicked] = useState('')
   const [paste, setPaste] = useState('')
@@ -63,7 +60,7 @@ export default function DiscoverySeeder({ graph, knowledge, loading, error, onDi
   const other = (
     <div className="space-y-2 pop">
       <div className="flex gap-2">
-        <input className="input flex-1" placeholder="Paste a YouTube URL or 11-char id to parse it (~1 min)" value={paste} disabled={parsing}
+        <input className="input flex-1" placeholder="Paste a YouTube link, e.g. https://www.youtube.com/watch?v=… (Gemini watches it in about 1 minute)" value={paste} disabled={parsing}
           onChange={e => setPaste(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !parsing) void parseOther() }} />
         <button className="btn" disabled={parsing || !paste.trim()} onClick={() => void parseOther()}>{parsing ? 'Parsing…' : 'Parse'}</button>
       </div>
@@ -71,14 +68,6 @@ export default function DiscoverySeeder({ graph, knowledge, loading, error, onDi
         <p className={`text-[13px] ${perr ? 'text-warn' : 'text-slate-400'}`}>
           {parsing ? <><span className="inline-block w-3 h-3 mr-1.5 align-[-2px] rounded-full border-2 border-accent border-t-transparent animate-spin" />Gemini is watching the video… {secs}s (~1 min)</> : perr}
         </p>)}
-      <details className="text-[13px]">
-        <summary className="cursor-pointer text-slate-300 hover:text-slate-100">Or discover a talk from a channel and event page</summary>
-        <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center mt-2">
-          <input className="input" aria-label="YouTube channel" value={channel} onChange={e => setChannel(e.target.value)} />
-          <input className="input" aria-label="Event URL" value={event} onChange={e => setEvent(e.target.value)} />
-          <button className="btn btn-primary" disabled={loading} onClick={() => onDiscover(channel, event)}>{loading ? 'Discovering…' : 'Discover'}</button>
-        </div>
-      </details>
       {error && <p className="text-xs text-warn">{error}</p>}
     </div>)
   return (
@@ -94,18 +83,21 @@ export default function DiscoverySeeder({ graph, knowledge, loading, error, onDi
       </div>
       {(moreOpen || !graph) && other}
       {graph && topicsOpen && (
-        <div className="space-y-1.5 pop">
-          <p className="text-[13px] text-slate-300">Click a topic: once = <span className="text-known">✓ know</span>, twice = <span className="text-want">★ want to learn</span>.</p>
-          <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
-            {graph.concepts.map(c => {
-              const s = knowledge[c.id] ?? 'neutral'
-              return (
-                <button key={c.id} title={c.summary} onClick={() => onChip(c, NEXT[s])}
-                  className={`px-2.5 py-1 rounded-full border text-[13px] font-medium transition active:scale-95 ${CHIP[s]}`}>
-                  <span className="mr-1 opacity-80">{ICON[s]}</span>{c.label}
-                </button>)
-            })}
+        <div className="space-y-2 pop">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3 items-start">
+            <div className="space-y-1.5">
+              <p className="text-[13px] text-slate-300">Tell us about you and we'll mark topics for you to check:</p>
+              <AboutYou value={about} onChange={setAbout} onSubmit={() => void suggest()} submitLabel={suggesting ? 'Suggesting…' : '✦ Suggest marks'} busy={suggesting} compact />
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-[13px] text-slate-300">Or mark them yourself: <span className="text-known">✓ I know this</span> · <span className="text-want">★ I want to learn this</span></p>
+              <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+                {graph.concepts.map(c => (
+                  <TopicChip key={c.id} label={c.label} title={c.summary} state={knowledge[c.id] ?? 'neutral'} why={why[normKey(c.label)]} onSet={st => onChip(c, st)} />))}
+              </div>
+            </div>
           </div>
+          {sugMsg && <p className="text-[13px] text-cyan2">{sugMsg}</p>}
         </div>)}
     </section>
   )

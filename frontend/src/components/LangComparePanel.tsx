@@ -10,6 +10,7 @@ const LANGS = [{ id: 'zh', name: '中文', speech: 'zh-CN' }, { id: 'ja', name: 
 const C_SHARED = '#4cc777', C_A = '#5b9bff', C_B = '#f0a43a'
 const STATUS = ['Fetching both videos by URL…', 'Gemini is watching the English video…', 'Gemini is watching the other-language video…',
   'Reading slides and counting words…', 'Aligning concepts across languages…', 'Comparing case studies and framing…', 'Almost there — writing takeaways…']
+const REL_NAME: Record<string, string> = { DUB: 'Dubbed version', OFFICIAL_LOCAL: 'Official local-language talk', RECAP: 'Recap in another language', SAME_EVENT: 'Same event' }
 const REL_STYLE: Record<string, string> = {
   DUB: 'border-cyan2/50 text-cyan2 bg-cyan2/10', OFFICIAL_LOCAL: 'border-known/50 text-known bg-known/10',
   RECAP: 'border-want/50 text-want bg-want/10', SAME_EVENT: 'border-accent/50 text-accent bg-accent/10',
@@ -72,7 +73,7 @@ function CNode({ data }: NodeProps<Node<NData>>) {
 }
 const nodeTypes = { c: CNode }
 
-export default function LangComparePanel({ defaultVideoId, onUnavailable }: { defaultVideoId?: string; onUnavailable: () => void }) {
+export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnavailable }: { defaultVideoId?: string; defaultTitle?: string; onUnavailable: () => void }) {
   const [lang, setLang] = useState('zh')
   const enId = defaultVideoId || DEFAULT_EN
   const [pairs, setPairs] = useState<LangPair[] | null>(null)
@@ -191,16 +192,16 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
               <button key={l.id} className={`btn !text-[14px] ${lang === l.id ? 'btn-primary' : ''}`} disabled={busy}
                 onClick={() => { setLang(l.id); setPairs(null); setRes(null); setErr('') }}>{l.name}</button>))}
           </div>
-          <span className="text-[13px] text-slate-300">EN video: <span className="font-mono text-slate-300">{enId}</span>{!defaultVideoId && ' (default keynote)'}</span>
-          <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : 'Find pairs'}</button>
+          <span className="text-[13px] text-slate-300 min-w-0 truncate">English talk: <b className="text-slate-100">{defaultTitle || 'AWS re:Invent 2026 CEO keynote'}</b></span>
+          <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : 'Find versions in this language'}</button>
           {busy && <button className="btn" onClick={cancel}>Cancel</button>}
-          {(pairSource || res) && (
-            <span className={`ml-auto font-mono text-xs px-2 py-1 rounded-full border ${(res?.source ?? pairSource) === 'live' ? 'border-known/50 text-known bg-known/10' : 'border-want/40 text-want bg-want/10'}`}>
-              source: {res?.source ?? pairSource}
-            </span>)}
+          {(pairSource || res) && (res?.source ?? pairSource) === 'fixture' && (
+            <span className="ml-auto text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10">Offline: showing saved results</span>)}
         </div>
         {err && <p className="text-xs text-warn mt-2">{err}</p>}
-        {[...pairNotes, ...(res?.notes ?? [])].map((n, i) => <p key={i} className="text-[13px] text-slate-300 mt-1">note: {n}</p>)}
+        {[...pairNotes, ...(res?.notes ?? [])].length > 0 && (
+          <details className="mt-2 text-[13px] text-slate-400"><summary className="cursor-pointer hover:text-slate-200">How these were found</summary>
+            <ul className="list-disc ml-5 mt-1">{[...pairNotes, ...(res?.notes ?? [])].map((n, i) => <li key={i}>{n}</li>)}</ul></details>)}
       </section>
 
       {pairs && (
@@ -209,12 +210,12 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
           {pairs.map(p => (
             <div key={p.video_id} className="panel p-3 pop space-y-2">
               <div className="flex items-center gap-2">
-                <span className={`font-mono text-xs px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`}>{p.relation}</span>
-                <span className="font-mono text-xs text-slate-400">confidence {Math.round(p.confidence * 100)}%</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`} title={p.relation}>{REL_NAME[p.relation] ?? 'Related video'}</span>
+                <span className="text-xs text-slate-400" title="How sure we are that this covers the same event">{Math.round(p.confidence * 100)}% sure</span>
                 <span className="ml-auto font-mono text-xs text-slate-300">{p.duration_s != null ? fmt(p.duration_s) : '—'}</span>
               </div>
               <div className="text-[13px] font-semibold leading-snug">{p.title}</div>
-              <div className="text-[13px] text-slate-300">{p.channel} · <span className="font-mono">{p.video_id}</span></div>
+              <div className="text-[13px] text-slate-300">{p.channel}</div>
               <ul className="list-disc ml-4 text-[13px] text-slate-400">{(p.reasons ?? []).map((r, i) => <li key={i}>{r}</li>)}</ul>
               <button className="btn btn-primary" disabled={busy} onClick={() => compare(p)}>{comparing === p.video_id ? 'Comparing…' : 'Compare'}</button>
             </div>))}

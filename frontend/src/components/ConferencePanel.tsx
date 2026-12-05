@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, unavailable } from '../api'
 import type { ConfPool, ConfStatus, KState } from '../types'
+import AboutYou from './AboutYou'
+import TopicChip from './TopicChip'
 
-const NEXT: Record<KState, KState> = { neutral: 'known', known: 'want', want: 'neutral' }
-const CHIP: Record<KState, string> = {
-  neutral: 'border-white/25 bg-ink-700 text-slate-200 hover:border-white/50',
-  known: 'border-known/60 bg-known/15 text-known',
-  want: 'border-want/70 bg-want/15 text-want',
-}
-const ICON: Record<KState, string> = { neutral: '○', known: '✓', want: '★' }
 const dur = (s: number | null) => s ? (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m` : `${Math.round(s / 60)} min`) : '?'
 const BAR: Record<string, string> = { queued: 'bg-slate-500', parsing: 'bg-accent', done: 'bg-known', failed: 'bg-warn', skipped: 'bg-slate-600' }
 /** Rough expected parse time (s) for the progress bar. */
@@ -25,9 +20,14 @@ interface Cand {
 const MAX_NEW = 6
 const Num = ({ n }: { n: number }) => <i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">{n}</i>
 
-interface Props { conf: Record<string, KState>; setConf: (k: Record<string, KState>) => void; onOpen: (videoId: string) => void; onUnavailable: () => void }
+export interface SuggestTopic { key: string; label: string; summary?: string }
+interface Props {
+  conf: Record<string, KState>; setMark: (key: string, s: KState) => void; why: Record<string, string>
+  about: string; setAbout: (s: string) => void; onSuggest: (topics: SuggestTopic[]) => Promise<number>
+  onOpen: (videoId: string) => void; onUnavailable: () => void
+}
 
-export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }: Props) {
+export default function ConferencePanel({ conf, setMark, why, about, setAbout, onSuggest, onOpen, onUnavailable }: Props) {
   const [status, setStatus] = useState<ConfStatus | null>(null)
   const [pool, setPool] = useState<ConfPool | null>(null)
   const [scanning, setScanning] = useState(false)
@@ -38,7 +38,11 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
   const [loadingC, setLoadingC] = useState(false)
   const [, tick] = useState(0)
   const doneSeen = useRef(-1)
-  const saver = useRef(0)
+  const [ranking, setRanking] = useState(false)
+  const [suggesting, setSuggesting] = useState(false)
+  const [sugMsg, setSugMsg] = useState<string | null>(null)
+  const [tfilter, setTfilter] = useState('')
+  const suggestedFor = useRef('')
 
   const refresh = useCallback(async () => {
     const r = await api<ConfStatus>('/api/conference/status')
@@ -51,19 +55,18 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
     if (r.ok && r.data) setPool(r.data)
   }, [])
 
-  const loadCands = useCallback(async () => {
-    setLoadingC(true)
-    const r = await api<{ videos: Cand[] }>('/api/conference/candidates', {})
-    setLoadingC(false)
+  const loadCands = useCallback(async (aboutText?: string) => {
+    setLoadingC(true); if (aboutText) setRanking(true)
+    const r = await api<{ videos: Cand[] }>('/api/conference/candidates', aboutText ? { about: aboutText } : {})
+    setLoadingC(false); setRanking(false)
     if (unavailable(r)) { onUnavailable(); return }
     if (r.ok && r.data) { setCands(r.data.videos); setSel(new Set(r.data.videos.filter(v => v.recommended).map(v => v.video_id))) }
     else setErr(`Could not list talks (${r.status || 'network'})`)
   }, [onUnavailable])
 
   useEffect(() => {
-    void loadCands()
+    void loadCands(about.trim() || undefined)
     void refresh(); void loadPool()
-    void api<{ states: Record<string, KState> }>('/api/conference/knowledge').then(r => { if (r.ok && r.data?.states && !Object.keys(conf).length) setConf(r.data.states) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
@@ -84,13 +87,18 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
     await refresh()
   }
 
-  const chip = (key: string) => {
-    const next = NEXT[conf[key] ?? 'neutral']
-    const k = { ...conf }; if (next === 'neutral') delete k[key]; else k[key] = next
-    setConf(k)
-    window.clearTimeout(saver.current)
-    saver.current = window.setTimeout(() => { void api('/api/conference/knowledge', { items: [{ key, state: next }] }) }, 250)
-  }
+  const suggest = useCallback(async () => {
+    if (!pool || !about.trim()) return
+    setSuggesting(true); setSugMsg(null)
+    const n = await onSuggest(pool.concepts.map(c => ({ key: c.key, label: c.label, summary: c.summary })))
+    setSuggesting(false)
+    setSugMsg(n > 0 ? `Marked ${n} topic${n === 1 ? '' : 's'} from what you said (tagged AI). Check them and change any that are wrong.` : 'No confident matches from what you said; mark topics yourself, or add more detail above.')
+  }, [pool, about, onSuggest])
+  // After a scan brings in new topics, suggest marks from what the viewer said (once per set of topics).
+  useEffect(() => {
+    const sig = `${about.trim()}|${pool?.concepts.length ?? 0}`
+    if (pool && pool.concepts.length && about.trim() && !status?.running && suggestedFor.current !== sig) { suggestedFor.current = sig; void suggest() }
+  }, [pool, about, status?.running, suggest])
 
   const shown = useMemo(() => {
     const words = filter.toLowerCase().split(/\s+/).filter(Boolean)
@@ -103,7 +111,7 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
   const fresh = chosen.filter(c => !c.parsed)
   const estMin = Math.max(1, Math.round(fresh.slice(0, MAX_NEW).reduce((a, c) => a + c.est_parse_s, 0) / 3 / 60))  // 3 parse in parallel
   const PRESETS: [string, (c: Cand) => boolean][] = [
-    ['Recommended', c => c.recommended], ['Already parsed (free)', c => c.parsed], ['Keynotes', c => c.keynote],
+    [about.trim() ? 'Picked for you' : 'Recommended', c => c.recommended], ['Already parsed (free)', c => c.parsed], ['Keynotes', c => c.keynote],
     ['Short (under 25 min)', c => !!c.duration_s && c.duration_s <= 1500],
   ]
 
@@ -122,14 +130,18 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
 
   return (
     <div className="h-full overflow-y-auto p-3 space-y-3">
-      <section className="panel p-3 border-accent/40 text-[14px] text-slate-200">
-        <b className="text-slate-50">Start here.</b> Choose which talks to scan, mark the topics you know or want to learn <b>once for all of them</b>, then open any talk in <b>Single video</b>: your picks carry over automatically.
+      <section className="panel p-3 space-y-2.5 border-accent/40">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <span className="label flex items-center gap-2"><Num n={1} />Tell us about you <span className="normal-case tracking-normal font-normal text-slate-300">what you work on and what you want from AWS re:Invent 2026; type it or speak it</span></span>
+          <span className="text-xs text-slate-400">Saved only in this browser</span>
+        </div>
+        <AboutYou value={about} onChange={setAbout} onSubmit={() => void loadCands(about.trim())} submitLabel="Find talks for me" busy={ranking} />
       </section>
 
       <section className="panel p-3 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <span className="label flex items-center gap-2"><Num n={1} />Choose which talks to scan <span className="normal-case tracking-normal font-normal text-slate-300">nothing is parsed until you press Scan</span></span>
-          <button className="btn" onClick={() => void loadCands()} disabled={loadingC}>{loadingC ? 'Loading…' : 'Refresh list'}</button>
+          <span className="label flex items-center gap-2"><Num n={2} />Choose which talks to scan <span className="normal-case tracking-normal font-normal text-slate-300">{about.trim() ? 'ranked for you; ' : ''}nothing is parsed until you press Scan</span></span>
+          <button className="btn" onClick={() => void loadCands(about.trim() || undefined)} disabled={loadingC}>{loadingC ? 'Loading…' : 'Refresh list'}</button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[13px] text-slate-300">Quick select:</span>
@@ -143,12 +155,13 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
           {shown.map(c => {
             const on = sel.has(c.video_id)
             return (
-              <label key={c.video_id} className={`grid grid-cols-[22px_minmax(0,1fr)_64px_minmax(0,300px)] gap-3 items-center rounded-lg border px-2.5 py-1.5 cursor-pointer text-[14px] ${on ? 'border-accent/70 bg-accent/10' : 'border-white/15 bg-ink-900 hover:border-white/40'}`}>
+              <label key={c.video_id} title={c.why.join(' · ')} className={`grid grid-cols-[22px_minmax(0,1fr)_64px_minmax(0,300px)] gap-3 items-center rounded-lg border px-2.5 py-1.5 cursor-pointer text-[14px] ${on ? 'border-accent/70 bg-accent/10' : 'border-white/15 bg-ink-900 hover:border-white/40'}`}>
                 <input type="checkbox" className="w-4 h-4 accent-[#5b9bff]" checked={on} onChange={() => toggle(c.video_id)} />
-                <span className="truncate text-slate-100" title={c.title}>{c.title}</span>
+                <span className="min-w-0"><span className="block truncate text-slate-100">{c.title}</span>
+                  {c.why[0]?.startsWith('for you: ') && <span className="block truncate text-xs text-accent">{c.why[0].slice(9)}</span>}</span>
                 <span className="font-mono text-slate-300 text-[13px]">{dur(c.duration_s)}</span>
                 <span className="flex flex-wrap gap-1 justify-end">
-                  {c.recommended && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-ink-950">★ recommended</span>}
+                  {c.recommended && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-ink-950">{about.trim() ? '★ for you' : '★ recommended'}</span>}
                   {c.parsed ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-known text-ink-950">✓ parsed · free</span>
                     : <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-want text-ink-950">{c.why.find(w => w.includes('parse') || w.includes('skipped')) ?? 'new'}</span>}
                   {c.keynote && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-cyan2 text-ink-950">keynote</span>}
@@ -189,26 +202,24 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
 
       {pool && pool.concepts.length > 0 && (
         <section className="panel p-3 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="label flex items-center gap-2"><Num n={2} />Mark topics once, across all {pool.videos.length} scanned talks <span className="normal-case tracking-normal font-normal text-slate-300">click a topic: once = ✓ know, twice = ★ want · {pool.concepts.length} topics</span></span>
-            <span className="text-xs text-slate-300"><span className="text-known">✓ already know</span> · <span className="text-want">★ want to learn</span></span>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="label flex items-center gap-2"><Num n={3} />Check your topics, once for all {pool.videos.length} scanned talks <span className="normal-case tracking-normal font-normal text-slate-300">✓ I know this · ★ I want to learn this · {pool.concepts.length} topics</span></span>
+            <span className="flex items-center gap-2">
+              <input className="input !w-48 !py-1" placeholder="Filter topics, e.g. chip" value={tfilter} onChange={e => setTfilter(e.target.value)} />
+              <button className="btn !py-1" disabled={suggesting || !about.trim()} onClick={() => void suggest()} title={about.trim() ? 'Mark topics from what you told us in step 1' : 'Tell us about you in step 1 first'}>{suggesting ? 'Suggesting…' : '✦ Suggest from what I said'}</button>
+            </span>
           </div>
+          {sugMsg && <p className="text-[13px] text-cyan2">{sugMsg}</p>}
           <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto">
-            {pool.concepts.map(c => {
-              const s = conf[c.key] ?? 'neutral'
-              return (
-                <button key={c.key} title={`${c.summary}\nin ${c.videos.length} video(s)`} onClick={() => chip(c.key)}
-                  className={`px-2.5 py-1 rounded-full border text-[13px] font-medium transition active:scale-95 ${CHIP[s]}`}>
-                  <span className="mr-1 opacity-80">{ICON[s]}</span>{c.label}
-                  {c.videos.length > 1 && <span className="ml-1.5 text-[13px] font-mono opacity-60">×{c.videos.length}</span>}
-                </button>)
-            })}
+            {[...pool.concepts].filter(c => !tfilter || c.label.toLowerCase().includes(tfilter.toLowerCase())).map(c => (
+              <TopicChip key={c.key} label={c.label} state={conf[c.key] ?? 'neutral'} onSet={st => setMark(c.key, st)} why={why[c.key]}
+                title={`${c.summary}\nin ${c.videos.length} talk(s)`} extra={c.videos.length > 1 ? `×${c.videos.length}` : undefined} />))}
           </div>
         </section>)}
 
       {ranked.length > 0 && (
         <section className="panel p-3 space-y-2">
-          <span className="label flex items-center gap-2"><Num n={3} />Talks ranked for you <span className="normal-case tracking-normal font-normal text-slate-300">then open one in Single video; your picks come with you</span></span>
+          <span className="label flex items-center gap-2"><Num n={4} />Talks ranked for you <span className="normal-case tracking-normal font-normal text-slate-300">then open one in Single video; your marks come with you</span></span>
           <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5">
             {ranked.map((v, i) => (
               <div key={v.video_id} className="rounded-lg border border-white/10 bg-ink-800/60 p-3 space-y-2 flex flex-col">

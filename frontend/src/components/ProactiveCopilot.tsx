@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { getMode, onMode, type VoiceMode } from '../utils/liveVoice'
 import { TRIGGERS } from '../utils/triggers'
 import type { AlertItem, EventClass } from '../types'
 
@@ -26,8 +25,6 @@ interface Props {
 const LANGS: [string, string][] = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['ja', '日本語'], ['zh', '中文'], ['hi', 'हिन्दी'], ['pt', 'Português'], ['ko', '한국어']]
 
 export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, speakingUid, onReplay, lang, onLang, onTranslate, translating, translations, canTranslate, onDismiss, onClear, onStop }: Props) {
-  const [vm, setVm] = useState<VoiceMode>(getMode())
-  useEffect(() => onMode(setVm), [])
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => { top.current?.scrollTo({ top: 0, behavior: 'smooth' }) }, [alerts.length])
   return (
@@ -36,12 +33,11 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
         <span className="label flex items-center gap-1.5">Copilot</span>
         <div className="flex flex-wrap items-center gap-1.5">
           {canTranslate && (<>
-            <select className="input !w-auto !py-0.5 !text-xs" value={lang} onChange={e => onLang(e.target.value)}>
+            <select className="input !w-auto !py-0.5 !text-xs" title="Language of the spoken alerts" aria-label="Alert language" value={lang} onChange={e => onLang(e.target.value)}>
               {LANGS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
             </select>
-            <button className="btn !py-0.5 !px-2 !text-xs" disabled={translating || lang === 'en'} onClick={onTranslate}>{translating ? 'Translating…' : 'Translate'}</button>
+            {translating && <span className="text-[11px] text-slate-300">translating…</span>}
           </>)}
-          <span className="text-[11px] text-slate-300" title="Voice path in use: Gemini Live, HTTP TTS, or browser speech">{vm}</span>
           <button className="btn !py-0.5 !px-2 !text-xs" title="Stop whatever is speaking right now" onClick={onStop}>■ Stop</button>
           <button className={`btn !py-0.5 !px-2 !text-xs ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice'}</button>
           {alerts.length > 0 && <button className="btn !py-0.5 !px-2 !text-xs" title="Remove all alerts" onClick={onClear}>Clear ({alerts.length})</button>}

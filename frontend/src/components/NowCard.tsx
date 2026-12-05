@@ -4,11 +4,11 @@ import { KIND_NAME, KindIcon, kindOf, mmss } from '../utils/kinds'
 interface Props {
   graph: Graph; concept: Concept | null; knowledge: Record<string, KState>
   analogy: Analogy | null; analogyLoading: boolean
-  onPick: (c: Concept) => void; onExplain: (c: Concept) => void
+  onPick: (c: Concept) => void; onExplain: (c: Concept) => void; onCompare?: (c: Concept) => void
 }
 
 /** What the talk is discussing right now: type, summary, what it replaces, and an analogy in the user's terms. */
-export default function NowCard({ graph, concept: c, knowledge, analogy, analogyLoading, onPick, onExplain }: Props) {
+export default function NowCard({ graph, concept: c, knowledge, analogy, analogyLoading, onPick, onExplain, onCompare }: Props) {
   if (!c) return (
     <section className="panel p-4 border-t-[3px] !border-t-accent">
       <div className="label">Now discussing</div>
@@ -47,5 +47,6 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
           : analogyLoading ? <span className="text-slate-300">Finding a bridge from what you know…</span>
           : <button className="text-accent font-semibold hover:underline" onClick={() => onExplain(c)}>Explain this in terms I know →</button>}
       </div>
+      {onCompare && <button className="mt-1.5 text-[13px] text-slate-300 hover:text-slate-50 font-semibold" onClick={() => onCompare(c)}>⇄ Compare with another idea</button>}
     </section>)
 }

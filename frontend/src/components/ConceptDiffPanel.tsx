@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, unavailable } from '../api'
 import type { Concept, DiffResult } from '../types'
 
-interface Props { sessionId: string; concepts: Concept[]; onDelta: (d: DiffResult['graph_delta']) => void }
+interface Props { sessionId: string; concepts: Concept[]; onDelta: (d: DiffResult['graph_delta']) => void; initialA?: string }
 
-export default function ConceptDiffPanel({ sessionId, concepts, onDelta }: Props) {
-  const [a, setA] = useState(''); const [b, setB] = useState('')
+export default function ConceptDiffPanel({ sessionId, concepts, onDelta, initialA }: Props) {
+  const [a, setA] = useState(initialA ?? ''); const [b, setB] = useState('')
+  useEffect(() => { if (initialA) { setA(initialA); setRes(null) } }, [initialA])
   const [res, setRes] = useState<DiffResult | null>(null)
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
   const [hidden, setHidden] = useState(false)
@@ -24,13 +25,12 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta }: Props
   if (hidden) return null
   return (
     <section className="flex flex-col">
-      <p className="text-[13px] text-slate-300 mb-2">Pick two ideas from the talk to see what they share and how they differ. New ideas it finds are added to the full map.</p>
-      <datalist id="concept-list">{concepts.map(c => <option key={c.id} value={c.label} />)}</datalist>
+      <p className="text-[13px] text-slate-300 mb-2">Pick two ideas from this talk to see what they share, how they differ and the trade-offs.</p>
       <div className="grid grid-cols-[1fr_auto_1fr_auto] gap-2 items-center">
-        <input list="concept-list" className="input" placeholder="Concept A" value={a} onChange={e => setA(e.target.value)} />
+        <select className="input" aria-label="First idea" value={a} onChange={e => { setA(e.target.value); setRes(null) }}><option value="">Choose an idea…</option>{[...concepts].sort((x, y) => x.label.localeCompare(y.label)).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
         <span className="text-slate-400 text-xs">vs</span>
-        <input list="concept-list" className="input" placeholder="Concept B" value={b} onChange={e => setB(e.target.value)} />
-        <button className="btn btn-primary" disabled={busy || !a || !b} onClick={run}>{busy ? '…' : 'Diff'}</button>
+        <select className="input" aria-label="Second idea" value={b} onChange={e => { setB(e.target.value); setRes(null) }}><option value="">Compare with…</option>{[...concepts].sort((x, y) => x.label.localeCompare(y.label)).filter(c => c.id !== a).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
+        <button className="btn btn-primary" disabled={busy || !a || !b} onClick={run}>{busy ? 'Comparing…' : 'Compare'}</button>
       </div>
       {err && <p className="text-xs text-warn mt-1">{err}</p>}
       <div className="mt-2 space-y-2 text-[13px]">
@@ -44,9 +44,7 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta }: Props
             </div></div>
           <div><div className="label text-want">Trade-offs</div>
             <ul className="list-disc ml-4 text-slate-300">{(res.tradeoffs ?? []).map((t, i) => <li key={i}>{t}</li>)}</ul></div>
-          <div><div className="label text-cyan2">Graph delta</div>
-            <p className="text-slate-400">+{res.graph_delta?.add_nodes?.length ?? 0} nodes, +{res.graph_delta?.add_edges?.length ?? 0} edges applied to the live graph (dashed outline).</p></div>
-          {res.source && <div className="text-xs text-slate-400">source: {res.source}</div>}
+          {(res.graph_delta?.add_nodes?.length ?? 0) > 0 && <p className="text-slate-400">Added {res.graph_delta.add_nodes.length} related idea{res.graph_delta.add_nodes.length === 1 ? '' : 's'} to the full map (dashed outline; press M).</p>}
         </div>)}
       </div>
     </section>

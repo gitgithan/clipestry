@@ -221,28 +221,3 @@ def concepts() -> dict:
                                           for g in _done_graphs()]}
 
 
-KEY = "conference:knowledge"
-
-
-def get_knowledge() -> dict:
-    return store.kv_get(KEY) or {}
-
-
-def set_knowledge(items: list[dict]) -> dict:
-    k = dict(get_knowledge())
-    for it in items:
-        if it["state"] == "neutral":
-            k.pop(it["key"], None)
-        else:
-            k[it["key"]] = it["state"]
-    store.kv_put(KEY, k)
-    # fan out to each parsed video's session; ids per video from the merged pool
-    pool = {e["key"]: e for e in concepts()["concepts"]}
-    per: dict[str, list[dict]] = {}
-    for it in items:
-        e = pool.get(it["key"])
-        for v in (e["videos"] if e else []):
-            per.setdefault(v["video_id"], []).append({"concept_id": v["concept_id"], "state": it["state"]})
-    for vid, its in per.items():
-        store.set_knowledge(vid, its)
-    return k
