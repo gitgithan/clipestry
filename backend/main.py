@@ -63,7 +63,7 @@ def list_sessions():
         seeded.add(f.stem)
     rows = store.local.sql(
         "SELECT s.session_id AS id, s.title AS title, s.source AS source, s.created_at AS created_at, "
-        "(SELECT COUNT(*) FROM concepts c WHERE c.session_id=s.session_id) AS concepts "
+        "json_array_length(json_extract(s.graph_json, '$.concepts')) AS concepts "
         "FROM sessions s WHERE s.session_id NOT LIKE 'zz_%' ORDER BY s.created_at DESC")
     return {"sessions": [{"video_id": r["id"], "title": r["title"], "source": r["source"], "concepts": r["concepts"],
                           "preparsed": r["id"] in seeded} for r in rows if r["concepts"]]}
