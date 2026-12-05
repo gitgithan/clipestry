@@ -8,17 +8,21 @@ Clipestry takes a YouTube channel plus an event homepage (default: AWS re:Invent
 
 ## 📸 Screenshots
 
-**Single video: concept graph, personal analogy, proactive alerts and concept diff on one screen.** Gemini 4 Neon watched the keynote; the alerts are written by Gemini 4 Hydrogen from the viewer's own picks.
+**Single video: the keynote plays while Clipestry maps it.** The concept graph (22 concepts, with `SUPERSEDES` badges), the 4-track timeline synced to the video, an analogy card built from concepts the viewer marked as known, the lineage sources, and the proactive copilot's spoken alerts, all on one screen. Gemini 4 Neon read the video, and Gemini 4 Hydrogen wrote the analogy and alert wording.
 
-![Single video view: concept graph, analogy card, proactive copilot and concept diff](docs/screenshots/p1-diff.png)
+![Single video view: keynote playing, concept graph, analogy card, timeline, lineage sources and copilot alerts](docs/screenshots/single-video.png)
+
+**Concepts and where they came from, side by side.** Left: the concept graph, with the red badges marking what each announcement replaces. Right: every lineage source (papers, blogs, open source, each with a link) and all 11 "what this talk replaces" items with jump links. Lineage comes from Gemini 4 Neon with Google Search grounding; the links and supersedes are model output and are not independently verified.
+
+![Concept graph beside the lineage sources and the supersedes list](docs/screenshots/concepts-lineage.png)
 
 **Conference mode: scan several talks, pick concepts once across all of them, and get the videos ranked for you.**
 
 ![Conference view: parsed videos, merged concept picker and ranked videos](docs/screenshots/p5-conference.png)
 
-**Lang Compare: an English keynote next to a Chinese recap of the same event.** The slide-density bars, concept-coverage graph, case studies and takeaways sit below the players (cut off here). The pair is a same-event recap, not a dub of the same talk, and the screen labels it `RECAP`.
+**Lang Compare: an English keynote next to a Chinese recap of the same event, with the full comparison.** Both talks, a summary of each, slide density, the concept-coverage graph (shared vs unique to each language) and case studies. Gemini 4 Neon read both videos and `gemini-embedding-2` aligned the concepts across languages. The pair is a same-event recap, not a dub, and the screen labels it `RECAP`.
 
-![Lang Compare view: English keynote and Chinese recap side by side](docs/screenshots/p4-compare.png)
+![Lang Compare view: both talks, summaries, slide density, concept coverage and case studies](docs/screenshots/lang-compare.png)
 
 ## 😩 Pain points
 
