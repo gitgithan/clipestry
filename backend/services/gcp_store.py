@@ -82,7 +82,7 @@ class _Gcp:
         return [{"concept_id": d.get("concept_id"), "state": d.get("state")} for d in q.stream(timeout=_T)]
 
     def put_diff(self, session_id: str, a: str, b: str, diff: dict, now: int) -> None:
-        self._col("concept_diffs").document(_id(a, b)).set(
+        self._col("concept_diffs").document(_id(session_id, a, b)).set(
             {"key": f"{a}:{b}", "session_id": session_id, "a": a, "b": b, "json": json.dumps(diff),
              "created_at": now}, timeout=_T)
 

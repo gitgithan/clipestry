@@ -1,0 +1,92 @@
+# Data: what Clipestry stores and where
+
+Status (verified 2026-12-05 against project `affable-fabric-516802-v2`): **Firestore and Cloud Storage are working.** When `GOOGLE_CLOUD_PROJECT` is set the app reads and writes Firestore (`/api/health` reports `store: "gcp"`) and keeps a SQLite mirror in `data/clipestry.db`. Without it, SQLite only. Cloudflare D1/KV/R2 are implemented but unused.
+
+## What is stored
+
+| Collection / table | One document is | Written when | Read when |
+|---|---|---|---|
+| `sessions` | A discovered video's full concept graph (`graph_json`), source (`live`/`fixture`), title. Id = video id | After every discovery | Opening a graph (`GET /api/graph/{id}`) |
+| `concepts` | One extracted concept (label, summary, start/end seconds, kind, level), a flattened copy of what is in `graph_json`. Id = `session:concept` | After discovery | Querying and joins; the UI reads the graph from `sessions` |
+| `user_knowledge` | The viewer's chip state for one concept: `neutral`, `known` or `want`. Id = `session:concept` | Every chip click | Analogies, proactive alerts, live-voice context |
+| `concept_diffs` | A cached Concept Diff result (JSON) for two concepts in one session. Id = `session:a:b` | After a diff | Repeat diffs |
+| `generated_assets` | A record pointing at an image or audio object in Cloud Storage (`gcs_key`, public/local `url`, `kind`) | When a visual card or clip is stored | Showing cards |
+| `kv` | A cache entry with a 7-day `expires_at`: `discover:<hash>` (graphs), `compare:<a>:<b>` (Lang Compare results), `diff:<c1>:<c2>`. Expiry is checked on read; no TTL policy is configured | After expensive Gemini calls | Before repeating them. This is what makes the keynote load in 0.16 s |
+
+**Cloud Storage** (`gs://affable-fabric-516802-v2-clipestry`) holds generated visual cards and audio clips at `clipestry/<session_id>/<timestamp_ms>_<kind>`. A copy is also written to `public/generated_assets/` so the local `/generated_assets` route can serve it.
+
+**Not stored:** video files (never downloaded), and any account data. There is no user table: one shared profile per session, which is enough for the demo.
+
+## ERD (Firestore)
+
+Firestore has no foreign keys. The relationships below are by field value, and the arrows show which field points where.
+
+```mermaid
+erDiagram
+  sessions ||--o{ concepts : "session_id"
+  sessions ||--o{ user_knowledge : "session_id"
+  sessions ||--o{ concept_diffs : "session_id"
+  sessions ||--o{ generated_assets : "session_id"
+  concepts ||--o| user_knowledge : "concept_id"
+  generated_assets }o--|| gcs_object : "gcs_key"
+
+  sessions {
+    string id PK "video id, e.g. 0wajYQ2eZGA"
+    string session_id
+    string title
+    string source "live or fixture"
+    string graph_json "full Graph: concepts, lineage, supersedes, edges, tracks"
+    int created_at
+  }
+  concepts {
+    string id PK "session:concept"
+    string session_id FK
+    string label
+    string summary
+    int start_s
+    int end_s
+    string kind
+    int level
+  }
+  user_knowledge {
+    string id PK "session:concept"
+    string session_id FK
+    string concept_id FK
+    string state "neutral known want"
+    int updated_at
+  }
+  concept_diffs {
+    string id PK "session:a:b"
+    string session_id FK
+    string a
+    string b
+    string json "shared foundation, differences, trade-offs, graph delta"
+    int created_at
+  }
+  generated_assets {
+    string id PK "hash of gcs_key"
+    string session_id FK
+    string kind "card or audio"
+    string gcs_key
+    string r2_key "Cloudflare only, null here"
+    string url
+    int created_at
+  }
+  kv {
+    string id PK "sanitized key"
+    string k "discover:hash, compare:a:b, diff:c1:c2"
+    string v "JSON string"
+    timestamp expires_at "now + 7 days"
+  }
+  gcs_object {
+    string name PK "clipestry/session/ts_kind"
+  }
+```
+
+`kv` is a standalone cache with no relationships. Document ids are sanitized (slashes are URL-encoded, ids over 500 bytes are hashed).
+
+## Known data issues
+- **Test leftovers:** `zz_test*` documents, kv keys `diff:a:b` and `discover:abc`, and one `clipestry/zz_test/…` object come from the Firestore test run. They are harmless and can be deleted.
+- **A document we did not write:** the `(default)` database also contains `app_state/tracking` (fields `isTracking`, `source`, `tracks`, `updatedAt`). Clipestry never writes `app_state`, so another tool or app is using this database. It is left alone.
+- **Cold cache on a fresh deploy:** graphs cached before Firestore was switched on live only in the SQLite mirror, so a new Cloud Run instance starts without `discover:…` entries and the first Discover takes about 52 s. Prewarm after deploying.
+- **Fixed today:** `concept_diffs` were keyed by the two concept ids alone, so the same ids from different videos would have overwritten each other. They are now keyed by session as well.
