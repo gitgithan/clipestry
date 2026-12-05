@@ -36,15 +36,15 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
         <span className="label flex items-center gap-1.5">Copilot</span>
         <div className="flex flex-wrap items-center gap-1.5">
           {canTranslate && (<>
-            <select className="input !w-auto !py-1" value={lang} onChange={e => onLang(e.target.value)}>
+            <select className="input !w-auto !py-0.5 !text-xs" value={lang} onChange={e => onLang(e.target.value)}>
               {LANGS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
             </select>
-            <button className="btn !py-1" disabled={translating || lang === 'en'} onClick={onTranslate}>{translating ? 'Translating…' : 'Translate Briefing'}</button>
+            <button className="btn !py-0.5 !px-2 !text-xs" disabled={translating || lang === 'en'} onClick={onTranslate}>{translating ? 'Translating…' : 'Translate'}</button>
           </>)}
-          <span className="text-xs text-slate-300" title="Voice path in use: Gemini Live, HTTP TTS, or browser speech">voice: {vm}</span>
-          <button className="btn !py-1" title="Stop whatever is speaking right now" onClick={onStop}>■ Stop audio</button>
-          <button className={`btn !py-1 ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice on'}</button>
-          {alerts.length > 0 && <button className="btn !py-1" title="Remove all alerts" onClick={onClear}>Clear all ({alerts.length})</button>}
+          <span className="text-[11px] text-slate-300" title="Voice path in use: Gemini Live, HTTP TTS, or browser speech">{vm}</span>
+          <button className="btn !py-0.5 !px-2 !text-xs" title="Stop whatever is speaking right now" onClick={onStop}>■ Stop</button>
+          <button className={`btn !py-1 ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice'}</button>
+          {alerts.length > 0 && <button className="btn !py-0.5 !px-2 !text-xs" title="Remove all alerts" onClick={onClear}>Clear ({alerts.length})</button>}
         </div>
       </div>
       <div ref={top} className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">

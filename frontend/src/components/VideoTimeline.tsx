@@ -93,7 +93,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   return (
     <div className="space-y-3">
       <div className="panel overflow-hidden relative">
-        <div className="aspect-video bg-black"><div ref={host} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>div]:w-full [&>div]:h-full" /></div>
+        <div className="bg-black flex justify-center"><div className="aspect-video w-full max-w-[calc(50vh*16/9)]"><div ref={host} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>div]:w-full [&>div]:h-full" /></div></div>
         {!ready && <div className="absolute inset-0 grid place-items-center text-xs text-slate-300 pointer-events-none">Loading player…</div>}
       </div>
       <div className="flex items-center justify-between gap-2">
