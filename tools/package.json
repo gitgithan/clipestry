@@ -1,0 +1,7 @@
+{
+  "name": "clipestry-tools",
+  "private": true,
+  "type": "module",
+  "scripts": { "screenshots": "node screenshots.mjs" },
+  "devDependencies": { "playwright": "^1.49.0" }
+}
