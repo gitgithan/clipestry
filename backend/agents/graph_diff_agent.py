@@ -59,3 +59,141 @@ def analogies(session_id: str, graph: dict, concept_ids: list[str] | None) -> li
                         "text": f"{c['label']}: {c['summary']} Mark something you already know to get a tailored bridge.",
                         "source": "fixture"})
     return out
+
+
+# ---------------- P1: proactive tick ----------------
+_fired: dict[str, set[str]] = {}
+
+
+def _triggers(graph: dict, kn: dict[str, str]) -> list[dict]:
+    cmap = {c["id"]: c for c in graph["concepts"]}
+    edges = graph.get("edges", [])
+    out = []
+
+    def hl(cid):
+        eids = [e["id"] for e in edges if cid in (e["source"], e["target"])]
+        return [cid] + [x for e in edges if e["source"] == cid for x in [e["target"]] if x in cmap] , eids
+
+    for c in graph["concepts"]:
+        st = kn.get(c["id"])
+        nodes, eids = hl(c["id"])
+        if st == "known":
+            out.append({"id": f"rk:{c['id']}", "class": "REINFORCES_KNOWN", "concept_id": c["id"], "at_s": c["start_s"],
+                        "headline": f"You already know this: {c['label']}",
+                        "body": f"The talk is now covering {c['label']}, which you marked as known. {c['summary']}",
+                        "highlight_nodes": nodes, "highlight_edges": eids})
+        elif st == "want":
+            out.append({"id": f"wl:{c['id']}", "class": "WANT_TO_LEARN_HIT", "concept_id": c["id"], "at_s": c["start_s"],
+                        "headline": f"You wanted to learn this: {c['label']}",
+                        "body": f"{c['label']} starts here. {c['summary']}",
+                        "highlight_nodes": nodes, "highlight_edges": eids})
+    for l in graph.get("lineage", []):
+        c = cmap.get(l["concept_id"])
+        if not c:
+            continue
+        nodes, eids = hl(c["id"])
+        known = kn.get(c["id"]) == "known"
+        out.append({"id": f"ub:{l['id']}", "class": "UPDATES_PRIOR_BELIEF", "concept_id": c["id"], "at_s": l["at_s"],
+                    "headline": f"Lineage: {l['title']} ({l['year']})",
+                    "body": (f"You know {c['label']}; its roots trace to {l['title']} ({l['year']}), which may refine what you assumed." if known
+                             else f"{c['label']} traces back to {l['title']} ({l['year']}). That history explains why the talk frames it this way."),
+                    "highlight_nodes": nodes, "highlight_edges": eids})
+    for s in graph.get("supersedes", []):
+        c = cmap.get(s["concept_id"])
+        if not c:
+            continue
+        nodes, eids = hl(c["id"])
+        eids += [e["id"] for e in edges if s["id"] in (e["source"], e["target"]) and e["id"] not in eids]
+        out.append({"id": f"ls:{s['id']}", "class": "LEGACY_SUPERSEDED", "concept_id": c["id"], "at_s": s["at_s"],
+                    "headline": f"Superseded: {s['legacy_label']}",
+                    "body": f"{c['label']} replaces {s['legacy_label']}. {s['note']}",
+                    "highlight_nodes": nodes + [s["id"]], "highlight_edges": eids})
+    return sorted(out, key=lambda t: t["at_s"])
+
+
+def tick(session_id: str, graph: dict, t: float, simulate: bool) -> dict:
+    kn = {k["concept_id"]: k["state"] for k in store.get_knowledge(session_id)}
+    trig = _triggers(graph, kn)
+    if not trig:
+        return {"event": None}
+    if simulate:
+        nxt = next((x for x in trig if x["at_s"] > t), trig[0])
+    else:
+        fired = _fired.setdefault(session_id, set())
+        nxt = next((x for x in trig if abs(x["at_s"] - t) <= 3 and x["id"] not in fired), None)
+        if not nxt:
+            return {"event": None}
+        fired.add(nxt["id"])
+    return {"event": {k: v for k, v in nxt.items() if k != "id"}}
+
+
+# ---------------- P1: diff ----------------
+def _resolve(graph: dict, x: str) -> tuple[dict | None, str]:
+    cmap = {c["id"]: c for c in graph["concepts"]}
+    if x in cmap:
+        return cmap[x], cmap[x]["label"]
+    for c in graph["concepts"]:
+        if c["label"].lower() == (x or "").lower():
+            return c, c["label"]
+    return None, x
+
+
+def _desc(c: dict | None, label: str) -> str:
+    return c["summary"] if c else f"'{label}' is not a concept from this talk; no extracted summary."
+
+
+def diff(session_id: str, graph: dict, a: str, b: str) -> dict:
+    cached = store.get_diff(a, b)
+    if cached:
+        return cached
+    ca, la = _resolve(graph, a)
+    cb, lb = _resolve(graph, b)
+    live = None
+    if gemini_media.enabled():
+        live = gemini_media.generate_json(config.MODELS["diff"], (
+            f"Compare '{la}' ({_desc(ca, la)}) with '{lb}' ({_desc(cb, lb)}) in the context of the talk '{graph['video']['title']}'. "
+            "Return JSON {shared_foundation:str, differences:[{aspect,a,b}], tradeoffs:[str]}."))
+    if isinstance(live, dict) and live.get("differences"):
+        res = {"shared_foundation": live.get("shared_foundation", ""), "differences": live["differences"],
+               "tradeoffs": live.get("tradeoffs", []), "source": "live"}
+    else:
+        res = _fixture_diff(graph, ca, la, cb, lb)
+    ida, idb = (ca["id"] if ca else f"free:{la}"), (cb["id"] if cb else f"free:{lb}")
+    nodes = [{"id": i, "label": l, "summary": "", "start_s": 0, "end_s": 0, "kind": "CONCEPT", "level": 1, "related": []}
+             for i, l, c in ((ida, la, ca), (idb, lb, cb)) if c is None]
+    existing = {(e["source"], e["target"]) for e in graph["edges"]} | {(e["target"], e["source"]) for e in graph["edges"]}
+    edges = [] if (ida, idb) in existing else [{"id": f"diff:{ida}:{idb}", "source": ida, "target": idb, "relation": "RELATES"}]
+    res["graph_delta"] = {"add_nodes": nodes, "add_edges": edges}
+    store.put_diff(session_id, a, b, res)
+    return res
+
+
+def _fixture_diff(graph: dict, ca, la, cb, lb) -> dict:
+    kinds = f"{ca['kind'].lower()} (level {ca['level']})" if ca else "outside the talk"
+    kindb = f"{cb['kind'].lower()} (level {cb['level']})" if cb else "outside the talk"
+    shared = []
+    if ca and cb:
+        common = sorted(toks(_ctext(ca)) & toks(_ctext(cb)))
+        rel = set(ca["related"]) & set(cb["related"])
+        if cb["id"] in ca["related"] or ca["id"] in cb["related"]:
+            shared.append("they are directly linked in the talk's concept graph")
+        if rel:
+            shared.append("both connect to " + ", ".join(sorted(next(c["label"] for c in graph["concepts"] if c["id"] == r) for r in rel)))
+        if common:
+            shared.append("both involve " + ", ".join(common[:4]))
+        if ca["kind"] == cb["kind"]:
+            shared.append(f"both are {ca['kind'].lower()}s")
+    sf = (f"{la} and {lb}: " + "; ".join(shared) + ".") if shared else \
+        f"{la} and {lb} share no explicit link in this talk's graph; compare them by purpose and layer of the stack."
+    lin = lambda c: ", ".join(f"{l['title']} ({l['year']})" for l in graph["lineage"] if c and l["concept_id"] == c["id"]) or "none recorded"
+    sup = lambda c: ", ".join(s["legacy_label"] for s in graph["supersedes"] if c and s["concept_id"] == c["id"]) or "none recorded"
+    diffs = [{"aspect": "What it is", "a": _desc(ca, la), "b": _desc(cb, lb)},
+             {"aspect": "Kind and depth", "a": kinds, "b": kindb},
+             {"aspect": "Lineage", "a": lin(ca), "b": lin(cb)},
+             {"aspect": "Replaces", "a": sup(ca), "b": sup(cb)},
+             {"aspect": "Where in the talk", "a": f"{int(ca['start_s'])}s-{int(ca['end_s'])}s" if ca else "n/a",
+              "b": f"{int(cb['start_s'])}s-{int(cb['end_s'])}s" if cb else "n/a"}]
+    trade = [f"Choose {la} when its focus ({kinds}) matches the problem; choose {lb} when you need {kindb}.",
+             "Combining them adds integration surface; adopt one first and layer the other in as needs emerge.",
+             "Placeholder analysis: tradeoffs are generic and not extracted from the video."]
+    return {"shared_foundation": sf, "differences": diffs, "tradeoffs": trade, "source": "fixture"}

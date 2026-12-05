@@ -101,6 +101,29 @@ def playtest_note(n: PlaytestNote):
     return {"ok": True}
 
 
+# ---------------- P1 ----------------
+class TickReq(BaseModel):
+    session_id: str
+    t: float
+    simulate: bool = False
+
+
+@app.post("/api/proactive/tick")
+def tick(req: TickReq):
+    return graph_diff_agent.tick(req.session_id, _graph(req.session_id), req.t, req.simulate)
+
+
+class DiffReq(BaseModel):
+    session_id: str
+    a: str
+    b: str
+
+
+@app.post("/api/concept/diff")
+def concept_diff(req: DiffReq):
+    return graph_diff_agent.diff(req.session_id, _graph(req.session_id), req.a, req.b)
+
+
 # ---------------- static ----------------
 app.mount("/generated_assets", StaticFiles(directory=config.ASSETS_DIR), name="assets")
 if config.FRONTEND_DIST.exists():
