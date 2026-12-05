@@ -10,6 +10,7 @@ let mode: VoiceMode = 'tts'
 let ctx: AudioContext | null = null
 let playHead = 0
 let sources: AudioBufferSourceNode[] = []
+let chain: Promise<unknown> = Promise.resolve()
 let pending: { onFrame: (m: any) => void; resolve: (ok: boolean) => void } | null = null
 const subs = new Set<(m: VoiceMode) => void>()
 
@@ -51,9 +52,18 @@ function playPcm(b64: string, rate: number) {
   sources.push(src); src.onended = () => { sources = sources.filter(x => x !== src) }
 }
 
-export function stopLive() { sources.forEach(s => { try { s.stop() } catch { /* ended */ } }); sources = []; playHead = 0 }
+/** Silence everything now: scheduled audio, frames still streaming in (socket is dropped), and queued requests. */
+export function stopLive() {
+  sources.forEach(s => { try { s.stop() } catch { /* ended */ } }); sources = []; playHead = 0
+  chain = Promise.resolve()
+  if (pending) {
+    const p = pending; pending = null
+    const s = ws; ws = null; ready = null
+    try { s?.close() } catch { /* already closed */ }
+    p.resolve(false)
+  }
+}
 
-let chain: Promise<unknown> = Promise.resolve()
 function request(msg: object, onFrame: (m: any) => void): Promise<boolean> {
   const run = () => new Promise<boolean>(resolve => {  // serialized: one in-flight request per socket
     if (!ws || ws.readyState !== 1) return resolve(false)

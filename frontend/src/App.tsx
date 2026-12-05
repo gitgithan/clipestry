@@ -99,7 +99,8 @@ export default function App() {
     const c = graph?.concepts.find(x => x.id === i.ref_id); if (c) void selectConcept(c)
   }
 
-  const stopAudio = () => { window.speechSynthesis?.cancel(); audioEl.current?.pause(); stopLive() }
+  const epoch = useRef(0)  // bumped by every stop; async speech work started before it is dropped
+  const stopAudio = () => { epoch.current++; window.speechSynthesis?.cancel(); audioEl.current?.pause(); audioEl.current = null; stopLive() }
 
   const localSpeak = (text: string, l: string) => {
     if (!('speechSynthesis' in window)) return
@@ -109,14 +110,17 @@ export default function App() {
   }
   const speak = async (text: string, l = lang) => {
     if (muted) return
-    audioEl.current?.pause()
+    stopAudio()  // latest card wins: never let two voices overlap
+    const my = epoch.current
     if (await liveSay(sid, text, l)) return
+    if (epoch.current !== my) return  // stopped or replaced while waiting
     setMode(narrOff ? 'browser' : 'tts')
     if (!narrOff) {
       const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, lang: l })
+      if (epoch.current !== my) return
       if (unavailable(r)) setNarrOff(true)
       else if (r.ok && r.data) {
-        if (r.data.audio_url) { const a = new Audio(r.data.audio_url); audioEl.current = a; a.play().catch(() => localSpeak(r.data!.text || text, l)); return }
+        if (r.data.audio_url) { const a = new Audio(r.data.audio_url); audioEl.current = a; a.play().catch(() => { if (epoch.current === my) localSpeak(r.data!.text || text, l) }); return }
         localSpeak(r.data.text || text, l); return
       }
     }
@@ -238,7 +242,7 @@ export default function App() {
                 onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`) }}
                 lang={lang} onLang={l => { setLang(l); void translateAlerts(alerts, l) }} translating={translating}
                 onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
-                onDismiss={uid => setAlerts(a => a.filter(x => x.uid !== uid))} onClear={() => setAlerts([])} onStop={stopAudio} />
+                onDismiss={uid => { stopAudio(); setAlerts(a => a.filter(x => x.uid !== uid)) }} onClear={() => { stopAudio(); setAlerts([]) }} onStop={stopAudio} />
               <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />
             </div>
           )}
