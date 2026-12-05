@@ -14,6 +14,14 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
   const sup = [...graph.supersedes].sort((a, b) => a.at_s - b.at_s)
   return (
     <div className="panel p-3 space-y-3">
+      {(graph.match || (graph.notes?.length ?? 0) > 0) && (
+        <details className="text-[11px] text-slate-400">
+          <summary className="cursor-pointer text-[10px] uppercase tracking-widest text-slate-500">How this talk was chosen{graph.match ? ` · match ${Math.round(graph.match.score * (graph.match.score <= 1 ? 100 : 1))}%` : ''}</summary>
+          <ul className="list-disc ml-4 mt-1.5 space-y-0.5">
+            {(graph.match?.reasons ?? []).map((r, i) => <li key={'r' + i}>{r}</li>)}
+            {(graph.notes ?? []).map((n, i) => <li key={'n' + i} className="text-slate-500">{n}</li>)}
+          </ul>
+        </details>)}
       <div>
         <div className="text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">Where the ideas came from · {lin.length}</div>
         {lin.length === 0 && <p className="text-[11px] text-slate-500">No earlier papers, blogs or projects found for this talk.</p>}

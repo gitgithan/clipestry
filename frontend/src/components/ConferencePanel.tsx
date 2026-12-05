@@ -75,10 +75,11 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
     if (!pool) return []
     return pool.videos.map(v => {
       let want = 0, known = 0
+      const wantNames: string[] = [], knownNames: string[] = []
       for (const c of pool.concepts) if (c.videos.some(x => x.video_id === v.video_id)) {
-        if (conf[c.key] === 'want') want++; else if (conf[c.key] === 'known') known++
+        if (conf[c.key] === 'want') { want++; wantNames.push(c.label) } else if (conf[c.key] === 'known') { known++; knownNames.push(c.label) }
       }
-      return { ...v, want, known, score: want * 2 + known }
+      return { ...v, want, known, wantNames, knownNames, score: want * 2 + known }
     }).sort((a, b) => b.score - a.score || b.concepts - a.concepts)
   }, [pool, conf])
   const maxScore = Math.max(1, ...ranked.map(r => r.score))
@@ -146,6 +147,12 @@ export default function ConferencePanel({ conf, setConf, onOpen, onUnavailable }
                   <b className="text-want">{v.want}</b> thing{v.want === 1 ? '' : 's'} you want to learn, <b className="text-known">{v.known}</b> you know
                   <span className="text-slate-600"> · score {v.score} · {v.concepts} concepts · {dur(v.duration_s)}</span>
                 </p>
+                {(v.wantNames.length > 0 || v.knownNames.length > 0) && (
+                  <p className="text-[10.5px] leading-snug text-slate-500">
+                    {v.wantNames.length > 0 && <span><span className="text-want">★ </span>{v.wantNames.join(', ')}</span>}
+                    {v.wantNames.length > 0 && v.knownNames.length > 0 && <br />}
+                    {v.knownNames.length > 0 && <span><span className="text-known">✓ </span>{v.knownNames.join(', ')}</span>}
+                  </p>)}
                 <button className="btn self-start" onClick={() => onOpen(v.video_id)}>Open</button>
               </div>))}
           </div>

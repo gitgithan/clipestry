@@ -239,6 +239,15 @@ export default function LangComparePanel({ defaultVideoId, onUnavailable }: { de
           <p className="text-[11px] text-slate-500 mt-2">Click a concept node or case study to seek the videos.</p>
         </section>
 
+        {(res.a.summary_en || res.b.summary_en) && (
+          <section className="panel p-3">
+            <div className="label mb-2">What each talk is about</div>
+            <div className="grid grid-cols-2 gap-6 text-[11.5px] leading-snug">
+              <p className="text-slate-300"><b style={{ color: C_A }}>EN</b> {res.a.summary_en}</p>
+              <p className="text-slate-300"><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> {res.b.summary_en}</p>
+            </div>
+          </section>)}
+
         <section className="panel p-3">
           <div className="label mb-2">Slide density</div>
           <div className="grid grid-cols-2 gap-6">
