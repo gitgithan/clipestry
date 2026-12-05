@@ -38,3 +38,11 @@ export interface CompareResult {
   framing: { aspect: string; a: string; b: string }[]
   takeaways: string[]; source: Source; notes?: string[]
 }
+
+// Conference mode
+export interface ConfVideoStatus { video_id: string; title: string; duration_s: number | null; status: 'queued' | 'parsing' | 'done' | 'failed' | 'skipped'; concepts: number; elapsed_s: number; error: string | null }
+export interface ConfStatus { videos: ConfVideoStatus[]; done: number; total: number; running: boolean }
+export interface ConfConcept { key: string; label: string; summary: string; kind: string; level: number; videos: { video_id: string; concept_id: string; start_s: number }[] }
+export interface ConfPool { concepts: ConfConcept[]; videos: { video_id: string; title: string; duration_s: number | null; concepts: number }[] }
+export interface SessionRow { video_id: string; title: string; source: string; concepts: number; preparsed: boolean }
+export const normKey = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}_\s]/gu, ' ').replace(/\s+/g, ' ').trim()
