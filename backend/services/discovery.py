@@ -106,28 +106,141 @@ def generic_fixture(video_id: str, title: str, channel: str, duration: int = 180
     return g
 
 
-LIVE_PROMPT = """Watch this video (first hour only) and extract a knowledge graph as JSON with keys:
+LIVE_PROMPT = """Watch this video segment and extract a knowledge graph as JSON with keys:
 concepts[{id,label,summary,start_s,end_s,kind(CONCEPT|TECHNIQUE|SERVICE),level(1-3),related[ids]}],
 lineage[{id,concept_id,kind(RESEARCH_PAPER|OSS_PROJECT|ENGINEERING_BLOG),title,url,year,at_s}],
-supersedes[{id,concept_id,legacy_label,note,at_s}], edges[{id,source,target,relation(RELATES|BUILDS_ON|SUPERSEDES)}],
-duration_s (number). 8-12 concepts covering the whole video. Use only facts present in the video."""
+supersedes[{id,concept_id,legacy_label,note,at_s}], edges[{id,source,target,relation(RELATES|BUILDS_ON|SUPERSEDES)}].
+{scope} Use only facts present in the video."""
+WINDOW_S, MAX_WINDOWS, SINGLE_WINDOW_S = 2400, 3, 3600
+
+
+def video_duration(video_id: str) -> Optional[int]:
+    r = _get(f"https://www.youtube.com/watch?v={video_id}")
+    if r is not None and r.status_code == 200:
+        m = re.search(r'"lengthSeconds":"(\d+)"', r.text)
+        if m and int(m.group(1)) > 0:
+            return int(m.group(1))
+    return None
+
+
+def plan_windows(duration: Optional[int]) -> list[tuple[int, int]]:
+    if not duration:
+        return [(0, SINGLE_WINDOW_S)]
+    n = min(MAX_WINDOWS, max(1, -(-duration // WINDOW_S)))
+    size = -(-duration // n)
+    return [(i * size, min(duration, (i + 1) * size)) for i in range(n)]
+
+
+def _norm_label(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+
+
+def _num(v, default=0) -> int:
+    try:
+        return int(float(v))
+    except Exception:
+        return default
+
+
+def merge_windows(results: list[tuple[int, int, Optional[dict]]]) -> dict:
+    """Merge per-window extractions (absolute seconds): dedupe concepts by label (earliest wins), re-id, remap edges."""
+    cands = []  # (start, window_idx, concept)
+    for wi, (_, _, d) in enumerate(results):
+        for c in (d or {}).get("concepts", []) or []:
+            if isinstance(c, dict) and c.get("label"):
+                cands.append((_num(c.get("start_s")), wi, c))
+    cands.sort(key=lambda x: (x[0], x[1]))
+    by_label: dict[str, str] = {}
+    idmap: dict[tuple[int, str], str] = {}
+    concepts: list[dict] = []
+    for st, wi, c in cands:
+        nl = _norm_label(c["label"])
+        gid = by_label.get(nl)
+        if gid is None:
+            gid = f"c{len(concepts) + 1}"
+            by_label[nl] = gid
+            concepts.append({**c, "id": gid, "start_s": st, "end_s": max(st, _num(c.get("end_s"), st)), "_w": wi, "_rel": c.get("related") or []})
+        if c.get("id") is not None:
+            idmap[(wi, str(c["id"]))] = gid
+    for c in concepts:
+        wi = c.pop("_w")
+        c["related"] = list(dict.fromkeys(idmap[(wi, str(r))] for r in c.pop("_rel") if (wi, str(r)) in idmap and idmap[(wi, str(r))] != c["id"]))
+    lineage, supersedes = [], []
+    for wi, (_, _, d) in enumerate(results):
+        for kind, prefix, out in (("lineage", "l", lineage), ("supersedes", "s", supersedes)):
+            for x in (d or {}).get(kind, []) or []:
+                cid = idmap.get((wi, str(x.get("concept_id"))))
+                if not isinstance(x, dict) or not cid:
+                    continue
+                nid = f"{prefix}{len(out) + 1}"
+                if x.get("id") is not None:
+                    idmap[(wi, str(x["id"]))] = nid
+                out.append({**x, "id": nid, "concept_id": cid, "at_s": _num(x.get("at_s"))})
+    edges, seen = [], set()
+    for wi, (_, _, d) in enumerate(results):
+        for e in (d or {}).get("edges", []) or []:
+            if not isinstance(e, dict):
+                continue
+            s_, t_ = idmap.get((wi, str(e.get("source")))), idmap.get((wi, str(e.get("target"))))
+            if not s_ or not t_ or s_ == t_ or (s_, t_, e.get("relation")) in seen:
+                continue
+            seen.add((s_, t_, e.get("relation")))
+            edges.append({**e, "id": f"e{len(edges) + 1}", "source": s_, "target": t_})
+    return {"concepts": concepts, "lineage": lineage, "supersedes": supersedes, "edges": edges}
+
+
+def _live_windowed(video_id: str, url: str, duration: Optional[int], notes: list[str]) -> Optional[tuple[dict, bool]]:
+    """Returns (merged, complete) or None if every window failed."""
+    from concurrent.futures import ThreadPoolExecutor
+    from . import langcompare
+    wins = plan_windows(duration)
+    gemini_media.client()  # init the genai client before threads
+    def run(w):
+        a, b = w
+        scope = (f"This segment covers seconds {a}-{b} of the full video (the video clip you see starts at 0:00 but corresponds to absolute time {a}s). "
+                 f"All start_s, end_s and at_s values MUST be absolute seconds in the full video (clip time + {a}). "
+                 f"Return 5-8 concepts covering this segment.") if len(wins) > 1 or duration else "Return 8-12 concepts covering the first hour."
+        prompt = LIVE_PROMPT.replace("{scope}", scope)
+        d = langcompare._gen(config.MODELS["discovery"], prompt, video_url=url, window=(a, b))
+        return d if isinstance(d, dict) and d.get("concepts") else None, langcompare._gen.err
+    with ThreadPoolExecutor(max_workers=len(wins)) as ex:
+        outs = list(ex.map(run, wins))
+    results = [(a, b, d) for (a, b), (d, _) in zip(wins, outs)]
+    for (a, b), (d, err) in zip(wins, outs):
+        if d is None:
+            notes.append(f"coverage gap: {a}-{b}s: {err or 'empty/invalid response'}")
+    ok = [r for r in results if r[2]]
+    if not ok:
+        return None
+    merged = merge_windows(results)
+    end = duration or wins[-1][1]
+    notes.append(f"coverage: 0-{end}s in {len(wins)} window{'s' if len(wins) != 1 else ''}" if len(ok) == len(wins)
+                 else f"coverage: partial, {len(ok)}/{len(wins)} windows of 0-{end}s")
+    return merged, len(ok) == len(wins)
 
 
 def build_graph(video_id: str, meta: dict, notes: list[str]) -> dict:
     title, channel = meta.get("title") or f"YouTube video {video_id}", meta.get("channel") or "unknown"
     url = f"https://www.youtube.com/watch?v={video_id}"
-    live = gemini_media.generate_json(config.MODELS["discovery"], LIVE_PROMPT, video_url=url) if gemini_media.enabled() else None
-    if isinstance(live, dict) and live.get("concepts"):
-        g = {"video": {"video_id": video_id, "title": title, "channel": channel, "duration_s": live.get("duration_s") or 0, "url": url},
-             "session": None, "concepts": live["concepts"], "lineage": live.get("lineage", []),
-             "supersedes": live.get("supersedes", []), "edges": live.get("edges", []),
-             "source": "live", "match": {"score": 0, "reasons": []}, "notes": notes}
+    live, duration = None, None
+    if gemini_media.enabled():
+        duration = video_duration(video_id)
+        if duration is None:
+            notes.append("watch-page duration unavailable; single 0-3600s window")
+        live = _live_windowed(video_id, url, duration, notes)
+    if live:
+        merged, complete = live
+        g = {"video": {"video_id": video_id, "title": title, "channel": channel, "duration_s": duration or 0, "url": url},
+             "session": None, **merged, "source": "live", "match": {"score": 0, "reasons": []}, "notes": notes}
         if not g["video"]["duration_s"]:
             g["video"]["duration_s"] = int(max(c.get("end_s", 0) for c in g["concepts"]))
         g["timeline_tracks"] = _tracks(g)
+        if not complete:
+            g["_partial"] = True
         return g
     if gemini_media.enabled():
-        notes.append(f"live Gemini discovery failed ({gemini_media.generate_json.last_error}); fell back to fixture")
+        from . import langcompare
+        notes.append(f"live Gemini discovery failed ({langcompare._gen.err}); fell back to fixture")
     fx = config.FIXTURES_DIR / f"{video_id}.json"
     if fx.exists():
         g = json.loads(fx.read_text())
@@ -140,7 +253,10 @@ def build_graph(video_id: str, meta: dict, notes: list[str]) -> dict:
 
 
 def discover(req: dict) -> dict:
-    key = "discover:" + hashlib.sha1(json.dumps([req, gemini_media.enabled()], sort_keys=True).encode()).hexdigest()[:16]
+    norm = {"channel": (req.get("youtube_channel_url") or config.DEFAULT_CHANNEL_URL).rstrip("/"),
+            "event": (req.get("event_url") or config.DEFAULT_EVENT_URL).rstrip("/"),
+            "video": req.get("video_id") or "", "default": config.DEFAULT_VIDEO_ID, "topic": (req.get("topic") or "").strip().lower()}
+    key = "discover:" + hashlib.sha1(json.dumps([norm, gemini_media.enabled()], sort_keys=True).encode()).hexdigest()[:16]
     cached = store.kv_get(key)
     if cached and cached.get("video", {}).get("video_id"):
         store.put_graph(cached["video"]["video_id"], cached)
@@ -188,7 +304,7 @@ def discover(req: dict) -> dict:
         if not req.get("topic"):
             best = {"video_id": config.DEFAULT_VIDEO_ID, "title": "", "published": ""}
             score = 0.9
-            reasons.append("default demo: user-provided test video (re:Invent 2026, Technical Innovations Keynote)")
+            reasons.append("default demo video (configured default; see oEmbed title reasons)")
             alts = [f"{c['title']} ({c['published']})" for _, c in scored[:3] if c['video_id'] != best['video_id']]
             notes.append(f"RSS top alternates by score: {alts}" if alts else ("RSS gave no alternates" if candidates else "RSS unavailable; used hardcoded default video match"))
         elif scored and scored[0][0][0] >= 0.5:
@@ -197,7 +313,7 @@ def discover(req: dict) -> dict:
         else:
             best = {"video_id": config.DEFAULT_VIDEO_ID, "title": "", "published": ""}
             score = 0.9
-            reasons.append("user-provided test video (Technical Innovations Keynote, re:Invent 2026)")
+            reasons.append("configured default demo video used (no RSS candidate matched strongly)")
             notes.append("no RSS candidate matched strongly" if candidates else "RSS unavailable; used hardcoded default video match")
     vid = best["video_id"]
 
@@ -206,8 +322,6 @@ def discover(req: dict) -> dict:
     if oe:
         meta = {"title": oe.get("title"), "channel": oe.get("author_name")}
         reasons.append("oEmbed confirmed video exists")
-        if vid == config.DEFAULT_VIDEO_ID and "keynote" not in (oe.get("title") or "").lower():
-            notes.append(f"oEmbed title is {oe.get('title')!r}, which differs from the expected 'Technical Innovations Keynote'")
         sc, why = score_candidate({"title": oe.get("title", ""), "published": best.get("published", "")}, topic)
         reasons += [f"oEmbed title: {w}" for w in why]
     else:
@@ -216,7 +330,8 @@ def discover(req: dict) -> dict:
     g = build_graph(vid, meta, notes)
     g["match"] = {"score": score, "reasons": reasons}
     g["notes"] = list(dict.fromkeys(g["notes"]))
+    partial = g.pop("_partial", False)
     store.put_graph(vid, g)
-    if not (gemini_media.enabled() and g["source"] == "fixture"):  # don't cache degraded results
+    if not partial and not (gemini_media.enabled() and g["source"] == "fixture"):  # don't cache degraded results
         store.kv_put(key, g)
     return g

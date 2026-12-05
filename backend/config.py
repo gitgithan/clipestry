@@ -39,7 +39,7 @@ MODELS = {
     "image": env("MODEL_IMAGE", "gemini-omni-1.2-flash"),
 }
 
-DEFAULT_VIDEO_ID = "9veA7yyX3q4"
+DEFAULT_VIDEO_ID = "0wajYQ2eZGA"  # "AWS re:Invent 2026 - Technical Innovations Keynote", ~4846s
 DEFAULT_CHANNEL_URL = "https://www.youtube.com/@AWSEventsChannel"
 DEFAULT_EVENT_URL = "https://reinvent.awsevents.com/"
 CATALOG_URL = "https://registration.awsevents.com/flow/awsevents/reinvent2026/eventcatalog/page/eventcatalog"

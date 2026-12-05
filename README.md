@@ -180,3 +180,9 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 | P1 | Proactive alerts with chimes, Concept Diff |
 | P2 | ADK/A2A agents, live voice, `send_context_update`, translation |
 | P3 | Embedding anchors, visual cards stored in R2 |
+
+## Known limitations
+
+- Video coverage is per window: long videos are split into up to 3 windows (~2400s each) analysed in parallel; if a window fails, the graph notes a "coverage gap" for it and the partial result is not cached.
+- Gemini quota (429) can hit individual windows; failed windows are retried briefly, then skipped or the app falls back to the placeholder fixture.
+- The first live discovery of a video takes a while (up to ~10 minutes under load or retries; ~1 minute when quota is healthy); later requests are served from cache.
