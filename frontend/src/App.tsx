@@ -105,6 +105,11 @@ export default function App() {
     setAnalogy(r.data?.analogies?.find(a => a.concept_id === c.id) ?? r.data?.analogies?.[0] ?? null)
   }
   const seekItem = (i: TrackItem) => {
+    // A trigger dot: jump there and fire that trigger (card + sound + voice), exactly as if the video had reached it.
+    const st = knowledge[i.ref_id]
+    const trig = i.track === 'lineage' ? `ub:${i.ref_id}` : i.track === 'supersedes' ? `ls:${i.ref_id}`
+      : i.track === 'personal' ? (st === 'known' ? `rk:${i.ref_id}` : st === 'want' ? `wl:${i.ref_id}` : '') : ''
+    if (trig && !tickOff) void tick(false, trig)
     // lineage / supersedes dots carry their own id; resolve the concept they belong to
     const cid = i.track === 'lineage' ? graph?.lineage.find(l => l.id === i.ref_id)?.concept_id
       : i.track === 'supersedes' ? graph?.supersedes.find(s => s.id === i.ref_id)?.concept_id : i.ref_id
@@ -207,12 +212,12 @@ export default function App() {
     hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
     void speak(`${ev.headline}. ${ev.body}`, lang, item.uid, ev.concept_id)
   }
-  const tick = async (simulate: boolean) => {
+  const tick = async (simulate: boolean, trigger?: string) => {
     if (!sid) return
-    const r = await api<{ event: ProactiveEvent | null }>('/api/proactive/tick', { session_id: sid, t: tRef.current, simulate })
+    const r = await api<{ event: ProactiveEvent | null }>('/api/proactive/tick', { session_id: sid, t: tRef.current, simulate, ...(trigger ? { trigger } : {}) })
     if (unavailable(r)) { setTickOff(true); return }
     const ev = r.data?.event
-    if (ev) { fire(ev); if (simulate && typeof ev.at_s === 'number') video.current?.seekTo(ev.at_s) }
+    if (ev) { fire(ev); if ((simulate || trigger) && typeof ev.at_s === 'number') video.current?.seekTo(ev.at_s) }
   }
   useEffect(() => {
     if (!playing || !sid || tickOff) return

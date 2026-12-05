@@ -116,9 +116,9 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                   const active = activeConceptIds.has(i.ref_id)
                   const col = i.st === 'want' ? '#fbbf24' : i.st === 'known' ? '#34d399' : tr.color
                   return (
-                    <button key={k} title={`${i.label} · ${fmt(i.start_s)}`}
+                    <button key={k} title={point ? `${tr.name} at ${fmt(i.start_s)}: ${i.label}. Click to jump here and hear this alert` : `${i.label} · ${fmt(i.start_s)}`}
                       onClick={e => { e.stopPropagation(); onSeekItem(i) }}
-                      className={`absolute top-1 bottom-1 rounded text-[13px] font-medium px-1 truncate text-left transition hover:brightness-125 ${point ? 'w-2.5 rounded-full px-0' : ''} ${active ? 'ring-1 ring-white' : ''}`}
+                      className={`absolute top-1 bottom-1 rounded text-[13px] font-medium px-1 truncate text-left transition hover:brightness-125 ${point ? 'w-3.5 h-3.5 !top-1/2 !bottom-auto -translate-y-1/2 -ml-[7px] rounded-full px-0 ring-1 ring-white/40 hover:ring-2 hover:ring-white hover:scale-125 cursor-pointer' : ''} ${active ? 'ring-1 ring-white' : ''}`}
                       style={{ left, width: w, background: col + (active ? 'ff' : '66'), color: active ? '#07080d' : '#e2e8f0', borderLeft: point ? undefined : `2px solid ${col}` }}>
                       {point ? '' : i.label}
                     </button>
@@ -135,7 +135,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         </div>
       </div>
       <p className="text-[13px] text-slate-300 leading-snug">
-        <b className="text-slate-100">Triggers</b> are the dots in lanes 2-5: the moments the copilot speaks up, with a matching sound. Click any dot to jump there, or press <b className="text-slate-100">⏭ Next trigger</b>. The ✓ and ★ dots appear after you mark topics in step 2; 📚 and ⚠ are always on.
+        <b className="text-slate-100">Triggers</b> are the dots in lanes 2-5: the moments the copilot speaks up, with a matching sound. Click any dot to jump there and hear that alert, or press <b className="text-slate-100">⏭ Next trigger</b>. The ✓ and ★ dots appear after you mark topics in step 2; 📚 and ⚠ are always on.
       </p>
     </div>
   )

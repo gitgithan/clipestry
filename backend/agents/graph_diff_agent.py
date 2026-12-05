@@ -186,12 +186,17 @@ def _enrich(session_id: str, graph: dict, kn: dict, trig: dict, wait_s: float = 
     return {**trig, **r, "text_source": "live"} if r else trig
 
 
-def tick(session_id: str, graph: dict, t: float, simulate: bool) -> dict:
+def tick(session_id: str, graph: dict, t: float, simulate: bool, trigger: str | None = None) -> dict:
     kn = {k["concept_id"]: k["state"] for k in store.get_knowledge(session_id)}
     trig = _triggers(graph, kn)
     if not trig:
         return {"event": None}
-    if simulate:
+    if trigger:   # the user clicked this exact dot on the timeline
+        nxt = next((x for x in trig if x["id"] == trigger), None)
+        if not nxt:
+            return {"event": None}
+        _fired.setdefault(session_id, set()).add(nxt["id"])   # the playing video must not fire it a second time on arrival
+    elif simulate:
         nxt = next((x for x in trig if x["at_s"] > t), trig[0])
     else:
         fired = _fired.setdefault(session_id, set())

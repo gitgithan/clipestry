@@ -183,11 +183,12 @@ class TickReq(BaseModel):
     session_id: str
     t: float
     simulate: bool = False
+    trigger: Optional[str] = Field(None, max_length=60)   # fire this exact trigger (a clicked timeline dot)
 
 
 @app.post("/api/proactive/tick")
 def tick(req: TickReq):
-    return graph_diff_agent.tick(req.session_id, _graph(req.session_id), req.t, req.simulate)
+    return graph_diff_agent.tick(req.session_id, _graph(req.session_id), req.t, req.simulate, req.trigger)
 
 
 class DiffReq(BaseModel):
