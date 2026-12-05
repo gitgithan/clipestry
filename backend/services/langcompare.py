@@ -84,6 +84,15 @@ def yt_search(q: str) -> list[dict]:
         return []
 
 
+def _length_of(vid: str) -> Optional[int]:
+    try:
+        r = httpx.get(f"https://www.youtube.com/watch?v={vid}", headers=_UA, timeout=10)
+        m = re.search(r'"lengthSeconds":"(\d+)"', r.text)
+        return int(m.group(1)) if m else None
+    except Exception:
+        return None
+
+
 def _title_of(vid: str) -> Optional[dict]:
     try:
         r = httpx.get(f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={vid}&format=json", headers=_UA, timeout=8)
@@ -141,6 +150,21 @@ _gen.err = None
 
 
 # ---------- pairs/find ----------
+def _duration_gate(pair: dict, en_dur: Optional[int]) -> dict:
+    """Same-presentation pairs have similar lengths. Ratio >1.5x or <0.67x vs the English video => RECAP, confidence <= 0.3."""
+    d = pair.get("duration_s")
+    if not en_dur or not d:
+        return pair
+    ratio = d / en_dur
+    pair["duration_ratio"] = round(ratio, 3)
+    if ratio > 1.5 or ratio < 0.67:
+        n = max(ratio, 1 / ratio)
+        pair["relation"] = "RECAP"
+        pair["confidence"] = min(float(pair.get("confidence") or 0), 0.3)
+        pair["reasons"] = [r for r in pair.get("reasons", []) if r] + [f"duration differs {n:.1f}x"]
+    return pair
+
+
 def _seed_pairs(en_id: str, lang: str, title_en: str) -> list[dict]:
     out = []
     for s in SEEDS.get(lang, []):
@@ -209,6 +233,8 @@ def find_pairs(video_id: str, languages: Optional[list[str]] = None) -> dict:
         pairs += verified
         have = {p["video_id"] for p in pairs}
         pairs += [p for p in _seed_pairs(video_id, lang, title_en) if p["video_id"] not in have]
+    en_dur = _length_of(video_id)
+    pairs = [_duration_gate(p, en_dur) for p in pairs]
     live_n = sum(1 for p in pairs if not any("seed" in r for r in p["reasons"]))
     return {"pairs": pairs, "source": "live" if live_n else "fixture", "notes": notes + [f"{live_n} live-verified, {len(pairs) - live_n} seed pairs"]}
 
