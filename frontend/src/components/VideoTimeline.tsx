@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { forwardRef, type ReactNode, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { TRIGGERS } from '../utils/triggers'
 import type { Graph, KState, TrackItem } from '../types'
 
@@ -14,6 +14,9 @@ interface Props {
   onSimulate?: () => void
   simulating?: boolean
   onSeekItem: (item: TrackItem) => void
+  /** Map mode: this fills the video area and the player shrinks to a corner without reloading. */
+  overlay?: ReactNode
+  onToggleMap?: () => void
 }
 
 let ytPromise: Promise<any> | null = null
@@ -40,7 +43,9 @@ const laneOf = (i: TrackItem & { st?: KState }): Lane => i.track === 'personal' 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
-  { graph, knowledge, activeConceptIds, onTime, onPlaying, onSimulate, simulating, onSeekItem }, ref) {
+  { graph, knowledge, activeConceptIds, onTime, onPlaying, onSimulate, simulating, onSeekItem, overlay, onToggleMap }, ref) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (overlay) box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [!!overlay])  // eslint-disable-line react-hooks/exhaustive-deps
   const host = useRef<HTMLDivElement>(null)
   const player = useRef<any>(null)
   const [t, setT] = useState(0)
@@ -92,8 +97,12 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
 
   return (
     <div className="space-y-3">
-      <div className="panel overflow-hidden relative">
-        <div className="bg-black flex justify-center"><div className="aspect-video w-full max-w-[calc(50vh*16/9)]"><div ref={host} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>div]:w-full [&>div]:h-full" /></div></div>
+      <div ref={box} className={`panel overflow-hidden relative scroll-mt-3 ${overlay ? 'h-[min(620px,64vh)]' : ''}`}>
+        {overlay ? <div className="absolute inset-0">{overlay}</div> : null}
+        {/* Same elements in both modes (only classes change), so the YouTube player keeps playing when it shrinks. */}
+        <div className={overlay ? 'absolute right-3 bottom-14 z-20 w-[320px] rounded-lg overflow-hidden ring-2 ring-accent shadow-2xl bg-black' : 'bg-black flex justify-center'}>
+          {overlay ? <button onClick={onToggleMap} className="w-full text-left px-2.5 py-1 text-xs font-semibold bg-accent text-ink-950" title="Back to the full-size video (Esc)">▢ Back to video · Esc</button> : null}
+          <div className={overlay ? 'aspect-video w-full' : 'aspect-video w-full max-w-[calc(50vh*16/9)]'}><div ref={host} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>div]:w-full [&>div]:h-full" /></div></div>
         {!ready && <div className="absolute inset-0 grid place-items-center text-xs text-slate-300 pointer-events-none">Loading player…</div>}
       </div>
       <div className="flex items-center justify-between gap-2">
@@ -101,6 +110,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
           <div className="text-sm font-semibold truncate">{graph.video.title}</div>
           <div className="text-[13px] text-slate-300 truncate">{graph.video.channel} · <span className="font-mono">{fmt(t)} / {fmt(dur)}</span></div>
         </div>
+        {onToggleMap && <button className="btn shrink-0" onClick={onToggleMap} title="Show the full concept map over the video; the video keeps playing in the corner (M, Esc to close)">{overlay ? '▢ Back to video' : '🗺 Full map'} <kbd className="ml-1 px-1.5 rounded bg-white/10 border border-white/20 text-xs font-mono">{overlay ? 'Esc' : 'M'}</kbd></button>}
         {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate} title="Skip the video to the next moment where the copilot speaks up, and play that alert">⏭ Next trigger</button>}
       </div>
       <div className="panel p-3 select-none relative">

@@ -7,20 +7,20 @@ export default function HowTo({ steps }: { steps: Step[] }) {
   const [hidden, setHidden] = useState(() => localStorage.getItem('howto-hidden') === '1')
   const cur = steps.find(s => !s.done)?.n ?? 0
   if (hidden) return (
-    <button className="text-sm text-accent underline underline-offset-2 text-left" onClick={() => { localStorage.removeItem('howto-hidden'); setHidden(false) }}>Show the how-to steps</button>)
+    <button className="text-sm text-accent underline underline-offset-2 text-left" onClick={() => { localStorage.removeItem('howto-hidden'); setHidden(false) }}>Show the steps</button>)
+  // One line: numbered steps with the current one's hint inline.
+  const now = steps.find(s => s.n === cur)
   return (
-    <section className="panel p-3 border-accent/40">
-      <div className="flex items-center justify-between mb-2">
-        <span className="label">How to use Clipestry</span>
-        <button className="text-sm text-slate-300 hover:text-slate-50" onClick={() => { localStorage.setItem('howto-hidden', '1'); setHidden(true) }}>Hide ✕</button>
-      </div>
-      <ol className="grid grid-cols-2 gap-2">
+    <section className="flex items-center gap-2 text-[13px] min-w-0">
+      <ol className="flex items-center gap-1.5 shrink-0">
         {steps.map(s => (
-          <li key={s.n} className={`rounded-lg border p-2.5 flex gap-2.5 items-start transition ${s.done ? 'border-known/50 bg-known/10' : s.n === cur ? 'border-accent bg-accent/15 shadow-glow' : 'border-white/15 bg-ink-900'}`}>
-            <span className={`shrink-0 w-6 h-6 rounded-full grid place-items-center text-sm font-bold ${s.done ? 'bg-known text-ink-950' : s.n === cur ? 'bg-accent text-ink-950' : 'bg-ink-500 text-slate-100'}`}>{s.done ? '✓' : s.n}</span>
-            <span><b className="block text-sm text-slate-50 leading-tight">{s.title}</b>{!s.done && <span className="text-[13px] text-slate-300 leading-snug">{s.hint}</span>}</span>
+          <li key={s.n} title={s.hint} className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border ${s.done ? 'border-known/40 text-known' : s.n === cur ? 'border-accent bg-accent/15 text-slate-50' : 'border-white/10 text-slate-300'}`}>
+            <span className={`w-5 h-5 rounded-full grid place-items-center text-xs font-bold ${s.done ? 'bg-known text-ink-950' : s.n === cur ? 'bg-accent text-ink-950' : 'bg-ink-500 text-slate-100'}`}>{s.done ? '✓' : s.n}</span>
+            <span className="font-semibold">{s.title}</span>
           </li>))}
       </ol>
+      {now && <span className="text-slate-300 truncate">{now.hint}</span>}
+      <button className="ml-auto shrink-0 text-xs text-slate-400 hover:text-slate-100" onClick={() => { localStorage.setItem('howto-hidden', '1'); setHidden(true) }} title="Hide the steps">✕</button>
     </section>
   )
 }

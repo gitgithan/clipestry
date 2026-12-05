@@ -52,7 +52,8 @@ export default function App() {
   const [cmpOk, setCmpOk] = useState(false)
   const [confOk, setConfOk] = useState(false)
   const [conf, setConf] = useState<Record<string, KState>>({})
-  const [leftTab, setLeftTab] = useState<'sources' | 'map' | 'diff'>('sources')
+  const [leftTab, setLeftTab] = useState<'sources' | 'diff'>('sources')
+  const [mapMode, setMapMode] = useState(false)  // full concept map over the video; player shrinks to a corner
   const [follow, setFollow] = useState(true)
   useEffect(() => { void probeCompare().then(setCmpOk); void probeConference().then(ok => { setConfOk(ok); if (ok) setView('conference') }) }, [])  // conference first: choose talks and topics, then open one
 
@@ -260,6 +261,18 @@ export default function App() {
     video.current?.seekTo(s)
   }
   const source: Source | null = graph?.source ?? null
+  // Keyboard: M toggles the map over the video, Esc closes it (ignored while typing).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === 'Escape') setMapMode(false)
+      else if ((e.key === 'm' || e.key === 'M') && view === 'single' && graph) setMapMode(m => !m)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [view, graph])
   // The idea the right rail is about: with Follow on, whatever is spoken or discussed; otherwise the one you picked.
   const centerId = follow ? (speakingId ?? nowId ?? selected?.id ?? null) : (selected?.id ?? nowId)
   const center = allConcepts.find(c => c.id === centerId) ?? null
@@ -309,7 +322,13 @@ export default function App() {
           <DiscoverySeeder graph={graph} knowledge={knowledge} loading={loading} error={error} onDiscover={discover} onChip={onChip} onLoad={loadGraph} />
           {graph ? (
             <VideoTimeline ref={video} graph={graph} knowledge={knowledge} activeConceptIds={activeConceptIds}
-              onTime={setT} onPlaying={setPlaying} onSeekItem={seekItem}
+              onTime={setT} onPlaying={setPlaying} onSeekItem={seekItem} onToggleMap={() => setMapMode(m => !m)}
+              overlay={mapMode ? (
+                <ConceptGraph2D concepts={allConcepts} edges={allEdges} supersedes={graph.supersedes} knowledge={knowledge}
+                  nowId={nowId} speakingId={speakingId} followId={speakingId ?? (playing ? nowId : null)}
+                  activeIds={activeConceptIds} hotIds={hot.nodes} hotEdges={hot.edges} newIds={newIds}
+                  selected={selected} analogy={analogy} analogyLoading={analogyLoading}
+                  onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />) : undefined}
               onSimulate={tickOff ? undefined : simulate} simulating={simulating} />
           ) : (
             <div className="panel p-8 text-center text-base text-slate-200"><b className="text-accent">Step 1:</b> choose a pre-parsed video (★) in the dropdown above, or paste a YouTube link and press Parse.</div>
@@ -317,19 +336,11 @@ export default function App() {
           {graph && (
             <section className="panel p-3">
               <div role="tablist" className="flex gap-1 border-b border-white/10 mb-3 -mx-3 px-3">
-                {([['sources', `Sources & what it replaces · ${graph.lineage.length + graph.supersedes.length}`], ['map', `Full concept map · ${allConcepts.length}`], ['diff', 'Compare two concepts']] as const).map(([k, n]) => (
+                {([['sources', `Sources & what it replaces · ${graph.lineage.length + graph.supersedes.length}`], ['diff', 'Compare two concepts']] as const).map(([k, n]) => (
                   <button key={k} role="tab" aria-selected={leftTab === k} onClick={() => setLeftTab(k)}
                     className={`px-3 py-2 -mb-px text-sm font-semibold border-b-2 ${leftTab === k ? 'border-accent text-slate-100' : 'border-transparent text-slate-300 hover:text-slate-100'}`}>{n}</button>))}
               </div>
               {leftTab === 'sources' && <SourcesPanel graph={graph} onSeek={jumpTo} />}
-              {leftTab === 'map' && (
-                <div className="h-[560px] -mx-1">
-                  <ConceptGraph2D concepts={allConcepts} edges={allEdges} supersedes={graph.supersedes} knowledge={knowledge}
-                    nowId={nowId} speakingId={speakingId} followId={speakingId ?? (playing ? nowId : null)}
-                    activeIds={activeConceptIds} hotIds={hot.nodes} hotEdges={hot.edges} newIds={newIds}
-                    selected={selected} analogy={analogy} analogyLoading={analogyLoading}
-                    onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />
-                </div>)}
               {leftTab === 'diff' && <ConceptDiffPanel sessionId={sid} concepts={allConcepts} onDelta={onDelta} />}
             </section>)}
         </div>
@@ -337,7 +348,7 @@ export default function App() {
           {graph ? (<>
             <NowCard graph={graph} concept={center} knowledge={knowledge} analogy={analogy} analogyLoading={analogyLoading} onPick={selectConcept} onExplain={c => void explain(c)} />
             <MiniMap concepts={allConcepts} edges={allEdges} knowledge={knowledge} center={center} follow={follow} onFollow={setFollow}
-              onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setLeftTab('map')} />
+              onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setMapMode(true)} />
             <div className="flex-1 min-h-0">
               <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) stopAudio() }}
                 speakingUid={speakingUid} onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`, lang, a.uid, a.concept_id) }}

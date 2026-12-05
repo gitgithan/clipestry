@@ -44,7 +44,7 @@ export default function MiniMap({ concepts, edges, knowledge, center, follow, on
         <h2 className="text-[14px] font-bold">Map around this idea</h2><span className="flex-1" />
         <button className="flex items-center gap-1.5 text-xs font-semibold text-slate-300" onClick={() => onFollow(!follow)} title="Follow the talk: recentre on whatever is being discussed">
           <span className={`w-[26px] h-[15px] rounded-full relative transition ${follow ? 'bg-accent' : 'bg-white/20'}`}><i className={`absolute top-[2px] w-[11px] h-[11px] rounded-full bg-white transition-all ${follow ? 'right-[2px]' : 'left-[2px]'}`} /></span>Follow</button>
-        <button className="text-xs font-semibold text-accent hover:underline" onClick={onFull}>Full map ↗</button>
+        <button className="text-xs font-semibold text-accent hover:underline" onClick={onFull}>Full map <kbd className="px-1 rounded bg-white/10 border border-white/20 font-mono">M</kbd></button>
       </div>
       {center ? (<>
         <div className="grid grid-cols-[minmax(0,1fr)_18px_minmax(0,1.1fr)_18px_minmax(0,1fr)] mt-1.5 text-[10px] font-bold tracking-[0.08em] text-slate-300">

@@ -49,59 +49,64 @@ export default function DiscoverySeeder({ graph, knowledge, loading, error, onDi
     if (onLoad) await onLoad(m[1])
     setPicked(m[1]); setPaste('')
   }
-  return (
-    <section className="panel p-3 space-y-2.5">
-      <div className="flex items-center justify-between">
-        <span className="label flex items-center gap-2"><i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">1</i>Pick a talk</span>
-        {graph?.match && <span className="text-xs text-slate-400">match <b className="text-accent">{Math.round(graph.match.score * (graph.match.score <= 1 ? 100 : 1))}%</b></span>}
+  // Compact once a talk is open: one row with the talk, your topic counts and "another video"; details expand on demand.
+  const nKnow = graph ? graph.concepts.filter(c => knowledge[c.id] === 'known').length : 0
+  const nWant = graph ? graph.concepts.filter(c => knowledge[c.id] === 'want').length : 0
+  const [topicsOpen, setTopicsOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  useEffect(() => { setTopicsOpen(!!graph && nKnow + nWant === 0) }, [graph?.video.video_id])  // eslint-disable-line react-hooks/exhaustive-deps
+  const select = sessions && sessions.length > 0 && onLoad ? (
+    <select className="input !w-auto min-w-0 flex-1 !py-1.5" value={picked} onChange={e => void pick(e.target.value)} aria-label="Pre-parsed videos">
+      <option value="">Choose a parsed video…</option>
+      {sessions.map(s => <option key={s.video_id} value={s.video_id}>{s.preparsed ? '★ ' : ''}{s.title} ({s.concepts} concepts)</option>)}
+    </select>) : null
+  const other = (
+    <div className="space-y-2 pop">
+      <div className="flex gap-2">
+        <input className="input flex-1" placeholder="Paste a YouTube URL or 11-char id to parse it (~1 min)" value={paste} disabled={parsing}
+          onChange={e => setPaste(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !parsing) void parseOther() }} />
+        <button className="btn" disabled={parsing || !paste.trim()} onClick={() => void parseOther()}>{parsing ? 'Parsing…' : 'Parse'}</button>
       </div>
-      <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
-        <label className="space-y-1"><span className="label">YouTube channel</span>
-          <input className="input" value={channel} onChange={e => setChannel(e.target.value)} /></label>
-        <label className="space-y-1"><span className="label">Event URL</span>
-          <input className="input" value={event} onChange={e => setEvent(e.target.value)} /></label>
-        <button className="btn btn-primary h-[30px]" disabled={loading} onClick={() => onDiscover(channel, event)}>
-          {loading ? 'Discovering…' : 'Discover'}
-        </button>
-      </div>
+      {(parsing || perr) && (
+        <p className={`text-[13px] ${perr ? 'text-warn' : 'text-slate-400'}`}>
+          {parsing ? <><span className="inline-block w-3 h-3 mr-1.5 align-[-2px] rounded-full border-2 border-accent border-t-transparent animate-spin" />Gemini is watching the video… {secs}s (~1 min)</> : perr}
+        </p>)}
+      <details className="text-[13px]">
+        <summary className="cursor-pointer text-slate-300 hover:text-slate-100">Or discover a talk from a channel and event page</summary>
+        <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center mt-2">
+          <input className="input" aria-label="YouTube channel" value={channel} onChange={e => setChannel(e.target.value)} />
+          <input className="input" aria-label="Event URL" value={event} onChange={e => setEvent(e.target.value)} />
+          <button className="btn btn-primary" disabled={loading} onClick={() => onDiscover(channel, event)}>{loading ? 'Discovering…' : 'Discover'}</button>
+        </div>
+      </details>
       {error && <p className="text-xs text-warn">{error}</p>}
-      {sessions && sessions.length > 0 && onLoad && (
-        <div className="grid grid-cols-[1fr_1fr] gap-2 items-end">
-          <label className="space-y-1"><span className="label">Pre-parsed videos</span>
-            <select className="input" value={picked} onChange={e => void pick(e.target.value)}>
-              <option value="">Choose a parsed video…</option>
-              {sessions.map(s => <option key={s.video_id} value={s.video_id}>{s.preparsed ? '★ ' : ''}{s.title} ({s.concepts} concepts)</option>)}
-            </select></label>
-          <div className="space-y-1"><span className="label">Parse another video</span>
-            <div className="flex gap-2">
-              <input className="input flex-1" placeholder="YouTube URL or 11-char id" value={paste} disabled={parsing}
-                onChange={e => setPaste(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !parsing) void parseOther() }} />
-              <button className="btn h-[30px]" disabled={parsing || !paste.trim()} onClick={() => void parseOther()}>{parsing ? 'Parsing…' : 'Parse'}</button>
-            </div></div>
-          {(parsing || perr) && (
-            <p className={`col-span-2 text-[13px] ${perr ? 'text-warn' : 'text-slate-400'}`}>
-              {parsing ? <><span className="inline-block w-3 h-3 mr-1.5 align-[-2px] rounded-full border-2 border-accent border-t-transparent animate-spin" />Gemini is watching the video… {secs}s (~1 min)</> : perr}
-            </p>)}
-        </div>)}
-      {graph && (
+    </div>)
+  return (
+    <section className="panel px-3 py-2.5 space-y-2.5">
+      <div className="flex items-center gap-2">
+        <span className="label shrink-0">Talk</span>
+        {select}
+        {graph && (
+          <button className={`btn !py-1.5 shrink-0 ${topicsOpen ? '!border-accent' : ''}`} onClick={() => setTopicsOpen(o => !o)} aria-expanded={topicsOpen}
+            title="Mark the topics you know or want to learn; triggers and analogies use them">
+            Your topics: <b className="text-known">{nKnow} ✓</b> <b className="text-want">{nWant} ★</b> <span className="text-slate-300">{topicsOpen ? '▴' : '▾'}</span></button>)}
+        <button className={`btn !py-1.5 shrink-0 ${moreOpen || !graph ? '!border-accent' : ''}`} onClick={() => setMoreOpen(o => !o)} aria-expanded={moreOpen || !graph}>+ Another video</button>
+      </div>
+      {(moreOpen || !graph) && other}
+      {graph && topicsOpen && (
         <div className="space-y-1.5 pop">
-          <div className="flex items-center justify-between">
-            <span className="label flex items-center gap-2"><i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">2</i>What do you already know? <span className="normal-case tracking-normal text-slate-300 font-normal">click a topic: once = ✓ know, twice = ★ want to learn</span></span>
-            <span className="text-xs text-slate-300"><span className="text-known">✓ already know</span> · <span className="text-want">★ want to learn</span></span>
-          </div>
-          <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+          <p className="text-[13px] text-slate-300">Click a topic: once = <span className="text-known">✓ know</span>, twice = <span className="text-want">★ want to learn</span>.</p>
+          <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
             {graph.concepts.map(c => {
               const s = knowledge[c.id] ?? 'neutral'
               return (
                 <button key={c.id} title={c.summary} onClick={() => onChip(c, NEXT[s])}
                   className={`px-2.5 py-1 rounded-full border text-[13px] font-medium transition active:scale-95 ${CHIP[s]}`}>
                   <span className="mr-1 opacity-80">{ICON[s]}</span>{c.label}
-                </button>
-              )
+                </button>)
             })}
           </div>
-        </div>
-      )}
+        </div>)}
     </section>
   )
 }
