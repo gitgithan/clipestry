@@ -301,7 +301,7 @@ flowchart LR
   - Run `gcloud auth application-default login` once locally.
   - On Cloud Run the service account's credentials are used (grant it `roles/aiplatform.user`), so no secret is needed.
 - **AI Studio:** leave it unset and use `GEMINI_API_KEY`.
-- **Same code on both routes.** Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately; both are handled in the Gemini wrapper.
+- **Same code on both routes.** Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately; both are handled in `backend/services/gemini_media.py`.
 
 ## ▶️ Run locally
 
