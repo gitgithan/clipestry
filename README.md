@@ -18,29 +18,32 @@ Clipestry takes a YouTube talk (default: AWS re:Invent 2026) and uses Gemini to:
 ## 🚀 How to use it
 
 1. **Conference tab:** choose which talks to scan, then mark the topics you know or want to learn, once for all of them.
-2. **Single video tab:** open a talk. The video plays next to its concept map and a timeline of triggers.
+2. **Single video tab:** open a talk. The video plays above a timeline of triggers; the right rail shows the idea being discussed, a small map around it and the copilot.
 3. **Listen:** at each trigger the copilot plays a sound and speaks a short, personal alert. Click any trigger dot on the timeline to jump there and hear it.
-4. **Explore:** click a concept for an analogy, open its sources, or diff it against another concept.
+4. **Explore:** get an analogy for the current idea, open the full concept map or its sources, or compare two concepts.
 
 ## 📸 Screenshots
 
-### Single video: the keynote plays while Clipestry maps it
+### Single video: the keynote plays while Clipestry follows it
 
-- **Concept graph:** 22 concepts, with `SUPERSEDES` badges on what each announcement replaces
-- **Timeline:** one lane for topics, plus one lane per trigger type (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded). **Click any dot to jump there and hear that alert.**
-- **Analogy card:** built from topics you marked as known
-- **Copilot:** spoken alerts, each with its own sound
+- **Left:** the video, then the timeline: one lane for topics, plus one lane per trigger type (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded). **Click any dot to jump there and hear that alert.**
+- **Right rail, top: Now discussing.** The idea on screen right now, with its type icon (technique, service or concept), a Before → Now pair when it replaces something, and **Explain this in terms I know** for an analogy built from topics you marked as known
+- **Right rail, middle: Map around this idea.** What the current idea builds on and leads to, at most 2 on each side so it stays readable; **Follow** keeps it in step with the talk
+- **Right rail, bottom: Copilot.** The newest spoken alert as a card, earlier ones as one-line rows; each trigger type has its own sound and colour
 - **Models:** Gemini 4 Neon read the video; Gemini 4 Hydrogen wrote the analogy and the alert wording
 
-![Single video view: keynote playing, concept graph, analogy card, timeline, lineage sources and copilot alerts](docs/screenshots/single-video.png)
+![Single video view: keynote playing, trigger lanes, Now discussing card, map around this idea and copilot alerts](docs/screenshots/single-video.png)
 
-### Concepts and where they came from
+### Full concept map, sources and what the talk replaces
 
-- **Left:** the concept graph; red badges mark what each announcement replaces
-- **Right:** every lineage source (papers, blogs, open source, each with a link) and all 11 "what this talk replaces" items, with jump links
+- **Tabs under the video:** Sources & what it replaces, Full concept map, Compare two concepts
+- **Full concept map:** all 22 concepts; red badges mark what each announcement replaces; the analogy card opens beside it
+- **Sources:** each lineage source has a type tile (Paper solid, Blog outlined, Code dark), a link and a jump-to-moment link; every "what this talk replaces" item is listed too
 - **Caveat:** lineage comes from Gemini 4 Neon with Google Search grounding; links and supersedes are model output and are not independently verified
 
-![Concept graph beside the lineage sources and the supersedes list](docs/screenshots/concepts-lineage.png)
+![Full concept map tab with the analogy card open](docs/screenshots/concepts-lineage.png)
+
+![Sources tab: papers, blogs and code behind each idea, and what the talk replaces](docs/screenshots/sources.png)
 
 ### Conference tab: choose talks, mark topics once, get talks ranked
 
