@@ -63,7 +63,32 @@ def _gen_analogies(session_id: str, pairs: list[tuple]) -> dict:
     return got
 
 
-def analogies(session_id: str, graph: dict, concept_ids: list[str] | None, kn: dict | None = None) -> list[dict]:
+def _about_analogies(session_id: str, about: str, targets: list[dict]) -> dict:
+    """No marked-known topic to bridge from: explain each idea in terms of what the viewer said about their own work."""
+    import hashlib
+    h = hashlib.sha1(about.strip().lower().encode()).hexdigest()[:16]
+    got, todo = {}, []
+    for c in targets:
+        hit = store.kv_get(f"analogy-about:{h}:{session_id}:{c['id']}")
+        if hit:
+            got[c["id"]] = hit
+        else:
+            todo.append(c)
+    if todo and gemini_media.enabled():
+        body = "\n".join(f'- concept_id={c["id"]}\n  NEW: {c["label"]}: {c["summary"][:220]}' for c in todo[:8])
+        out = gemini_media.generate_json(config.MODEL_FAST,
+            "Explain each new technical idea to this viewer through their own work. For each, write 2 short sentences (max 55 words): "
+            "first relate it to something from the viewer's description, then the one thing that is genuinely new. "
+            "Plain words, no hype, do not invent facts beyond the descriptions. Return ONLY JSON: {\"analogies\":[{\"concept_id\":str,\"text\":str}]}\n"
+            f"Viewer: {about.strip()[:600]}\n" + body)
+        for it in (out or {}).get("analogies", []) if isinstance(out, dict) else []:
+            if it.get("concept_id") in {c["id"] for c in todo} and it.get("text"):
+                got[it["concept_id"]] = str(it["text"]).strip()
+                store.kv_put(f"analogy-about:{h}:{session_id}:{it['concept_id']}", got[it["concept_id"]])
+    return got
+
+
+def analogies(session_id: str, graph: dict, concept_ids: list[str] | None, kn: dict | None = None, about: str = "") -> list[dict]:
     kn = dict(kn or {})   # this viewer's marks, sent with the request (never shared between viewers)
     cmap = {c["id"]: c for c in graph["concepts"]}
     known = [cmap[i] for i, s in kn.items() if s == "known" and i in cmap]
@@ -85,6 +110,13 @@ def analogies(session_id: str, graph: dict, concept_ids: list[str] | None, kn: d
             out.append({"concept_id": c["id"], "anchor_concept_id": None, "anchor_label": "",
                         "text": f"{c['label']}: {c['summary']} Mark something you already know to get a tailored bridge.",
                         "source": "fixture"})
+    # No known topic to bridge from: use the viewer's own words instead, when we have them.
+    lone = [cmap[o["concept_id"]] for o in out if not o["anchor_concept_id"]]
+    if lone and about.strip():
+        mine = _about_analogies(session_id, about, lone)
+        for o in out:
+            if o["concept_id"] in mine:
+                o.update(text=mine[o["concept_id"]], anchor_label="your work", source="live")
     return out
 
 
@@ -199,6 +231,7 @@ def tick(session_id: str, graph: dict, t: float, simulate: bool, trigger: str | 
         _fired.setdefault(fk, set()).add(nxt["id"])   # the playing video must not fire it a second time on arrival
     elif simulate:
         nxt = next((x for x in trig if x["at_s"] > t), trig[0])
+        _fired.setdefault(fk, set()).add(nxt["id"])   # the video jumps there; do not fire it again on arrival
     else:
         fired = _fired.setdefault(fk, set())
         nxt = next((x for x in trig if abs(x["at_s"] - t) <= 3 and x["id"] not in fired), None)

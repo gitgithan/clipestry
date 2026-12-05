@@ -119,7 +119,7 @@ export default function App() {
   const explain = async (c: Concept) => {
     setSelected(c); setAnalogy(null)
     setAnalogyLoading(true)
-    const r = await api<{ analogies: Analogy[] }>('/api/analogies', { session_id: sid, concept_ids: [c.id], knowledge: kRef.current })
+    const r = await api<{ analogies: Analogy[] }>('/api/analogies', { session_id: sid, concept_ids: [c.id], knowledge: kRef.current, about: about.trim() || undefined })
     setAnalogyLoading(false)
     setAnalogy(r.data?.analogies?.find(a => a.concept_id === c.id) ?? r.data?.analogies?.[0] ?? null)
   }

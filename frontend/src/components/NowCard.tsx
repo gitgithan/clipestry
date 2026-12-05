@@ -43,7 +43,8 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
           <span className="px-2.5 py-1.5 rounded-md border border-accent bg-accent/10 text-accent"><span className="block text-[10px] tracking-[0.08em]">NOW</span><span className="line-clamp-1">{c.label}</span></span>
         </div>)}
       <div className="mt-2.5 rounded-lg bg-ink-950/50 border border-white/5 px-3 py-2 text-[13px] leading-snug">
-        {mine ? <><b className="text-known">In your terms{mine.anchor_label ? `, like ${mine.anchor_label}` : ''}:</b> {mine.text}</>
+        {mine && !mine.anchor_label ? <span className="text-slate-300">Tell us about you in “Your topics”, or mark a topic you know (✓), to get this explained in your terms.</span>
+          : mine ? <><b className="text-known">In your terms{mine.anchor_label && mine.anchor_label !== 'your work' ? `, like ${mine.anchor_label}` : ''}:</b> {mine.text}</>
           : analogyLoading ? <span className="text-slate-300">Finding a bridge from what you know…</span>
           : <button className="text-accent font-semibold hover:underline" onClick={() => onExplain(c)}>Explain this in terms I know →</button>}
       </div>

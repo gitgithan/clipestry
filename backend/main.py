@@ -132,11 +132,12 @@ class AnalogyReq(BaseModel):
     session_id: str
     concept_ids: Optional[list[str]] = None
     knowledge: Optional[dict[str, str]] = None   # this viewer's marks
+    about: Optional[str] = Field(None, max_length=600)   # the viewer's own words, used when nothing is marked known
 
 
 @app.post("/api/analogies")
 def analogies(req: AnalogyReq):
-    return {"analogies": graph_diff_agent.analogies(req.session_id, _graph(req.session_id), req.concept_ids, _kn(req.knowledge))}
+    return {"analogies": graph_diff_agent.analogies(req.session_id, _graph(req.session_id), req.concept_ids, _kn(req.knowledge), req.about or "")}
 
 
 _health_cache: dict = {"t": 0, "v": None}
