@@ -6,7 +6,7 @@ export const setMuted = (m: boolean) => { muted = m }
 
 function getCtx(): AudioContext | null {
   try {
-    if (!ctx) ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
+    if (!ctx) ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
     if (ctx.state === 'suspended') void ctx.resume()
     return ctx
   } catch { return null }

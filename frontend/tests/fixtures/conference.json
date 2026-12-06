@@ -1,0 +1,26 @@
+{
+  "status": { "videos": [], "done": 2, "total": 2, "running": false },
+  "pool": {
+    "videos": [
+      { "video_id": "v1", "title": "Agents Keynote", "duration_s": 3000, "concepts": 4 },
+      { "video_id": "v2", "title": "Short Bedrock Demo", "duration_s": 45, "concepts": 3 }
+    ],
+    "concepts": [
+      { "key": "amazon bedrock", "label": "Amazon Bedrock", "summary": "Managed models", "kind": "SERVICE", "level": 1,
+        "videos": [ { "video_id": "v1", "concept_id": "a1", "start_s": 10 }, { "video_id": "v2", "concept_id": "b1", "start_s": 5 } ] },
+      { "key": "agent guardrails", "label": "Agent Guardrails", "summary": "Safety", "kind": "CONCEPT", "level": 1,
+        "videos": [ { "video_id": "v1", "concept_id": "a2", "start_s": 100 } ] },
+      { "key": "event sourcing", "label": "Event Sourcing", "summary": "Events", "kind": "TECHNIQUE", "level": 1,
+        "videos": [ { "video_id": "v1", "concept_id": "a3", "start_s": 200 }, { "video_id": "v2", "concept_id": "b2", "start_s": 20 } ] },
+      { "key": "trainium chips", "label": "Trainium Chips", "summary": "Chips", "kind": "SERVICE", "level": 1,
+        "videos": [ { "video_id": "v1", "concept_id": "a4", "start_s": 300 } ] },
+      { "key": "vector search", "label": "Vector Search", "summary": "Search", "kind": "TECHNIQUE", "level": 1,
+        "videos": [ { "video_id": "v2", "concept_id": "b3", "start_s": 30 } ] }
+    ]
+  },
+  "candidates": { "videos": [
+    { "video_id": "v1", "title": "Agents Keynote", "duration_s": 3000, "parsed": true, "keynote": true, "recommended": true, "score": 1, "why": ["keynote"], "est_parse_s": 0 },
+    { "video_id": "v2", "title": "Short Bedrock Demo", "duration_s": 45, "parsed": true, "keynote": false, "recommended": true, "score": 1, "why": [], "est_parse_s": 0 },
+    { "video_id": "v3", "title": "New Talk on Chips", "duration_s": 1800, "parsed": false, "keynote": false, "recommended": true, "score": 1, "why": ["new: needs a parse"], "est_parse_s": 60 }
+  ] }
+}

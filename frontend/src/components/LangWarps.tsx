@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { CompareResult, Concept } from '../types'
+import { mmss } from '../utils/format'
+import { LOOM } from '../theme'
+import { langName } from '../utils/langs'
 
 type C = Concept & { english_label?: string }
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const MID = 240            // width of the crossing area between the two threads
 const ROW_A = 44, ROW_B = 54  // the other language's rows carry an English gloss line
 
@@ -24,7 +26,7 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
   const yB = (i: number) => (i + 0.5) * (H / Math.max(1, B.length))
   const iA = new Map(A.map((c, i) => [c.id, i])), iB = new Map(B.map((c, i) => [c.id, i]))
   const byA = new Map(A.map(c => [c.id, c])), byB = new Map(B.map(c => [c.id, c]))
-  const lang = ({ zh: '中文', ja: '日本語' } as Record<string, string>)[res.b.lang] ?? res.b.lang.toUpperCase()
+  const lang = langName(res.b.lang)
 
   // Click on either end or the crossing: both videos jump (one, if the idea is in only one talk).
   const seekA = (c: C) => { const al = pairA.get(c.id); onSeek(c.start_s, al ? byB.get(al.b_id)?.start_s : undefined) }
@@ -49,14 +51,14 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
                 title={`${c.summary ?? c.label}\nClick: ${al ? 'both videos jump here' : 'the English video jumps here'}`}
                 className="absolute right-0 pr-4 max-w-full -translate-y-1/2 text-right leading-tight whitespace-nowrap overflow-hidden text-ellipsis hover:brightness-125" style={{ top: yA(i) }}>
                 <span className={`text-[14px] ${al ? 'text-slate-100' : 'text-slate-300'} ${on ? 'font-bold' : al ? 'font-semibold' : ''}`}>{c.label}</span>
-                <span className="ml-2 text-[12px] font-mono text-slate-400">{fmt(c.start_s)}</span>
+                <span className="ml-2 text-[12px] font-mono text-slate-400">{mmss(c.start_s)}</span>
               </button>)
           })}
         </div>
         {/* the threads and their crossings */}
         <svg width={MID} height={H} className="overflow-visible" role="img" aria-label={`English ideas on the left thread, ${lang} ideas on the right; ideas in both are joined`}>
-          <line x1={0} y1={4} x2={0} y2={H - 4} stroke="#efe8dc" strokeOpacity={0.3} strokeWidth={3} />
-          <line x1={MID} y1={4} x2={MID} y2={H - 4} stroke="#efe8dc" strokeOpacity={0.3} strokeWidth={3} />
+          <line x1={0} y1={4} x2={0} y2={H - 4} stroke={LOOM.linen} strokeOpacity={0.3} strokeWidth={3} />
+          <line x1={MID} y1={4} x2={MID} y2={H - 4} stroke={LOOM.linen} strokeOpacity={0.3} strokeWidth={3} />
           {res.aligned.map(al => {
             const ia = iA.get(al.a_id), ib = iB.get(al.b_id); if (ia === undefined || ib === undefined) return null
             const y1 = yA(ia), y2 = yB(ib), on = hot === key(al.a_id, al.b_id)
@@ -70,15 +72,15 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
                 <path d={d} stroke={colors.shared} strokeWidth={on ? 4.5 : 2.5} strokeOpacity={on ? 1 : 0.75} fill="none" />
                 {/* label a quarter of the way along (t = 0.25 on the curve): English rows never share a y, so labels never collide */}
                 <text x={MID * 0.297} y={y1 + (y2 - y1) * 0.156 - 6} textAnchor="middle" fontSize={on ? 13 : 12} fontWeight={on ? 700 : 500}
-                  fill={on ? '#efe8dc' : '#ddd3c3'} stroke="#1d1913" strokeWidth={4} paintOrder="stroke">{al.similarity.toFixed(2)}</text>
+                  fill={on ? LOOM.linen : LOOM.linenSoft} stroke={LOOM.panel} strokeWidth={4} paintOrder="stroke">{al.similarity.toFixed(2)}</text>
               </g>)
           })}
           {A.map((c, i) => pairA.has(c.id)
-            ? <circle key={'a' + c.id} cx={0} cy={yA(i)} r={hotA(c.id) ? 8 : 6} fill={colors.shared} stroke="#1d1913" strokeWidth={2} />
-            : <circle key={'a' + c.id} cx={0} cy={yA(i)} r={5} fill="#1d1913" stroke={colors.a} strokeWidth={2} />)}
+            ? <circle key={'a' + c.id} cx={0} cy={yA(i)} r={hotA(c.id) ? 8 : 6} fill={colors.shared} stroke={LOOM.panel} strokeWidth={2} />
+            : <circle key={'a' + c.id} cx={0} cy={yA(i)} r={5} fill={LOOM.panel} stroke={colors.a} strokeWidth={2} />)}
           {B.map((c, i) => pairB.has(c.id)
-            ? <circle key={'b' + c.id} cx={MID} cy={yB(i)} r={hotB(c.id) ? 8 : 6} fill={colors.shared} stroke="#1d1913" strokeWidth={2} />
-            : <circle key={'b' + c.id} cx={MID} cy={yB(i)} r={5} fill="#1d1913" stroke={colors.b} strokeWidth={2} />)}
+            ? <circle key={'b' + c.id} cx={MID} cy={yB(i)} r={hotB(c.id) ? 8 : 6} fill={colors.shared} stroke={LOOM.panel} strokeWidth={2} />
+            : <circle key={'b' + c.id} cx={MID} cy={yB(i)} r={5} fill={LOOM.panel} stroke={colors.b} strokeWidth={2} />)}
         </svg>
         {/* the other language's ideas, with an English gloss */}
         <div className="relative">
@@ -89,7 +91,7 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
               <button key={c.id} data-id={'b:' + c.id} onClick={() => seekB(c)} onMouseEnter={() => al && setHot(key(al.a_id, al.b_id))} onMouseLeave={() => setHot(null)}
                 title={`${c.summary ?? c.label}\nClick: ${al ? 'both videos jump here' : `the ${lang} video jumps here`}`}
                 className="absolute left-0 pl-4 max-w-full -translate-y-1/2 text-left leading-tight whitespace-nowrap overflow-hidden hover:brightness-125" style={{ top: yB(i) }}>
-                <span className="mr-2 text-[12px] font-mono text-slate-400">{fmt(c.start_s)}</span>
+                <span className="mr-2 text-[12px] font-mono text-slate-400">{mmss(c.start_s)}</span>
                 <span className={`text-[14px] ${al ? 'text-slate-100' : 'text-slate-300'} ${on ? 'font-bold' : al ? 'font-semibold' : ''}`}>{c.label}</span>
                 {gloss && <span className="block text-[12px] text-slate-400 mt-0.5 overflow-hidden text-ellipsis">{gloss}</span>}
               </button>)

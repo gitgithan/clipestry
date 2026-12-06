@@ -3,8 +3,14 @@ import { TRIGGERS } from '../utils/triggers'
 import { playCue } from '../utils/soundCues'
 import type { EventClass } from '../types'
 import type { Graph, KState, TrackItem } from '../types'
+import { mmss } from '../utils/format'
+import { LOOM } from '../theme'
 
-declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
+/** The parts of the YouTube IFrame API we use. */
+interface YTPlayer { seekTo(s: number, allowSeekAhead: boolean): void; playVideo?(): void; getCurrentTime?(): number; getDuration?(): number; destroy(): void }
+interface YTApi { Player: new (el: string, opts: { videoId: string; width: string; height: string; playerVars: Record<string, number>
+  events: { onReady: () => void; onStateChange: (e: { data: number }) => void } }) => YTPlayer }
+declare global { interface Window { YT?: YTApi; onYouTubeIframeAPIReady?: () => void } }
 
 export interface VideoHandle { seekTo: (s: number) => void }
 interface Props {
@@ -21,12 +27,12 @@ interface Props {
   onToggleMap?: () => void
 }
 
-let ytPromise: Promise<any> | null = null
-function loadYT(): Promise<any> {
+let ytPromise: Promise<YTApi> | null = null
+function loadYT(): Promise<YTApi> {
   if (window.YT?.Player) return Promise.resolve(window.YT)
   if (!ytPromise) ytPromise = new Promise(res => {
     const prev = window.onYouTubeIframeAPIReady
-    window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT) }
+    window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT!) }
     const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s)
   })
   return ytPromise
@@ -35,7 +41,7 @@ function loadYT(): Promise<any> {
 type Lane = 'concept' | 'known' | 'want' | 'lineage' | 'supersedes'
 // Lane 1 is what the talk covers; lanes 2-5 are the four trigger types, in the same colours as the alerts and the sound buttons.
 const TRACKS: { id: Lane; name: string; sub: string; color: string; point: boolean }[] = [
-  { id: 'concept', name: 'Topics in the talk', sub: 'coloured by your marks', color: '#efe8dc', point: false },
+  { id: 'concept', name: 'Topics in the talk', sub: 'coloured by your marks', color: LOOM.linen, point: false },
   { id: 'known', name: `${TRIGGERS.REINFORCES_KNOWN.icon} ${TRIGGERS.REINFORCES_KNOWN.name}`, sub: 'topics you marked know', color: TRIGGERS.REINFORCES_KNOWN.color, point: true },
   { id: 'want', name: `${TRIGGERS.WANT_TO_LEARN_HIT.icon} ${TRIGGERS.WANT_TO_LEARN_HIT.name}`, sub: 'topics you marked want', color: TRIGGERS.WANT_TO_LEARN_HIT.color, point: true },
   { id: 'lineage', name: `${TRIGGERS.UPDATES_PRIOR_BELIEF.icon} ${TRIGGERS.UPDATES_PRIOR_BELIEF.name}`, sub: 'papers, blogs, open source', color: TRIGGERS.UPDATES_PRIOR_BELIEF.color, point: true },
@@ -48,7 +54,6 @@ const TOPIC_Y = 42
 const WEFT_LANES: Lane[] = ['known', 'want', 'lineage', 'supersedes']
 const LANE_Y = [78, 114, 150, 186]
 const TWIST = 'repeating-linear-gradient(115deg, rgba(0,0,0,.3) 0 2px, transparent 2px 6px)'
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   { graph, knowledge, activeConceptIds, onTime, onPlaying, onSimulate, simulating, onSeekItem, overlay, onToggleMap }, ref) {
@@ -65,7 +70,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   }, [])
   useEffect(() => { if (overlay) box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [!!overlay])  // eslint-disable-line react-hooks/exhaustive-deps
   const host = useRef<HTMLDivElement>(null)
-  const player = useRef<any>(null)
+  const player = useRef<YTPlayer | null>(null)
   const [t, setT] = useState(0)
   const [dur, setDur] = useState(graph.video.duration_s || 1)
   const [ready, setReady] = useState(false)
@@ -87,8 +92,8 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         videoId: graph.video.video_id, width: '100%', height: '100%',
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1 },  // YouTube's own keys (M = mute) would clash with ours
         events: {
-          onReady: () => { setReady(true); const d = player.current?.getDuration?.(); if (d > 0) setDur(d) },
-          onStateChange: (e: any) => cb.current.onPlaying(e.data === 1),
+          onReady: () => { setReady(true); const d = player.current?.getDuration?.(); if (d && d > 0) setDur(d) },
+          onStateChange: e => cb.current.onPlaying(e.data === 1),
         },
       })
       timer = window.setInterval(() => {
@@ -136,7 +141,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-sm font-semibold truncate">{graph.video.title}</div>
-          <div className="text-[13px] text-slate-300 truncate">{graph.video.channel} · <span className="font-mono">{fmt(t)} / {fmt(dur)}</span></div>
+          <div className="text-[13px] text-slate-300 truncate">{graph.video.channel} · <span className="font-mono">{mmss(t)} / {mmss(dur)}</span></div>
         </div>
         {onToggleMap && <button className="btn shrink-0" onClick={onToggleMap} title="Show the full concept map over the video; the video keeps playing in the corner (M, Esc to close)">{overlay ? '▢ Back to video' : '🗺 Full map'} <kbd className="ml-1 px-1.5 rounded bg-white/10 border border-white/20 text-xs font-mono">{overlay ? 'Esc' : 'M'}</kbd></button>}
         {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate} title="Skip the video to the next moment where the copilot speaks up, and play that alert">⏭ Next trigger</button>}
@@ -157,7 +162,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
             {TRACKS.map(tr => tr.id === 'concept' ? (
               <div key={tr.id} className="h-[60px] flex flex-col justify-center">
                 <div className="h-6 text-[13px] leading-6 truncate" aria-live="polite">
-                  {hover ? <><span className="text-slate-400">{fmt(hover.s)} </span><b style={{ color: hover.color }}>{hover.label}</b></>
+                  {hover ? <><span className="text-slate-400">{mmss(hover.s)} </span><b style={{ color: hover.color }}>{hover.label}</b></>
                     : current ? <><span className="text-slate-400">Now: </span><b className="text-slate-100">{current.label}</b></>
                     : <span className="text-slate-400">Hover the thread to see each topic; click to jump.</span>}
                 </div>
@@ -165,9 +170,9 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                   <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-white/15" />
                   {topics.map(c => {
                     const st = knowledge[c.id], on = activeConceptIds.has(c.id)
-                    const col = st === 'want' ? TRIGGERS.WANT_TO_LEARN_HIT.color : st === 'known' ? TRIGGERS.REINFORCES_KNOWN.color : '#8a8070'
+                    const col = st === 'want' ? TRIGGERS.WANT_TO_LEARN_HIT.color : st === 'known' ? TRIGGERS.REINFORCES_KNOWN.color : LOOM.thread
                     return (
-                      <button key={c.id} aria-label={`${c.label} at ${fmt(c.start_s)}`}
+                      <button key={c.id} aria-label={`${c.label} at ${mmss(c.start_s)}`}
                         onClick={e => { e.stopPropagation(); onSeekItem({ track: 'concept', ref_id: c.id, label: c.label, start_s: c.start_s, end_s: c.end_s }) }}
                         onMouseEnter={() => setHover({ s: c.start_s, label: c.label, color: col })}
                         className={`absolute top-1/2 -translate-y-1/2 rounded-full transition-[height] ${on ? 'h-3 ring-1 ring-white' : 'h-2 hover:h-3'}`}
@@ -179,7 +184,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
               <div key={tr.id} className="relative h-9 cursor-pointer" onClick={seekFromBar}>
                 <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 rounded-full" style={{ background: tr.color, opacity: 0.35 }} />
                 {items.filter(i => laneOf(i) === tr.id).map((i, k) => (
-                  <button key={k} title={`${tr.name} at ${fmt(i.start_s)}: ${i.label}. Click to jump here and hear this alert`}
+                  <button key={k} title={`${tr.name} at ${mmss(i.start_s)}: ${i.label}. Click to jump here and hear this alert`}
                     onClick={e => { e.stopPropagation(); onSeekItem(i) }}
                     onMouseEnter={() => setHover({ s: i.start_s, label: i.label, color: tr.color })}
                     className="absolute z-10 top-1/2 -translate-y-1/2 -ml-[7px] w-3.5 h-3.5 rounded-full ring-2 ring-ink-900 hover:scale-125 transition-transform"
@@ -196,7 +201,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                     <line x1={0} x2={0} y1={y0 - 8} y2={TOPIC_Y + 5} stroke={col} strokeWidth={lit ? 3 : 2} strokeOpacity={lit ? 1 : 0.55} strokeLinecap="round" />
                     {WEFT_LANES.slice(0, li).reverse().map((_, n) => n % 2 === 1 && (
                       <g key={n}>
-                        <line x1={-5} x2={5} y1={LANE_Y[li - 1 - n]} y2={LANE_Y[li - 1 - n]} stroke="#1d1913" strokeWidth={5} />
+                        <line x1={-5} x2={5} y1={LANE_Y[li - 1 - n]} y2={LANE_Y[li - 1 - n]} stroke={LOOM.panel} strokeWidth={5} />
                         <line x1={-6} x2={6} y1={LANE_Y[li - 1 - n]} y2={LANE_Y[li - 1 - n]} stroke={TRACKS[li - n].color} strokeOpacity={0.6} strokeWidth={2} />
                       </g>))}
                   </svg>)

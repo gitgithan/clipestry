@@ -1,22 +1,18 @@
 // Gemini Live over WebSocket (/ws/live). Streams PCM16 24kHz through Web Audio, gap-free.
-// Any failure flips mode to 'tts' (HTTP /api/narrate) so callers fall back to the existing routes.
-export type VoiceMode = 'live' | 'tts' | 'browser'
+// Any failure resolves false/null so callers fall back to the HTTP routes (/api/narrate, /api/translate).
+
+/** A frame from the server: audio chunks and text pieces, then done (or error). */
+type Frame = { type: 'ready' | 'audio' | 'text' | 'done' | 'error'; pcm_b64?: string; sample_rate?: number; text?: string }
 
 let ws: WebSocket | null = null
 let sid = ''
 let ready: Promise<boolean> | null = null
 let failed = false
-let mode: VoiceMode = 'tts'
 let ctx: AudioContext | null = null
 let playHead = 0
 let sources: AudioBufferSourceNode[] = []
 let chain: Promise<unknown> = Promise.resolve()
-let pending: { onFrame: (m: any) => void; resolve: (ok: boolean) => void } | null = null
-const subs = new Set<(m: VoiceMode) => void>()
-
-export const getMode = () => mode
-export function setMode(m: VoiceMode) { if (m !== mode) { mode = m; subs.forEach(f => f(m)) } }
-export function onMode(f: (m: VoiceMode) => void) { subs.add(f); return () => { subs.delete(f) } }
+let pending: { onFrame: (m: Frame) => void; resolve: (ok: boolean) => void } | null = null
 
 function connect(session: string): Promise<boolean> {
   if (failed) return Promise.resolve(false)
@@ -28,9 +24,9 @@ function connect(session: string): Promise<boolean> {
       const s = new WebSocket(`${proto}://${location.host}/ws/live?session_id=${encodeURIComponent(session)}`)
       ws = s
       s.onmessage = ev => {
-        const m = JSON.parse(ev.data)
-        if (m.type === 'ready') { setMode('live'); res(true); return }
-        if (m.type === 'error') { failed = true; setMode('tts'); res(false); pending?.resolve(false); pending = null; return }
+        const m = JSON.parse(ev.data) as Frame
+        if (m.type === 'ready') { res(true); return }
+        if (m.type === 'error') { failed = true; res(false); pending?.resolve(false); pending = null; return }
         if (pending) { pending.onFrame(m); if (m.type === 'done') { pending.resolve(true); pending = null } }
       }
       s.onerror = () => { failed = true; res(false) }
@@ -67,7 +63,7 @@ export function stopLive() {
   }
 }
 
-function request(msg: object, onFrame: (m: any) => void): Promise<boolean> {
+function request(msg: object, onFrame: (m: Frame) => void): Promise<boolean> {
   const run = () => new Promise<boolean>(resolve => {  // serialized: one in-flight request per socket
     if (!ws || ws.readyState !== 1) return resolve(false)
     pending = { onFrame, resolve }
@@ -82,7 +78,7 @@ function request(msg: object, onFrame: (m: any) => void): Promise<boolean> {
 export async function liveSay(session: string, text: string, lang = 'en'): Promise<boolean> {
   if (!(await connect(session))) return false
   let got = false
-  const ok = await request({ type: 'say', text, lang }, m => { if (m.type === 'audio') { got = true; playPcm(m.pcm_b64, m.sample_rate || 24000) } })
+  const ok = await request({ type: 'say', text, lang }, m => { if (m.type === 'audio' && m.pcm_b64) { got = true; playPcm(m.pcm_b64, m.sample_rate || 24000) } })
   return ok && got
 }
 
@@ -90,10 +86,7 @@ export async function liveSay(session: string, text: string, lang = 'en'): Promi
 export async function liveTranslate(session: string, text: string, lang: string): Promise<string | null> {
   if (!(await connect(session))) return null
   let out = ''
-  const ok = await request({ type: 'translate', text, lang }, m => { if (m.type === 'text') out += m.text })
+  const ok = await request({ type: 'translate', text, lang }, m => { if (m.type === 'text') out += m.text ?? '' })
   return ok && out ? out : null
 }
 
-export function liveContext(session: string, items: unknown[]) {
-  if (ws && ws.readyState === 1 && sid === session) ws.send(JSON.stringify({ type: 'context', items }))
-}

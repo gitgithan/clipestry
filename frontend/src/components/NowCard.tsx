@@ -1,5 +1,8 @@
 import type { Analogy, Concept, Graph, KState } from '../types'
-import { KIND_NAME, KindIcon, kindOf, mmss } from '../utils/kinds'
+import { KIND_NAME, KindIcon, kindOf } from '../utils/kinds'
+import { mmss } from '../utils/format'
+import { LOOM } from '../theme'
+import { TRIGGERS } from '../utils/triggers'
 
 interface Props {
   graph: Graph; concept: Concept | null; knowledge: Record<string, KState>
@@ -42,7 +45,7 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
       {sup && (
         <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_20px_minmax(0,1fr)] items-center gap-1.5 text-[13px] font-semibold">
           <span className="px-2.5 py-1.5 rounded-md border border-dashed border-warn bg-warn/10 text-warn" title={sup.note}><span className="block text-[11px] tracking-[0.08em]">BEFORE</span><span className="line-clamp-1" title={sup.legacy_label}>{sup.legacy_label}</span></span>
-          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 7h14M11 2l5 5-5 5" stroke="#c2b7a5" strokeWidth="2" fill="none" /></svg>
+          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 7h14M11 2l5 5-5 5" stroke={LOOM.muted} strokeWidth="2" fill="none" /></svg>
           <span className="px-2.5 py-1.5 rounded-md border border-accent bg-accent/10 text-accent"><span className="block text-[11px] tracking-[0.08em]">NOW</span><span className="line-clamp-1" title={c.label}>{c.label}</span></span>
         </div>)}
       <div className="mt-2.5 rounded-lg bg-ink-950/50 border border-white/5 px-3 py-2 text-[13px] leading-snug flex-1 min-h-0 overflow-y-auto">
@@ -53,7 +56,7 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
       </div>
       <div className="mt-1.5 flex items-center gap-3 text-[13px] min-w-0">
         {from.length > 0 && <button className="min-w-0 truncate text-left text-slate-300 hover:text-slate-50" title={from.map(l => l.title).join('\n') + '\nClick to see the sources'} onClick={onSources}>
-          <b style={{ color: '#a68bff' }}>📚 From:</b> {from[0].title}{from.length > 1 ? ` +${from.length - 1}` : ''}</button>}
+          <b style={{ color: TRIGGERS.UPDATES_PRIOR_BELIEF.color }}>📚 From:</b> {from[0].title}{from.length > 1 ? ` +${from.length - 1}` : ''}</button>}
         <span className="flex-1" />
         {onCompare && <button className="shrink-0 text-slate-300 hover:text-slate-50 font-semibold" onClick={() => onCompare(c)}>⇄ Compare</button>}
       </div>

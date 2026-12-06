@@ -14,5 +14,3 @@ export function KindIcon({ kind, size = 14, color = 'currentColor', stroke = 2 }
       {PATHS[kindOf(kind)]}
     </svg>)
 }
-
-export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`

@@ -3,11 +3,12 @@ import { api, unavailable } from '../api'
 import type { CmpDensity, CompareResult, LangPair } from '../types'
 import LangWarps from './LangWarps'
 import { playCue } from '../utils/soundCues'
+import { mmss } from '../utils/format'
+import { COMPARE_LANGS, langName } from '../utils/langs'
+import { LOOM } from '../theme'
 
 const DEFAULT_EN = 'Q4zmoZfJdEs'
-const langName = (id: string) => LANGS.find(l => l.id === id)?.name ?? id.toUpperCase()
-const LANGS = [{ id: 'zh', name: '中文', speech: 'zh-CN' }, { id: 'ja', name: '日本語', speech: 'ja-JP' }]
-const C_SHARED = '#4cc777', C_A = '#8aa9e6', C_B = '#f0a43a'
+const C_SHARED = LOOM.known, C_A = LOOM.accent, C_B = LOOM.want
 const STATUS = ['Fetching both videos by URL…', 'Gemini is watching the English video…', 'Gemini is watching the other-language video…',
   'Reading slides and counting words…', 'Aligning concepts across languages…', 'Comparing case studies and framing…', 'Almost there — writing takeaways…']
 const REL_NAME: Record<string, string> = { DUB: 'Dubbed version', OFFICIAL_LOCAL: 'Official local-language talk', RECAP: 'Recap in another language', SAME_EVENT: 'Same event' }
@@ -15,7 +16,6 @@ const REL_STYLE: Record<string, string> = {
   DUB: 'border-cyan2/50 text-cyan2 bg-cyan2/10', OFFICIAL_LOCAL: 'border-known/50 text-known bg-known/10',
   RECAP: 'border-want/50 text-want bg-want/10', SAME_EVENT: 'border-accent/50 text-accent bg-accent/10',
 }
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /** Probe once: true if the P4 backend routes exist (a bare POST yields 422/400, absent routes give 404/405/501). */
 export async function probeCompare(): Promise<boolean> {
@@ -132,7 +132,6 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
   const dmax = (k: keyof CmpDensity) => res ? Math.max(Number(res.density.a[k]) || 0, Number(res.density.b[k]) || 0, 1) : 1
   const status = STATUS[Math.min(STATUS.length - 1, Math.floor(elapsed / 9))]
   const busy = finding || comparing !== null
-  const mm = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
   return (
     <div className="h-full min-h-0 overflow-y-auto px-5 py-3 space-y-5">
@@ -147,12 +146,12 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
           <div className="flex items-center gap-2">
             <span className="text-[13px] text-slate-200">a version in</span>
             <div className="flex gap-1">
-              {LANGS.map(l => (
-                <button key={l.id} className={`btn !py-1 !text-[14px] ${lang === l.id ? 'btn-primary' : ''}`} disabled={busy}
-                  onClick={() => { setLang(l.id); setPairs(null); setRes(null); setErr('') }}>{l.name}</button>))}
+              {COMPARE_LANGS.map(l => (
+                <button key={l} className={`btn !py-1 !text-[14px] ${lang === l ? 'btn-primary' : ''}`} disabled={busy}
+                  onClick={() => { setLang(l); setPairs(null); setRes(null); setErr('') }}>{langName(l)}</button>))}
             </div>
           </div>
-          <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : `Find ${LANGS.find(l => l.id === lang)?.name ?? ''} versions`}</button>
+          <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : `Find ${langName(lang)} versions`}</button>
           {busy && <button className="btn" onClick={cancel}>Cancel</button>}
           {(pairSource || res) && (res?.source ?? pairSource) === 'fixture' && (
             <span className="ml-auto text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10"title="Gemini could not be reached, so earlier results are shown">Showing saved results (live search unavailable)</span>)}
@@ -171,7 +170,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
               <div className="flex items-center gap-2">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`} title={p.relation}>{REL_NAME[p.relation] ?? 'Related video'}</span>
                 <span className="text-xs text-slate-400" title="How sure we are that this covers the same event">{Math.round(p.confidence * 100)}% likely the same event</span>
-                <span className="ml-auto font-mono text-xs text-slate-300">{p.duration_s != null ? fmt(p.duration_s) : '—'}</span>
+                <span className="ml-auto font-mono text-xs text-slate-300">{p.duration_s != null ? mmss(p.duration_s) : '—'}</span>
               </div>
               <div className="text-[13px] font-semibold leading-snug">{p.title}</div>
               <div className="text-[13px] text-slate-300">Channel: {p.channel}</div>
@@ -185,7 +184,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
           <div className="flex items-center gap-3">
             <span className="w-3 h-3 rounded-full bg-accent animate-pulse" />
             <span className="text-sm text-slate-200">{status}</span>
-            <span className="ml-auto font-mono text-xs text-slate-400">{mm(elapsed)} elapsed · live runs take about a minute</span>
+            <span className="ml-auto font-mono text-xs text-slate-400">{mmss(elapsed)} elapsed · live runs take about a minute</span>
           </div>
           <div className="h-1.5 rounded bg-ink-900 overflow-hidden"><div className="h-full bg-gradient-to-r from-accent to-cyan2 transition-all duration-500" style={{ width: `${Math.min(95, (elapsed / 75) * 100)}%` }} /></div>
         </section>)}
@@ -242,7 +241,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
                 <button key={side + i} onClick={() => side === 'a' ? seekBoth(cs.at_s) : seekBoth(undefined, cs.at_s)}
                   className="text-left px-2 py-1.5 mt-1 rounded hover:bg-ink-700">
                   <div className="font-semibold text-slate-100">{cs.name} {isShared(cs.name) && <span className="text-[13px] text-known">SHARED</span>}</div>
-                  <div className="text-[11px] text-slate-300">{cs.industry} · {fmt(cs.at_s)}</div>
+                  <div className="text-[11px] text-slate-300">{cs.industry} · {mmss(cs.at_s)}</div>
                   <div className="text-slate-400">{cs.claim}</div>
                 </button>) : <div key={side + i} />
               return [cell(res.case_studies.a[i], 'a'), cell(res.case_studies.b[i], 'b')]

@@ -3,10 +3,11 @@ import { api, unavailable } from '../api'
 import type { ConfPool, ConfStatus, KState } from '../types'
 import AboutYou from './AboutYou'
 import TopicChip from './TopicChip'
+import type { SuggestTopic } from '../hooks/useProfile'
+import { duration } from '../utils/format'
 
-const dur = (s: number | null | undefined) => s ? (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m` : s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`) : '—'
 /** Length, plus how far the ideas reach when a parse covered only the start of a long video. */
-const lenText = (d: number | null, covered?: number | null) => covered ? `${dur(d)}, ideas from the first ${dur(covered)}` : dur(d)
+const lenText = (d: number | null, covered?: number | null) => covered ? `${duration(d)}, ideas from the first ${duration(covered)}` : duration(d)
 const BAR: Record<string, string> = { queued: 'bg-slate-500', parsing: 'bg-accent', done: 'bg-known', failed: 'bg-warn', skipped: 'bg-slate-600' }
 /** Rough expected parse time (s) for the progress bar. */
 const expect = (d: number | null) => (d && d > 1800 ? 120 : 55)
@@ -22,7 +23,6 @@ interface Cand {
 const MAX_NEW = 6
 const Num = ({ n }: { n: number }) => <i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">{n}</i>
 
-export interface SuggestTopic { key: string; label: string; summary?: string }
 interface Props {
   conf: Record<string, KState>; setMark: (key: string, s: KState) => void; why: Record<string, string>
   about: string; setAbout: (s: string) => void; onSuggest: (topics: SuggestTopic[]) => Promise<number>
@@ -167,10 +167,10 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             const on = sel.has(c.video_id)
             return (
               <label key={c.video_id} title={c.why.join(' · ')} className={`grid grid-cols-[22px_minmax(0,1fr)_64px_minmax(0,300px)] gap-3 items-center rounded-lg border px-2.5 py-1.5 cursor-pointer text-[14px] ${on ? 'border-accent/70 bg-accent/10' : 'border-white/15 bg-ink-900 hover:border-white/40'}`}>
-                <input type="checkbox" className="w-4 h-4 accent-[#8aa9e6]" checked={on} onChange={() => toggle(c.video_id)} />
+                <input type="checkbox" className="w-4 h-4 accent-accent" checked={on} onChange={() => toggle(c.video_id)} />
                 <span className="min-w-0"><span className="block truncate text-slate-100">{c.title}</span>
                   {c.why[0]?.startsWith('for you: ') && <span className="block truncate text-xs text-accent">{c.why[0].slice(9)}</span>}</span>
-                <span className="font-mono text-slate-300 text-[13px] whitespace-nowrap" title={c.covered_s ? `Ideas found in the first ${dur(c.covered_s)}` : undefined}>{dur(c.duration_s)}{c.covered_s ? '*' : ''}</span>
+                <span className="font-mono text-slate-300 text-[13px] whitespace-nowrap" title={c.covered_s ? `Ideas found in the first ${duration(c.covered_s)}` : undefined}>{duration(c.duration_s)}{c.covered_s ? '*' : ''}</span>
                 <span className="flex flex-wrap gap-1 justify-end">
                   {c.recommended && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-ink-950" title={about.trim() ? 'Picked from the titles for what you told us' : 'Ticked by default: keynotes and talks already parsed'}>{about.trim() ? 'for you' : 'default'}</span>}
                   {c.parsed ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-known text-ink-950">✓ parsed · free</span>
@@ -200,7 +200,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             return (
               <div key={v.video_id} className="grid grid-cols-[minmax(0,1fr)_70px_240px_90px] gap-3 items-center text-[13px]">
                 <span className="truncate text-slate-200" title={v.title}>{v.title}</span>
-                <span className="font-mono text-slate-300 whitespace-nowrap">{dur(v.duration_s)}</span>
+                <span className="font-mono text-slate-300 whitespace-nowrap">{duration(v.duration_s)}</span>
                 <div className="h-2 rounded bg-ink-900/80 overflow-hidden">
                   <div className={`h-full rounded transition-all duration-700 ${BAR[v.status]} ${v.status === 'parsing' ? 'animate-pulse' : ''}`} style={{ width: `${pct}%` }} />
                 </div>

@@ -1,7 +1,7 @@
 export interface ApiResult<T> { ok: boolean; status: number; data: T | null }
 
 /** Never throws. Callers check ok/status (404/501 => feature unavailable). */
-export async function api<T = any>(path: string, body?: unknown, method?: string): Promise<ApiResult<T>> {
+export async function api<T = unknown>(path: string, body?: unknown, method?: string): Promise<ApiResult<T>> {
   try {
     const res = await fetch(path, {
       method: method ?? (body === undefined ? 'GET' : 'POST'),
