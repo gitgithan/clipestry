@@ -161,13 +161,17 @@ def _talk(title: str, url: Optional[str], provenance: str, video_id: Optional[st
             "abstract": _clean(abstract, 1500), "url": url, "video_id": video_id, "provenance": provenance, "attrs": at}
 
 
+ID_KEYS = ("sessionID", "sessionId", "session_id", "externalID", "externalId", "uuid", "id")
+
+
 def _dedupe(talks: list[dict]) -> list[dict]:
+    """Drop repeats of the same record. Keyed by the site's own id when it has one: titles are not unique (the same talk repeats at several times)."""
     seen: set = set()
     out = []
     for t in talks:
         if not t["title"]:
             continue
-        k = t["video_id"] or t["url"] or t["title"].lower()
+        k = t.get("source_id") or t["video_id"] or t["url"] or t["title"].lower()
         if k in seen:
             continue
         seen.add(k)
@@ -300,6 +304,9 @@ def map_record(rec: dict, base: str = "", fieldmap: Optional[dict] = None) -> Op
         t["attrs"][tlab or "track"] = tv
     if lv:
         t["attrs"][llab or "level"] = lv
+    sid = next((str(rec[k]) for k in ID_KEYS if k in rec and isinstance(rec[k], (str, int)) and str(rec[k]).strip()), None)
+    if sid:
+        t["source_id"] = sid            # the site's own id: two sessions can share a title (repeats, "Lunch") but never an id
     return t
 
 

@@ -228,3 +228,12 @@ def test_speaker_profile_lists_are_not_talks():
     people = [{"displayName": f"P{i}", "firstName": "A", "lastName": "B", "jobTitle": "Dev", "bio": "x", "company": "C"} for i in range(8)]
     talks, _ = ca.map_catalog_json([("https://c.io/speakers", people)])
     assert talks == []
+
+
+def test_sessions_that_share_a_title_are_not_merged_when_the_site_gives_each_an_id():
+    """AWS lists the same talk several times (R1, R2, R3) and 'Lunch' dozens of times; each has its own sessionID. Keying by title dropped 925 of 2,971."""
+    recs = [{"sessionID": f"id{i}", "title": "Lunch" if i % 3 else "Bridging clouds", "code": f"C{i}", "type": "Event service"} for i in range(30)]
+    talks, total = ca.map_catalog_json([("https://x.example/api/sessions", {"total": 30, "items": recs})])
+    assert len(talks) == 30 and len({t["source_id"] for t in talks}) == 30
+    again, _ = ca.map_catalog_json([("https://x.example/api/sessions", {"total": 30, "items": recs}), ("https://x.example/api/sessions?p=2", {"total": 30, "items": recs[:10]})])
+    assert len(again) == 30                                     # the same record on two pages is still one talk

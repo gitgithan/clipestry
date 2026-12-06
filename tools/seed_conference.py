@@ -9,7 +9,7 @@ ap.add_argument("--match", nargs="*", default=[], help="addresses (domain/path p
 a = ap.parse_args()
 d = json.load(open(a.explorer_json))
 dest = Path(__file__).resolve().parent.parent / "fixtures" / "conferences" / f"{a.id}.json"
-key = lambda t: t.get("video_id") or " ".join((t.get("title") or "").lower().split())
+key = lambda t: t.get("source_id") or t.get("video_id") or " ".join((t.get("title") or "").lower().split())
 talks, facets, lane = d["talks"], d.get("facets", []), d.get("lane_field")
 if dest.exists():   # a retry never shrinks the list: keep every talk seen before, new records win
     old = json.loads(dest.read_text(encoding="utf-8"))
