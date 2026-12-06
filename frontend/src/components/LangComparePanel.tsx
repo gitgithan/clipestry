@@ -35,6 +35,7 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
   const host = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<PlayerState>('loading')
   const [time, setTime] = useState(0)
+  const [info, setInfo] = useState('')  // last error code and number of re-drives, for tests and the recorder
   const stateRef = useRef<PlayerState>('loading')
   const player = useRef<YTPlayer | null>(null)
   useEffect(() => {
@@ -59,7 +60,7 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
       }
       if (now - lastAt < (moving() ? W.stallMs : W.verifyMs)) return
       if (redrives >= W.maxRedrives) { stopWatch(); set('stalled'); return }
-      redrives++; send(want + (redrives >= 2 ? W.nudgeS : 0)); lastT = null; lastAt = now
+      redrives++; setInfo(i => `${i.split(' ')[0] || 'e-'} r${redrives}`); send(want + (redrives >= 2 ? W.nudgeS : 0)); lastT = null; lastAt = now
     }
     const startWatch = () => { lastT = null; lastAt = Date.now(); if (!watch) watch = window.setInterval(tick, W.pollMs) }
     const drive = (s: number) => { want = s; redrives = 0; if (ready) { send(s); startWatch() } }
@@ -88,7 +89,7 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
             if (next === 'playing') { const c = player.current?.getCurrentTime?.(); if (typeof c === 'number') setTime(Math.floor(c)) }
             if (watch && !was && moving()) { lastT = null; lastAt = Date.now() }  // the stall clock starts when the player starts to buffer or play
           },
-          onError: () => { if (dead) return; failed = true; stopWatch(); set('error') },
+          onError: e => { if (dead) return; setInfo(`e${e.data} r${redrives}`); failed = true; stopWatch(); set('error') },
         },
       })
     }).catch(() => { if (!dead) { failed = true; set('error') } })
@@ -100,7 +101,7 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vid])
   return (
-    <div className="min-w-0" data-player-state={state} data-player-time={time}>
+    <div className="min-w-0" data-player-state={state} data-player-time={time} data-player-info={info}>
       <div className="label mb-1 truncate" style={{ color }} title={label}>{label}</div>
       <div ref={host} className="aspect-video rounded-lg overflow-hidden border border-white/10 bg-black [&>iframe]:w-full [&>iframe]:h-full" title={label} />
     </div>
