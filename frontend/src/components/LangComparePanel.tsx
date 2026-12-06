@@ -5,6 +5,7 @@ import LangWarps from './LangWarps'
 import { playCue } from '../utils/soundCues'
 
 const DEFAULT_EN = 'Q4zmoZfJdEs'
+const langName = (id: string) => LANGS.find(l => l.id === id)?.name ?? id.toUpperCase()
 const LANGS = [{ id: 'zh', name: '中文', speech: 'zh-CN' }, { id: 'ja', name: '日本語', speech: 'ja-JP' }]
 const C_SHARED = '#4cc777', C_A = '#8aa9e6', C_B = '#f0a43a'
 const STATUS = ['Fetching both videos by URL…', 'Gemini is watching the English video…', 'Gemini is watching the other-language video…',
@@ -50,7 +51,7 @@ function Bars({ title, unit, a, b, max, bl }: { title: string; unit: string; a: 
   const w = (v: number) => `${Math.max(2, Math.min(100, (v / (max || 1)) * 100))}%`
   const row = (v: number, col: string, tag: string) => (
     <div className="flex items-center gap-2">
-      <span className="w-6 text-[13px] font-mono text-slate-300">{tag}</span>
+      <span className="w-12 shrink-0 whitespace-nowrap text-[13px] text-slate-300">{tag}</span>
       <div className="flex-1 h-3 rounded bg-ink-900/80 overflow-hidden"><div className="h-full rounded transition-all duration-700" style={{ width: w(v), background: col }} /></div>
       <span className="w-16 text-right text-[13px] font-mono text-slate-300">{Number.isFinite(v) ? Math.round(v * 10) / 10 : '—'}{unit}</span>
     </div>)
@@ -134,8 +135,8 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
   const mm = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto p-3 space-y-3">
-      <section className="panel p-3">
+    <div className="h-full min-h-0 overflow-y-auto px-5 py-3 space-y-5">
+      <section>
         <p className="text-[13px] text-slate-300 mb-2 max-w-[80ch]">The same event, told in two languages: Clipestry finds a version of the English talk in another language and compares the two side by side.</p>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-2 min-w-0" title="The English talk is fixed: the keynote of this event">
@@ -143,7 +144,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
             <span className="text-[14px] font-semibold text-slate-100 truncate max-w-[360px]">{defaultTitle || 'AWS re:Invent 2026 CEO keynote'}</span>
           </div>
           <span className="text-xl text-slate-300" aria-hidden>⇄</span>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border" style={{ borderColor: C_B + '88', background: C_B + '14' }}>
+          <div className="flex items-center gap-2">
             <span className="text-[13px] text-slate-200">a version in</span>
             <div className="flex gap-1">
               {LANGS.map(l => (
@@ -163,10 +164,10 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
       </section>
 
       {pairs && (
-        <section className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-3">
-          {pairs.length === 0 && <div className="panel p-4 text-sm text-slate-300">No pairs found for this language.</div>}
+        <section className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-x-8 gap-y-4 border-t border-ink-500 pt-4">
+          {pairs.length === 0 && <div className="text-sm text-slate-300">No pairs found for this language.</div>}
           {pairs.map(p => (
-            <div key={p.video_id} className="panel p-3 pop space-y-2">
+            <div key={p.video_id} className="pop space-y-2">
               <div className="flex items-center gap-2">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`} title={p.relation}>{REL_NAME[p.relation] ?? 'Related video'}</span>
                 <span className="text-xs text-slate-400" title="How sure we are that this covers the same event">{Math.round(p.confidence * 100)}% likely the same event</span>
@@ -180,7 +181,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         </section>)}
 
       {comparing !== null && (
-        <section className="panel p-4 space-y-2">
+        <section className="border-t border-ink-500 pt-4 space-y-2">
           <div className="flex items-center gap-3">
             <span className="w-3 h-3 rounded-full bg-accent animate-pulse" />
             <span className="text-sm text-slate-200">{status}</span>
@@ -191,55 +192,55 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
 
       {res && (<>
         {/* The players stay at the top while the ideas below scroll, so a click never moves them out of view. */}
-        <section className="panel p-3 sticky -top-3 z-10 !bg-ink-900">
+        <section className="sticky -top-3 z-10 bg-ink-950 border-b border-ink-500 py-3">
           <div className="grid grid-cols-2 gap-3 max-w-[760px] mx-auto">
             <Embed vid={res.a.video_id} label={`EN · ${res.a.title}`} color={C_A} handle={h => { vA.current = h }} />
-            <Embed vid={res.b.video_id} label={`${res.b.lang.toUpperCase()} · ${res.b.title}`} color={C_B} handle={h => { vB.current = h }} />
+            <Embed vid={res.b.video_id} label={`${langName(res.b.lang)} · ${res.b.title}`} color={C_B} handle={h => { vB.current = h }} />
           </div>
           <p className="text-[13px] text-slate-300 mt-2 text-center">Click an idea or a crossing below, or a case study, and both videos jump to it.</p>
         </section>
 
-        <section className="panel p-4">
+        <section>
           <div className="flex items-baseline gap-4 flex-wrap mb-3">
-            <h2 className="text-[16px] font-semibold text-slate-100">{res.aligned.length} ideas in both, {res.a.concepts.filter(c => !res.aligned.some(x => x.a_id === c.id)).length} only in English, {res.b.concepts.filter(c => !res.aligned.some(x => x.b_id === c.id)).length} only in {({ zh: '中文', ja: '日本語' } as Record<string, string>)[res.b.lang] ?? res.b.lang.toUpperCase()}</h2>
-            <span className="text-[13px] text-slate-300"><b style={{ color: C_SHARED }}>━</b> in both (the number on each line: how similar, 1 = the same) · <b style={{ color: C_A }}>○</b> English only · <b style={{ color: C_B }}>○</b> {({ zh: '中文', ja: '日本語' } as Record<string, string>)[res.b.lang] ?? res.b.lang.toUpperCase()} only</span>
+            <h2 className="text-[16px] font-semibold text-slate-100">{res.aligned.length} ideas in both, {res.a.concepts.filter(c => !res.aligned.some(x => x.a_id === c.id)).length} only in English, {res.b.concepts.filter(c => !res.aligned.some(x => x.b_id === c.id)).length} only in {langName(res.b.lang)}</h2>
+            <span className="text-[13px] text-slate-300"><b style={{ color: C_SHARED }}>━</b> in both (the number on each line: how similar, 1 = the same) · <b style={{ color: C_A }}>○</b> English only · <b style={{ color: C_B }}>○</b> {langName(res.b.lang)} only</span>
           </div>
           <LangWarps res={res} colors={{ shared: C_SHARED, a: C_A, b: C_B }} onSeek={seekBoth} />
         </section>
 
         {(res.a.summary_en || res.b.summary_en) && (
-          <section className="panel p-3">
+          <section className="border-t border-ink-500 pt-4">
             <div className="label mb-2">What each talk is about</div>
             <div className="grid grid-cols-2 gap-6 text-[13px] leading-snug [&>p]:max-w-[62ch]">
               <p className="text-slate-300"><b style={{ color: C_A }}>EN</b> {res.a.summary_en}</p>
-              <p className="text-slate-300"><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> {res.b.summary_en}</p>
+              <p className="text-slate-300"><b style={{ color: C_B }}>{langName(res.b.lang)}</b> {res.b.summary_en}</p>
             </div>
           </section>)}
 
-        <section className="panel p-3">
+        <section className="border-t border-ink-500 pt-4">
           <div className="label mb-2">Slide density</div>
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-3">
-              <Bars title="Slides per minute" unit="" a={res.density.a.slides_per_min} b={res.density.b.slides_per_min} max={dmax('slides_per_min')} bl={res.b.lang.toUpperCase()} />
-              <Bars title="Words per slide" unit="" a={res.density.a.words_per_slide} b={res.density.b.words_per_slide} max={dmax('words_per_slide')} bl={res.b.lang.toUpperCase()} />
-              <Bars title="Text-heavy slides" unit="%" a={res.density.a.text_heavy_pct} b={res.density.b.text_heavy_pct} max={100} bl={res.b.lang.toUpperCase()} />
+              <Bars title="Slides per minute" unit="" a={res.density.a.slides_per_min} b={res.density.b.slides_per_min} max={dmax('slides_per_min')} bl={langName(res.b.lang)} />
+              <Bars title="Words per slide" unit="" a={res.density.a.words_per_slide} b={res.density.b.words_per_slide} max={dmax('words_per_slide')} bl={langName(res.b.lang)} />
+              <Bars title="Text-heavy slides" unit="%" a={res.density.a.text_heavy_pct} b={res.density.b.text_heavy_pct} max={100} bl={langName(res.b.lang)} />
             </div>
             <div className="space-y-2 text-[13px]">
               <div><b style={{ color: C_A }}>EN</b> <span className="text-slate-300">{res.density.a.visual_style}</span></div>
-              <div><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> <span className="text-slate-300">{res.density.b.visual_style}</span></div>
+              <div><b style={{ color: C_B }}>{langName(res.b.lang)}</b> <span className="text-slate-300">{res.density.b.visual_style}</span></div>
               {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[13px] text-slate-300 max-w-[62ch]">{res.density.a.evidence} {res.density.b.evidence}</p>}
             </div>
           </div>
         </section>
 
-        <section className="panel p-3">
+        <section className="border-t border-ink-500 pt-4">
           <div className="label mb-2">Case studies</div>
           <div className="grid grid-cols-2 gap-x-4 text-[13px]">
-            <b style={{ color: C_A }}>EN</b><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b>
+            <b style={{ color: C_A }}>EN</b><b style={{ color: C_B }}>{langName(res.b.lang)}</b>
             {Array.from({ length: Math.max(res.case_studies.a.length, res.case_studies.b.length) }).map((_, i) => {
               const cell = (cs: (typeof res.case_studies.a)[number] | undefined, side: 'a' | 'b') => cs ? (
                 <button key={side + i} onClick={() => side === 'a' ? seekBoth(cs.at_s) : seekBoth(undefined, cs.at_s)}
-                  className={`text-left px-2 py-1.5 mt-1 rounded-lg border hover:brightness-125 ${isShared(cs.name) ? 'border-known/60 bg-known/10' : 'border-white/5 bg-ink-900/60'}`}>
+                  className="text-left px-2 py-1.5 mt-1 rounded hover:bg-ink-700">
                   <div className="font-semibold text-slate-100">{cs.name} {isShared(cs.name) && <span className="text-[13px] text-known">SHARED</span>}</div>
                   <div className="text-[11px] text-slate-300">{cs.industry} · {fmt(cs.at_s)}</div>
                   <div className="text-slate-400">{cs.claim}</div>
@@ -249,16 +250,16 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
           </div>
         </section>
 
-        <section className="grid grid-cols-2 gap-3">
-          <div className="panel p-3">
+        <section className="grid grid-cols-2 gap-8 border-t border-ink-500 pt-4">
+          <div>
             <div className="label mb-2">Framing differences</div>
-            <div className="rounded-lg overflow-hidden border border-white/5 text-[13px]">
+            <div className="text-[13px]">
               {res.framing.map((f, i) => (
-                <div key={i} className="grid grid-cols-[90px_1fr_1fr] gap-2 px-2 py-1.5 odd:bg-ink-900/60">
+                <div key={i} className="grid grid-cols-[90px_1fr_1fr] gap-2 px-2 py-1.5 border-t border-ink-600 first:border-t-0">
                   <b className="text-slate-400">{f.aspect}</b><span>{f.a}</span><span>{f.b}</span></div>))}
             </div>
           </div>
-          <div className="panel p-3">
+          <div>
             <div className="flex items-center mb-2"><span className="label">Takeaways</span>
               <button className="btn ml-auto" onClick={narrate}>{narrating ? 'Narrating…' : 'Narrate takeaways'}</button></div>
             <ul className="list-disc ml-4 text-[14px] text-slate-300 space-y-1 max-w-[64ch]">{res.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
