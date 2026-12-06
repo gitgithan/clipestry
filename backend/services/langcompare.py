@@ -7,6 +7,8 @@ from typing import Optional
 
 import httpx
 
+from .discovery import YT_COOKIE
+
 from .. import config
 from . import gemini_media
 from .store import cached, store
@@ -54,7 +56,7 @@ def _dur(s: Optional[str]) -> Optional[int]:
 
 def yt_search(q: str) -> list[dict]:
     try:
-        r = httpx.get("https://www.youtube.com/results", params={"search_query": q, "hl": "en"}, headers=_UA, timeout=15, follow_redirects=True)
+        r = httpx.get("https://www.youtube.com/results", params={"search_query": q, "hl": "en"}, headers={**_UA, **YT_COOKIE}, timeout=15, follow_redirects=True)
         m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text)
         if not m:
             return []
@@ -83,12 +85,9 @@ def yt_search(q: str) -> list[dict]:
 
 
 def _length_of(vid: str) -> Optional[int]:
-    try:
-        r = httpx.get(f"https://www.youtube.com/watch?v={vid}", headers=_UA, timeout=10)
-        m = re.search(r'"lengthSeconds":"(\d+)"', r.text)
-        return int(m.group(1)) if m else None
-    except Exception:
-        return None
+    """Real length from the watch page, through discovery._get (consent cookie, SSRF guard)."""
+    from .discovery import video_duration
+    return video_duration(vid)
 
 
 def _title_of(vid: str) -> Optional[dict]:

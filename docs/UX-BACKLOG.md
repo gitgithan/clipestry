@@ -76,4 +76,4 @@ Decided: show meaning with colour plus a second cue (icon, shape or strike-throu
 
 ## After the refactor merge
 
-- [ ] Lang Compare: `langcompare._length_of` and `yt_search` fetch YouTube without the consent cookie and SSRF check, so the English length is likely missing on Cloud Run and recaps are not labelled by length; use `discovery._get`
+- [x] Lang Compare: `langcompare._length_of` and `yt_search` fetch YouTube without the consent cookie and SSRF check, so the English length is likely missing on Cloud Run and recaps are not labelled by length; use `discovery._get`
