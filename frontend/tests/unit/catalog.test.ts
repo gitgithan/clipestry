@@ -70,3 +70,12 @@ describe('catalog helpers', () => {
     expect(performance.now() - t0).toBeLessThan(500)
   })
 })
+
+import { inTalkOrder } from '../../src/components/ConceptGraph2D'
+describe('map order', () => {
+  it('points every link from the earlier idea to the later one, whatever direction the model gave', () => {
+    const cs = [{ id: 'a', start_s: 10 }, { id: 'b', start_s: 400 }] as never[]
+    const out = inTalkOrder(cs, [{ id: 'e1', source: 'b', target: 'a', relation: 'BUILDS_ON' }, { id: 'e2', source: 'a', target: 'b', relation: 'RELATES' }, { id: 'e3', source: 'b', target: 'legacy1', relation: 'SUPERSEDES' }] as never[])
+    expect(out.map(e => [e.source, e.target])).toEqual([['a', 'b'], ['a', 'b'], ['b', 'legacy1']])
+  })
+})

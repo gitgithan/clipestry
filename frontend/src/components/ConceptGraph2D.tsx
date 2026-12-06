@@ -60,7 +60,16 @@ interface Props {
 
 const REL_COLOR: Record<string, string> = { RELATES: LOOM.relates, BUILDS_ON: TRIGGERS.UPDATES_PRIOR_BELIEF.color, SUPERSEDES: TRIGGERS.LEGACY_SUPERSEDED.color }
 
-export default function ConceptGraph2D(p: Props) {
+/** Point every link from the idea that comes earlier in the talk to the one that comes later, so the map reads left to right in the order the talk builds
+ *  and agrees with "Builds on" / "Leads to" (the model's own direction is not reliable). Links to the legacy things a talk supersedes are left as they are. */
+export function inTalkOrder(concepts: Concept[], edges: Edge[]): Edge[] {
+  const at = new Map(concepts.map(c => [c.id, c.start_s]))
+  return edges.map(e => at.has(e.source) && at.has(e.target) && (at.get(e.source) as number) > (at.get(e.target) as number) ? { ...e, source: e.target, target: e.source } : e)
+}
+
+export default function ConceptGraph2D(p0: Props) {
+  const edgesInOrder = useMemo(() => inTalkOrder(p0.concepts, p0.edges), [p0.concepts, p0.edges])
+  const p = { ...p0, edges: edgesInOrder }
   // Dependency-free layered layout: columns by BFS depth over directed edges (fallback: level), rows by start time.
   const pos = useMemo(() => {
     const ids = new Set(p.concepts.map(c => c.id))
