@@ -235,7 +235,7 @@ Your description and marks are **saved only in your browser** and sent with each
 
 - **You get:** a catalog per conference edition (every talk, filterable and groupable by the conference's own fields), talks picked for you, ranking by your ★ topics, and **Parse** for only the talks you tick. Paste a YouTube playlist, a single video or a conference address and it opens as a catalog; a talk parsed from any of them counts as parsed everywhere.
 - **Loading is complete and cheap; parsing is manual and bounded.** Nothing is parsed until you press Parse, and talks already parsed are free. When a limit is reached the message names which one (rate, new playlists today, loading capacity, shared parsing capacity, your own allowance) and when it resets.
-- **Repeats are shown once.** A schedule that lists one talk at several times is folded into one talk ("runs 3×"), and the picker shows the numbers (for example "2,999 schedule entries → 2,055 distinct talks").
+- **Repeats are shown once.** A schedule that lists one talk at several times is folded into one talk ("runs 3×"), and the picker shows the numbers (for example "2,971 schedule entries → 2,027 distinct talks").
 - **Feedback box** in the header (conference wishes, features, problems); it is write-only for visitors.
 - **Powered by:** the same parsed graphs, merged by concept name; shipped catalogs built by the developer with the explorer, never crawled by visitors. Design: [`docs/DESIGN-DECISIONS.md`](docs/DESIGN-DECISIONS.md).
 

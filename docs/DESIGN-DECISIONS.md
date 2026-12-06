@@ -32,9 +32,9 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Repeats in a schedule are one talk
 
-- Conference schedules list the same talk several times (AWS: 2,999 entries, 2,055 distinct talks). We measured them before deciding: of the repeats with the same code root, 98% have identical abstracts and every one has the same session type; their speakers can differ only because a later run has not listed anyone yet.
+- Conference schedules list the same talk several times (AWS: 2,971 sessions, 2,027 distinct talks). We measured them before deciding: of the repeats with the same code root, 98% have identical abstracts and every one has the same session type; their speakers can differ only because a later run has not listed anyone yet.
 - **Rule** (`group_repeats`): same title, same abstract and same type means one talk. Without an abstract, level and track must also match. Different abstracts or types are separate talks even when the title matches (a breakout and a meetup that share a title stay two). A talk with a video is never merged away.
-- The merged talk keeps every run (the site's session ids), the union of speakers and of attributes such as day and time. The picker shows the stats ("2,999 schedule entries → 2,055 distinct talks") and marks a repeated talk "runs N×", so the numbers are never hidden.
+- The merged talk keeps every run (the site's session ids), the union of speakers and of attributes such as day and time. The picker shows the stats ("2,971 schedule entries → 2,027 distinct talks") and marks a repeated talk "runs N×", so the numbers are never hidden.
 - **Trade-off:** a repeat in another language or format with the same text would merge; the type and the abstract make that rare, and the original entries stay in the explorer output.
 
 ## Catalogs are built by the developer, never by visitors

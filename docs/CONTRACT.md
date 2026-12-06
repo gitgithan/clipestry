@@ -78,7 +78,18 @@ GET  /api/conference/concepts                                            -> merg
 
 **Every error body** is `{detail: {code, message}}`: `message` is plain words for the visitor (what was refused, why, what to do, and whether anything was used), `code` names the kind (`invalid_request` names the field; `server_error` never leaks internals; `unknown_talk`, `unknown_conference`, `not_a_web_address`, `too_many_marks`). The UI builds its text with `explain()` (`frontend/src/utils/limits.ts`), so no screen shows a bare status code.
 
-**Limit responses** are 429 with `{detail: {code, message, retry_after_s}}`; `message` is plain words for the visitor and `code` names the limit: `rate`, `new_playlists_per_day`, `loading_budget`, `loading_budget_too_small`, `playlist_too_large`, `pasting_paused`, `parse_budget` (the shared daily capacity is used up), `your_parse_allowance` (this viewer's own daily allowance is used up). A scan is checked before anything is queued, so a refusal never leaves half-started jobs. A playlist that cannot be loaded whole today is refused with the size and the reset time before anything is read or any allowance is used.
+**Limit responses** are 429 with `{detail: {code, message, retry_after_s}}`. `message` is plain words for the visitor, and `code` names the limit:
+
+- `rate`: too many requests in a minute.
+- `new_playlists_per_day`: the visitor's daily allowance of new playlists is used.
+- `loading_budget`: the service's daily YouTube budget is used.
+- `loading_budget_too_small`: the playlist cannot fit today's remaining YouTube budget, so it is refused before anything is read.
+- `playlist_too_large`: the playlist is over the per-playlist ceiling.
+- `pasting_paused`: too many bad addresses; pasting is paused for a day.
+- `parse_budget`: the shared daily parsing capacity is used up.
+- `your_parse_allowance`: this viewer's own daily parsing allowance is used up.
+
+A scan is checked before anything is queued, so a refusal never leaves half-started jobs.
 
 **Identity headers** (sent by the app on every call): `X-Client-Id` (a random id the browser made for itself; only a salted hash is logged) and `X-Dev-Token` (only on the developer's browser). See `docs/DESIGN-DECISIONS.md`.
 
@@ -94,7 +105,15 @@ POST /api/catalog/request {url, note?: <=300}                           -> {ok: 
 POST /api/catalog/rank {about, talks: [{id, title}] (<=300)}            -> {picks: {talk_id: reason}} ({} without Gemini)
 ```
 
-- **resolve:** an address that is not a public web address is 422 and counts as a strike; enough strikes pause resolve and request for a day (429 with `Retry-After`). A new playlist counts against the visitor's daily allowance and the service's daily YouTube budget (429 with a plain-words `detail`); a stored one is free. See the abuse controls in `docs/DATA.md`. Only YouTube playlists are read (every video through the YouTube Data API when `YOUTUBE_API_KEY` is set, else the public page's first ~100 with `complete: false` and a plain-words `note`); other pages are never crawled, so they stay `unknown`. Every video is saved as its own record (`video:<id>`: title, description, published; kept for ever). The playlist is only a cache of its ids and titles (`playlist:<list_id>`, a week, then read again). A playlist larger than the per-playlist ceiling is refused up front with its size, never cut short. An unreadable playlist is remembered for a day (`bad-link:`).
+- **resolve:**
+  - An address that is not a public web address is 422 and counts as a strike. Enough strikes pause resolve and request for a day (429 with `Retry-After`).
+  - A new playlist counts against the visitor's daily allowance and the service's daily YouTube budget (429 with a plain-words `detail`). A stored one is free. See the abuse controls in `docs/DATA.md`.
+  - Only YouTube playlists are read. With `YOUTUBE_API_KEY` set, every video comes through the YouTube Data API. Without it, only the public page's first ~100 are read, with `complete: false` and a plain-words `note`.
+  - Other pages are never crawled, so they stay `unknown`.
+  - Every video is saved as its own record (`video:<id>`: title, description, published), kept for ever.
+  - The playlist is only a cache of its ids and titles (`playlist:<list_id>`), kept a week and then read again.
+  - A playlist larger than the per-playlist ceiling is refused up front with its size, never cut short.
+  - An unreadable playlist is remembered for a day (`bad-link:`).
 - **request:** stores only the normalised address, the note, first-seen time and a count in kv `conference-request:<sha1 of address>` (no expiry; nothing about the viewer) and logs a usage line `{event: "conference_request", url}`. There is no endpoint that lists requests; the developer reads them from the store.
 - **feedback:** `POST /api/feedback {kind: conference|feature|improvement|problem|other, text: 5-600 chars, area?, rating?: 1-5, url?}` -> `{ok}`; rate limited per address. Write-only: no route lists it. A `conference` entry with a link also counts as a request.
 - **rank:** from titles only, reuses `profile.rank_talks` (cached by content).

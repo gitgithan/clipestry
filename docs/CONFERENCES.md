@@ -17,7 +17,7 @@ The app ships a **catalog** per conference edition (`fixtures/conferences/*.json
 
 | Catalog | Talks | Source |
 |---|---|---|
-| AWS re:Invent 2026 | All 2,971 sessions (2,999 entries), folded into 2,055 distinct talks; 4 keynotes have video so far | Event catalog (browser) joined to the AWS Events channel by title. AWS had posted only the keynotes by 2026-12-07. An earlier run showed 2,046 because of our own title-based dedupe (`docs/BUGS.md`) |
+| AWS re:Invent 2026 | All 2,971 sessions, folded into 2,027 distinct talks; 4 keynotes have video so far | Event catalog (browser) joined to the AWS Events channel by title. AWS had posted only the keynotes by 2026-12-07 |
 | Google I/O 2026 | 68 | Official 'All sessions' and 'Keynotes' playlists; tracks from the topic playlists (AI, Android, Chrome, Cloud, ...) |
 | Google Cloud Next 2026 | 47 | 'Sessions Google Cloud Next 2026' playlist |
 | Microsoft Build 2026 | 222 | 'Microsoft Build 2026' playlist (224 listed, private ones skipped); tracks from its 6 topic playlists |
@@ -52,3 +52,13 @@ Ignite and Build keep the same sitemap for every year, so past editions are not 
 2. Record the address, the route that worked, the size the source states, and the date.
 3. Never mark an edition complete unless the source states its size and we reached it.
 4. Videos appear after the event; a talk without a video link stays in the list but cannot be parsed yet.
+
+## AWS re:Invent 2026: the counts, explained
+
+| Number | What it is |
+|---|---|
+| 2,971 | Sessions the catalog's own API reports, and the number it returned (one page uses a different response shape, which a first count missed) |
+| 2,999 | What the explorer first produced: the 2,971 sessions plus 28 records that are not talks. 19 were the page's filter menu ("Embargo Session?", "Type", "Day Time") and 9 were fragments with only an id |
+| 2,027 | Distinct talks after folding repeat runs (944 repeats of 732 talks) |
+
+Lessons: see `docs/BUGS.md`.

@@ -59,22 +59,17 @@ Parsing is not needed to see what a conference is about.
 | Part | State |
 |---|---|
 | Parsed recognition across the three inputs | Built and tested |
-| Loading and parsing as separate budgets | Built (YouTube units and parses are separate counters) |
-| Playlist loading capped at a fixed number of talks | **Wrong for this design**: to become comprehensive paging with a high ceiling |
-| Playlist stored as one long-lived record | **To change**: video records durable, playlist list an expiring cache (a record of several thousand talks also nears Firestore's 1 MB document limit) |
-| YouTube descriptions in playlist catalogs | Not built |
+| Separate budgets for loading and parsing | Built |
+| Playlists load whole, with paging | Built; a playlist over the per-playlist ceiling is refused up front with its size |
+| Video records durable, playlist list an expiring cache | Built |
+| YouTube descriptions loaded with each video | Built, also added to the shipped playlist catalogs |
+| Budget and reset time in the tray | Built |
+| Per-viewer parse allowance, and a scan checked before anything is queued | Built |
+| AWS re:Invent 2026 listing | Built: all 2,971 sessions, repeat runs folded into distinct talks (see `docs/DESIGN-DECISIONS.md`) |
 | Topic (auto) grouping | Not built |
-| AWS re:Invent 2026 listing (2,046 of 2,971 talks) | The browser stops loading more at the same count with or without a time limit; being diagnosed |
 | Cloud Next 2026 site metadata (levels and so on) | Not built |
-| Budget and reset time shown in the tray | Not built |
 
-## Build order
+## Next
 
-1. Comprehensive playlist loading with paging; video records durable, playlist list an expiring cache.
-2. YouTube descriptions loaded with each video.
-3. Topic (auto) grouping.
-4. Budget and reset time in the tray.
-
-## Update
-
-Implemented: separate loading and parsing budgets, up-front refusal of playlists that cannot load whole, the tray message with the reset time when parsing capacity is gone, a per-viewer parse allowance, and a scan check before anything is queued. Still to build: automatic topic grouping without parsing (embeddings of titles and descriptions, then named clusters). See `docs/DESIGN-DECISIONS.md`.
+1. Topic (auto) grouping from titles and descriptions, with no parsing.
+2. Cloud Next 2026 site metadata.

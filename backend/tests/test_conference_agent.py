@@ -246,7 +246,17 @@ def test_repeat_runs_of_one_talk_merge_but_different_talks_with_the_same_title_d
              mk("3", "Graviton5", "Chips for data.", "Breakout session", ["Bo"], "Mon"), mk("4", "Graviton5", "Meet the team.", "Meetup", [], "Mon"),
              mk("5", "Lunch", "", "Event service", [], "Mon"), mk("6", "Lunch", "", "Event service", [], "Tue")]
     out, st = group_repeats(talks)
-    assert st == {"records": 6, "talks": 4, "merged": 2, "repeated_talks": 2}
+    assert st == {"records": 6, "talks": 4, "merged": 2, "repeated_talks": 2, "not_talks": 0}
     hyb = out[0]
     assert hyb["runs"] == ["1", "2"] and hyb["speakers"] == ["Ann"] and hyb["attrs"]["Day"] == ["Mon", "Tue"]
     assert [t["title"] for t in out].count("Graviton5") == 2          # different abstract and type: two talks
+
+
+def test_title_only_records_are_dropped_when_nearly_every_other_record_has_details():
+    from backend.services.conference_agent import group_repeats
+    real = [{"title": f"Talk {i}", "abstract": f"About {i}", "speakers": [], "attrs": {"Type": ["Talk"]}, "video_id": None, "source_id": str(i)} for i in range(60)]
+    menu = [{"title": "Embargo Session?", "abstract": "", "speakers": [], "attrs": {}, "video_id": None, "source_id": "embargosession"}]
+    out, st = group_repeats(real + menu)
+    assert len(out) == 60 and st["not_talks"] == 1 and st["records"] == 60
+    out, st = group_repeats(menu * 1 + [{**menu[0], "title": "Other", "source_id": "o"}])      # a short title-only list is all there is: kept
+    assert len(out) == 2 and st["not_talks"] == 0

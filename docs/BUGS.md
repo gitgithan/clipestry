@@ -84,6 +84,7 @@ Newest first within each area. "Capture" means the demo-video and README screens
 - **The scan could start jobs the budget would refuse later:** the charge happened inside each background parse, so the visitor saw "queued" and then a silent failure. A scan is now checked in the request (`guard.check_parse`) and refused with a message before anything is queued.
 - **New log fields were invisible in BigQuery for a while:** the log sink adds a column only after the first record that carries it, so a view that names `actor` failed until the first tagged request had been logged. Deploy, send one tagged request, then update the views.
 - **A "visit" had no viewer:** the first version of the visit line had the event but not the pseudonym, so weekly and returning-visitor counts would have been empty. Caught by reading the live log after deploy, not by tests; a test now checks the field.
+- **The explorer counted 28 records that are not talks (2,999 for 2,971 sessions):** the catalog page also loads its filter menu as JSON ("Embargo Session?", "Type", "Day Time") and a few id-only fragments, and any list of dicts with a title was taken for talks. They are dropped when nearly every other record has details (`group_repeats`, `not_talks` in the stats). I first misread the gap as missing sessions, because one of the 60 captured pages comes in a different shape (`sectionList`) and my own counting script skipped it; the explorer itself was right to read it. Lesson: reconcile the count with the source's own total before explaining a difference.
 
 ## Data safety
 

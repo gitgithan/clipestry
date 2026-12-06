@@ -190,6 +190,11 @@ def group_repeats(talks: list[dict]) -> tuple[list[dict], dict]:
     record's text. Records with a video, or with different abstracts, are never merged. Returns (talks, stats)."""
     def kind(t):
         return "|".join(_norm(x) for x in (t.get("attrs", {}).get("Type") or t.get("attrs", {}).get("type") or [""]))
+    def bare(t):      # a title and nothing else: not a talk (AWS's filter menu, "Embargo Session?", "Day Time", was read as 28 talks)
+        return not (t.get("abstract") or t.get("speakers") or t.get("track") or t.get("level") or t.get("url") or t.get("video_id") or kind(t))
+    many = sum(1 for t in talks if not bare(t)) >= 0.9 * len(talks) and len(talks) >= 50       # only when almost every record is richer: a title-only list is all there is
+    dropped = [t for t in talks if many and bare(t)]
+    talks = [t for t in talks if not (many and bare(t))]
     groups: dict[tuple, dict] = {}
     out: list[dict] = []
     for t in talks:
@@ -211,7 +216,7 @@ def group_repeats(talks: list[dict]) -> tuple[list[dict], dict]:
     for t in out:
         if len(t["runs"]) < 2:
             t.pop("runs")
-    stats = {"records": len(talks), "talks": len(out), "merged": len(talks) - len(out), "repeated_talks": sum(1 for t in out if t.get("runs"))}
+    stats = {"records": len(talks), "talks": len(out), "merged": len(talks) - len(out), "repeated_talks": sum(1 for t in out if t.get("runs")), "not_talks": len(dropped)}
     return out, stats
 
 
