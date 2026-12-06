@@ -174,7 +174,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             <span className="label flex items-center gap-2"><Num n={2} />Choose a conference, then pick talks <span className="normal-case tracking-normal font-normal text-slate-300">nothing is parsed until you press Parse</span></span>
           </div>
           <CatalogPicker catalogs={catalogs} about={about} star={star} onStar={on => setStarState({ on, about: about.trim() })}
-            onParse={(ids, _n, cid) => void scan(ids, CAT_MAX_NEW, cid)} running={!!status?.running} scanning={scanning} refreshKey={status?.done ?? 0} />
+            onOpen={onOpen} onParse={(ids, _n, cid) => void scan(ids, CAT_MAX_NEW, cid)} running={!!status?.running} scanning={scanning} refreshKey={status?.done ?? 0} />
         </>)}
         {catalogs && catalogs.length === 0 && (<>
         <div className="flex items-center justify-between gap-3 flex-wrap">

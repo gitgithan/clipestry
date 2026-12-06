@@ -276,3 +276,17 @@ describe('CatalogPicker repeat runs', () => {
     expect(document.body.textContent).toContain('runs 2×')
   })
 })
+
+
+describe('CatalogPicker watching a parsed talk', () => {
+  it('offers to watch one picked, already parsed talk in the Single video tab', async () => {
+    const onOpen = vi.fn()
+    render(<CatalogPicker catalogs={list.conferences as never} about="" star={{ on: false, about: '' }} onStar={() => {}} onParse={() => {}} onOpen={onOpen} running={false} scanning={false} refreshKey={0} />)
+    await ready()
+    const free = (aws.talks as any[]).find(t => t.parsed && t.video_id)
+    expect(screen.queryByTestId('watch-selected')).toBeNull()
+    ctrlClick(talk(free.id ?? free.video_id))
+    await userEvent.click(await screen.findByTestId('watch-selected'))
+    expect(onOpen).toHaveBeenCalledWith(free.video_id)
+  })
+})

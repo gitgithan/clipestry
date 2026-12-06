@@ -21,14 +21,15 @@ interface Props {
   star: Star; onStar: (on: boolean) => void
   /** Parse these video ids (parsed ones are free); newCount is how many are new. */
   onParse: (videoIds: string[], newCount: number, catalogId: string) => void
+  onOpen?: (videoId: string) => void      // watch an already parsed talk in the Single video tab
   running: boolean; scanning: boolean
   /** Changes when a scan finishes a talk, so the parsed marks can be refreshed. */
   refreshKey: number
 }
 
 /** One talk card. Memoised: selecting a talk re-renders only the cards whose state changed. */
-const Card = memo(function Card({ t, selected, open, reason, onBody, onCheck }: {
-  t: Talk; selected: boolean; open: boolean; reason?: string
+const Card = memo(function Card({ t, selected, open, reason, onBody, onCheck, onWatch }: {
+  t: Talk; selected: boolean; open: boolean; reason?: string; onWatch?: (videoId: string) => void
   onBody: (e: React.MouseEvent, t: Talk) => void; onCheck: (e: React.MouseEvent, t: Talk) => void
 }) {
   const second = t.level ?? ''
@@ -57,12 +58,13 @@ const Card = memo(function Card({ t, selected, open, reason, onBody, onCheck }: 
         <div className="mt-2 pt-2 border-t border-ink-500 text-slate-200 space-y-1 select-text cursor-auto" onClick={e => { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) e.stopPropagation() }}>
           {reason && <p className="text-want text-xs">★ {reason}</p>}
           <p className="leading-relaxed whitespace-pre-line">{t.abstract || 'No description yet.'}</p>
-          {t.url && <a className="text-accent underline text-xs" href={t.url} target="_blank" rel="noreferrer">Open the page</a>}
+          {t.isParsed && t.video_id && onWatch && <button className="btn !py-1 !text-xs" data-testid="watch-talk" onClick={() => onWatch(t.video_id as string)}>▶ Watch in Single video</button>}
+          {t.url && <a className="text-accent underline text-xs ml-2" href={t.url} target="_blank" rel="noreferrer">Open the page</a>}
         </div>)}
     </article>)
 })
 
-export default function CatalogPicker({ catalogs, about, star, onStar, onParse, running, scanning, refreshKey }: Props) {
+export default function CatalogPicker({ catalogs, about, star, onStar, onParse, onOpen, running, scanning, refreshKey }: Props) {
   const [curId, setCurId] = useState(catalogs[0]?.id ?? '')
   const [temps, setTemps] = useState<Catalog[]>([])
   const [detail, setDetail] = useState<Catalog | null>(null)
@@ -340,7 +342,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
                     <span className="text-xs font-mono text-slate-300">{lane.talks.length}</span>
                   </h3>
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-1.5">
-                    {lane.talks.slice(0, vis).map(t => <Card key={t.id} t={t} selected={sel.has(t.id)} open={openAbs.has(t.id)} reason={star.on ? picks[t.id] : undefined} onBody={onBody} onCheck={onCheck} />)}
+                    {lane.talks.slice(0, vis).map(t => <Card key={t.id} t={t} selected={sel.has(t.id)} open={openAbs.has(t.id)} reason={star.on ? picks[t.id] : undefined} onBody={onBody} onCheck={onCheck} onWatch={onOpen} />)}
                   </div>
                   {lane.talks.length > vis && <button className="text-[13px] underline text-slate-200" onClick={() => setMore(p => ({ ...p, [lane.key]: vis + MORE_STEP }))}>+ {lane.talks.length - vis} more</button>}
                 </div>)
@@ -362,6 +364,8 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
               {free.length > 0 ? ` The ${free.length} already parsed will open free.` : ' Talks already parsed still open free.'}
             </p>)}
           <span className="flex-1" />
+          {onOpen && free.length === 1 && picked.length === 1 && free[0].video_id && (
+            <button className="btn !py-1" data-testid="watch-selected" onClick={() => onOpen(free[0].video_id as string)} title="Open this already parsed talk in the Single video tab">▶ Watch in Single video</button>)}
           <button className="btn !py-1" disabled={!matchingIds.length} onClick={() => toggleIds(matchingIds, true)} title="Pick every talk with a video that matches the filters">Select all matching ({matchingIds.length})</button>
           <button className="btn !py-1" disabled={!picked.length} onClick={() => setSel(new Set())}>Clear</button>
           <button className="btn btn-primary" disabled={scanning || running || (noParses ? !free.length : (!now.length && !free.length))} onClick={parse}
