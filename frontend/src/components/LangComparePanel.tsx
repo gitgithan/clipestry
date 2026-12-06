@@ -185,15 +185,22 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
   return (
     <div className="h-full min-h-0 overflow-y-auto p-3 space-y-3">
       <section className="panel p-3">
+        <p className="text-[13px] text-slate-300 mb-2">The same event, told in two languages: Clipestry finds a version of the English talk in another language and compares the two side by side.</p>
         <div className="flex items-center gap-3 flex-wrap">
-          <span className="label">Language</span>
-          <div className="flex gap-1">
-            {LANGS.map(l => (
-              <button key={l.id} className={`btn !text-[14px] ${lang === l.id ? 'btn-primary' : ''}`} disabled={busy}
-                onClick={() => { setLang(l.id); setPairs(null); setRes(null); setErr('') }}>{l.name}</button>))}
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border min-w-0" style={{ borderColor: C_A + '88', background: C_A + '14' }}>
+            <b className="text-xs" style={{ color: C_A }}>EN</b>
+            <span className="text-[14px] font-semibold text-slate-100 truncate max-w-[360px]">{defaultTitle || 'AWS re:Invent 2026 CEO keynote'}</span>
           </div>
-          <span className="text-[13px] text-slate-300 min-w-0 truncate">English talk: <b className="text-slate-100">{defaultTitle || 'AWS re:Invent 2026 CEO keynote'}</b></span>
-          <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : 'Find versions in this language'}</button>
+          <span className="text-xl text-slate-300" aria-hidden>⇄</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border" style={{ borderColor: C_B + '88', background: C_B + '14' }}>
+            <span className="text-[13px] text-slate-200">a version in</span>
+            <div className="flex gap-1">
+              {LANGS.map(l => (
+                <button key={l.id} className={`btn !py-1 !text-[14px] ${lang === l.id ? 'btn-primary' : ''}`} disabled={busy}
+                  onClick={() => { setLang(l.id); setPairs(null); setRes(null); setErr('') }}>{l.name}</button>))}
+            </div>
+          </div>
+          <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : `Find ${LANGS.find(l => l.id === lang)?.name ?? ''} versions`}</button>
           {busy && <button className="btn" onClick={cancel}>Cancel</button>}
           {(pairSource || res) && (res?.source ?? pairSource) === 'fixture' && (
             <span className="ml-auto text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10">Offline: showing saved results</span>)}
@@ -217,7 +224,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
               <div className="text-[13px] font-semibold leading-snug">{p.title}</div>
               <div className="text-[13px] text-slate-300">{p.channel}</div>
               <ul className="list-disc ml-4 text-[13px] text-slate-400">{(p.reasons ?? []).map((r, i) => <li key={i}>{r}</li>)}</ul>
-              <button className="btn btn-primary" disabled={busy} onClick={() => compare(p)}>{comparing === p.video_id ? 'Comparing…' : 'Compare'}</button>
+              <button className="btn btn-primary" disabled={busy} onClick={() => compare(p)}>{comparing === p.video_id ? 'Comparing…' : '⇄ Compare with the English talk'}</button>
             </div>))}
         </section>)}
 
@@ -243,7 +250,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         <section className="panel overflow-hidden">
           <div className="flex items-center gap-4 px-3 pt-3 text-[13px]">
             <span className="label">Concept coverage</span>
-            <span style={{ color: C_SHARED }}>● shared (aligned, label = similarity)</span>
+            <span style={{ color: C_SHARED }}>● in both (line label = how similar)</span>
             <span style={{ color: C_A }}>● EN only</span>
             <span style={{ color: C_B }}>● {res.b.lang.toUpperCase()} only</span>
           </div>

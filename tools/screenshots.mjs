@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 const OUT = new URL('../docs/screenshots', import.meta.url).pathname
 const BASE = process.env.CLIPESTRY_URL || 'http://localhost:8080/'
 const ABOUT = "I'm a backend engineer running Kubernetes and Kafka for a fintech. I want to learn how AWS is building AI chips and data centers, and how agents are secured."
-const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
+const b = await chromium.launch({ channel: 'chromium', args: ['--autoplay-policy=no-user-gesture-required'] })
 const mk = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h } }); const p = await c.newPage()
   let last = 0
   await p.route('**/api/proactive/tick', async r => {
@@ -16,6 +16,7 @@ const mk = async (w, h) => { const c = await b.newContext({ viewport: { width: w
     await r.fulfill({ response: res }) })
   await p.goto(BASE, { waitUntil: 'domcontentloaded' }); return p }
 
+if (process.env.ONLY !== 'lang') {   // ONLY=lang retakes just the Lang Compare shots
 // Conference, tall so all four steps show
 const c0 = await mk(1440, 2000)
 await c0.waitForSelector('textarea', { timeout: 60000 })
@@ -67,12 +68,26 @@ await p.waitForSelector('text=Shared foundation', { timeout: 90000 }).catch(() =
 await p.getByRole('tab', { name: /Compare two/ }).evaluate(e => e.scrollIntoView({ block: 'start' })); await p.waitForTimeout(500)
 await p.screenshot({ path: `${OUT}/compare-ideas.png` })
 
+}
+
 // Lang Compare (pairs and comparison are cached for the CEO keynote)
-const q = await mk(1440, 1800)
+const q = await mk(1600, 900)
 await q.locator('nav button', { hasText: 'Lang Compare' }).click(); await q.waitForTimeout(800)
-await q.getByRole('button', { name: '中文' }).click(); await q.getByRole('button', { name: /Find versions/ }).click()
-await q.getByRole('button', { name: 'Compare', exact: true }).first().waitFor({ timeout: 90000 })
-await q.getByRole('button', { name: 'Compare', exact: true }).first().click()
-await q.waitForSelector('text=Slide density', { timeout: 150000 }); await q.waitForTimeout(9000)
-await q.screenshot({ path: `${OUT}/lang-compare.png` })
+await q.getByRole('button', { name: '中文' }).click(); await q.getByRole('button', { name: /Find .* versions/ }).click()
+await q.getByRole('button', { name: /Compare with the English talk/ }).first().waitFor({ timeout: 90000 })
+await q.getByRole('button', { name: /Compare with the English talk/ }).first().click()
+await q.waitForSelector('text=Slide density', { timeout: 150000 }); await q.waitForTimeout(4000)
+// simultaneous seek: click a shared idea, both videos jump to where each talk covers it
+const players = q.locator('section', { hasText: 'both videos jump' }).first()
+await players.evaluate(e => e.scrollIntoView({ block: 'start' })); await q.waitForTimeout(600)
+await q.locator('.react-flow__node[data-id="a:c8"]').click()
+const times = async () => Promise.all(q.frames().filter(f => /youtube/.test(f.url())).map(f => f.evaluate(() => document.querySelector('video')?.currentTime ?? -1).catch(() => -1)))
+for (let k = 0; k < 30; k++) { await q.waitForTimeout(1000); const t = await times(); if (t.length === 2 && t.every(x => x > 60)) break }
+await q.waitForTimeout(2500)
+console.log('seek times', (await times()).map(x => x.toFixed(1)))
+await q.locator('.react-flow__node[data-id="a:c8"]').hover()
+await q.screenshot({ path: `${OUT}/lang-seek.png` })
+// case studies and framing differences
+await q.locator('section', { hasText: 'Case studies' }).last().evaluate(e => e.scrollIntoView({ block: 'start' })); await q.waitForTimeout(800)
+await q.screenshot({ path: `${OUT}/lang-details.png` })
 console.log('done'); await b.close()
