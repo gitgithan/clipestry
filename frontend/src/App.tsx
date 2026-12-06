@@ -317,9 +317,9 @@ export default function App() {
 
   return (
     <div className="h-full flex flex-col">
-      <header className="h-14 shrink-0 flex items-center justify-between px-5 border-b border-white/10 bg-ink-900/70 backdrop-blur-xl">
+      <header className="loom h-14 shrink-0 flex items-center justify-between px-5 border-b border-ink-500">
         <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-cyan2 shadow-glow" />
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="#efe8dc" strokeOpacity=".5" strokeWidth="2" /><path d="M8 2v18" stroke="#f0a43a" strokeWidth="2.5" /><path d="M14 2v18" stroke="#4cc777" strokeWidth="2.5" /></svg>
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
           <span className="text-[13px] text-slate-300 hidden xl:inline">AWS re:Invent 2026</span>
           {(cmpOk || confOk) && (

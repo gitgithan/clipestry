@@ -167,7 +167,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             const on = sel.has(c.video_id)
             return (
               <label key={c.video_id} title={c.why.join(' · ')} className={`grid grid-cols-[22px_minmax(0,1fr)_64px_minmax(0,300px)] gap-3 items-center rounded-lg border px-2.5 py-1.5 cursor-pointer text-[14px] ${on ? 'border-accent/70 bg-accent/10' : 'border-white/15 bg-ink-900 hover:border-white/40'}`}>
-                <input type="checkbox" className="w-4 h-4 accent-[#5b9bff]" checked={on} onChange={() => toggle(c.video_id)} />
+                <input type="checkbox" className="w-4 h-4 accent-[#8aa9e6]" checked={on} onChange={() => toggle(c.video_id)} />
                 <span className="min-w-0"><span className="block truncate text-slate-100">{c.title}</span>
                   {c.why[0]?.startsWith('for you: ') && <span className="block truncate text-xs text-accent">{c.why[0].slice(9)}</span>}</span>
                 <span className="font-mono text-slate-300 text-[13px] whitespace-nowrap" title={c.covered_s ? `Ideas found in the first ${dur(c.covered_s)}` : undefined}>{dur(c.duration_s)}{c.covered_s ? '*' : ''}</span>

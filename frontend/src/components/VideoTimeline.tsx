@@ -35,7 +35,7 @@ function loadYT(): Promise<any> {
 type Lane = 'concept' | 'known' | 'want' | 'lineage' | 'supersedes'
 // Lane 1 is what the talk covers; lanes 2-5 are the four trigger types, in the same colours as the alerts and the sound buttons.
 const TRACKS: { id: Lane; name: string; sub: string; color: string; point: boolean }[] = [
-  { id: 'concept', name: 'Topics in the talk', sub: 'coloured by your marks', color: '#e9edf3', point: false },
+  { id: 'concept', name: 'Topics in the talk', sub: 'coloured by your marks', color: '#efe8dc', point: false },
   { id: 'known', name: `${TRIGGERS.REINFORCES_KNOWN.icon} ${TRIGGERS.REINFORCES_KNOWN.name}`, sub: 'topics you marked know', color: TRIGGERS.REINFORCES_KNOWN.color, point: true },
   { id: 'want', name: `${TRIGGERS.WANT_TO_LEARN_HIT.icon} ${TRIGGERS.WANT_TO_LEARN_HIT.name}`, sub: 'topics you marked want', color: TRIGGERS.WANT_TO_LEARN_HIT.color, point: true },
   { id: 'lineage', name: `${TRIGGERS.UPDATES_PRIOR_BELIEF.icon} ${TRIGGERS.UPDATES_PRIOR_BELIEF.name}`, sub: 'papers, blogs, open source', color: TRIGGERS.UPDATES_PRIOR_BELIEF.color, point: true },
@@ -141,7 +141,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         {onToggleMap && <button className="btn shrink-0" onClick={onToggleMap} title="Show the full concept map over the video; the video keeps playing in the corner (M, Esc to close)">{overlay ? '▢ Back to video' : '🗺 Full map'} <kbd className="ml-1 px-1.5 rounded bg-white/10 border border-white/20 text-xs font-mono">{overlay ? 'Esc' : 'M'}</kbd></button>}
         {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate} title="Skip the video to the next moment where the copilot speaks up, and play that alert">⏭ Next trigger</button>}
       </div>
-      <div className="panel p-3 select-none">
+      <div className="panel loom p-3 select-none">
         {/* The talk is the warp: one thread of topics, coloured by your marks. Each trigger lane is a thread in its
             trigger colour; hovering a moment draws where it crosses the topic thread. */}
         <div className="grid grid-cols-[176px_minmax(0,1fr)] gap-x-3">
@@ -165,7 +165,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                   <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-white/15" />
                   {topics.map(c => {
                     const st = knowledge[c.id], on = activeConceptIds.has(c.id)
-                    const col = st === 'want' ? TRIGGERS.WANT_TO_LEARN_HIT.color : st === 'known' ? TRIGGERS.REINFORCES_KNOWN.color : '#8792a3'
+                    const col = st === 'want' ? TRIGGERS.WANT_TO_LEARN_HIT.color : st === 'known' ? TRIGGERS.REINFORCES_KNOWN.color : '#8a8070'
                     return (
                       <button key={c.id} aria-label={`${c.label} at ${fmt(c.start_s)}`}
                         onClick={e => { e.stopPropagation(); onSeekItem({ track: 'concept', ref_id: c.id, label: c.label, start_s: c.start_s, end_s: c.end_s }) }}
@@ -196,7 +196,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                     <line x1={0} x2={0} y1={y0 - 8} y2={TOPIC_Y + 5} stroke={col} strokeWidth={lit ? 3 : 2} strokeOpacity={lit ? 1 : 0.55} strokeLinecap="round" />
                     {WEFT_LANES.slice(0, li).reverse().map((_, n) => n % 2 === 1 && (
                       <g key={n}>
-                        <line x1={-5} x2={5} y1={LANE_Y[li - 1 - n]} y2={LANE_Y[li - 1 - n]} stroke="#161b22" strokeWidth={5} />
+                        <line x1={-5} x2={5} y1={LANE_Y[li - 1 - n]} y2={LANE_Y[li - 1 - n]} stroke="#1d1913" strokeWidth={5} />
                         <line x1={-6} x2={6} y1={LANE_Y[li - 1 - n]} y2={LANE_Y[li - 1 - n]} stroke={TRACKS[li - n].color} strokeOpacity={0.6} strokeWidth={2} />
                       </g>))}
                   </svg>)
