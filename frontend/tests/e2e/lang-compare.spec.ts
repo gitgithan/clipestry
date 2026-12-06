@@ -49,3 +49,21 @@ test('a shared idea seeks both players to their own times; a one-language idea o
     expect(box.y + box.height).toBeLessThanOrEqual(900)
   }
 })
+
+test('candidates show a confidence bar with reasons on hover; shared case studies are green with ━, no SHARED word', async ({ page }) => {
+  await setup(page, { compare: true })
+  await page.goto('/')
+  await page.getByRole('button', { name: /Lang Compare/ }).click()
+  await page.getByRole('button', { name: 'Find 中文 versions' }).click()
+  const meter = page.getByRole('meter', { name: 'How likely the same event' })
+  await expect(meter).toHaveAttribute('aria-valuenow', '90')
+  await expect(meter).toHaveAttribute('title', '90% likely the same event\n• Same keynote, Chinese stage')
+  await expect(page.getByText('Same keynote, Chinese stage')).toHaveCount(0)
+  await page.getByRole('button', { name: /Compare with the English talk/ }).click()
+  await expect(page.getByRole('heading', { name: /ideas in both/ })).toBeVisible()
+  await expect(page.getByText('SHARED', { exact: true })).toHaveCount(0)
+  const acme = page.getByTitle('In both talks')
+  await expect(acme).toHaveCount(2)
+  await expect(acme.first()).toHaveCSS('color', 'rgb(76, 199, 119)')
+  await expect(acme.first()).toContainText('━ Acme')
+})

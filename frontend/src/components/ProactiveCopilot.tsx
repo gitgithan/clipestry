@@ -58,7 +58,7 @@ export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, o
         onClick={a ? () => onAlertClick(a) : undefined} title={a ? 'Click to jump the video to this moment' : undefined}>
         {a && s ? (<>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider whitespace-nowrap" style={{ color: s.color }}>{s.icon} {s.tag}</span>
+            <span className="text-[15px] leading-none whitespace-nowrap" style={{ color: s.color }} title={s.tag} role="img" aria-label={s.tag}>{s.icon}</span>
             <span className="text-xs text-slate-300 whitespace-nowrap truncate min-w-0">{mmss(a.at_s)} · {status}</span>
             <span className="flex-1" />
             <button className="shrink-0 text-xs text-slate-300 hover:text-slate-50" title="Hear it again" aria-label="Hear it again" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶</button>

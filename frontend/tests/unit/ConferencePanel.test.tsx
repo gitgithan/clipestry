@@ -33,8 +33,9 @@ describe('ConferencePanel', () => {
     render(<Harness initial={{ 'amazon bedrock': 'want', 'agent guardrails': 'want', 'event sourcing': 'known' }} />)
     await screen.findByText('Talks ranked for you')
     const keynote = card('Agents Keynote')
-    expect(within(keynote).getByText(/Covers/).textContent).toMatch(/Covers 2 things you want, 1 you know/)
-    expect(within(card('Short Bedrock Demo')).getByText(/Covers/).textContent).toMatch(/Covers 1 thing you want, 1 you know/)
+    const counts = within(keynote).getByTitle('Covers 2 things you want, 1 you know')   // full words on hover
+    expect(counts.textContent).toBe('★ 2 · ✓ 1')
+    expect(within(card('Short Bedrock Demo')).getByTitle('Covers 1 thing you want, 1 you know').textContent).toBe('★ 1 · ✓ 1')
     // the keynote is ranked first
     expect(within(keynote).getByText('#1')).toBeInTheDocument()
     // marked chips show on the card; unmarked ones are folded away behind "+N other topics"
@@ -64,7 +65,7 @@ describe('ConferencePanel', () => {
     expect(within(chipIn('Short Bedrock Demo')).getByTitle(/want to learn/)).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(within(chipIn('Agents Keynote')).getByTitle('I know this'))
     await waitFor(() => expect(within(chipIn('Short Bedrock Demo')).getByTitle(/I know this/)).toHaveAttribute('aria-pressed', 'true'))
-    expect(within(card('Agents Keynote')).getByText(/Covers/).textContent).toMatch(/Covers 0 things you want, 1 you know/)
+    expect(within(card('Agents Keynote')).getByTitle('Covers 0 things you want, 1 you know').textContent).toBe('★ 0 · ✓ 1')
   })
 
   it('shows durations under 90 s in seconds, longer ones in minutes', async () => {

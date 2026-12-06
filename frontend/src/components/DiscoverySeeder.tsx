@@ -3,7 +3,7 @@ import { api, unavailable } from '../api'
 import type { Concept, Graph, KState, SessionRow } from '../types'
 import { normKey } from '../types'
 import AboutYou from './AboutYou'
-import TopicChip from './TopicChip'
+import TopicChip, { MarkLegend } from './TopicChip'
 
 interface Props {
   graph: Graph | null
@@ -91,7 +91,7 @@ export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoa
               <AboutYou value={about} onChange={setAbout} onSubmit={() => void suggest()} submitLabel={suggesting ? 'Suggesting…' : '✦ Suggest marks'} busy={suggesting} compact />
             </div>
             <div className="space-y-1.5">
-              <p className="text-[13px] text-slate-300">Or mark them yourself: <span className="text-known">✓ I know this</span> · <span className="text-want">★ I want to learn this</span></p>
+              <p className="text-[13px] text-slate-300">Or mark them yourself: <MarkLegend suggested={graph.concepts.some(c => why[normKey(c.label)] && (knowledge[c.id] ?? 'neutral') !== 'neutral')} /></p>
               <div className="flex flex-wrap gap-1.5 max-h-[min(22rem,45vh)] overflow-y-auto">
                 {graph.concepts.map(c => (
                   <TopicChip key={c.id} label={c.label} title={c.summary} state={knowledge[c.id] ?? 'neutral'} why={why[normKey(c.label)]} onSet={st => onChip(c, st)} />))}

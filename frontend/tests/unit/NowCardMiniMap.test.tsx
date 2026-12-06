@@ -20,16 +20,18 @@ describe('NowCard', () => {
     render(<NowCard {...nowProps} concept={byId('c3')} />)
     expect(screen.getByRole('heading', { name: 'Amazon Bedrock' })).toBeInTheDocument()
     expect(screen.getByText(/SERVICE · 2:30/)).toBeInTheDocument()
-    expect(screen.getByText('BEFORE')).toBeInTheDocument()
-    expect(screen.getByText('Hand-built model hosting')).toBeInTheDocument()
-    expect(screen.getByText('NOW')).toBeInTheDocument()
+    // one line: the old name struck through in the superseded red → the new name; the words are on hover
+    const old = screen.getByText('Hand-built model hosting')
+    expect(old.tagName).toBe('S')
+    expect(old.className).toContain('text-warn')
+    expect(old.closest('p')!.getAttribute('title')).toMatch(/^Before: Hand-built model hosting\nNow: Amazon Bedrock/)
     expect(screen.queryByText(/From:/)).not.toBeInTheDocument()
   })
 
   it('shows the From line when the idea has sources, and no Before → Now without a replacement', async () => {
     const onSources = vi.fn()
     render(<NowCard {...nowProps} concept={byId('c2')} onSources={onSources} />)
-    expect(screen.queryByText('BEFORE')).not.toBeInTheDocument()
+    expect(screen.queryByTitle(/^Before:/)).not.toBeInTheDocument()
     const from = screen.getByRole('button', { name: /From: Event Sourcing Paper/ })
     await userEvent.click(from)
     expect(onSources).toHaveBeenCalled()

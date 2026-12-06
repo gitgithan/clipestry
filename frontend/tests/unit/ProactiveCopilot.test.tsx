@@ -26,12 +26,13 @@ describe('ProactiveCopilot alert slot', () => {
     expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument()
   })
 
-  it('shows exactly the slot alert, with its trigger name and how many wait', () => {
+  it('shows exactly the slot alert, with its trigger icon (name on hover) and how many wait', () => {
     const alerts = [alert(3, 300, 'Third'), alert(2, 200, 'Second'), alert(1, 100, 'First', 'LEGACY_SUPERSEDED')]
     setup({ alerts, slot: { uid: 1, done: false }, queue: [2, 3], speakingUid: 1 })
     const box = within(slotBox())
     expect(box.getByText('First')).toBeInTheDocument()
-    expect(box.getByText(/Legacy superseded/)).toBeInTheDocument()
+    expect(box.queryByText(/Legacy superseded/)).not.toBeInTheDocument()   // the icon only; its name on hover
+    expect(box.getByRole('img', { name: 'Legacy superseded' })).toHaveTextContent('⚠')
     expect(box.getByText(/1:40 · 🔊 speaking/)).toBeInTheDocument()
     expect(box.getByRole('button', { name: /Next ›\s*\+2 waiting/ })).toBeInTheDocument()
     // waiting alerts are neither in the slot nor in history yet

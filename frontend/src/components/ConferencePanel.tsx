@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, unavailable } from '../api'
 import type { ConfPool, ConfStatus, KState } from '../types'
 import AboutYou from './AboutYou'
-import TopicChip from './TopicChip'
+import TopicChip, { MarkLegend } from './TopicChip'
 import type { SuggestTopic } from '../hooks/useProfile'
 import { duration } from '../utils/format'
 
@@ -101,7 +101,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     setSuggesting(true); setSugMsg(null)
     const n = await onSuggest(pool.concepts.map(c => ({ key: c.key, label: c.label, summary: c.summary })))
     setSuggesting(false)
-    setSugMsg(n > 0 ? `Marked ${n} topic${n === 1 ? '' : 's'} from what you said (tagged “suggested”). Check them and change any that are wrong.` : 'No confident matches from what you said; mark topics yourself, or add more detail above.')
+    setSugMsg(n > 0 ? `Marked ${n} topic${n === 1 ? '' : 's'} from what you said (dashed outline). Check them and change any that are wrong.` : 'No confident matches from what you said; mark topics yourself, or add more detail above.')
   }, [pool, about, onSuggest])
   // After a scan brings in new topics, suggest marks from what the viewer said (once per set of topics).
   useEffect(() => {
@@ -221,10 +221,11 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
               <button className="btn !py-1" aria-expanded={showAll} onClick={() => setShowAll(x => !x)}>{showAll ? 'Hide all topics' : `See all ${pool.concepts.length} topics`}</button>
             </span>
           </div>
+          <div><MarkLegend suggested={pool.concepts.some(c => why[c.key] && (conf[c.key] ?? 'neutral') !== 'neutral')} /></div>
           {sugMsg && <p className="text-[13px] text-cyan2">{sugMsg}</p>}
           {showAll && (
             <div className="rounded-lg border border-white/10 p-2.5 space-y-2">
-              <div className="flex items-center gap-3"><span className="text-[13px] text-slate-300">Every topic in the {pool.videos.length} scanned talks: ✓ I know this · ★ I want to learn this</span>
+              <div className="flex items-center gap-3"><span className="text-[13px] text-slate-300">Every topic in the {pool.videos.length} scanned talks</span>
                 <input className="input !w-48 !py-1 ml-auto" placeholder="Filter topics, e.g. chip" value={tfilter} onChange={e => setTfilter(e.target.value)} /></div>
               <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto">
                 {pool.concepts.filter(c => !tfilter || c.label.toLowerCase().includes(tfilter.toLowerCase())).map(chip)}
@@ -241,7 +242,8 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
                 </div>
                 <p className="text-[13px] text-slate-300">
                   {v.want + v.known === 0 ? <span className="text-slate-400">None of your topics yet</span>
-                    : <>Covers <b className="text-want">{v.want}</b> thing{v.want === 1 ? '' : 's'} you want{v.known > 0 && <>, <b className="text-known">{v.known}</b> you know</>}</>}
+                    : <span className="font-semibold" title={`Covers ${v.want} thing${v.want === 1 ? '' : 's'} you want${v.known > 0 ? `, ${v.known} you know` : ''}`}>
+                        <span className="text-want">★ {v.want}</span>{v.known > 0 && <> · <span className="text-known">✓ {v.known}</span></>}</span>}
                   <span className="text-slate-400"> · {v.concepts} ideas · <span className="whitespace-nowrap">{lenText(v.duration_s, v.covered_s)}</span></span>
                 </p>
                 {(v.wantC.length > 0 || v.knownC.length > 0) && <div className="flex flex-wrap gap-1.5">{v.wantC.map(chip)}{v.knownC.map(chip)}</div>}

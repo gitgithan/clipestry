@@ -43,11 +43,12 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
         </div>
       </div>
       {sup && (
-        <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_20px_minmax(0,1fr)] items-center gap-1.5 text-[13px] font-semibold">
-          <span className="px-2.5 py-1.5 rounded-md border border-dashed border-warn bg-warn/10 text-warn" title={sup.note}><span className="block text-[11px] tracking-[0.08em]">BEFORE</span><span className="line-clamp-1" title={sup.legacy_label}>{sup.legacy_label}</span></span>
-          <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 7h14M11 2l5 5-5 5" stroke={LOOM.muted} strokeWidth="2" fill="none" /></svg>
-          <span className="px-2.5 py-1.5 rounded-md border border-accent bg-accent/10 text-accent"><span className="block text-[11px] tracking-[0.08em]">NOW</span><span className="line-clamp-1" title={c.label}>{c.label}</span></span>
-        </div>)}
+        <p className="mt-2 text-[13.5px] font-semibold flex items-center gap-1.5 min-w-0" title={`Before: ${sup.legacy_label}\nNow: ${c.label}${sup.note ? `\n${sup.note}` : ''}`}>
+          <span className="text-warn shrink-0" aria-hidden="true">⚠</span>
+          <s className="text-warn truncate min-w-0" aria-label={`Before: ${sup.legacy_label}`}>{sup.legacy_label}</s>
+          <svg className="shrink-0" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 7h14M11 2l5 5-5 5" stroke={LOOM.muted} strokeWidth="2" fill="none" /></svg>
+          <span className="text-accent truncate min-w-0" aria-label={`Now: ${c.label}`}>{c.label}</span>
+        </p>)}
       <div className="mt-2.5 rounded-lg bg-ink-950/50 border border-white/5 px-3 py-2 text-[13px] leading-snug flex-1 min-h-0 overflow-y-auto">
         {mine && !mine.anchor_label ? <span className="text-slate-300">Tell us about you in “Your topics”, or mark a topic you know (✓), to get this explained in your terms.</span>
           : mine ? <><b className="text-known">In your terms{mine.anchor_label && mine.anchor_label !== 'your work' ? `, like ${mine.anchor_label}` : ''}:</b> {mine.text}</>

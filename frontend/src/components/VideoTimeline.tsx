@@ -166,10 +166,9 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         <div className="grid grid-cols-[176px_minmax(0,1fr)] gap-x-3">
           <div>
             {TRACKS.map(tr => (
-              <div key={tr.id} className={`${tr.id === 'concept' ? 'h-[60px]' : 'h-9'} flex flex-col justify-center leading-tight`}>
+              <div key={tr.id} className={`${tr.id === 'concept' ? 'h-[60px]' : 'h-9'} flex flex-col justify-center leading-tight`} title={tr.sub ? `${tr.name}: ${tr.sub}` : undefined}>
                 <div className="text-[13px] font-semibold flex items-center gap-1" style={{ color: tr.color }}>{tr.name}
                   {LANE_CLASS[tr.id] && <button type="button" className="ml-auto w-5 h-5 rounded-full grid place-items-center text-[11px] border border-white/15 text-slate-300 hover:text-slate-50 hover:border-white/40" title="Hear this trigger's sound" aria-label={`Hear the ${tr.name} sound`} onClick={() => playCue(LANE_CLASS[tr.id]!, true)}>▶</button>}</div>
-                <div className="text-xs text-slate-400">{tr.sub}</div>
               </div>))}
           </div>
           <div className="relative" onMouseLeave={() => setHover(null)}>

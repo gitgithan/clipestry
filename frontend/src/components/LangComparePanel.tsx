@@ -169,12 +169,14 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
             <div key={p.video_id} className="pop space-y-2">
               <div className="flex items-center gap-2">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`} title={p.relation}>{REL_NAME[p.relation] ?? 'Related video'}</span>
-                <span className="text-xs text-slate-400" title="How sure we are that this covers the same event">{Math.round(p.confidence * 100)}% likely the same event</span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-slate-300" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.confidence * 100)}
+                  aria-label="How likely the same event" title={[`${Math.round(p.confidence * 100)}% likely the same event`, ...(p.reasons ?? []).map(r => `• ${r}`)].join('\n')}>
+                  <span className="w-12 h-1.5 rounded-full bg-ink-700 overflow-hidden" aria-hidden="true"><span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round(p.confidence * 100)}%` }} /></span>
+                  {Math.round(p.confidence * 100)}%</span>
                 <span className="ml-auto font-mono text-xs text-slate-300">{p.duration_s != null ? mmss(p.duration_s) : '—'}</span>
               </div>
               <div className="text-[13px] font-semibold leading-snug">{p.title}</div>
               <div className="text-[13px] text-slate-300">Channel: {p.channel}</div>
-              <ul className="list-disc ml-4 text-[13px] text-slate-400">{(p.reasons ?? []).map((r, i) => <li key={i}>{r}</li>)}</ul>
               <button className="btn btn-primary" disabled={busy} onClick={() => compare(p)}>{comparing === p.video_id ? 'Comparing…' : '⇄ Compare with the English talk'}</button>
             </div>))}
         </section>)}
@@ -233,14 +235,15 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         </section>
 
         <section className="border-t border-ink-500 pt-4">
-          <div className="label mb-2">Case studies</div>
+          <div className="flex items-baseline gap-3 mb-2"><span className="label">Case studies</span><span className="text-[13px] text-slate-300"><b style={{ color: C_SHARED }}>━</b> in both talks</span></div>
           <div className="grid grid-cols-2 gap-x-4 text-[13px]">
             <b style={{ color: C_A }}>EN</b><b style={{ color: C_B }}>{langName(res.b.lang)}</b>
             {Array.from({ length: Math.max(res.case_studies.a.length, res.case_studies.b.length) }).map((_, i) => {
               const cell = (cs: (typeof res.case_studies.a)[number] | undefined, side: 'a' | 'b') => cs ? (
                 <button key={side + i} onClick={() => side === 'a' ? seekBoth(cs.at_s) : seekBoth(undefined, cs.at_s)}
                   className="text-left px-2 py-1.5 mt-1 rounded hover:bg-ink-700">
-                  <div className="font-semibold text-slate-100">{cs.name} {isShared(cs.name) && <span className="text-[13px] text-known">SHARED</span>}</div>
+                  <div className={`font-semibold ${isShared(cs.name) ? 'text-known' : 'text-slate-100'}`} title={isShared(cs.name) ? 'In both talks' : undefined}>
+                    {isShared(cs.name) && <b aria-label="In both talks: ">━ </b>}{cs.name}</div>
                   <div className="text-[11px] text-slate-300">{cs.industry} · {mmss(cs.at_s)}</div>
                   <div className="text-slate-400">{cs.claim}</div>
                 </button>) : <div key={side + i} />
