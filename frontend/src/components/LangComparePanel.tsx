@@ -47,7 +47,7 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
   )
 }
 
-function Bars({ title, unit, a, b, max }: { title: string; unit: string; a: number; b: number; max: number }) {
+function Bars({ title, unit, a, b, max, bl }: { title: string; unit: string; a: number; b: number; max: number; bl?: string }) {
   const w = (v: number) => `${Math.max(2, Math.min(100, (v / (max || 1)) * 100))}%`
   const row = (v: number, col: string, tag: string) => (
     <div className="flex items-center gap-2">
@@ -55,16 +55,16 @@ function Bars({ title, unit, a, b, max }: { title: string; unit: string; a: numb
       <div className="flex-1 h-3 rounded bg-ink-900/80 overflow-hidden"><div className="h-full rounded transition-all duration-700" style={{ width: w(v), background: col }} /></div>
       <span className="w-16 text-right text-[13px] font-mono text-slate-300">{Number.isFinite(v) ? Math.round(v * 10) / 10 : '—'}{unit}</span>
     </div>)
-  return <div className="space-y-1"><div className="text-[13px] text-slate-400">{title}</div>{row(a, C_A, 'EN')}{row(b, C_B, 'ALT')}</div>
+  return <div className="space-y-1"><div className="text-[13px] text-slate-400">{title}</div>{row(a, C_A, 'EN')}{row(b, C_B, bl ?? 'ALT')}</div>
 }
 
-interface NData extends Record<string, unknown> { concept: Concept; side: 'shared' | 'a' | 'b'; alt?: string }
+interface NData extends Record<string, unknown> { concept: Concept; side: 'shared' | 'a' | 'b'; alt?: string; lang?: string }
 function CNode({ data }: NodeProps<Node<NData>>) {
   const col = data.side === 'shared' ? C_SHARED : data.side === 'a' ? C_A : C_B
   return (
     <div className="w-[170px] rounded-xl border bg-ink-700/95 px-3 py-2 cursor-pointer hover:brightness-125" style={{ borderColor: col + 'aa' }}>
       <Handle type="target" position={Position.Left} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
-      <div className="text-[13px] uppercase tracking-wider" style={{ color: col }}>{data.side === 'shared' ? 'shared' : data.side === 'a' ? 'EN only' : 'other only'} · {fmt(data.concept.start_s)}</div>
+      <div className="text-[13px] uppercase tracking-wider" style={{ color: col }}>{data.side === 'shared' ? 'shared' : data.side === 'a' ? 'EN only' : `${data.lang ?? 'other'} only`} · {fmt(data.concept.start_s)}</div>
       <div className="text-[14px] font-semibold leading-tight mt-0.5 text-slate-100">{data.concept.label}</div>
       {data.alt && <div className="text-[13px] leading-tight text-slate-400 mt-0.5">{data.alt}</div>}
       <Handle type="source" position={Position.Right} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
@@ -159,7 +159,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
     const sa = new Set(res.aligned.map(x => x.a_id)), sb = new Set(res.aligned.map(x => x.b_id))
     let ya = y, yb = y
     res.only_a.filter(c => !sa.has(c.id)).forEach(c => { nodes.push({ id: 'a:' + c.id, type: 'c', position: { x: 0, y: ya }, data: { concept: c, side: 'a' } }); ya += 80 })
-    res.only_b.filter(c => !sb.has(c.id)).forEach(c => { nodes.push({ id: 'b:' + c.id, type: 'c', position: { x: 420, y: yb }, data: { concept: c, side: 'b' } }); yb += 80 })
+    res.only_b.filter(c => !sb.has(c.id)).forEach(c => { nodes.push({ id: 'b:' + c.id, type: 'c', position: { x: 420, y: yb }, data: { concept: c, side: 'b', lang: res.b.lang } }); yb += 80 })
     return { nodes, edges }
   }, [res])
 
@@ -268,9 +268,9 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
           <div className="label mb-2">Slide density</div>
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-3">
-              <Bars title="Slides per minute" unit="" a={res.density.a.slides_per_min} b={res.density.b.slides_per_min} max={dmax('slides_per_min')} />
-              <Bars title="Words per slide" unit="" a={res.density.a.words_per_slide} b={res.density.b.words_per_slide} max={dmax('words_per_slide')} />
-              <Bars title="Text-heavy slides" unit="%" a={res.density.a.text_heavy_pct} b={res.density.b.text_heavy_pct} max={100} />
+              <Bars title="Slides per minute" unit="" a={res.density.a.slides_per_min} b={res.density.b.slides_per_min} max={dmax('slides_per_min')} bl={res.b.lang.toUpperCase()} />
+              <Bars title="Words per slide" unit="" a={res.density.a.words_per_slide} b={res.density.b.words_per_slide} max={dmax('words_per_slide')} bl={res.b.lang.toUpperCase()} />
+              <Bars title="Text-heavy slides" unit="%" a={res.density.a.text_heavy_pct} b={res.density.b.text_heavy_pct} max={100} bl={res.b.lang.toUpperCase()} />
             </div>
             <div className="space-y-2 text-[11.5px]">
               <div><b style={{ color: C_A }}>EN</b> <span className="text-slate-300">{res.density.a.visual_style}</span></div>
