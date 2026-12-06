@@ -1,5 +1,5 @@
 // Everything the app talks to, faked in the browser: the API (page.route),
-// the YouTube IFrame API (window.YT), the embed iframes of Lang Compare, speechSynthesis and Audio.
+// the YouTube IFrame API (window.YT), the Lang Compare players (same fake), speechSynthesis and Audio.
 // Nothing leaves the machine: any other request is aborted.
 import { expect, type Page, type Route } from '@playwright/test'
 import graph from '../fixtures/graph.json' with { type: 'json' }
@@ -43,15 +43,31 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     }
     // YouTube IFrame API: a player whose clock the test sets (window.__player.t); __lag makes seekTo report the old time.
     const w = window as any
+    // Per-video knobs (set with ytConfig before the page loads): delay = ms before onReady, never = onReady never fires, refuseFirst = the first playVideo after ready is ignored.
+    // w.__players[videoId] is the fake player; w.__player is the last one created (Single video has just one).
+    w.__players = {}
     w.YT = { Player: class {
-      // Like YouTube, calls made before onReady are dropped; __readyDelay (ms) holds onReady back.
-      o: any; t = 0; seeks: number[] = []; ready = false
-      constructor(id: string, o: any) { this.o = o; w.__player = this; const el = document.getElementById(id); if (el) el.textContent = 'fake player'; setTimeout(() => { this.ready = true; o.events.onReady({ target: this }) }, w.__readyDelay ?? 10) }
-      seekTo(s: number) { if (!this.ready) return; this.seeks.push(s); if (!w.__lag) this.t = s }
+      // Like YouTube, calls made before onReady are dropped (counted in dropped); __readyDelay (ms) holds onReady back for every player.
+      o: any; t = 0; seeks: number[] = []; plays = 0; dropped = 0; ready = false; state = -1; refused = false
+      constructor(el: any, o: any) {
+        this.o = o; w.__player = this; w.__players[o.videoId] = this
+        const node = typeof el === 'string' ? document.getElementById(el) : el
+        if (node) node.textContent = 'fake player'
+        const cfg = (w.__ytCfg ?? {}) as any, vid = o.videoId
+        if (cfg.never?.includes(vid)) return
+        setTimeout(() => { this.ready = true; o.events.onReady?.({ target: this }) }, cfg.delay?.[vid] ?? w.__readyDelay ?? 10)
+      }
+      seekTo(s: number) { if (!this.ready) { this.dropped++; return } this.seeks.push(s); if (!w.__lag) this.t = s }
       getCurrentTime() { return this.t }
       getDuration() { return 600 }
-      playVideo() { this.o.events.onStateChange({ data: 1 }) }
-      pauseVideo() { this.o.events.onStateChange({ data: 2 }) }
+      playVideo() {
+        if (!this.ready) { this.dropped++; return }
+        this.plays++
+        const cfg = (w.__ytCfg ?? {}) as any
+        if (cfg.refuseFirst?.includes(this.o.videoId) && !this.refused) { this.refused = true; return }
+        this.state = 1; this.o.events.onStateChange?.({ data: 1 })
+      }
+      pauseVideo() { this.state = 2; this.o.events.onStateChange?.({ data: 2 }) }
       destroy() {}
     } }
     // speechSynthesis: an utterance "plays" until the test calls __speech.finish().
@@ -66,9 +82,6 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
 
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url())
-    if (url.hostname === 'www.youtube.com' && url.pathname.startsWith('/embed/')) {
-      return route.fulfill({ contentType: 'text/html', body: '<!doctype html><body>embed<script>window.__msgs=[];addEventListener("message",e=>{try{__msgs.push(JSON.parse(e.data))}catch(_){}})</script></body>' })
-    }
     if (url.hostname !== '127.0.0.1') return route.abort()
     if (!url.pathname.startsWith('/api/')) return route.continue()
     const p = url.pathname, body = req.postDataJSON?.() ?? {}
@@ -119,3 +132,9 @@ export const speechBusy = (page: Page) => page.evaluate(() => (window as any).__
 export const seeks = (page: Page) => page.evaluate(() => (window as any).__player.seeks as number[])
 export const slot = (page: Page) => page.getByRole('region', { name: 'Copilot alert' })
 export const history = (page: Page) => page.getByRole('region', { name: 'Earlier alerts' })
+
+/** Configure the fake players per video id; call before the page loads. */
+export const ytConfig = (page: Page, cfg: { delay?: Record<string, number>; never?: string[]; refuseFirst?: string[] }) =>
+  page.addInitScript(c => { (window as any).__ytCfg = c }, cfg)
+export const fake = (page: Page, vid: string) => page.evaluate(v => { const p = (window as any).__players[v]; return p ? { seeks: p.seeks as number[], plays: p.plays as number, dropped: p.dropped as number, state: p.state as number } : null }, vid)
+export const playerState = (page: Page, label: string) => page.locator(`[data-player-state]:has(> div[title^="${label}"])`)

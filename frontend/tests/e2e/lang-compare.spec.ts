@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
-import { setup } from './mocks'
+import { fake, playerState, setup, ytConfig } from './mocks'
 
-const msgs = (page: Page, vid: string) => page.frame({ url: new RegExp(`/embed/${vid}`) })!.evaluate(() => (window as any).__msgs as { func: string; args: unknown[] }[])
-const seeksOf = async (page: Page, vid: string) => (await msgs(page, vid)).filter(m => m.func === 'seekTo').map(m => m.args[0])
+const EN = 'vidAAAAAAA1', ZH = 'vidZHZHZHZ1'
+const seeksOf = async (page: Page, vid: string) => (await fake(page, vid))?.seeks ?? []
 
-async function openCompare(page: Page, beforeOpen?: () => Promise<void>, frames = 2) {
+async function openCompare(page: Page, beforeOpen?: () => Promise<void>, players = 2) {
   await setup(page, { compare: true })
   await beforeOpen?.()
   await page.goto('/')
@@ -12,7 +12,7 @@ async function openCompare(page: Page, beforeOpen?: () => Promise<void>, frames 
   await page.getByRole('button', { name: 'Find 中文 versions' }).click()
   await page.getByRole('button', { name: /Compare with the English talk/ }).click()
   await expect(page.getByRole('heading', { name: /ideas in both/ })).toBeVisible()
-  await expect.poll(() => page.frames().filter(f => /\/embed\//.test(f.url())).length).toBe(frames)
+  await expect.poll(() => page.evaluate(() => Object.keys((window as any).__players).length)).toBe(players)
 }
 
 test('two threads in talk order, curved lines with similarity, gloss, language named 中文', async ({ page }) => {
@@ -44,7 +44,7 @@ test('a shared idea seeks both players to their own times; a one-language idea o
   await last.scrollIntoViewIfNeeded()
   await last.click()
   await expect.poll(() => seeksOf(page, 'vidAAAAAAA1')).toEqual([150, 380, 590])
-  for (const f of await page.locator('iframe').all()) {
+  for (const f of await page.locator('[data-player-state]').all()) {
     const box = (await f.boundingBox())!
     expect(box.y).toBeGreaterThanOrEqual(0)
     expect(box.y + box.height).toBeLessThanOrEqual(900)
@@ -69,28 +69,63 @@ test('candidates show a confidence bar with reasons on hover; shared case studie
   await expect(acme.first()).toContainText('━ Acme')
 })
 
+test('a seek sent before the player is ready is held and delivered after ready', async ({ page }) => {
+  await ytConfig(page, { delay: { [EN]: 1500 } })
+  await openCompare(page)
+  await page.locator('[data-id="a:a2"]').click()
+  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-state', 'loading')
+  expect(await seeksOf(page, EN)).toEqual([])
+  await expect.poll(() => seeksOf(page, EN)).toEqual([150])
+  expect((await fake(page, EN))!.dropped).toBe(0)
+  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-state', 'playing')
+})
+
+test('the latest seek wins when several are sent before ready', async ({ page }) => {
+  await ytConfig(page, { delay: { [EN]: 1500 } })
+  await openCompare(page)
+  await page.locator('[data-id="a:a2"]').click()
+  await page.locator('[data-id="a:a4"]').click()
+  await expect.poll(() => seeksOf(page, EN)).toEqual([380])
+})
+
+test('a player that ignores the first seek+play is driven again and ends playing', async ({ page }) => {
+  await ytConfig(page, { refuseFirst: [ZH] })
+  await openCompare(page)
+  await page.locator('[data-id="a:a2"]').click()
+  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-state', 'playing')
+  await expect(playerState(page, '中文')).not.toHaveAttribute('data-player-state', 'playing', { timeout: 1500 })
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-state', 'playing', { timeout: 7000 })
+  const z = (await fake(page, ZH))!
+  expect(z.plays).toBe(2); expect(z.seeks).toEqual([300, 300])
+})
+
+test('a shared idea seeks both players and both reach playing, with the time shown', async ({ page }) => {
+  await openCompare(page)
+  await page.locator('[data-id="a:a2"]').click()
+  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-state', 'playing')
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-state', 'playing')
+  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-time', '150')
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-time', '300')
+})
+
 test('when one player never loads, the page stays usable and clicking an idea still seeks the player that is ready', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
-  // the 中文 embed never answers (its request is held until the test ends)
-  let freeze!: () => void
-  const held = new Promise<void>(r => { freeze = r })
-  await openCompare(page, async () => { await page.route('**/embed/vidZHZHZHZ1*', async route => { await held; await route.abort().catch(() => {}) }) }, 1)
-  const zh = page.locator('iframe[title^="中文"]')
-  await expect(zh).toBeVisible()
-  expect(page.frames().filter(f => /embed\/vidZHZHZHZ1/.test(f.url()))).toHaveLength(0)
+  await ytConfig(page, { never: [ZH] })
+  await openCompare(page)
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-state', 'loading')
   // a shared idea: the English player seeks, the dead one is skipped without an error
   await page.locator('[data-id="a:a2"]').click()
-  await expect.poll(() => seeksOf(page, 'vidAAAAAAA1')).toEqual([150])
+  await expect.poll(() => seeksOf(page, EN)).toEqual([150])
+  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-state', 'playing')
   // an idea in the dead player's language does nothing harmful
   await page.locator('[data-id="b:b4"]').click()
-  expect(await seeksOf(page, 'vidAAAAAAA1')).toEqual([150])
+  expect(await seeksOf(page, EN)).toEqual([150])
   // the page still responds: another idea, the case studies and the controls
   await page.locator('[data-id="a:a4"]').click()
-  await expect.poll(() => seeksOf(page, 'vidAAAAAAA1')).toEqual([150, 380])
+  await expect.poll(() => seeksOf(page, EN)).toEqual([150, 380])
   await expect(page.getByRole('button', { name: 'Narrate takeaways' })).toBeEnabled()
   await page.getByRole('button', { name: 'Find 中文 versions' }).click()
   await expect(page.getByRole('button', { name: /Compare with the English talk/ })).toBeVisible()
-  freeze()
   expect(errors).toEqual([])
 })

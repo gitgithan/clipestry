@@ -6,6 +6,7 @@ import { playCue } from '../utils/soundCues'
 import { mmss } from '../utils/format'
 import { COMPARE_LANGS, langName } from '../utils/langs'
 import { LOOM } from '../theme'
+import { loadYT, type YTPlayer } from '../utils/youtube'
 
 const DEFAULT_EN = 'Q4zmoZfJdEs'
 const C_SHARED = LOOM.known, C_A = LOOM.accent, C_B = LOOM.want
@@ -24,25 +25,72 @@ export async function probeCompare(): Promise<boolean> {
 }
 
 interface VHandle { seek: (s: number) => void }
+export type PlayerState = 'loading' | 'ready' | 'buffering' | 'playing' | 'paused' | 'ended' | 'error'
+const VERIFY_MS = 4000, MAX_REDRIVES = 3
+
 function Embed({ vid, label, color, handle }: { vid: string; label: string; color: string; handle: (h: VHandle | null) => void }) {
-  const ref = useRef<HTMLIFrameElement>(null)
+  const host = useRef<HTMLDivElement>(null)
+  const [state, setState] = useState<PlayerState>('loading')
+  const [time, setTime] = useState(0)
+  const stateRef = useRef<PlayerState>('loading')
+  const player = useRef<YTPlayer | null>(null)
   useEffect(() => {
-    handle({ seek: s => {
-      const w = ref.current?.contentWindow; if (!w) return
-      const send = (func: string, args: unknown[]) => w.postMessage(JSON.stringify({ event: 'command', func, args }), '*')
-      send('seekTo', [s, true]); send('playVideo', [])
-    } })
-    return () => handle(null)
+    let dead = false, ready = false, failed = false
+    let want: number | null = null  // latest seek, held until onReady (YouTube drops commands sent before)
+    let verify = 0, redrives = 0
+    const set = (s: PlayerState) => { stateRef.current = s; setState(s) }
+    set('loading'); setTime(0)
+    const send = (s: number) => { try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } }
+    // After a seek, the player must report PLAYING or BUFFERING within VERIFY_MS; otherwise drive it again (at most MAX_REDRIVES times).
+    const arm = () => {
+      clearTimeout(verify)
+      verify = window.setTimeout(() => {
+        if (dead || failed || want === null || stateRef.current === 'playing' || stateRef.current === 'buffering') return
+        if (redrives >= MAX_REDRIVES) return
+        redrives++; send(want); arm()
+      }, VERIFY_MS)
+    }
+    const drive = (s: number) => { want = s; redrives = 0; if (ready) { send(s); arm() } }
+    handle({ seek: s => { if (!dead && !failed) drive(s) } })
+    const clock = window.setInterval(() => {
+      if (stateRef.current !== 'playing') return
+      const c = player.current?.getCurrentTime?.(); if (typeof c === 'number') setTime(Math.floor(c))
+    }, 1000)
+    loadYT().then(YT => {
+      if (dead || !host.current) return
+      const target = document.createElement('div'); host.current.appendChild(target)
+      player.current = new YT.Player(target, {
+        videoId: vid, width: '100%', height: '100%',
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1, origin: window.location.origin },
+        events: {
+          onReady: () => {
+            if (dead) return
+            ready = true; if (stateRef.current === 'loading') set('ready')
+            if (want !== null) { send(want); arm() }
+          },
+          onStateChange: e => {
+            if (dead) return
+            const next: PlayerState | null = e.data === 1 ? 'playing' : e.data === 3 ? 'buffering' : e.data === 2 ? 'paused' : e.data === 0 ? 'ended' : null
+            if (!next) return
+            set(next)
+            if (next === 'playing') { clearTimeout(verify); const c = player.current?.getCurrentTime?.(); if (typeof c === 'number') setTime(Math.floor(c)) }
+            else if (next === 'buffering') clearTimeout(verify)
+          },
+          onError: () => { if (dead) return; failed = true; clearTimeout(verify); set('error') },
+        },
+      })
+    }).catch(() => { if (!dead) { failed = true; set('error') } })
+    return () => {
+      dead = true; clearTimeout(verify); clearInterval(clock); handle(null)
+      try { player.current?.destroy() } catch { /* ignore */ }
+      player.current = null; if (host.current) host.current.innerHTML = ''
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vid])
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" data-player-state={state} data-player-time={time}>
       <div className="label mb-1 truncate" style={{ color }} title={label}>{label}</div>
-      <div className="aspect-video rounded-lg overflow-hidden border border-white/10 bg-black">
-        <iframe ref={ref} key={vid} className="w-full h-full" title={label}
-          src={`https://www.youtube.com/embed/${encodeURIComponent(vid)}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1`}
-          allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-      </div>
+      <div ref={host} className="aspect-video rounded-lg overflow-hidden border border-white/10 bg-black [&>iframe]:w-full [&>iframe]:h-full" title={label} />
     </div>
   )
 }

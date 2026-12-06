@@ -6,11 +6,7 @@ import type { Graph, KState, TrackItem } from '../types'
 import { mmss } from '../utils/format'
 import { LOOM } from '../theme'
 
-/** The parts of the YouTube IFrame API we use. */
-interface YTPlayer { seekTo(s: number, allowSeekAhead: boolean): void; playVideo?(): void; getCurrentTime?(): number; getDuration?(): number; destroy(): void }
-interface YTApi { Player: new (el: string, opts: { videoId: string; width: string; height: string; playerVars: Record<string, number>
-  events: { onReady: () => void; onStateChange: (e: { data: number }) => void } }) => YTPlayer }
-declare global { interface Window { YT?: YTApi; onYouTubeIframeAPIReady?: () => void } }
+import { loadYT, type YTPlayer } from '../utils/youtube'
 
 export interface VideoHandle { seekTo: (s: number) => void }
 interface Props {
@@ -25,17 +21,6 @@ interface Props {
   /** Map mode: this fills the video area and the player shrinks to a corner without reloading. */
   overlay?: ReactNode
   onToggleMap?: () => void
-}
-
-let ytPromise: Promise<YTApi> | null = null
-function loadYT(): Promise<YTApi> {
-  if (window.YT?.Player) return Promise.resolve(window.YT)
-  if (!ytPromise) ytPromise = new Promise(res => {
-    const prev = window.onYouTubeIframeAPIReady
-    window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT!) }
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s)
-  })
-  return ytPromise
 }
 
 type Lane = 'concept' | 'known' | 'want' | 'lineage' | 'supersedes'
