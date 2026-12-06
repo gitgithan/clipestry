@@ -69,7 +69,7 @@ def actor_of(headers) -> str:
 
 def record_visit() -> None:
     """The app was opened in a browser that identifies itself (one per page load): the basis of returning-visitor counts."""
-    _emit({"event": "visit"})
+    _emit({"event": "visit", "viewer": viewer.get()})
 
 
 def _num(o: Any, name: str) -> int:

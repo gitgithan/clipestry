@@ -68,6 +68,7 @@ def test_the_developer_token_tags_requests_and_a_wrong_or_missing_token_never_do
     client.post("/api/hello", json={}, headers={"x-dev-token": "nope", "x-client-id": "abcdefgh-1234-5678-abcd"})
     recs = [json.loads(l) for l in capsys.readouterr().out.splitlines() if '"event":"visit"' in l]
     assert [r["actor"] for r in recs] == ["developer", "visitor"]
+    assert all(r["viewer"].startswith("c") and len(r["viewer"]) == 13 for r in recs) and recs[0]["viewer"] == recs[1]["viewer"]      # the same browser, the same pseudonym
     assert "test-dev-token" not in json.dumps(recs) and "abcdefgh" not in json.dumps(recs)          # neither the token nor the raw browser id is logged
 
 
