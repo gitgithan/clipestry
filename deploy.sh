@@ -26,4 +26,5 @@ LIMITS="$(grep -E '^LIMIT_[A-Z_]+=.+' .env 2>/dev/null | tr '\n' '@' | sed 's/@$
 gcloud run deploy clipestry --image "$IMAGE" --region "$REGION" --allow-unauthenticated \
   --port 8080 --memory 1Gi --timeout 300 --cpu 2 --max-instances 3 \
   --remove-env-vars=GEMINI_BACKEND --remove-secrets=GEMINI_API_KEY \
+  --update-secrets YOUTUBE_API_KEY=youtube-api-key:latest \
   --update-env-vars "^@^GOOGLE_CLOUD_PROJECT=${PROJECT}@GEMINI_LOCATION=global@STORE_BACKEND=gcp@GCS_BUCKET=${GCS_BUCKET:-${PROJECT}-clipestry}@${LIMITS}" </dev/null

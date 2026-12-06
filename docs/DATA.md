@@ -115,3 +115,7 @@ All enforced on the server, so reading this page or the code gives nobody a way 
 | Billing alert and Cloud Run instance cap (set in the cloud console, not in this repo) | The worst case whatever the code does | console |
 
 **Where the counters live.** Daily budgets, the per-visitor allowance and strikes are shared counters in Firestore (collection `limits`, one small document each, updated in a transaction), so they are exact however many instances run. If Firestore fails, they fall back to per-instance counters instead of switching off. The per-minute limits stay in each instance's memory: they stop bursts, not cost. A visitor is only a salted hash of their address, kept for at most a day. Messages to the visitor say what happened and when to try again, never the rule behind it.
+
+## The YouTube key on the live service
+
+`YOUTUBE_API_KEY` is a Secret Manager secret (`youtube-api-key`) shown to the service as an environment variable by `deploy.sh` (`--update-secrets`). Only the service's runtime account can read it (`roles/secretmanager.secretAccessor` on that one secret). The key itself is restricted to the YouTube Data API. To rotate it: add a new secret version, then deploy; never put it in the repo or the console's plain environment variables.
