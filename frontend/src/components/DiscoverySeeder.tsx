@@ -92,7 +92,7 @@ export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoa
             </div>
             <div className="space-y-1.5">
               <p className="text-[13px] text-slate-300">Or mark them yourself: <span className="text-known">✓ I know this</span> · <span className="text-want">★ I want to learn this</span></p>
-              <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+              <div className="flex flex-wrap gap-1.5 max-h-[min(22rem,45vh)] overflow-y-auto">
                 {graph.concepts.map(c => (
                   <TopicChip key={c.id} label={c.label} title={c.summary} state={knowledge[c.id] ?? 'neutral'} why={why[normKey(c.label)]} onSet={st => onChip(c, st)} />))}
               </div>

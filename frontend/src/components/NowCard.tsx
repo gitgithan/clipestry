@@ -35,15 +35,15 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
         <div className="min-w-0">
           <div className="text-[11px] font-bold tracking-[0.08em] text-accent flex items-center gap-2">{KIND_NAME[kindOf(c.kind)].toUpperCase()} · {mmss(c.start_s)}
             {st === 'known' && <span className="text-known">✓ YOU KNOW</span>}{st === 'want' && <span className="text-want">★ YOU WANTED</span>}</div>
-          <h2 className="text-[19px] font-bold leading-tight tracking-tight">{c.label}</h2>
-          {c.summary && <p className="text-[13.5px] text-slate-300 leading-snug mt-0.5 line-clamp-2">{c.summary}</p>}
+          <h2 className="text-[19px] font-bold leading-tight tracking-tight line-clamp-2" title={c.label}>{c.label}</h2>
+          {c.summary && <p className="text-[13.5px] text-slate-300 leading-snug mt-0.5 line-clamp-2" title={c.summary}>{c.summary}</p>}
         </div>
       </div>
       {sup && (
         <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_20px_minmax(0,1fr)] items-center gap-1.5 text-[13px] font-semibold">
-          <span className="px-2.5 py-1.5 rounded-md border border-dashed border-warn bg-warn/10 text-warn" title={sup.note}><span className="block text-[11px] tracking-[0.08em]">BEFORE</span><span className="line-clamp-1">{sup.legacy_label}</span></span>
+          <span className="px-2.5 py-1.5 rounded-md border border-dashed border-warn bg-warn/10 text-warn" title={sup.note}><span className="block text-[11px] tracking-[0.08em]">BEFORE</span><span className="line-clamp-1" title={sup.legacy_label}>{sup.legacy_label}</span></span>
           <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 7h14M11 2l5 5-5 5" stroke="#c2b7a5" strokeWidth="2" fill="none" /></svg>
-          <span className="px-2.5 py-1.5 rounded-md border border-accent bg-accent/10 text-accent"><span className="block text-[11px] tracking-[0.08em]">NOW</span><span className="line-clamp-1">{c.label}</span></span>
+          <span className="px-2.5 py-1.5 rounded-md border border-accent bg-accent/10 text-accent"><span className="block text-[11px] tracking-[0.08em]">NOW</span><span className="line-clamp-1" title={c.label}>{c.label}</span></span>
         </div>)}
       <div className="mt-2.5 rounded-lg bg-ink-950/50 border border-white/5 px-3 py-2 text-[13px] leading-snug flex-1 min-h-0 overflow-y-auto">
         {mine && !mine.anchor_label ? <span className="text-slate-300">Tell us about you in “Your topics”, or mark a topic you know (✓), to get this explained in your terms.</span>

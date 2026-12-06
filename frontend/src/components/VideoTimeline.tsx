@@ -130,7 +130,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         {/* Same elements in both modes (only classes change), so the YouTube player keeps playing when it shrinks. */}
         <div className={overlay ? 'absolute right-3 bottom-14 z-20 w-[320px] rounded-lg overflow-hidden ring-2 ring-accent shadow-2xl bg-black' : 'bg-black flex justify-center'}>
           {overlay ? <button onClick={onToggleMap} className="w-full text-left px-2.5 py-1 text-xs font-semibold bg-accent text-ink-950" title="Back to the full-size video (Esc)">▢ Back to video · Esc</button> : null}
-          <div className={overlay ? 'aspect-video w-full' : 'aspect-video w-full max-w-[calc(50vh*16/9)]'}><div ref={host} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>div]:w-full [&>div]:h-full" /></div></div>
+          <div className={overlay ? 'aspect-video w-full' : 'aspect-video w-full max-w-[calc(42vh*16/9)]'}><div ref={host} className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>div]:w-full [&>div]:h-full" /></div></div>
         {!ready && <div className="absolute inset-0 grid place-items-center text-xs text-slate-300 pointer-events-none">Loading player…</div>}
       </div>
       <div className="flex items-center justify-between gap-2">
@@ -171,7 +171,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                         onClick={e => { e.stopPropagation(); onSeekItem({ track: 'concept', ref_id: c.id, label: c.label, start_s: c.start_s, end_s: c.end_s }) }}
                         onMouseEnter={() => setHover({ s: c.start_s, label: c.label, color: col })}
                         className={`absolute top-1/2 -translate-y-1/2 rounded-full transition-[height] ${on ? 'h-3 ring-1 ring-white' : 'h-2 hover:h-3'}`}
-                        style={{ left: pct(c.start_s), width: `max(4px, calc(${pct(Math.max(0, c.end_s - c.start_s))} - 2px))`, backgroundColor: col, backgroundImage: TWIST, opacity: on ? 1 : st ? 0.9 : 0.55 }} />)
+                        style={{ left: pct(c.start_s), width: `max(8px, calc(${pct(Math.max(0, c.end_s - c.start_s))} - 2px))`, backgroundColor: col, backgroundImage: TWIST, opacity: on ? 1 : st ? 0.9 : 0.55 }} />)
                   })}
                 </div>
               </div>
@@ -202,7 +202,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                   </svg>)
               })}
             </svg>
-            <div className="absolute top-0 bottom-0 w-0.5 bg-slate-100 pointer-events-none" style={{ left: pct(t) }}>
+            <div className="absolute top-6 bottom-0 w-0.5 bg-slate-100 pointer-events-none" style={{ left: pct(t) }}>
               <div className="absolute -top-1 -left-[3px] w-[7px] h-[7px] rounded-full bg-slate-100" />
             </div>
           </div>

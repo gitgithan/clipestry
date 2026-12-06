@@ -15,8 +15,11 @@ export default function MiniMap({ concepts, edges, knowledge, center, follow, on
     const list = [...new Set(ids)].map(id => byId.get(id)).filter((c): c is Concept => !!c && c.id !== center?.id).sort((a, b) => rank(a) - rank(b))
     return { shown: list.slice(0, MAX), more: Math.max(0, list.length - MAX) }
   }
-  const left = side(center ? edges.filter(e => e.target === center.id).map(e => e.source) : [])
-  const right = side(center ? edges.filter(e => e.source === center.id).map(e => e.target) : [])
+  // Linked ideas split by when they come in the talk: the model's edge direction is not reliable, the talk's order is.
+  const linked = center ? edges.filter(e => e.source === center.id || e.target === center.id).map(e => e.source === center.id ? e.target : e.source) : []
+  const at = (id: string) => byId.get(id)?.start_s ?? 0
+  const left = side(center ? linked.filter(id => at(id) < center.start_s) : [])
+  const right = side(center ? linked.filter(id => at(id) >= center.start_s) : [])
   const node = (c: Concept) => {
     const st = knowledge[c.id]
     return (

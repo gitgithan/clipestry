@@ -65,8 +65,8 @@ export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, o
             <button className="shrink-0 text-xs text-slate-300 hover:text-slate-50" title="Hear it again" aria-label="Hear it again" onClick={e => { e.stopPropagation(); onReplay(a) }}>▶</button>
             <button className="shrink-0 text-[15px] leading-none text-slate-300 hover:text-slate-50 px-1" title="Remove this alert" aria-label="Remove this alert" onClick={e => { e.stopPropagation(); onDismiss(a.uid) }}>×</button>
           </div>
-          <div className="text-[14px] font-semibold mt-1 line-clamp-1">{translations[a.uid]?.headline ?? a.headline}</div>
-          <p className="text-[13px] text-slate-300 leading-snug mt-0.5 line-clamp-2">{translations[a.uid]?.body ?? a.body}</p>
+          <div className="text-[14px] font-semibold mt-1 line-clamp-1" title={translations[a.uid]?.headline ?? a.headline}>{translations[a.uid]?.headline ?? a.headline}</div>
+          <p className="text-[13px] text-slate-300 leading-snug mt-0.5 line-clamp-2" title={translations[a.uid]?.body ?? a.body}>{translations[a.uid]?.body ?? a.body}</p>
           <div className="flex justify-end items-end h-6 mt-auto">
             {queued > 0 && <button className="btn !py-0 !px-2 !text-xs btn-primary" onClick={e => { e.stopPropagation(); onNext() }} title="Show the next waiting alert now">Next › <span className="font-normal">+{queued} waiting</span></button>}
           </div>
@@ -81,7 +81,7 @@ export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, o
     <section className="panel p-3 flex-1 min-h-0 flex flex-col" aria-label="Earlier alerts">
       <div className="flex items-center justify-between mb-1.5">
         <span className="label">Earlier alerts, in talk order</span>
-        {alerts.length > 0 && <button className="btn !py-0.5 !px-2 !text-xs" title="Remove every alert, waiting ones included" onClick={onClear}>Clear all ({alerts.length})</button>}
+        {alerts.length > 0 && <button className="btn !py-0.5 !px-2 !text-xs" title="Remove every alert, waiting ones included" onClick={onClear}>Clear all</button>}
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto pr-1">
         {history.length === 0 && <p className="text-[13px] text-slate-400 py-2">Alerts move here once they've been shown.</p>}
@@ -92,7 +92,7 @@ export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, o
               <button onClick={() => onAlertClick(h)} title="Click to jump the video to this moment" className="flex-1 min-w-0 flex items-center gap-2.5 text-left">
                 <span className="text-xs text-slate-300 font-mono w-[38px] shrink-0">{mmss(h.at_s)}</span>
                 <i className="w-2 h-2 rounded-full shrink-0" style={{ background: hs.color }} aria-label={hs.tag} />
-                <span className="flex-1 truncate font-semibold">{translations[h.uid]?.headline ?? h.headline}</span>
+                <span className="flex-1 truncate font-semibold" title={translations[h.uid]?.headline ?? h.headline}>{translations[h.uid]?.headline ?? h.headline}</span>
               </button>
               <button className="text-xs text-slate-300 hover:text-slate-50 opacity-0 group-hover:opacity-100 focus:opacity-100" title="Hear it again" onClick={() => onReplay(h)}>▶</button>
               <button className="text-[14px] leading-none text-slate-300 hover:text-slate-50 opacity-0 group-hover:opacity-100 focus:opacity-100" title="Remove" aria-label="Remove" onClick={() => onDismiss(h.uid)}>×</button>

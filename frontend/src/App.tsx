@@ -111,7 +111,10 @@ export default function App() {
   }, [graph, t])
   const activeConceptIds = useMemo(() => new Set((graph?.concepts ?? []).filter(c => t >= c.start_s && t < c.end_s).map(c => c.id)), [graph, t])
 
+  // After you jump somewhere, an alert that was already said leaves the slot (it stays in history).
+  const leaveSaid = () => { const s = slotRef.current; if (s?.done) setSlot(null) }
   const selectConcept = async (c: Concept) => {
+    leaveSaid()
     video.current?.seekTo(c.start_s)
     await explain(c)
   }
@@ -247,13 +250,15 @@ export default function App() {
     transRef.current = { ...transRef.current, ...out }
     setTrans(t => ({ ...t, ...out })); setTranslating(false)
   }
-  const fire = (ev: ProactiveEvent) => {
+  const fire = (ev: ProactiveEvent, now = false) => {
     playCue(ev.class)
     const item: AlertItem = { ...ev, uid: ++uid.current }
     items.current.set(item.uid, item)
     setAlerts(a => [item, ...a].slice(0, 40))
     const s = slotRef.current
-    if (!s || s.done) show(item); else setQueue([...queueRef.current, item.uid])
+    if (!s || s.done) show(item)
+    else if (now) { skipCurrent(); show(item) }   // you asked for this one: the current alert goes to history
+    else setQueue([...queueRef.current, item.uid])
     if (lang !== 'en') void translateAlerts([item], lang)
     setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
     window.clearTimeout(hotTimer.current)
@@ -264,7 +269,7 @@ export default function App() {
     const r = await api<{ event: ProactiveEvent | null }>('/api/proactive/tick', { session_id: sid, t: tRef.current, simulate, knowledge: kRef.current, viewer, ...(trigger ? { trigger } : {}) })
     if (unavailable(r)) { setTickOff(true); return }
     const ev = r.data?.event
-    if (ev) { fire(ev); if ((simulate || trigger) && typeof ev.at_s === 'number') video.current?.seekTo(ev.at_s) }
+    if (ev) { fire(ev, simulate || !!trigger); if ((simulate || trigger) && typeof ev.at_s === 'number') video.current?.seekTo(ev.at_s) }
   }
   useEffect(() => {
     if (!playing || !sid || tickOff) return
@@ -311,8 +316,8 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [view, graph])
-  // The idea the right rail is about: with Follow on, whatever is spoken or discussed; otherwise the one you picked.
-  const centerId = follow ? (speakingId ?? nowId ?? selected?.id ?? null) : (selected?.id ?? nowId)
+  // The idea the right rail is about: with Follow on, whatever the video is discussing (never the voice); otherwise the one you picked.
+  const centerId = follow ? (nowId ?? selected?.id ?? null) : (selected?.id ?? nowId)
   const center = allConcepts.find(c => c.id === centerId) ?? null
 
   return (
@@ -344,7 +349,7 @@ export default function App() {
       <main className={`${(view === 'compare' && cmpOk) || (view === 'conference' && confOk) ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)_400px] gap-4 px-5 py-4`}>
         <div className="min-h-0 overflow-y-auto space-y-3 pr-1">
           <HowTo steps={[
-            { n: 1, title: 'Pick a talk', hint: 'Choose a pre-parsed video (★) or paste a YouTube link.', done: !!graph },
+            { n: 1, title: 'Pick a talk', hint: 'Choose a talk from the list, or paste a YouTube link.', done: !!graph },
             { n: 2, title: 'Your topics', hint: 'Open “Your topics”: say what you work on and get marks suggested, or press ✓ / ★ on topics yourself.', done: Object.values(knowledge).some(v => v !== 'neutral') },
             { n: 3, title: 'Press play', hint: 'The copilot speaks at each trigger dot on the timeline. Or press ⏭ Next trigger to jump to one.', done: t > 0 || alerts.length > 0 },
             { n: 4, title: 'Click a concept or moment', hint: 'Click a map node, alert or timeline dot to jump there and get an analogy.', done: !!selected },
@@ -362,7 +367,7 @@ export default function App() {
                   onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />) : undefined}
               onSimulate={tickOff ? undefined : simulate} simulating={simulating} />
           ) : (
-            <div className="panel p-8 text-center text-base text-slate-200"><b className="text-accent">Step 1:</b> choose a pre-parsed video (★) in the dropdown above, or paste a YouTube link and press Parse.</div>
+            <div className="panel p-8 text-center text-base text-slate-200"><b className="text-accent">Step 1:</b> choose a talk in the list above, or paste a YouTube link and press Parse.</div>
           )}
           {graph && (
             <section ref={tabsRef} className="panel p-3 scroll-mt-3">
