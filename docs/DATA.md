@@ -77,8 +77,7 @@ erDiagram
 
 ## Known data issues
 
-- **Test leftovers:** the `zz_test` session and kv keys `diff:a:b` and `discover:abc` come from the first Firestore test run. They are harmless (the talk list hides `zz_` ids) and can be deleted. The `clipestry/zz_test/…` audio object is already gone.
-- **Old cache keys:** `pairs:<video>:<lang>` entries without `v2` are from before the plain-word reasons; nothing reads them and they expire on their own.
+- **Test leftovers:** deleted on 2026-12-06 (the `zz_test` session with its concept and diff, kv `diff:a:b` and `discover:abc`, and the old `pairs:<video>:<lang>` entries from before `v2`).
 - **A document we did not write:** the `(default)` database also contains `app_state/tracking` (fields `isTracking`, `source`, `tracks`, `updatedAt`). Clipestry never writes `app_state`, so another tool or app is using this database. It is left alone.
 - **Cache expiry:** `discover:` entries expire after 7 days. The talk itself stays in `sessions`, so opening it is still instant, but pressing Parse on that link again runs Gemini again (about a minute).
 - **Fixed 2026-12-05:** `concept_diffs` were keyed by the two concept ids alone, so the same ids from different videos would have overwritten each other. They are now keyed by session as well.
