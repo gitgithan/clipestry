@@ -66,7 +66,10 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   const [ready, setReady] = useState(false)
   const cb = useRef({ onTime, onPlaying }); cb.current = { onTime, onPlaying }
 
-  const seek = (s: number) => { try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } setT(s); cb.current.onTime(s) }
+  // After a jump the player can report its old position until it catches up; trust the target for up to 3 s,
+  // or the clock, the Now card and the next "Next trigger" would use a stale time.
+  const pending = useRef<{ s: number; until: number } | null>(null)
+  const seek = (s: number) => { pending.current = { s, until: Date.now() + 3000 }; try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } setT(s); cb.current.onTime(s) }
   useImperativeHandle(ref, () => ({ seekTo: seek }))
 
   useEffect(() => {
@@ -85,7 +88,11 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
       })
       timer = window.setInterval(() => {
         const p = player.current
-        if (p?.getCurrentTime) { const c = p.getCurrentTime(); setT(c); cb.current.onTime(c) }
+        if (p?.getCurrentTime) {
+          const c = p.getCurrentTime(), pd = pending.current
+          if (pd) { if (Date.now() < pd.until && Math.abs(c - pd.s) > 2) return; pending.current = null }
+          setT(c); cb.current.onTime(c)
+        }
       }, 250)
     }).catch(() => {})
     return () => { dead = true; clearInterval(timer); try { player.current?.destroy() } catch { /* */ } player.current = null }
