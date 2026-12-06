@@ -22,5 +22,5 @@ fi
 gcloud builds submit --region "$REGION" --config cloudbuild.yaml --substitutions "_BASE=$BASE,_IMAGE=$IMAGE" --suppress-logs . </dev/null
 gcloud run deploy clipestry --image "$IMAGE" --region "$REGION" --allow-unauthenticated \
   --port 8080 --memory 1Gi --timeout 300 --cpu 2 --max-instances 3 \
-  --remove-env-vars=GEMINI_API_KEY,GEMINI_BACKEND \
-  --set-env-vars "GOOGLE_CLOUD_PROJECT=${PROJECT},GEMINI_LOCATION=global,STORE_BACKEND=gcp,GCS_BUCKET=${GCS_BUCKET:-${PROJECT}-clipestry}" </dev/null
+  --remove-env-vars=GEMINI_BACKEND --remove-secrets=GEMINI_API_KEY \
+  --update-env-vars "GOOGLE_CLOUD_PROJECT=${PROJECT},GEMINI_LOCATION=global,STORE_BACKEND=gcp,GCS_BUCKET=${GCS_BUCKET:-${PROJECT}-clipestry}" </dev/null
