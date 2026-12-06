@@ -58,12 +58,12 @@ def resolve_channel_id(channel_url: str) -> Optional[str]:
     return None
 
 
-def fetch_uploads(channel_id: str, limit: int = 100) -> list[dict]:
-    """A channel's uploads (up to ~100, newest first) from its public uploads-playlist page: far more than the 15 the RSS feed
+def fetch_playlist(list_id: str, limit: int = 100) -> list[dict]:
+    """A playlist's videos (first page, up to ~100, in list order) from its public page; a channel's uploads (up to ~100, newest first) from its public uploads-playlist page: far more than the 15 the RSS feed
     returns. First page only, no private endpoints. Empty list when YouTube answers anything unexpected (callers fall back to RSS)."""
-    if not channel_id.startswith("UC"):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{10,50}", list_id or ""):
         return []
-    r = _get(f"https://www.youtube.com/playlist?list=UU{channel_id[2:]}&hl=en")
+    r = _get(f"https://www.youtube.com/playlist?list={list_id}&hl=en")
     if r is None or r.status_code != 200:
         return []
     m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text)
@@ -73,10 +73,16 @@ def fetch_uploads(channel_id: str, limit: int = 100) -> list[dict]:
 
     def walk(o):
         if isinstance(o, dict):
-            v = o.get("playlistVideoRenderer")
+            v = o.get("playlistVideoRenderer")          # older page format
             if v and v.get("videoId"):
                 try:
                     out.append({"video_id": v["videoId"], "title": v["title"]["runs"][0]["text"], "published": ""})
+                except Exception:
+                    pass
+            lv = o.get("lockupViewModel")               # current page format
+            if lv and lv.get("contentType") == "LOCKUP_CONTENT_TYPE_VIDEO" and lv.get("contentId"):
+                try:
+                    out.append({"video_id": lv["contentId"], "title": lv["metadata"]["lockupMetadataViewModel"]["title"]["content"], "published": ""})
                 except Exception:
                     pass
             for x in o.values():
@@ -89,6 +95,11 @@ def fetch_uploads(channel_id: str, limit: int = 100) -> list[dict]:
     except Exception:
         return []
     return out[:limit]
+
+
+def fetch_uploads(channel_id: str, limit: int = 100) -> list[dict]:
+    """A channel's uploads: the playlist `UU…` that mirrors the channel id `UC…`. Far more than the 15 the RSS feed returns."""
+    return fetch_playlist("UU" + channel_id[2:], limit) if channel_id.startswith("UC") else []
 
 
 def fetch_rss(channel_id: str) -> list[dict]:

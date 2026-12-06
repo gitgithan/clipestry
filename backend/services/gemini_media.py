@@ -8,6 +8,7 @@ import time
 from typing import Any, Optional
 
 from .. import config
+from . import usage
 
 log = logging.getLogger("clipestry.gemini")
 _client = None
@@ -78,6 +79,7 @@ def generate_json(model: str, prompt: str, video_url: Optional[str] = None) -> O
         for m in model_chain(model):
             try:
                 r = client_for(m).models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
+                usage.record_call("generate_json", m, r)
                 if m != model:
                     log.warning("generate_json: %s unavailable, used fallback %s", model, m)
                 return json.loads(r.text)
@@ -127,6 +129,7 @@ def generate(model: str, parts_text: str, video_url: Optional[str] = None, windo
             for attempt in range(2):  # brief retry on the same model, then move to the next model
                 try:
                     r = client_for(m).models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=cfg)
+                    usage.record_call("generate_media", m, r)
                     return extract_json(r.text)
                 except Exception as e:
                     last = e
@@ -153,6 +156,7 @@ def generate_text(model: str, prompt: str) -> Optional[str]:
         for m in model_chain(model):
             try:
                 r = client_for(m).models.generate_content(model=m, contents=prompt, config=_cfg(json_out=False))
+                usage.record_call("generate_text", m, r)
                 if m != model:
                     log.warning("generate_text: %s unavailable, used fallback %s", model, m)
                 return r.text
@@ -174,6 +178,7 @@ def embed(texts: list[str]) -> Optional[list[list[float]]]:
         vecs = [e.values for e in r.embeddings]
         if len(vecs) != len(texts):  # Vertex aggregates a multi-item list into ONE embedding: embed items one by one
             vecs = [client().models.embed_content(model=config.MODELS["embed"], contents=[t]).embeddings[0].values for t in texts]
+        usage.record_call("embed", config.MODELS["embed"], None, items=len(texts), chars=sum(len(t) for t in texts))
         return vecs
     except Exception as e:
         log.warning("embed failed: %s", e)
@@ -220,6 +225,7 @@ def tts(text: str) -> Optional[bytes]:
         r = client().models.generate_content(
             model=config.MODEL_TTS, contents=text,
             config=types.GenerateContentConfig(response_modalities=["AUDIO"]))
+        usage.record_call("tts", config.MODEL_TTS, r, chars=len(text))
         pcm = _trim_tts_tail(r.candidates[0].content.parts[0].inline_data.data)
         buf = io.BytesIO()
         with wave.open(buf, "wb") as w:
