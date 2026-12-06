@@ -143,7 +143,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     <div className="h-full overflow-y-auto p-3 space-y-3">
       <section className="panel p-3 space-y-2.5 border-accent/40">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <span className="label flex items-center gap-2"><Num n={1} />Tell us about you <span className="normal-case tracking-normal font-normal text-slate-300">what you work on and what you want from AWS re:Invent 2026; type it or speak it</span></span>
+          <span className="label flex items-center gap-2"><Num n={1} />Tell us about you <span className="normal-case tracking-normal font-normal text-slate-300">what you work on and what you want to learn from these talks; type it or speak it</span></span>
           <span className="text-xs text-slate-400">Saved only in this browser</span>
         </div>
         <AboutYou value={about} onChange={setAbout} onSubmit={() => void loadCands(about.trim())} submitLabel="Find talks for me" busy={ranking} />

@@ -213,7 +213,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-2 min-w-0" title="The English talk is fixed: the keynote of this event">
             <span className="text-[13px] text-slate-300">English talk</span><b className="text-xs" style={{ color: C_A }}>EN</b>
-            <span className="text-[14px] font-semibold text-slate-100 truncate max-w-[360px]">{defaultTitle || 'AWS re:Invent 2026 CEO keynote'}</span>
+            <span className="text-[14px] font-semibold text-slate-100 truncate max-w-[360px]">{defaultTitle || 'The selected talk'}</span>
           </div>
           <span className="text-xl text-slate-300" aria-hidden>⇄</span>
           <div className="flex items-center gap-2">

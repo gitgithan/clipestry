@@ -171,7 +171,6 @@ export default function App() {
         <div className="flex items-center gap-2.5">
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke={LOOM.linen} strokeOpacity=".5" strokeWidth="2" /><path d="M8 2v18" stroke={LOOM.want} strokeWidth="2.5" /><path d="M14 2v18" stroke={LOOM.known} strokeWidth="2.5" /></svg>
           <span className="font-bold tracking-tight text-[15px]">Clipestry</span>
-          <span className="text-[13px] text-slate-300 hidden xl:inline">AWS re:Invent 2026</span>
           {(cmpOk || confOk) && (
             <nav className="flex gap-1 ml-4">
               {([['conference', '① Conference', 'Tell us about you, choose talks to scan, check your topics once for all talks'], ['single', '② Single video', 'Watch one talk with the concept map, timeline and spoken alerts'], ['compare', '③ Lang Compare', 'Compare the same event in two languages']] as const).filter(([k]) => k === 'single' || (k === 'compare' ? cmpOk : confOk)).map(([k, n, tip]) => (
