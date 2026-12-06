@@ -25,8 +25,11 @@ export async function probeCompare(): Promise<boolean> {
 }
 
 interface VHandle { seek: (s: number) => void }
-export type PlayerState = 'loading' | 'ready' | 'buffering' | 'playing' | 'paused' | 'ended' | 'error'
-const VERIFY_MS = 4000, MAX_REDRIVES = 3
+export type PlayerState = 'loading' | 'ready' | 'buffering' | 'playing' | 'paused' | 'ended' | 'error' | 'stalled'
+// Bounds of the watchdog that runs only while a seek waits for proof of progress (no timers when idle).
+// Not playing/buffering within VERIFY_MS, or buffering/playing with a frozen clock for STALL_MS: seek+play again, at most MAX_REDRIVES times
+// (the 2nd and 3rd also nudge the target by NUDGE_S so the player makes a fresh media request); then the state becomes 'stalled'.
+const WATCH = { pollMs: 1000, verifyMs: 4000, stallMs: 5000, maxRedrives: 3, nudgeS: 0.5 }
 
 function Embed({ vid, label, color, handle }: { vid: string; label: string; color: string; handle: (h: VHandle | null) => void }) {
   const host = useRef<HTMLDivElement>(null)
@@ -37,20 +40,29 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
   useEffect(() => {
     let dead = false, ready = false, failed = false
     let want: number | null = null  // latest seek, held until onReady (YouTube drops commands sent before)
-    let verify = 0, redrives = 0
+    let redrives = 0, watch = 0, lastT: number | null = null, lastAt = 0
+    const W = { ...WATCH, ...((window as unknown as { __ytWatch?: Partial<typeof WATCH> }).__ytWatch ?? {}) }
     const set = (s: PlayerState) => { stateRef.current = s; setState(s) }
     set('loading'); setTime(0)
     const send = (s: number) => { try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } }
-    // After a seek, the player must report PLAYING or BUFFERING within VERIFY_MS; otherwise drive it again (at most MAX_REDRIVES times).
-    const arm = () => {
-      clearTimeout(verify)
-      verify = window.setTimeout(() => {
-        if (dead || failed || want === null || stateRef.current === 'playing' || stateRef.current === 'buffering') return
-        if (redrives >= MAX_REDRIVES) return
-        redrives++; send(want); arm()
-      }, VERIFY_MS)
+    const stopWatch = () => { clearInterval(watch); watch = 0 }
+    const moving = () => stateRef.current === 'playing' || stateRef.current === 'buffering'
+    const tick = () => {
+      if (dead || failed || want === null) { stopWatch(); return }
+      const now = Date.now()
+      if (moving()) {
+        const c = player.current?.getCurrentTime?.()
+        if (typeof c === 'number') {
+          if (lastT === null) { lastT = c; lastAt = now }
+          else if (Math.abs(c - lastT) >= 0.2) { lastT = c; lastAt = now; if (stateRef.current === 'playing') { stopWatch(); return } }  // proof of progress
+        }
+      }
+      if (now - lastAt < (moving() ? W.stallMs : W.verifyMs)) return
+      if (redrives >= W.maxRedrives) { stopWatch(); set('stalled'); return }
+      redrives++; send(want + (redrives >= 2 ? W.nudgeS : 0)); lastT = null; lastAt = now
     }
-    const drive = (s: number) => { want = s; redrives = 0; if (ready) { send(s); arm() } }
+    const startWatch = () => { lastT = null; lastAt = Date.now(); if (!watch) watch = window.setInterval(tick, W.pollMs) }
+    const drive = (s: number) => { want = s; redrives = 0; if (ready) { send(s); startWatch() } }
     handle({ seek: s => { if (!dead && !failed) drive(s) } })
     const clock = window.setInterval(() => {
       if (stateRef.current !== 'playing') return
@@ -66,22 +78,22 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
           onReady: () => {
             if (dead) return
             ready = true; if (stateRef.current === 'loading') set('ready')
-            if (want !== null) { send(want); arm() }
+            if (want !== null) { send(want); startWatch() }
           },
           onStateChange: e => {
             if (dead) return
             const next: PlayerState | null = e.data === 1 ? 'playing' : e.data === 3 ? 'buffering' : e.data === 2 ? 'paused' : e.data === 0 ? 'ended' : null
             if (!next) return
-            set(next)
-            if (next === 'playing') { clearTimeout(verify); const c = player.current?.getCurrentTime?.(); if (typeof c === 'number') setTime(Math.floor(c)) }
-            else if (next === 'buffering') clearTimeout(verify)
+            const was = moving(); set(next)
+            if (next === 'playing') { const c = player.current?.getCurrentTime?.(); if (typeof c === 'number') setTime(Math.floor(c)) }
+            if (watch && !was && moving()) { lastT = null; lastAt = Date.now() }  // the stall clock starts when the player starts to buffer or play
           },
-          onError: () => { if (dead) return; failed = true; clearTimeout(verify); set('error') },
+          onError: () => { if (dead) return; failed = true; stopWatch(); set('error') },
         },
       })
     }).catch(() => { if (!dead) { failed = true; set('error') } })
     return () => {
-      dead = true; clearTimeout(verify); clearInterval(clock); handle(null)
+      dead = true; stopWatch(); clearInterval(clock); handle(null)
       try { player.current?.destroy() } catch { /* ignore */ }
       player.current = null; if (host.current) host.current.innerHTML = ''
     }

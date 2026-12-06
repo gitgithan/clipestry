@@ -48,11 +48,12 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     w.__players = {}
     w.YT = { Player: class {
       // Like YouTube, calls made before onReady are dropped (counted in dropped); __readyDelay (ms) holds onReady back for every player.
-      o: any; t = 0; seeks: number[] = []; plays = 0; dropped = 0; ready = false; state = -1; refused = false
+      o: any; t = 0; seeks: number[] = []; plays = 0; dropped = 0; ready = false; state = -1; refused = false; frozen = false
       constructor(el: any, o: any) {
         this.o = o; w.__player = this; w.__players[o.videoId] = this
         const node = typeof el === 'string' ? document.getElementById(el) : el
         if (node) node.textContent = 'fake player'
+        if (w.__ytCfg?.advance) setInterval(() => { if (this.state === 1 && !this.frozen) this.t += 0.25 }, 250)
         const cfg = (w.__ytCfg ?? {}) as any, vid = o.videoId
         if (cfg.never?.includes(vid)) return
         setTimeout(() => { this.ready = true; o.events.onReady?.({ target: this }) }, cfg.delay?.[vid] ?? w.__readyDelay ?? 10)
@@ -65,7 +66,9 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
         this.plays++
         const cfg = (w.__ytCfg ?? {}) as any
         if (cfg.refuseFirst?.includes(this.o.videoId) && !this.refused) { this.refused = true; return }
-        this.state = 1; this.o.events.onStateChange?.({ data: 1 })
+        // stall: the first N starts of this video stay in buffering with a frozen clock; the (N+1)th plays
+        if (this.plays <= (cfg.stall?.[this.o.videoId] ?? 0)) { this.frozen = true; this.state = 3; this.o.events.onStateChange?.({ data: 3 }); return }
+        this.frozen = false; this.state = 1; this.o.events.onStateChange?.({ data: 1 })
       }
       pauseVideo() { this.state = 2; this.o.events.onStateChange?.({ data: 2 }) }
       destroy() {}
@@ -134,7 +137,7 @@ export const slot = (page: Page) => page.getByRole('region', { name: 'Copilot al
 export const history = (page: Page) => page.getByRole('region', { name: 'Earlier alerts' })
 
 /** Configure the fake players per video id; call before the page loads. */
-export const ytConfig = (page: Page, cfg: { delay?: Record<string, number>; never?: string[]; refuseFirst?: string[] }) =>
-  page.addInitScript(c => { (window as any).__ytCfg = c }, cfg)
+export const ytConfig = (page: Page, cfg: { delay?: Record<string, number>; never?: string[]; refuseFirst?: string[]; stall?: Record<string, number>; advance?: boolean; watch?: Record<string, number> }) =>
+  page.addInitScript(c => { const w = window as any; w.__ytCfg = { ...(w.__ytCfg ?? {}), ...c }; if (c.watch) w.__ytWatch = c.watch }, cfg)
 export const fake = (page: Page, vid: string) => page.evaluate(v => { const p = (window as any).__players[v]; return p ? { seeks: p.seeks as number[], plays: p.plays as number, dropped: p.dropped as number, state: p.state as number } : null }, vid)
 export const playerState = (page: Page, label: string) => page.locator(`[data-player-state]:has(> div[title^="${label}"])`)

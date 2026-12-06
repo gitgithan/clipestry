@@ -6,6 +6,7 @@ const seeksOf = async (page: Page, vid: string) => (await fake(page, vid))?.seek
 
 async function openCompare(page: Page, beforeOpen?: () => Promise<void>, players = 2) {
   await setup(page, { compare: true })
+  await page.addInitScript(() => { const w = window as any; w.__ytCfg = { advance: true, ...(w.__ytCfg ?? {}) } })
   await beforeOpen?.()
   await page.goto('/')
   await page.getByRole('button', { name: /Lang Compare/ }).click()
@@ -104,8 +105,8 @@ test('a shared idea seeks both players and both reach playing, with the time sho
   await page.locator('[data-id="a:a2"]').click()
   await expect(playerState(page, 'EN')).toHaveAttribute('data-player-state', 'playing')
   await expect(playerState(page, '中文')).toHaveAttribute('data-player-state', 'playing')
-  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-time', '150')
-  await expect(playerState(page, '中文')).toHaveAttribute('data-player-time', '300')
+  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-time', /^1(5\d|60)$/)
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-time', /^30\d$/)
 })
 
 test('when one player never loads, the page stays usable and clicking an idea still seeks the player that is ready', async ({ page }) => {
@@ -127,5 +128,44 @@ test('when one player never loads, the page stays usable and clicking an idea st
   await expect(page.getByRole('button', { name: 'Narrate takeaways' })).toBeEnabled()
   await page.getByRole('button', { name: 'Find 中文 versions' }).click()
   await expect(page.getByRole('button', { name: /Compare with the English talk/ })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+// The watchdog bounds are shortened for the tests (poll 100 ms, not playing in 400 ms, frozen clock 500 ms); the logic is the same.
+const FAST = { pollMs: 100, verifyMs: 400, stallMs: 500 }
+test('a player stalled in buffering recovers on the 1st re-drive', async ({ page }) => {
+  await ytConfig(page, { stall: { [ZH]: 1 }, watch: FAST })
+  await openCompare(page)
+  await page.locator('[data-id="a:a2"]').click()
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-state', 'buffering')
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-state', 'playing', { timeout: 4000 })
+  const z = (await fake(page, ZH))!
+  expect(z.plays).toBe(2); expect(z.seeks).toEqual([300, 300])
+})
+
+test('a player stalled twice recovers on the 2nd re-drive, which is nudged by 0.5 s', async ({ page }) => {
+  await ytConfig(page, { stall: { [ZH]: 2 }, watch: FAST })
+  await openCompare(page)
+  await page.locator('[data-id="a:a2"]').click()
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-state', 'playing', { timeout: 5000 })
+  const z = (await fake(page, ZH))!
+  expect(z.plays).toBe(3); expect(z.seeks).toEqual([300, 300, 300.5])
+})
+
+test('a player that stalls through 3 re-drives is marked stalled; the page and the other player keep working', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  await ytConfig(page, { stall: { [ZH]: 99 }, watch: FAST })
+  await openCompare(page)
+  await page.locator('[data-id="a:a2"]').click()
+  await expect(playerState(page, '中文')).toHaveAttribute('data-player-state', 'stalled', { timeout: 6000 })
+  const z = (await fake(page, ZH))!
+  expect(z.plays).toBe(4); expect(z.seeks).toEqual([300, 300, 300.5, 300.5])  // the original plus 3 re-drives, then it stops
+  await page.waitForTimeout(1200)
+  expect((await fake(page, ZH))!.plays).toBe(4)
+  await expect(playerState(page, 'EN')).toHaveAttribute('data-player-state', 'playing')
+  await page.locator('[data-id="a:a4"]').click()
+  await expect.poll(() => seeksOf(page, EN)).toEqual([150, 380])
+  await expect(page.getByRole('button', { name: 'Narrate takeaways' })).toBeEnabled()
   expect(errors).toEqual([])
 })
