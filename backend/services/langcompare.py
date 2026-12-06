@@ -275,7 +275,7 @@ def _diff_llm(pa: dict, pb: dict, only_a: list, only_b: list) -> Optional[dict]:
 def _fixture(a_id: str, b_id: str, a_lang: str, b_lang: str, notes: list[str]) -> dict:
     ph = "PLACEHOLDER: not extracted from the video. "
     mk = lambda vid, lang, labels: {"video_id": vid, "lang": lang, "title": f"Placeholder profile ({lang})", "duration_s": 0,
-        "summary_en": ph + "Illustrative profile so the UI can render; run with a Gemini key for real analysis.",
+        "summary_en": ph + "Illustrative profile so the UI can render; enable Vertex AI for real analysis.",
         "concepts": [{"id": f"c{i+1}", "label": f"[{lang}] {l}", "english_label": l, "summary": ph + l, "start_s": i * 60, "end_s": i * 60 + 60} for i, l in enumerate(labels)]}
     pa = mk(a_id, a_lang, ["Agentic AI", "Serverless compute", "Custom silicon", "Data foundation"])
     pb = mk(b_id, b_lang, ["Agentic AI", "Custom silicon", "Customer stories"])
@@ -328,5 +328,5 @@ def compare(a_id: str, b_id: str, a_lang: str = "en", b_lang: Optional[str] = No
             return res
         notes.append(f"live profile failed ({'A' if not da else 'B'} side; {gemini_media.generate.err}); fell back to fixture")
     else:
-        notes.append("no GEMINI_API_KEY; fixture mode")
+        notes.append("Vertex AI not configured; fixture mode")
     return _fixture(a_id, b_id, a_lang, b_lang, notes)

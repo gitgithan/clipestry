@@ -78,7 +78,6 @@ def check_youtube_url(v: Optional[str]) -> Optional[str]:
 # ---------- rate limiting ----------
 _lock = threading.Lock()
 _hits: dict = defaultdict(deque)
-_ws: dict = defaultdict(int)
 
 
 def client_ip(conn) -> str:
@@ -103,22 +102,6 @@ def hit(ip: str, bucket: str, limit: int, window: float = 60.0) -> float:
             return max(1.0, window - (now - d[0]))
         d.append(now)
         return 0.0
-
-
-def ws_acquire(ip: str, cap: int = 3) -> bool:
-    """Reserve one of this IP's concurrent voice WebSockets; False when it already has `cap` open."""
-    with _lock:
-        if _ws[ip] >= cap:
-            return False
-        _ws[ip] += 1
-        return True
-
-
-def ws_release(ip: str) -> None:
-    with _lock:
-        _ws[ip] = max(0, _ws[ip] - 1)
-        if _ws[ip] == 0:
-            _ws.pop(ip, None)
 
 
 # ---------- daily budgets for the expensive generations ----------

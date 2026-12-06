@@ -49,16 +49,11 @@ class DiffReq(BaseModel):
     b: str = Field(max_length=200)
 
 
-# ---- narration / live ----
+# ---- narration ----
 class NarrateReq(BaseModel):
     session_id: str
     text: str = Field(max_length=800)
     lang: Optional[str] = Field("en", max_length=8)
-
-
-class LiveCtxReq(BaseModel):
-    session_id: str
-    items: list[KnowledgeItem] = Field(max_length=300)
 
 
 class TranslateReq(BaseModel):

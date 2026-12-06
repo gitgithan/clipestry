@@ -45,17 +45,6 @@ def test_profile_suggest_without_gemini(client):
     assert r.json() == {"suggestions": [], "source": "none"}
 
 
-def test_live_context_without_live_session(client):
-    r = client.post("/api/live/context", json={"session_id": "s1", "items": [{"concept_id": "c1", "state": "known"}]})
-    assert r.json() == {"ok": True, "live": False}
-
-
-def test_ws_live_unavailable_without_credentials(client):
-    with client.websocket_connect("/ws/live?session_id=abc") as ws:
-        m = ws.receive_json()
-        assert m["type"] == "error" and m["fallback"] is True
-
-
 def test_rate_limit_on_costly_route(client):
     codes = [client.post("/api/conference/scan", json={"video_ids": []}).status_code for _ in range(4)]
     assert codes[:3] == [200, 200, 200] and codes[-1] == 429

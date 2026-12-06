@@ -129,3 +129,13 @@ def test_store_never_raises_when_firestore_breaks(monkeypatch):
     assert store.kv_get("k1") == {"v": 1}
     assert store.get_graph("0wajYQ2eZGA")["video"]["video_id"] == "0wajYQ2eZGA"
     assert store.cf_error and store.cf_error.startswith("gcp: ")
+
+
+def test_store_backend_sqlite_keeps_vertex_project_but_skips_gcp():
+    import os, subprocess, sys
+    code = "from backend import config; print(config.GCP_REQUESTED, bool(config.VERTEX_PROJECT))"
+    def run(**env):
+        e = {**os.environ, "GOOGLE_CLOUD_PROJECT": "proj", "STORE_BACKEND": "", **env}
+        return subprocess.run([sys.executable, "-c", code], env=e, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL).stdout.strip()
+    assert run() == "True True"
+    assert run(STORE_BACKEND="sqlite") == "False True"

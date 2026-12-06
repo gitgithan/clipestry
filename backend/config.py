@@ -8,9 +8,9 @@ try:
 except Exception:  # pragma: no cover
     pass
 
-DATA_DIR = ROOT / "data"
+DATA_DIR = Path(os.environ.get("DATA_DIR") or ROOT / "data")
 FIXTURES_DIR = ROOT / "fixtures"
-ASSETS_DIR = ROOT / "public" / "generated_assets"
+ASSETS_DIR = Path(os.environ.get("ASSETS_DIR") or ROOT / "public" / "generated_assets")
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 for _d in (DATA_DIR, ASSETS_DIR):
     _d.mkdir(parents=True, exist_ok=True)
@@ -20,10 +20,7 @@ def env(name: str, default: str = "") -> str:
     return (os.environ.get(name) or default).strip()
 
 
-GEMINI_API_KEY = env("GEMINI_API_KEY")
-# GEMINI_BACKEND=vertex uses Vertex AI with Application Default Credentials (no API key, bills the project's
-# linked billing account). Default: "key" if GEMINI_API_KEY is set, else "vertex" when GEMINI_BACKEND says so.
-GEMINI_BACKEND = (env("GEMINI_BACKEND") or ("key" if GEMINI_API_KEY else "")).lower()
+# Gemini runs on Vertex AI with Application Default Credentials (billed to the Google Cloud project); no API key.
 VERTEX_PROJECT = env("GOOGLE_CLOUD_PROJECT") or env("GCP_PROJECT")
 VERTEX_LOCATION = env("GEMINI_LOCATION", "global")
 YOUTUBE_API_KEY = env("YOUTUBE_API_KEY")
@@ -36,15 +33,14 @@ R2_BUCKET = env("R2_BUCKET", "clipestry")
 CLOUDFLARE_ENABLED = bool(CF_ACCOUNT and CF_TOKEN and CF_D1 and CF_KV)
 
 MODELS = {
-    "discovery": env("MODEL_DISCOVERY", "gemini-4-neon"),
-    "diff": env("MODEL_DIFF", "gemini-4-neon"),
-    "live": env("MODEL_LIVE", "gemini-4-live"),
+    "discovery": env("MODEL_DISCOVERY", "gemini-4-hydrogen"),
+    "diff": env("MODEL_DIFF", "gemini-4-hydrogen"),
     "translate": env("MODEL_TRANSLATE", "gemini-4-hydrogen"),
     "embed": env("MODEL_EMBED", "gemini-embedding-2"),
 }
 
 # Ordered fallbacks tried when a model is rate limited / overloaded / unavailable (never block on one model).
-MODEL_FALLBACKS = [m.strip() for m in env("MODEL_FALLBACKS", "gemini-4-carbon,gemini-4-hydrogen,gemini-3.8-flash").split(",") if m.strip()]
+MODEL_FALLBACKS = [m.strip() for m in env("MODEL_FALLBACKS", "gemini-3.8-flash").split(",") if m.strip()]
 MODEL_TTS = env("MODEL_TTS", "gemini-3.8-flash-tts")
 # Fast Gemini 4 model for latency-sensitive text: personalised analogies and proactive alert wording.
 MODEL_FAST = env("MODEL_FAST", "gemini-4-hydrogen")
@@ -54,8 +50,9 @@ DEFAULT_CHANNEL_URL = "https://www.youtube.com/@AWSEventsChannel"
 DEFAULT_EVENT_URL = "https://reinvent.awsevents.com/"
 CATALOG_URL = "https://registration.awsevents.com/flow/awsevents/reinvent2026/eventcatalog/page/eventcatalog"
 
-# Google Cloud persistence (Firestore + Cloud Storage). Used when STORE_BACKEND=gcp or GOOGLE_CLOUD_PROJECT is set.
+# Google Cloud persistence (Firestore + Cloud Storage). Used when STORE_BACKEND=gcp or GOOGLE_CLOUD_PROJECT is set;
+# STORE_BACKEND=sqlite (or local) forces the local SQLite store even while GOOGLE_CLOUD_PROJECT stays set for Vertex.
 STORE_BACKEND = env("STORE_BACKEND").lower()
 GCP_PROJECT = env("GOOGLE_CLOUD_PROJECT") or env("GCLOUD_PROJECT")
 GCS_BUCKET = env("GCS_BUCKET") or (f"{GCP_PROJECT}-clipestry" if GCP_PROJECT else "")
-GCP_REQUESTED = STORE_BACKEND == "gcp" or bool(env("GOOGLE_CLOUD_PROJECT"))
+GCP_REQUESTED = STORE_BACKEND == "gcp" or (STORE_BACKEND not in ("sqlite", "local") and bool(env("GOOGLE_CLOUD_PROJECT")))

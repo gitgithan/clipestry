@@ -1,4 +1,4 @@
-"""Gemini access. Everything here degrades to None/False when no key or on failure."""
+"""Gemini on Vertex AI (Application Default Credentials). Everything here degrades to None/False when Vertex is not configured or on failure."""
 import json
 import logging
 import math
@@ -31,9 +31,7 @@ def is_retryable(e: Exception) -> bool:
 
 
 def enabled() -> bool:
-    if config.GEMINI_BACKEND == "vertex":
-        return bool(config.VERTEX_PROJECT)
-    return bool(config.GEMINI_API_KEY)
+    return bool(config.VERTEX_PROJECT)
 
 
 def client():
@@ -42,54 +40,19 @@ def client():
         with _lock:
             if _client is None:
                 from google import genai
-                if config.GEMINI_BACKEND == "vertex":
-                    _client = genai.Client(vertexai=True, project=config.VERTEX_PROJECT, location=config.VERTEX_LOCATION)
-                else:
-                    _client = genai.Client(api_key=config.GEMINI_API_KEY)
+                _client = genai.Client(vertexai=True, project=config.VERTEX_PROJECT, location=config.VERTEX_LOCATION)
     return _client
 
 
-_key_client = None
-
-
 def client_for(model: str):
-    """Gemini 4 models are served on the AI Studio key route (Vertex says 'not found' / 429); everything else uses
-    the configured default route (Vertex ADC when GEMINI_BACKEND=vertex)."""
-    global _key_client
-    if model.startswith("gemini-4") and config.GEMINI_API_KEY:
-        if _key_client is None:
-            with _lock:
-                if _key_client is None:
-                    from google import genai
-                    _key_client = genai.Client(api_key=config.GEMINI_API_KEY, vertexai=False)
-        return _key_client
     return client()
 
 
 def check_models() -> dict:
-    """Return {'available': bool, 'missing': [model names], 'error': str|None}."""
+    """Return {'available': bool, 'missing': [model names], 'error': str|None}. Vertex has no flat model list; report the route."""
     if not enabled():
-        return {"available": False, "missing": [], "error": "no GEMINI_API_KEY"}
-    if config.GEMINI_BACKEND == "vertex":  # Vertex has no flat models.list for these; report which route is active
-        return {"available": True, "missing": [], "error": None, "route": f"vertex:{config.VERTEX_PROJECT}/{config.VERTEX_LOCATION}"}
-    try:
-        # SDK models.list() returns a filtered subset (28 vs 67 via REST), so ask REST directly.
-        import httpx
-        names, token = set(), None
-        for _ in range(10):
-            params = {"pageSize": 200, **({"pageToken": token} if token else {})}
-            r = httpx.get("https://generativelanguage.googleapis.com/v1beta/models", params=params,
-                          headers={"x-goog-api-key": config.GEMINI_API_KEY}, timeout=10)
-            r.raise_for_status()
-            d = r.json()
-            names |= {m["name"].split("/", 1)[-1] for m in d.get("models", [])}
-            token = d.get("nextPageToken")
-            if not token:
-                break
-        missing = [f"{k}={v}" for k, v in config.MODELS.items() if v not in names]
-        return {"available": True, "missing": missing, "error": None}
-    except Exception as e:
-        return {"available": False, "missing": [], "error": f"{type(e).__name__}: {e}"[:300]}
+        return {"available": False, "missing": [], "error": "no GOOGLE_CLOUD_PROJECT (Vertex AI not configured)"}
+    return {"available": True, "missing": [], "error": None, "route": f"vertex:{config.VERTEX_PROJECT}/{config.VERTEX_LOCATION}"}
 
 
 def _cfg(json_out: bool = True, **extra):
