@@ -4,13 +4,15 @@ import { KIND_NAME, KindIcon, kindOf, mmss } from '../utils/kinds'
 interface Props {
   graph: Graph; concept: Concept | null; knowledge: Record<string, KState>
   analogy: Analogy | null; analogyLoading: boolean
-  onPick: (c: Concept) => void; onExplain: (c: Concept) => void; onCompare?: (c: Concept) => void
+  onPick: (c: Concept) => void; onExplain: (c: Concept) => void; onCompare?: (c: Concept) => void; onSources?: () => void
 }
 
 /** What the talk is discussing right now: type, summary, what it replaces, and an analogy in the user's terms. */
-export default function NowCard({ graph, concept: c, knowledge, analogy, analogyLoading, onPick, onExplain, onCompare }: Props) {
+// Fixed height, so the alert slot under it never moves; a long explanation scrolls inside the card.
+const BOX = 'panel p-4 border-t-[3px] !border-t-accent shrink-0 h-[318px] flex flex-col'
+export default function NowCard({ graph, concept: c, knowledge, analogy, analogyLoading, onPick, onExplain, onCompare, onSources }: Props) {
   if (!c) return (
-    <section className="panel p-4 border-t-[3px] !border-t-accent">
+    <section className={BOX}>
       <div className="label">Now discussing</div>
       <p className="text-[14px] text-slate-300 mt-2 leading-snug">Press play. The idea being discussed shows here, with what it replaces and an analogy to what you already know.</p>
     </section>)
@@ -18,10 +20,11 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
   const i = order.findIndex(x => x.id === c.id)
   const prev = i > 0 ? order[i - 1] : null, next = i >= 0 && i < order.length - 1 ? order[i + 1] : null
   const sup = graph.supersedes.find(s => s.concept_id === c.id)
+  const from = graph.lineage.filter(l => l.concept_id === c.id)
   const st = knowledge[c.id]
   const mine = analogy && analogy.concept_id === c.id ? analogy : null
   return (
-    <section className="panel p-4 border-t-[3px] !border-t-accent shrink-0">
+    <section className={BOX}>
       <div className="flex items-center gap-2 text-xs text-slate-300 min-w-0">
         {prev && <button className="truncate max-w-[30%] hover:text-slate-100" title={`Previous: ${prev.label}`} onClick={() => onPick(prev)}>‹ {prev.label}</button>}
         <b className="text-accent tracking-[0.08em] shrink-0">NOW DISCUSSING</b>
@@ -42,12 +45,17 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
           <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M2 7h14M11 2l5 5-5 5" stroke="#aab4c2" strokeWidth="2" fill="none" /></svg>
           <span className="px-2.5 py-1.5 rounded-md border border-accent bg-accent/10 text-accent"><span className="block text-[11px] tracking-[0.08em]">NOW</span><span className="line-clamp-1">{c.label}</span></span>
         </div>)}
-      <div className="mt-2.5 rounded-lg bg-ink-950/50 border border-white/5 px-3 py-2 text-[13px] leading-snug">
+      <div className="mt-2.5 rounded-lg bg-ink-950/50 border border-white/5 px-3 py-2 text-[13px] leading-snug flex-1 min-h-0 overflow-y-auto">
         {mine && !mine.anchor_label ? <span className="text-slate-300">Tell us about you in “Your topics”, or mark a topic you know (✓), to get this explained in your terms.</span>
           : mine ? <><b className="text-known">In your terms{mine.anchor_label && mine.anchor_label !== 'your work' ? `, like ${mine.anchor_label}` : ''}:</b> {mine.text}</>
           : analogyLoading ? <span className="text-slate-300">Finding a bridge from what you know…</span>
           : <button className="text-accent font-semibold hover:underline" onClick={() => onExplain(c)}>Explain this in terms I know →</button>}
       </div>
-      {onCompare && <button className="mt-1.5 text-[13px] text-slate-300 hover:text-slate-50 font-semibold" onClick={() => onCompare(c)}>⇄ Compare with another idea</button>}
+      <div className="mt-1.5 flex items-center gap-3 text-[13px] min-w-0">
+        {from.length > 0 && <button className="min-w-0 truncate text-left text-slate-300 hover:text-slate-50" title={from.map(l => l.title).join('\n') + '\nClick to see the sources'} onClick={onSources}>
+          <b style={{ color: '#a68bff' }}>📚 From:</b> {from[0].title}{from.length > 1 ? ` +${from.length - 1}` : ''}</button>}
+        <span className="flex-1" />
+        {onCompare && <button className="shrink-0 text-slate-300 hover:text-slate-50 font-semibold" onClick={() => onCompare(c)}>⇄ Compare</button>}
+      </div>
     </section>)
 }

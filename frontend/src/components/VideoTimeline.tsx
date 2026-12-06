@@ -35,7 +35,7 @@ function loadYT(): Promise<any> {
 type Lane = 'concept' | 'known' | 'want' | 'lineage' | 'supersedes'
 // Lane 1 is what the talk covers; lanes 2-5 are the four trigger types, in the same colours as the alerts and the sound buttons.
 const TRACKS: { id: Lane; name: string; sub: string; color: string; point: boolean }[] = [
-  { id: 'concept', name: 'Topics in the talk', sub: 'what is covered when', color: '#5b9bff', point: false },
+  { id: 'concept', name: 'Topics in the talk', sub: 'coloured by your marks', color: '#e9edf3', point: false },
   { id: 'known', name: `${TRIGGERS.REINFORCES_KNOWN.icon} ${TRIGGERS.REINFORCES_KNOWN.name}`, sub: 'topics you marked know', color: TRIGGERS.REINFORCES_KNOWN.color, point: true },
   { id: 'want', name: `${TRIGGERS.WANT_TO_LEARN_HIT.icon} ${TRIGGERS.WANT_TO_LEARN_HIT.name}`, sub: 'topics you marked want', color: TRIGGERS.WANT_TO_LEARN_HIT.color, point: true },
   { id: 'lineage', name: `${TRIGGERS.UPDATES_PRIOR_BELIEF.icon} ${TRIGGERS.UPDATES_PRIOR_BELIEF.name}`, sub: 'papers, blogs, open source', color: TRIGGERS.UPDATES_PRIOR_BELIEF.color, point: true },
@@ -43,6 +43,11 @@ const TRACKS: { id: Lane; name: string; sub: string; color: string; point: boole
 ]
 const LANE_CLASS: Partial<Record<Lane, EventClass>> = { known: 'REINFORCES_KNOWN', want: 'WANT_TO_LEARN_HIT', lineage: 'UPDATES_PRIOR_BELIEF', supersedes: 'LEGACY_SUPERSEDED' }
 const laneOf = (i: TrackItem & { st?: KState }): Lane => i.track === 'personal' ? (i.st === 'known' ? 'known' : 'want') : i.track
+// Lane centres in px inside the lanes column (topic row 60 px: name line on top, thread centred at 42; trigger rows 36 px).
+const TOPIC_Y = 42
+const WEFT_LANES: Lane[] = ['known', 'want', 'lineage', 'supersedes']
+const LANE_Y = [78, 114, 150, 186]
+const TWIST = 'repeating-linear-gradient(115deg, rgba(0,0,0,.3) 0 2px, transparent 2px 6px)'
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
@@ -108,6 +113,9 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
     return [...base, ...mine] as (TrackItem & { st?: KState })[]
   }, [graph, knowledge])
 
+  const [hover, setHover] = useState<{ s: number; label: string; color: string } | null>(null)
+  const topics = useMemo(() => [...graph.concepts].sort((a, b) => a.start_s - b.start_s), [graph])
+  const current = useMemo(() => topics.filter(c => activeConceptIds.has(c.id)).sort((a, b) => b.start_s - a.start_s)[0] ?? null, [topics, activeConceptIds])
   const pct = (s: number) => `${Math.min(100, Math.max(0, (s / dur) * 100))}%`
   const seekFromBar = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -133,40 +141,75 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         {onToggleMap && <button className="btn shrink-0" onClick={onToggleMap} title="Show the full concept map over the video; the video keeps playing in the corner (M, Esc to close)">{overlay ? '▢ Back to video' : '🗺 Full map'} <kbd className="ml-1 px-1.5 rounded bg-white/10 border border-white/20 text-xs font-mono">{overlay ? 'Esc' : 'M'}</kbd></button>}
         {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate} title="Skip the video to the next moment where the copilot speaks up, and play that alert">⏭ Next trigger</button>}
       </div>
-      <div className="panel p-3 select-none relative">
-        <div className="grid grid-cols-[176px_1fr] gap-x-3 gap-y-1.5">
-          {TRACKS.map(tr => (
-            <div key={tr.id} className="contents">
-              <div className="self-center leading-tight"><div className="text-[13px] font-semibold flex items-center gap-1" style={{ color: tr.color }}>{tr.name}
-                {LANE_CLASS[tr.id] && <button type="button" className="ml-auto w-5 h-5 rounded-full grid place-items-center text-[11px] border border-white/15 text-slate-300 hover:text-slate-50 hover:border-white/40" title="Hear this trigger's sound" aria-label={`Hear the ${tr.name} sound`} onClick={() => playCue(LANE_CLASS[tr.id]!, true)}>▶</button>}</div><div className="text-xs text-slate-400">{tr.sub}</div></div>
-              <div className="relative h-7 rounded-md bg-ink-900/80 cursor-pointer overflow-hidden" onClick={seekFromBar}>
-                {items.filter(i => laneOf(i) === tr.id).map((i, k) => {
-                  const point = tr.point
-                  const left = pct(i.start_s)
-                  const w = point ? undefined : `max(6px, ${pct(Math.max(0, i.end_s - i.start_s))})`
-                  const active = activeConceptIds.has(i.ref_id)
-                  const col = i.st === 'want' ? TRIGGERS.WANT_TO_LEARN_HIT.color : i.st === 'known' ? TRIGGERS.REINFORCES_KNOWN.color : tr.color
-                  return (
-                    <button key={k} title={point ? `${tr.name} at ${fmt(i.start_s)}: ${i.label}. Click to jump here and hear this alert` : `${i.label} · ${fmt(i.start_s)}`}
-                      onClick={e => { e.stopPropagation(); onSeekItem(i) }}
-                      className={`absolute top-1 bottom-1 rounded text-[13px] font-medium px-1 truncate text-left transition hover:brightness-125 ${point ? 'w-3.5 h-3.5 !top-1/2 !bottom-auto -translate-y-1/2 -ml-[7px] rounded-full px-0 ring-1 ring-white/40 hover:ring-2 hover:ring-white hover:scale-125 cursor-pointer' : ''} ${active ? 'ring-1 ring-white' : ''}`}
-                      style={{ left, width: w, background: col + (active ? 'ff' : '66'), color: active ? '#0e1116' : '#e9edf3' }}>
-                      {point ? '' : i.label}
-                    </button>
-                  )
-                })}
+      <div className="panel p-3 select-none">
+        {/* The talk is the warp: one thread of topics, coloured by your marks. Each trigger lane is a thread in its
+            trigger colour; hovering a moment draws where it crosses the topic thread. */}
+        <div className="grid grid-cols-[176px_minmax(0,1fr)] gap-x-3">
+          <div>
+            {TRACKS.map(tr => (
+              <div key={tr.id} className={`${tr.id === 'concept' ? 'h-[60px]' : 'h-9'} flex flex-col justify-center leading-tight`}>
+                <div className="text-[13px] font-semibold flex items-center gap-1" style={{ color: tr.color }}>{tr.name}
+                  {LANE_CLASS[tr.id] && <button type="button" className="ml-auto w-5 h-5 rounded-full grid place-items-center text-[11px] border border-white/15 text-slate-300 hover:text-slate-50 hover:border-white/40" title="Hear this trigger's sound" aria-label={`Hear the ${tr.name} sound`} onClick={() => playCue(LANE_CLASS[tr.id]!, true)}>▶</button>}</div>
+                <div className="text-xs text-slate-400">{tr.sub}</div>
+              </div>))}
+          </div>
+          <div className="relative" onMouseLeave={() => setHover(null)}>
+            {TRACKS.map(tr => tr.id === 'concept' ? (
+              <div key={tr.id} className="h-[60px] flex flex-col justify-center">
+                <div className="h-6 text-[13px] leading-6 truncate" aria-live="polite">
+                  {hover ? <><span className="text-slate-400">{fmt(hover.s)} </span><b style={{ color: hover.color }}>{hover.label}</b></>
+                    : current ? <><span className="text-slate-400">Now: </span><b className="text-slate-100">{current.label}</b></>
+                    : <span className="text-slate-400">Hover the thread to see each topic; click to jump.</span>}
+                </div>
+                <div className="relative h-7 cursor-pointer" onClick={seekFromBar}>
+                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-white/15" />
+                  {topics.map(c => {
+                    const st = knowledge[c.id], on = activeConceptIds.has(c.id)
+                    const col = st === 'want' ? TRIGGERS.WANT_TO_LEARN_HIT.color : st === 'known' ? TRIGGERS.REINFORCES_KNOWN.color : '#8792a3'
+                    return (
+                      <button key={c.id} aria-label={`${c.label} at ${fmt(c.start_s)}`}
+                        onClick={e => { e.stopPropagation(); onSeekItem({ track: 'concept', ref_id: c.id, label: c.label, start_s: c.start_s, end_s: c.end_s }) }}
+                        onMouseEnter={() => setHover({ s: c.start_s, label: c.label, color: col })}
+                        className={`absolute top-1/2 -translate-y-1/2 rounded-full transition-[height] ${on ? 'h-3 ring-1 ring-white' : 'h-2 hover:h-3'}`}
+                        style={{ left: pct(c.start_s), width: `max(4px, calc(${pct(Math.max(0, c.end_s - c.start_s))} - 2px))`, backgroundColor: col, backgroundImage: TWIST, opacity: on ? 1 : st ? 0.9 : 0.55 }} />)
+                  })}
+                </div>
               </div>
+            ) : (
+              <div key={tr.id} className="relative h-9 cursor-pointer" onClick={seekFromBar}>
+                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 rounded-full" style={{ background: tr.color, opacity: 0.35 }} />
+                {items.filter(i => laneOf(i) === tr.id).map((i, k) => (
+                  <button key={k} title={`${tr.name} at ${fmt(i.start_s)}: ${i.label}. Click to jump here and hear this alert`}
+                    onClick={e => { e.stopPropagation(); onSeekItem(i) }}
+                    onMouseEnter={() => setHover({ s: i.start_s, label: i.label, color: tr.color })}
+                    className="absolute z-10 top-1/2 -translate-y-1/2 -ml-[7px] w-3.5 h-3.5 rounded-full ring-2 ring-ink-900 hover:scale-125 transition-transform"
+                    style={{ left: pct(i.start_s), background: tr.color }} />))}
+              </div>))}
+            {/* Wefts: each moment is a thread in its trigger colour rising to the topic it belongs to,
+                alternately over and under the trigger threads it crosses (a warp piece is redrawn on top for "under"). */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible" aria-hidden="true">
+              {items.filter(i => laneOf(i) !== 'concept').map((i, k) => {
+                const li = WEFT_LANES.indexOf(laneOf(i)), y0 = LANE_Y[li], col = TRACKS[li + 1].color
+                const lit = hover ? Math.abs(hover.s - i.start_s) < 1 && hover.color === col : false
+                return (
+                  <svg key={k} x={pct(i.start_s)} overflow="visible">
+                    <line x1={0} x2={0} y1={y0 - 8} y2={TOPIC_Y + 5} stroke={col} strokeWidth={lit ? 3 : 2} strokeOpacity={lit ? 1 : 0.55} strokeLinecap="round" />
+                    {WEFT_LANES.slice(0, li).reverse().map((_, n) => n % 2 === 1 && (
+                      <g key={n}>
+                        <line x1={-5} x2={5} y1={LANE_Y[li - 1 - n]} y2={LANE_Y[li - 1 - n]} stroke="#161b22" strokeWidth={5} />
+                        <line x1={-6} x2={6} y1={LANE_Y[li - 1 - n]} y2={LANE_Y[li - 1 - n]} stroke={TRACKS[li - n].color} strokeOpacity={0.6} strokeWidth={2} />
+                      </g>))}
+                  </svg>)
+              })}
+            </svg>
+            <div className="absolute top-0 bottom-0 w-0.5 bg-slate-100 pointer-events-none" style={{ left: pct(t) }}>
+              <div className="absolute -top-1 -left-[3px] w-[7px] h-[7px] rounded-full bg-slate-100" />
             </div>
-          ))}
-        </div>
-        <div className="absolute inset-y-3 left-[162px] right-3 pointer-events-none">
-          <div className="absolute top-0 bottom-0 w-0.5 bg-slate-100 shadow-[0_0_8px_2px_rgba(255,255,255,.5)]" style={{ left: pct(t) }}>
-            <div className="absolute -top-1 -left-[3px] w-[7px] h-[7px] rounded-full bg-slate-100" />
           </div>
         </div>
       </div>
       <p className="text-[13px] text-slate-300 leading-snug max-w-[80ch]">
-        <b className="text-slate-100">Triggers</b> are the dots in lanes 2-5: the moments the copilot speaks up, with a matching sound. Click any dot to jump there and hear that alert, or press <b className="text-slate-100">⏭ Next trigger</b>. The ✓ and ★ dots appear after you mark topics in step 2; 📚 and ⚠ are always on.
+        <b className="text-slate-100">Triggers</b> are the dots on the coloured threads: the moments the copilot speaks up, with a matching sound. Click any dot to jump there and hear that alert, or press <b className="text-slate-100">⏭ Next trigger</b>. The ✓ and ★ dots appear after you mark topics in step 2; 📚 and ⚠ are always on.
       </p>
     </div>
   )

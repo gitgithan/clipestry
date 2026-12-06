@@ -83,7 +83,7 @@ export default function App() {
     const r = await api<Graph>(`/api/graph/${encodeURIComponent(id)}`)
     setLoading(false)
     if (!r.ok || !r.data?.concepts) { setError(`Could not load ${id} (${r.status || 'network'})`); return false }
-    setGraph(r.data); setAlerts([]); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
+    setGraph(r.data); setAlerts([]); setSlot(null); setQueue([]); stopAudio(); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
     return true
   }
   const openFromConference = async (id: string) => { if (await loadGraph(id)) setView('single') }
@@ -140,7 +140,19 @@ export default function App() {
   // closing a card skips it (if speaking) or removes it (if waiting).
   const epoch = useRef(0)  // bumped on every stop/skip; speech work started before it is abandoned
   const endRes = useRef<(() => void) | null>(null)  // resolves the utterance currently being waited on
-  const q = useRef<{ uid: number | null; text: string; l: string; cid: string | null }[]>([])
+  const q = useRef<{ uid: number | null; text: string; l: string; cid: string | null; slot?: boolean }[]>([])
+  // The alert slot: one alert at a time, in a fixed place. New alerts wait in a queue ("+N next"); the next one takes
+  // the slot when the voice has finished the current one, or (muted) when you press Next or ×. Everything else is history.
+  const [slot, setSlotS] = useState<{ uid: number; done: boolean } | null>(null)
+  const slotRef = useRef(slot)
+  const setSlot = (v: { uid: number; done: boolean } | null) => { slotRef.current = v; setSlotS(v) }
+  const [queue, setQueueS] = useState<number[]>([])
+  const queueRef = useRef<number[]>([])
+  const setQueue = (v: number[]) => { queueRef.current = v; setQueueS(v) }
+  const items = useRef(new Map<number, AlertItem>())
+  const mutedRef = useRef(muted); mutedRef.current = muted
+  const transRef = useRef<Record<number, { headline: string; body: string }>>({})
+  const langRef = useRef('en')
   const cur = useRef<number | null>(null)
   const running = useRef(false)
   const skipCurrent = () => {
@@ -195,7 +207,9 @@ export default function App() {
       while (q.current.length) {
         const it = q.current.shift()!
         cur.current = it.uid; setSpeakingUid(it.uid); setSpeakingId(it.cid)
+        const my = epoch.current
         try { await speakOne(it.text, it.l) } catch { /* keep the queue moving */ }
+        if (it.slot && it.uid !== null && epoch.current === my) spoken(it.uid)  // finished on its own, not stopped
       }
     } finally { cur.current = null; running.current = false; setSpeakingUid(null); setSpeakingId(null) }
   }
@@ -203,6 +217,21 @@ export default function App() {
     if (muted) return
     q.current.push({ uid, text, l, cid }); void pump()
   }
+  const say = (a: AlertItem) => {
+    const x = transRef.current[a.uid]
+    q.current.push({ uid: a.uid, text: x ? x.headline : a.headline, l: langRef.current, cid: a.concept_id, slot: true }); void pump()
+  }
+  const show = (a: AlertItem) => { setSlot({ uid: a.uid, done: false }); if (!mutedRef.current) say(a) }
+  // Move the slot on: the next queued alert takes it, or the slot keeps the last alert (marked done) if none waits.
+  const advance = (keepCurrent: boolean) => {
+    const [n, ...rest] = queueRef.current
+    const a = n !== undefined ? items.current.get(n) : undefined
+    if (a) { setQueue(rest); show(a); return }
+    const s = slotRef.current
+    setSlot(keepCurrent && s ? { uid: s.uid, done: true } : null)
+  }
+  const spoken = (uid: number) => { if (slotRef.current?.uid === uid) advance(true) }
+  const nextAlert = () => { skipCurrent(); advance(false) }
   const translateOne = async (text: string, l: string) => {
     const lt = await liveTranslate(liveKey(sid), text, l)
     if (lt) return lt
@@ -215,17 +244,20 @@ export default function App() {
     setTranslating(true)
     const out: Record<number, { headline: string; body: string }> = {}
     await Promise.all(list.map(async a => { out[a.uid] = { headline: await translateOne(a.headline, l), body: await translateOne(a.body, l) } }))
+    transRef.current = { ...transRef.current, ...out }
     setTrans(t => ({ ...t, ...out })); setTranslating(false)
   }
   const fire = (ev: ProactiveEvent) => {
     playCue(ev.class)
     const item: AlertItem = { ...ev, uid: ++uid.current }
-    setAlerts(a => [item, ...a].slice(0, 8))
+    items.current.set(item.uid, item)
+    setAlerts(a => [item, ...a].slice(0, 40))
+    const s = slotRef.current
+    if (!s || s.done) show(item); else setQueue([...queueRef.current, item.uid])
     if (lang !== 'en') void translateAlerts([item], lang)
     setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
     window.clearTimeout(hotTimer.current)
     hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
-    void speak(ev.headline, lang, item.uid, ev.concept_id)  // speak the headline only; the body stays on the card
   }
   const tick = async (simulate: boolean, trigger?: string) => {
     if (!sid) return
@@ -346,16 +378,23 @@ export default function App() {
         <aside className="min-h-0 flex flex-col gap-3">
           {graph ? (<>
             <NowCard graph={graph} concept={center} knowledge={knowledge} analogy={analogy} analogyLoading={analogyLoading} onPick={selectConcept} onExplain={c => void explain(c)}
-              onCompare={c => { setDiffA(c.id); setLeftTab('diff'); window.setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }} />
-            <MiniMap concepts={allConcepts} edges={allEdges} knowledge={knowledge} center={center} follow={follow} onFollow={setFollow}
-              onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setMapMode(true)} />
-            <div className="flex-1 min-h-0">
-              <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) stopAudio() }}
-                speakingUid={speakingUid} onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? x.headline : a.headline, lang, a.uid, a.concept_id) }}
-                lang={lang} onLang={l => { setLang(l); void translateAlerts(alerts, l) }} translating={translating}
-                onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
-                onDismiss={uid => { q.current = q.current.filter(x => x.uid !== uid); if (cur.current === uid) skipCurrent(); setAlerts(a => a.filter(x => x.uid !== uid)) }} onClear={() => { stopAudio(); setAlerts([]) }} onStop={stopAudio} />
-            </div>
+              onCompare={c => { setDiffA(c.id); setLeftTab('diff'); window.setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }}
+              onSources={() => { setLeftTab('sources'); window.setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }} />
+            <ProactiveCopilot alerts={alerts} slot={slot} queue={queue} muted={muted}
+              onMute={m => { setMutedState(m); setMuted(m); mutedRef.current = m; if (m) skipCurrent(); else { const s = slotRef.current; const a = s && !s.done ? items.current.get(s.uid) : undefined; if (a) say(a) } }}
+              speakingUid={speakingUid} onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? x.headline : a.headline, lang, a.uid, a.concept_id) }}
+              lang={lang} onLang={l => { setLang(l); langRef.current = l; void translateAlerts(alerts, l) }} translating={translating}
+              onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
+              onNext={nextAlert}
+              onDismiss={uid => {
+                setAlerts(a => a.filter(x => x.uid !== uid)); items.current.delete(uid)
+                if (slotRef.current?.uid === uid) { skipCurrent(); advance(false) }
+                else { q.current = q.current.filter(x => x.uid !== uid); setQueue(queueRef.current.filter(x => x !== uid)) }
+              }}
+              onClear={() => { stopAudio(); setAlerts([]); setSlot(null); setQueue([]); items.current.clear() }}
+              onStop={() => { stopAudio(); setQueue([]); const s = slotRef.current; if (s) setSlot({ uid: s.uid, done: true }) }}
+              between={<MiniMap concepts={allConcepts} edges={allEdges} knowledge={knowledge} center={center} follow={follow} onFollow={setFollow}
+                onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setMapMode(true)} />} />
           </>) : <div className="panel p-6 text-[14px] text-slate-300 leading-relaxed"><b className="text-slate-100">This side follows the talk.</b><br />Once you pick a talk: what is being discussed now, a small map around that idea, and the copilot's spoken alerts.</div>}
         </aside>
       </main>
