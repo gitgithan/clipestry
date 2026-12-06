@@ -6,7 +6,11 @@ import type { Graph, KState, TrackItem } from '../types'
 import { mmss } from '../utils/format'
 import { LOOM } from '../theme'
 
-declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
+/** The parts of the YouTube IFrame API we use. */
+interface YTPlayer { seekTo(s: number, allowSeekAhead: boolean): void; playVideo?(): void; getCurrentTime?(): number; getDuration?(): number; destroy(): void }
+interface YTApi { Player: new (el: string, opts: { videoId: string; width: string; height: string; playerVars: Record<string, number>
+  events: { onReady: () => void; onStateChange: (e: { data: number }) => void } }) => YTPlayer }
+declare global { interface Window { YT?: YTApi; onYouTubeIframeAPIReady?: () => void } }
 
 export interface VideoHandle { seekTo: (s: number) => void }
 interface Props {
@@ -23,12 +27,12 @@ interface Props {
   onToggleMap?: () => void
 }
 
-let ytPromise: Promise<any> | null = null
-function loadYT(): Promise<any> {
+let ytPromise: Promise<YTApi> | null = null
+function loadYT(): Promise<YTApi> {
   if (window.YT?.Player) return Promise.resolve(window.YT)
   if (!ytPromise) ytPromise = new Promise(res => {
     const prev = window.onYouTubeIframeAPIReady
-    window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT) }
+    window.onYouTubeIframeAPIReady = () => { prev?.(); res(window.YT!) }
     const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s)
   })
   return ytPromise
@@ -66,7 +70,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   }, [])
   useEffect(() => { if (overlay) box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [!!overlay])  // eslint-disable-line react-hooks/exhaustive-deps
   const host = useRef<HTMLDivElement>(null)
-  const player = useRef<any>(null)
+  const player = useRef<YTPlayer | null>(null)
   const [t, setT] = useState(0)
   const [dur, setDur] = useState(graph.video.duration_s || 1)
   const [ready, setReady] = useState(false)
@@ -88,8 +92,8 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         videoId: graph.video.video_id, width: '100%', height: '100%',
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1 },  // YouTube's own keys (M = mute) would clash with ours
         events: {
-          onReady: () => { setReady(true); const d = player.current?.getDuration?.(); if (d > 0) setDur(d) },
-          onStateChange: (e: any) => cb.current.onPlaying(e.data === 1),
+          onReady: () => { setReady(true); const d = player.current?.getDuration?.(); if (d && d > 0) setDur(d) },
+          onStateChange: e => cb.current.onPlaying(e.data === 1),
         },
       })
       timer = window.setInterval(() => {

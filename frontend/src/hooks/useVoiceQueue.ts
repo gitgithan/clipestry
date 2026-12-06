@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { api, unavailable } from '../api'
-import { liveIdle, liveSay, setMode, stopLive } from '../utils/liveVoice'
+import { liveIdle, liveSay, stopLive } from '../utils/liveVoice'
 import { liveKey } from '../utils/profile'
 
 /** One thing to say. `slot` items belong to the alert slot: when one finishes on its own, the slot moves on. */
@@ -48,7 +48,6 @@ export function useVoiceQueue(sid: string, onSlotSpoken: (uid: number) => void) 
     const my = epoch.current, sid = sidRef.current
     if (await liveSay(liveKey(sid), text, l)) { await waitLiveEnd(my); return }
     if (epoch.current !== my) return  // stopped while waiting
-    setMode(narrOff.current ? 'browser' : 'tts')
     if (!narrOff.current) {
       const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, lang: l })
       if (epoch.current !== my) return

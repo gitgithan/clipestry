@@ -20,7 +20,6 @@ import { LOOM } from './theme'
 
 export default function App() {
   const [graph, setGraph] = useState<Graph | null>(null)
-  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [t, setT] = useState(0)
   const [selected, setSelected] = useState<Concept | null>(null)
@@ -50,9 +49,8 @@ export default function App() {
 
   /** Load an already-parsed graph by id (dropdown / conference Open). Marks come from this browser's profile, by topic name. */
   const loadGraph = async (id: string): Promise<boolean> => {
-    setLoading(true); setError(null)
+    setError(null)
     const r = await api<Graph>(`/api/graph/${encodeURIComponent(id)}`)
-    setLoading(false)
     if (!r.ok || !r.data?.concepts) { setError(`Could not load ${id} (${r.status || 'network'})`); return false }
     setGraph(r.data); copilot.reset(); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
     return true
@@ -241,7 +239,7 @@ export default function App() {
             <ProactiveCopilot alerts={copilot.alerts} slot={copilot.slot} queue={copilot.queue} muted={copilot.muted} onMute={copilot.setMuted}
               speakingUid={copilot.speakingUid} onAlertClick={clickAlert} onReplay={copilot.replay}
               lang={copilot.lang} onLang={copilot.setLang} translating={copilot.translating}
-              onTranslate={() => {}} translations={copilot.trans} canTranslate={copilot.canTranslate}
+              translations={copilot.trans} canTranslate={copilot.canTranslate}
               onNext={copilot.next} onDismiss={copilot.dismiss} onClear={copilot.clear} onStop={copilot.stop}
               between={<MiniMap concepts={allConcepts} edges={allEdges} knowledge={knowledge} center={center} follow={follow} onFollow={setFollow}
                 onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setMapMode(true)} />} />

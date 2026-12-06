@@ -8,4 +8,3 @@ export const TRIGGERS: Record<EventClass, { name: string; icon: string; color: s
   UPDATES_PRIOR_BELIEF: { name: 'Where it came from', icon: '📚', color: LOOM.violet, when: 'a paper, blog or open-source project behind an idea is mentioned' },
   LEGACY_SUPERSEDED: { name: 'Legacy superseded', icon: '⚠', color: LOOM.warn, when: 'the talk replaces an older tool or pattern' },
 }
-export const TRIGGER_ORDER: EventClass[] = ['REINFORCES_KNOWN', 'WANT_TO_LEARN_HIT', 'UPDATES_PRIOR_BELIEF', 'LEGACY_SUPERSEDED']

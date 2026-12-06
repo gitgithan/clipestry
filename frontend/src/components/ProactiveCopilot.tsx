@@ -18,7 +18,6 @@ interface Props {
   onReplay: (a: AlertItem) => void
   lang: string
   onLang: (l: string) => void
-  onTranslate: () => void
   translating: boolean
   translations: Record<number, { headline: string; body: string }>
   canTranslate: boolean
