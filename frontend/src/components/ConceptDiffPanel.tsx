@@ -47,7 +47,7 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta, initial
                   <b className="text-slate-400">{d.aspect}</b><span>{d.a}</span><span>{d.b}</span></div>))}
             </div></div>
           <div><div className="label text-want">Trade-offs</div>
-            <ul className="list-disc ml-4 text-slate-300">{(res.tradeoffs ?? []).map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+            <ul className="list-disc ml-4 text-slate-300 max-w-[70ch]">{(res.tradeoffs ?? []).map((t, i) => <li key={i}>{t}</li>)}</ul></div>
           {(res.graph_delta?.add_nodes?.length ?? 0) > 0 && <p className="text-slate-400">Added {res.graph_delta.add_nodes.length} related idea{res.graph_delta.add_nodes.length === 1 ? '' : 's'} to the full map (dashed outline; press M).</p>}
         </div>)}
       </div>

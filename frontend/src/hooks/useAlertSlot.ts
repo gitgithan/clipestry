@@ -29,7 +29,7 @@ export function useAlertSlot(sid: string) {
 
   const voice = useVoiceQueue(sid, u => dispatch({ type: 'spoken', uid: u }))
   const say = (a: AlertItem) => {
-    const x = transRef.current[a.uid]
+    const x = langRef.current === 'en' ? undefined : transRef.current[a.uid]
     voice.enqueue({ uid: a.uid, text: x ? x.headline : a.headline, l: langRef.current, cid: a.concept_id, slot: true })
   }
   /** Apply a slot transition; an alert that just took the slot is voiced (unless muted). */
@@ -46,7 +46,7 @@ export function useAlertSlot(sid: string) {
     return r.ok && r.data?.text ? r.data.text : text
   }
   const translateAlerts = async (list: AlertItem[], l: string) => {
-    if (l === 'en') { setTrans({}); return }
+    if (l === 'en') { transRef.current = {}; setTrans({}); return }   // the copy used for speech must go too
     setTranslating(true)
     const out: Record<number, Translation> = {}
     await Promise.all(list.map(async a => { out[a.uid] = { headline: await translateOne(a.headline, l), body: await translateOne(a.body, l) } }))
@@ -81,7 +81,7 @@ export function useAlertSlot(sid: string) {
   /** "Hear it again": voice any alert, slot or history, without moving the slot. */
   const replay = (a: AlertItem) => {
     if (mutedRef.current) return
-    const x = trans[a.uid]
+    const x = langRef.current === 'en' ? undefined : transRef.current[a.uid]
     voice.enqueue({ uid: a.uid, text: x ? x.headline : a.headline, l: langRef.current, cid: a.concept_id })
   }
 

@@ -65,7 +65,7 @@ describe('ConferencePanel', () => {
     expect(within(chipIn('Short Bedrock Demo')).getByTitle(/want to learn/)).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(within(chipIn('Agents Keynote')).getByTitle('I know this'))
     await waitFor(() => expect(within(chipIn('Short Bedrock Demo')).getByTitle(/I know this/)).toHaveAttribute('aria-pressed', 'true'))
-    expect(within(card('Agents Keynote')).getByTitle('Covers 0 things you want, 1 you know').textContent).toBe('★ 0 · ✓ 1')
+    expect(within(card('Agents Keynote')).getByTitle('Covers 0 things you want, 1 you know').textContent).toBe('✓ 1')
   })
 
   it('shows durations under 90 s in seconds, longer ones in minutes', async () => {

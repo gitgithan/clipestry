@@ -159,7 +159,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         {err && <p className="text-xs text-warn mt-2">{err}</p>}
         {[...pairNotes, ...(res?.notes ?? [])].length > 0 && (
           <details className="mt-2 text-[13px] text-slate-400"><summary className="cursor-pointer hover:text-slate-200">How these were found</summary>
-            <ul className="list-disc ml-5 mt-1">{[...pairNotes, ...(res?.notes ?? [])].map((n, i) => <li key={i}>{n}</li>)}</ul></details>)}
+            <ul className="list-disc ml-5 mt-1 max-w-[70ch]">{[...pairNotes, ...(res?.notes ?? [])].map((n, i) => <li key={i}>{n}</li>)}</ul></details>)}
       </section>
 
       {pairs && (

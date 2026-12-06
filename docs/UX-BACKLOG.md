@@ -77,3 +77,19 @@ Decided: show meaning with colour plus a second cue (icon, shape or strike-throu
 ## After the refactor merge
 
 - [x] Lang Compare: `langcompare._length_of` and `yt_search` fetch YouTube without the consent cookie and SSRF check, so the English length is likely missing on Cloud Run and recaps are not labelled by length; use `discovery._get`
+
+## Final quality pass (2026-12-06)
+
+Detector on the live site before: conference 1, single 1, map 3, sources 1, lang 3 (the earlier totals 2/3/12/3/9 had already dropped after the colour-coding work). Accepted hits: repeating-stripes weave texture, map node boxes ("nested cards"), Lang Compare warps SVG.
+
+- [x] Language switch: going back to English cleared the on-screen translations but not the copy used for speech, so a replay or an unmute could be spoken in the old language; `transRef` is now cleared and speech ignores it when the language is English; unit test `useAlertSlot.test.ts` (COMMIT)
+- [x] Detector: Lang Compare notes list and Concept Diff tradeoffs list ran past 80 characters; capped at 70ch (COMMIT)
+- [x] Review: Conference card counts showed "★ 0" when nothing was wanted; zero counts are now left out (COMMIT)
+- [ ] Review: "No confident matches" on suggest. Not a bug: the live `/api/profile/suggest` returns marks for a specific description; vague input legitimately yields none. Left as is
+- [ ] Review: alert header is icon-only with the name on hover; kept by design (the timeline is the legend and the empty-state help lists the icons)
+- [ ] Review: Before and Now are truncated; the full text is on hover (`title`) already; kept
+- [ ] Review: `POST /api/pairs/find` 422 in the console on load is the intended availability probe (`probeCompare`); kept
+- [ ] Review (open): map legend overlaps nodes, node icons are small, and edge kinds lean on colour (dashes differ); needs a map layout pass
+- [ ] Review (open): single-video timeline does not mark the analysed range when only the first minutes were analysed
+- [ ] Review (open): "Stop voice" is shown while idle; Lang Compare shows no cached pairs before Find; "Explain this" has no loading state
+- [ ] Review (not verified): confidence bar, green "in both", dashed marks need a real pair and a matching suggest result; the e2e and unit tests cover them

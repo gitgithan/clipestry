@@ -243,7 +243,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
                 <p className="text-[13px] text-slate-300">
                   {v.want + v.known === 0 ? <span className="text-slate-400">None of your topics yet</span>
                     : <span className="font-semibold" title={`Covers ${v.want} thing${v.want === 1 ? '' : 's'} you want${v.known > 0 ? `, ${v.known} you know` : ''}`}>
-                        <span className="text-want">★ {v.want}</span>{v.known > 0 && <> · <span className="text-known">✓ {v.known}</span></>}</span>}
+                        {v.want > 0 && <span className="text-want">★ {v.want}</span>}{v.want > 0 && v.known > 0 && ' · '}{v.known > 0 && <span className="text-known">✓ {v.known}</span>}</span>}
                   <span className="text-slate-400"> · {v.concepts} ideas · <span className="whitespace-nowrap">{lenText(v.duration_s, v.covered_s)}</span></span>
                 </p>
                 {(v.wantC.length > 0 || v.knownC.length > 0) && <div className="flex flex-wrap gap-1.5">{v.wantC.map(chip)}{v.knownC.map(chip)}</div>}
