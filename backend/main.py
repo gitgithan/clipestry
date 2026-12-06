@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import config, guard
+from . import config, guard, limits
 from .routers import catalog, conference, feedback, graph, langcompare, proactive, profile, voice
 from .routers.graph import seed_preparsed
 from .services import usage
@@ -13,10 +13,13 @@ from .services import usage
 app = FastAPI(title="Clipestry")
 
 # Per-IP limits (requests per minute) for the paths that cost money or time; everything else under /api shares a general cap.
-_RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/narrate", 20),
-          ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3), ("POST", "/api/conference/candidates", 6),
-          ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/suggest", 10),
-          ("POST", "/api/catalog/resolve", 20), ("POST", "/api/catalog/request", 6), ("POST", "/api/catalog/rank", 10), ("POST", "/api/feedback", 3)]
+_R = limits.rates()
+_RULES = [("POST", "/api/discover", _R["discover"]), ("GET", "/api/graph/", _R["graph"]), ("POST", "/api/narrate", _R["narrate"]),
+          ("POST", "/api/translate", _R["translate"]), ("POST", "/api/compare", _R["compare"]), ("POST", "/api/pairs/find", _R["pairs"]),
+          ("POST", "/api/conference/scan", _R["scan"]), ("POST", "/api/conference/candidates", _R["candidates"]),
+          ("POST", "/api/concept/diff", _R["diff"]), ("POST", "/api/analogies", _R["analogies"]), ("POST", "/api/profile/suggest", _R["suggest"]),
+          ("POST", "/api/catalog/resolve", _R["resolve"]), ("POST", "/api/catalog/request", _R["request"]), ("POST", "/api/catalog/rank", _R["rank"]),
+          ("POST", "/api/feedback", _R["feedback"])]
 
 
 @app.middleware("http")
@@ -29,7 +32,7 @@ async def rate_limit(request: Request, call_next):
             if request.method == method and path.startswith(prefix):
                 wait = guard.hit(ip, prefix, limit)
                 break
-        wait = wait or guard.hit(ip, "all", 300)
+        wait = wait or guard.hit(ip, "all", _R["all"])
         if wait:
             return JSONResponse({"detail": "Too many requests, slow down."}, status_code=429, headers={"Retry-After": str(int(wait) + 1)})
     return await call_next(request)

@@ -20,6 +20,11 @@ for _k in ("GOOGLE_CLOUD_PROJECT", "GCLOUD_PROJECT", "GCP_PROJECT", "STORE_BACKE
            "CLOUDFLARE_D1_DATABASE_ID", "CLOUDFLARE_KV_NAMESPACE_ID", "GOOGLE_APPLICATION_CREDENTIALS"):
     os.environ[_k] = ""   # present-but-empty: python-dotenv will not override it from a local .env
 
+# Test-only limits (the real ones live in .env and the service settings). Set before import, overriding any local .env.
+os.environ.update(LIMIT_PARSES_PER_DAY="5", LIMIT_YOUTUBE_UNITS_PER_DAY="100", LIMIT_NEW_PLAYLISTS_PER_DAY="3", LIMIT_STRIKES="3", LIMIT_PLAYLIST_TALKS="500",
+                  LIMIT_RATES=",".join(f"{k}={3 if k == 'scan' else 1000}" for k in ("discover", "graph", "narrate", "translate", "compare", "pairs", "scan", "candidates", "diff", "analogies",
+                                                             "suggest", "resolve", "request", "rank", "feedback", "all")))
+
 _TMP = Path(tempfile.mkdtemp(prefix="clipestry-tests-"))
 
 from backend import config  # noqa: E402
@@ -95,7 +100,7 @@ def web(monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", fake_getaddrinfo)
     guard._public_host.cache_clear()
     guard._hits.clear()
-    guard._strikes.clear(); guard._blocked.clear(); guard._spent.update(parse=0, youtube=0)
+    store._mem.clear()
     for t in _TABLES:
         store.local.sql(f"DELETE FROM {t}")
     monkeypatch.setattr(store, "gcp", None)

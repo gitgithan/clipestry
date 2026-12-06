@@ -1,8 +1,9 @@
 """Abuse guards: input validation, SSRF protection, per-IP rate limits and daily budgets for the costly Gemini paths.
 
 There are no user accounts, so everything is keyed by client IP and by global daily counters.
-Counters live in this instance's memory: with N Cloud Run instances the effective cap is N x the setting
-(deploy.sh pins --max-instances to keep that bounded)."""
+Per-minute request limits live in this instance's memory (a burst limit; with N instances it is N x). Daily budgets, allowances and
+strikes are shared counters in the store, so they are exact however many instances run."""
+import hashlib
 import ipaddress
 import os
 import re
@@ -10,12 +11,14 @@ import socket
 import threading
 import time
 from collections import defaultdict, deque
-from datetime import date
 from functools import lru_cache
 from typing import Optional
 from urllib.parse import urlparse
 
 from fastapi import HTTPException
+
+from . import limits
+from .services.store import store
 
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 SESSION_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
@@ -105,51 +108,48 @@ def hit(ip: str, bucket: str, limit: int, window: float = 60.0) -> float:
 
 
 # ---------- daily budgets for the expensive paths ----------
-# Settings are environment variables so the values can change without a deploy. They are not secret; the limits hold even when read.
-_LIMITS = {"parse": int(os.getenv("MAX_NEW_PARSES_PER_DAY", "60")),
-           "youtube": int(os.getenv("YOUTUBE_UNITS_PER_DAY", "3000"))}      # the project's own quota is 10,000 a day; this keeps most of it free
-_spent = {"day": date.today(), "parse": 0, "youtube": 0}
+# The values come from settings (see limits.py), never from this file.
+_LIMITS = {"parse": limits.number("LIMIT_PARSES_PER_DAY"), "youtube": limits.number("LIMIT_YOUTUBE_UNITS_PER_DAY")}
 _WHAT = {"parse": "new video parses", "youtube": "reading new playlists"}
-NEW_PLAYLISTS_PER_DAY = int(os.getenv("NEW_PLAYLISTS_PER_VIEWER_PER_DAY", "3"))
-STRIKES_BEFORE_BLOCK = int(os.getenv("STRIKES_BEFORE_BLOCK", "3"))
-BLOCK_SECONDS = 24 * 3600
-_strikes: dict = defaultdict(list)       # ip -> times of invalid or internal-address pastes (memory only, never stored)
-_blocked: dict = {}                      # ip -> time the block ends
+NEW_PLAYLISTS_PER_DAY = limits.number("LIMIT_NEW_PLAYLISTS_PER_DAY")
+STRIKES_BEFORE_BLOCK = limits.number("LIMIT_STRIKES")
+DAY_S = 24 * 3600
+_NO_LIMIT = 10 ** 9
+
+# Budgets, allowances and strikes are shared counters in the store (Firestore when configured), so they are exact however many instances run.
+# A visitor is only ever a salted hash of their address, kept for at most a day.
+
+
+def _day() -> str:
+    return time.strftime("%Y%m%d", time.gmtime())
+
+
+def _who(ip: str) -> str:
+    return hashlib.sha256((os.environ.get("USAGE_SALT", "") + "|" + ip).encode()).hexdigest()[:20]
 
 
 def spend(kind: str, n: int = 1) -> None:
-    """Count n units of an expensive path; 429 once today's budget is gone (cached results never reach this)."""
-    with _lock:
-        if _spent["day"] != date.today():
-            _spent.update(day=date.today(), **{k: 0 for k in _LIMITS})
-        if _spent[kind] + n > _LIMITS[kind]:
-            raise HTTPException(429, f"Today's budget for {_WHAT[kind]} is used up. Conferences already listed still work; try again tomorrow.")
-        _spent[kind] += n
+    """Count n units of an expensive path against today's service-wide budget; 429 once it is gone (cached results never reach this)."""
+    ok, _ = store.counter_add(f"budget:{kind}:{_day()}", n, _LIMITS[kind], DAY_S + 3600)
+    if not ok:
+        raise HTTPException(429, f"Today's budget for {_WHAT[kind]} is used up. Conferences already listed still work; try again tomorrow.")
 
 
 def new_playlist_allowed(ip: str) -> None:
     """429 when this visitor has already added their allowance of new playlists today (a playlist someone already added does not count)."""
-    wait = hit(ip, "new-playlist", NEW_PLAYLISTS_PER_DAY, window=86400.0)
-    if wait:
-        raise HTTPException(429, f"You can add {NEW_PLAYLISTS_PER_DAY} new playlists a day to keep this free for everyone. Conferences already listed, and playlists others have added, still work. Try again tomorrow.")
+    ok, _ = store.counter_add(f"newplaylist:{_who(ip)}:{_day()}", 1, NEW_PLAYLISTS_PER_DAY, DAY_S + 3600)
+    if not ok:
+        raise HTTPException(429, "You have added as many new playlists as we allow in a day, to keep this free for everyone. Conferences already listed, and playlists others have added, still work. Try again tomorrow.")
 
 
 def strike(ip: str) -> None:
-    """Record a paste that was not a real public web address (malformed, or pointing at an internal host). Enough of them blocks the visitor for a day."""
-    now = time.time()
-    with _lock:
-        recent = [t for t in _strikes[ip] if now - t < BLOCK_SECONDS] + [now]
-        _strikes[ip] = recent
-        if len(recent) >= STRIKES_BEFORE_BLOCK:
-            _blocked[ip] = now + BLOCK_SECONDS
-        if len(_strikes) > 5000:
-            for k in [k for k, v in _strikes.items() if not v or now - v[-1] > BLOCK_SECONDS][:2500]:
-                _strikes.pop(k, None)
+    """Record a paste that was not a real public web address (malformed, or pointing at an internal host). Enough of them block the visitor for a day."""
+    _, used = store.counter_add(f"strikes:{_who(ip)}", 1, _NO_LIMIT, DAY_S)
+    if used >= STRIKES_BEFORE_BLOCK:
+        store.counter_add(f"blocked:{_who(ip)}", 1, _NO_LIMIT, DAY_S)
 
 
 def check_not_blocked(ip: str) -> None:
-    with _lock:
-        until = _blocked.get(ip, 0)
-        if until and until > time.time():
-            raise HTTPException(429, "Too many addresses that could not be used. Pasting links is paused for today; shipped conferences still work.", headers={"Retry-After": str(int(until - time.time()))})
-        _blocked.pop(ip, None)
+    used, left = store.counter_peek(f"blocked:{_who(ip)}")
+    if used and left > 0:
+        raise HTTPException(429, "Too many addresses that could not be used. Pasting links is paused for today; conferences already listed still work.", headers={"Retry-After": str(left)})

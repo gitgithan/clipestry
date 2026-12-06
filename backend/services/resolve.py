@@ -8,12 +8,12 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 from urllib.parse import parse_qs, urlparse
 
-from .. import guard
+from .. import guard, limits
 from . import catalog, discovery, usage, youtube_api
 from .store import store
 
 DAY = 24 * 3600
-MAX_TALKS = 500
+MAX_TALKS = limits.number("LIMIT_PLAYLIST_TALKS")
 REFRESH_AFTER = 7 * DAY      # a stored playlist is always served; one older than this is re-read in the background
 YT_UNITS_PER_BUILD = MAX_TALKS // 50 + 1   # worst case: one call per 50 videos, plus the title
 _YT = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}

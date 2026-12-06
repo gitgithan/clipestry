@@ -55,6 +55,34 @@ class GcpBackend:
             doc["expires_at"] = datetime.now(timezone.utc) + timedelta(seconds=KV_TTL_S)
         self._col("kv").document(_id(key)).set(doc, timeout=_T)
 
+    # ---- shared counters (collection 'limits'): daily budgets, per-visitor allowances, strikes ----
+    def counter_add(self, key: str, n: int, limit: int, ttl_s: int) -> tuple[bool, int]:
+        """Atomically add n unless that would pass limit. Exact across every instance (a Firestore transaction). The count starts again once the
+        window (ttl_s from the first add) has passed. Returns (added, used)."""
+        from google.cloud import firestore
+        ref = self._col("limits").document(_id(key))
+
+        @firestore.transactional
+        def txn(t):
+            snap = ref.get(transaction=t)
+            d = snap.to_dict() if snap.exists else {}
+            now = datetime.now(timezone.utc)
+            live = d.get("expires_at") and d["expires_at"] > now
+            used = d.get("n", 0) if live else 0
+            if used + n > limit:
+                return False, used
+            t.set(ref, {"k": key, "n": used + n, "expires_at": d["expires_at"] if live else now + timedelta(seconds=ttl_s)})
+            return True, used + n
+        return txn(self.db.transaction(timeout=_T))
+
+    def counter_peek(self, key: str) -> tuple[int, int]:
+        """(used, seconds left in the window); (0, 0) when none."""
+        d = self._col("limits").document(_id(key)).get(timeout=_T)
+        x = d.to_dict() if d.exists else {}
+        exp = x.get("expires_at")
+        now = datetime.now(timezone.utc)
+        return (x.get("n", 0), int((exp - now).total_seconds())) if exp and exp > now else (0, 0)
+
     # ---- tables ----
     def list_sessions(self) -> list[dict]:
         """Every stored talk: id, title, source, concept count (counted from the graph when the doc predates the field)."""

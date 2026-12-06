@@ -99,18 +99,18 @@ A scan of pasted talks must name the catalog they come from (`catalog`: `playlis
 
 ## Abuse controls
 
-All enforced on the server, so reading this page or the code gives nobody a way round them. The exact values are not written here: they are defaults in `backend/guard.py` and environment settings on the service, so they can change without a deploy.
+All enforced on the server, so reading this page or the code gives nobody a way round them. **No value is in the repository.** Each limit is a setting: a `LIMIT_*` line in your git-ignored `.env`, copied to the Cloud Run settings by `deploy.sh`. `.env.example` lists the names. The app refuses to start when one is missing, and `deploy.sh` stops if `.env` has none, so a limit can never silently default.
 
 | Control | What it protects | Setting |
 |---|---|---|
-| Per-visitor allowance of new playlists per day (a playlist someone already added is free) | YouTube quota and storage | `NEW_PLAYLISTS_PER_VIEWER_PER_DAY` |
-| Service-wide daily budget of YouTube quota for reading new playlists | Keeps most of the project's own YouTube quota free | `YOUTUBE_UNITS_PER_DAY` |
-| Service-wide daily budget of new video parses | Gemini cost | `MAX_NEW_PARSES_PER_DAY` |
-| Strikes for pastes that are not a public web address (malformed, or an internal host); enough of them pause pasting for a day | Probing, internal-address tricks | `STRIKES_BEFORE_BLOCK` |
-| A cap on talks read from one pasted playlist | Storage and parse fan-out | `MAX_TALKS` in `backend/services/resolve.py` |
+| Per-visitor allowance of new playlists per day (a playlist someone already added is free) | YouTube quota and storage | `LIMIT_NEW_PLAYLISTS_PER_DAY` |
+| Service-wide daily budget of YouTube quota for reading new playlists | Keeps most of the project's own YouTube quota free | `LIMIT_YOUTUBE_UNITS_PER_DAY` |
+| Service-wide daily budget of new video parses | Gemini cost | `LIMIT_PARSES_PER_DAY` |
+| Strikes for pastes that are not a public web address (malformed, or an internal host); enough of them pause pasting for a day | Probing, internal-address tricks | `LIMIT_STRIKES` |
+| A cap on talks read from one pasted playlist | Storage and parse fan-out | `LIMIT_PLAYLIST_TALKS` |
+| Per-address requests per minute, per costly route | Bursts | `LIMIT_RATES` |
 | Remembering unreadable playlists for a day | Repeated pastes of the same dead link | none |
-| Per-address request limits per minute on every costly route | Bursts | `_RULES` in `backend/main.py` |
 | Write-only feedback and requests; no route lists them | Nobody can read other people's notes | none |
 | Billing alert and Cloud Run instance cap (set in the cloud console, not in this repo) | The worst case whatever the code does | console |
 
-Counters live in each instance's memory (see `guard.py`), and a visitor's address is never written to the store. Messages to the visitor say what happened and when to try again, never the rule behind it.
+**Where the counters live.** Daily budgets, the per-visitor allowance and strikes are shared counters in Firestore (collection `limits`, one small document each, updated in a transaction), so they are exact however many instances run. If Firestore fails, they fall back to per-instance counters instead of switching off. The per-minute limits stay in each instance's memory: they stop bursts, not cost. A visitor is only a salted hash of their address, kept for at most a day. Messages to the visitor say what happened and when to try again, never the rule behind it.

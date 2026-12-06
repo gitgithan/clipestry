@@ -139,7 +139,7 @@ def test_a_visitor_can_add_three_new_playlists_a_day_and_stored_ones_do_not_coun
     for i in range(3):
         assert client.post("/api/catalog/resolve", json={"url": url(i)}).json()["kind"] == "playlist"
     r = client.post("/api/catalog/resolve", json={"url": url(3)})
-    assert r.status_code == 429 and "3 new playlists" in r.json()["detail"]
+    assert r.status_code == 429 and "as many new playlists" in r.json()["detail"]
     assert client.post("/api/catalog/resolve", json={"url": url(0)}).json()["kind"] == "playlist"    # already stored: free
 
 
@@ -169,7 +169,7 @@ def test_the_daily_youtube_budget_stops_new_playlists_but_not_stored_ones(client
     monkeypatch.setattr(youtube_api, "playlist_title", lambda l: "T")
     client.post("/api/catalog/resolve", json={"url": PLAYLIST})
     from backend import guard
-    guard._spent["youtube"] = guard._LIMITS["youtube"]
+    store.counter_add(f"budget:youtube:{guard._day()}", guard._LIMITS["youtube"], 10 ** 9, 3600)       # today's budget is gone
     assert client.post("/api/catalog/resolve", json={"url": PLAYLIST}).json()["kind"] == "playlist"
     r = client.post("/api/catalog/resolve", json={"url": "https://www.youtube.com/playlist?list=PLzzzzzzzzzzz"})
     assert r.status_code == 429 and "budget" in r.json()["detail"]
@@ -188,3 +188,48 @@ def test_scan_accepts_a_single_pasted_video_only_as_its_own_catalog(client, no_k
     assert client.post("/api/conference/scan", json={"video_ids": ["abcdefghijk"], "catalog": "video:zzzzzzzzzzz"}).json()["videos"] == []
     r = client.post("/api/conference/scan", json={"video_ids": ["abcdefghijk"], "catalog": "video:abcdefghijk"}).json()["videos"]
     assert [v["video_id"] for v in r] == ["abcdefghijk"]
+
+
+def test_shared_counters_stop_at_the_limit_restart_with_the_window_and_fall_back_when_firestore_fails(monkeypatch):
+    assert store.counter_add("t:a", 2, 3, 60) == (True, 2)
+    assert store.counter_add("t:a", 2, 3, 60) == (False, 2)             # would pass the limit: nothing is added
+    assert store.counter_add("t:a", 1, 3, 60) == (True, 3)
+    store._mem["t:a"][1] = 0                                             # the window has passed
+    assert store.counter_add("t:a", 3, 3, 60) == (True, 3)
+
+    class Broken:
+        def counter_add(self, *a): raise RuntimeError("firestore is down")
+        def counter_peek(self, *a): raise RuntimeError("firestore is down")
+    monkeypatch.setattr(store, "gcp", Broken())
+    assert store.counter_add("t:b", 1, 1, 60) == (True, 1) and store.counter_add("t:b", 1, 1, 60) == (False, 1)   # per-instance, not switched off
+    assert store.counter_peek("t:b")[0] == 1
+
+
+def _graph(vid, title="Talk"):
+    return {"video": {"video_id": vid, "title": title, "channel": "c", "duration_s": 600, "url": ""}, "session": None,
+            "concepts": [{"id": "c1", "label": "Idea", "summary": "s", "start_s": 0, "end_s": 60, "kind": "CONCEPT", "level": 1, "related": []}],
+            "lineage": [], "supersedes": [], "edges": [], "timeline_tracks": [], "source": "live", "match": {"score": 1, "reasons": []}, "notes": []}
+
+
+def test_a_parsed_video_is_recognised_whichever_way_it_comes_back(client, monkeypatch, no_parse):
+    """The unit of recognition is the video id: a talk parsed from a single video, a playlist or a shipped conference shows as parsed in all of them."""
+    shipped = catalog.get("cloud-next-2026-sessions")["talks"][0]["video_id"]
+    store.put_graph("pppppppppp1", _graph("pppppppppp1"))                      # parsed earlier as a single video
+    store.put_graph(shipped, _graph(shipped))                                  # parsed earlier from the shipped conference
+    monkeypatch.setenv("YOUTUBE_API_KEY", "x")
+    monkeypatch.setattr(youtube_api, "playlist_title", lambda l: "T")
+    monkeypatch.setattr(youtube_api, "playlist_items", lambda l, limit=None: [
+        {"video_id": "pppppppppp1", "title": "In the playlist", "published": "", "channel": "c"},
+        {"video_id": shipped, "title": "Also in the shipped conference", "published": "", "channel": "c"},
+        {"video_id": "pppppppppp2", "title": "New one", "published": "", "channel": "c"}])
+    talks = client.post("/api/catalog/resolve", json={"url": PLAYLIST}).json()["catalog"]["talks"]
+    assert {t["video_id"]: t["parsed"] for t in talks} == {"pppppppppp1": True, shipped: True, "pppppppppp2": False}
+    # the shipped conference shows the same talk as parsed, and the playlist-parsed one is parsed there too
+    assert {t["video_id"]: t["parsed"] for t in catalog.get("cloud-next-2026-sessions")["talks"]}[shipped] is True
+    # pasting that video on its own: scanning it is free and done at once, nothing is queued
+    r = client.post("/api/conference/scan", json={"video_ids": ["pppppppppp1"], "catalog": "video:pppppppppp1"}).json()["videos"]
+    assert r[0]["status"] == "parsed" and no_parse == []
+    # and the reverse: a video parsed through a playlist scan is recognised when pasted alone later
+    store.put_graph("pppppppppp2", _graph("pppppppppp2"))
+    again = client.post("/api/catalog/resolve", json={"url": PLAYLIST}).json()["catalog"]["talks"]
+    assert all(t["parsed"] for t in again)

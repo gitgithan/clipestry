@@ -7,6 +7,7 @@
 Selection: Cloudflare > Google > SQLite; init failures fall through with a recorded reason.
 Every public method swallows backend errors and falls back to local; it never raises."""
 import json
+import threading
 import time
 from typing import Any, Callable, Optional, TypeVar
 
@@ -24,6 +25,8 @@ class Store:
         self.gcp = None
         self._cf_error: Optional[str] = None
         self.gcp_error: Optional[str] = None
+        self._mem: dict[str, list] = {}          # counters when Firestore is not in use (or fails): per instance
+        self._mem_lock = threading.Lock()
         if config.CLOUDFLARE_ENABLED:
             try:
                 self.cf = CloudflareBackend()
@@ -87,6 +90,34 @@ class Store:
         """Store val as JSON. Firestore entries expire after 7 days unless keep=True; SQLite and Cloudflare never expire."""
         self._both("kv_put", key, json.dumps(val))
         self._gcp_do("kv_put", key, json.dumps(val), keep)
+
+    # ---- shared counters: daily budgets, allowances, strikes (exact across instances on Firestore; else per instance) ----
+    def counter_add(self, key: str, n: int, limit: int, ttl_s: int) -> tuple[bool, int]:
+        """Add n to the counter unless that would pass limit; the count restarts ttl_s after its first add. Returns (added, used)."""
+        if self.gcp:
+            try:
+                return self.gcp.counter_add(key, n, limit, ttl_s)
+            except Exception as e:  # never crash: protection degrades to per-instance instead of switching off
+                self.gcp_error = f"counter: {type(e).__name__}: {str(e)[:200]}"
+        now = time.time()
+        with self._mem_lock:
+            used, exp = self._mem.get(key, [0, 0.0])
+            if exp <= now:
+                used, exp = 0, now + ttl_s
+            if used + n > limit:
+                return False, used
+            self._mem[key] = [used + n, exp]
+            return True, used + n
+
+    def counter_peek(self, key: str) -> tuple[int, int]:
+        """(used, seconds left in the window); (0, 0) when none."""
+        if self.gcp:
+            try:
+                return self.gcp.counter_peek(key)
+            except Exception as e:
+                self.gcp_error = f"counter: {type(e).__name__}: {str(e)[:200]}"
+        used, exp = self._mem.get(key, [0, 0.0])
+        return (used, int(exp - time.time())) if exp > time.time() else (0, 0)
 
     # ---- sessions / graph ----
     def put_graph(self, session_id: str, graph: dict) -> None:
