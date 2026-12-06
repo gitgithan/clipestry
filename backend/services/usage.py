@@ -18,6 +18,18 @@ feature: contextvars.ContextVar[str] = contextvars.ContextVar("usage_feature", d
 viewer: contextvars.ContextVar[str] = contextvars.ContextVar("usage_viewer", default="")
 
 
+def origin() -> str:
+    """`prod` when running as the deployed Cloud Run service, otherwise `dev` (local runs, the explorer, demo recording, tests)."""
+    return "prod" if os.environ.get("K_SERVICE") else "dev"
+
+
+def labels() -> dict:
+    """Vertex request labels: they appear in the billing export, so cost can be split by origin (our own use against app users) and by feature."""
+    import re
+    f = re.sub(r"[^a-z0-9_-]", "_", (feature.get() or "none").lower().strip("/"))[:60] or "none"
+    return {"app_origin": origin(), "feature": f}
+
+
 def _emit(rec: dict) -> None:
     rec = {"severity": "INFO", "log": "clipestry.usage", "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), **rec}
     print(json.dumps(rec, ensure_ascii=False, separators=(",", ":")), flush=True)
@@ -41,7 +53,7 @@ def record_call(kind: str, model: str, resp: Any = None, *, items: int = 0, char
     """One Gemini call. Reads the token counts the API returned (none for embeddings: those record items and characters)."""
     try:
         u = getattr(resp, "usage_metadata", None)
-        rec: dict = {"event": "gemini_call", "kind": kind, "model": model, "feature": feature.get(), "viewer": viewer.get(),
+        rec: dict = {"event": "gemini_call", "kind": kind, "model": model, "feature": feature.get(), "viewer": viewer.get(), "origin": origin(),
                      "in_tokens": _num(u, "prompt_token_count"), "out_tokens": _num(u, "candidates_token_count"),
                      "thought_tokens": _num(u, "thoughts_token_count"), "total_tokens": _num(u, "total_token_count")}
         by_mod: dict[str, int] = {}

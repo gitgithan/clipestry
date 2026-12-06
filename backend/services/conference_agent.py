@@ -616,7 +616,7 @@ def _group_hit(u: str, groups: list[dict]) -> bool:
 
 
 # ------------------------------------------------------------------ the agent
-def explore(url: str, max_pages: int = 30) -> dict:
+def explore(url: str, max_pages: int = 30, more_secs: int = 300) -> dict:
     t0 = time.time()
     steps = Steps()
     url = (url or "").strip()
@@ -693,7 +693,7 @@ def explore(url: str, max_pages: int = 30) -> dict:
         if c in tried:
             continue
         tried.append(c)
-        talks, total, d = catalog_from_render(c, steps)
+        talks, total, d = catalog_from_render(c, steps, more_secs)
         if not d.get("available"):
             break
         if consider("catalog", talks, total, "read from the JSON the catalog page itself loads"):
@@ -729,8 +729,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("url")
     ap.add_argument("--out", help="also write the JSON to this file")
     ap.add_argument("--max-pages", type=int, default=30)
+    ap.add_argument("--more-secs", type=int, default=300, help="seconds to keep pressing 'Show more' on a JavaScript catalog")
     a = ap.parse_args(argv)
-    text = json.dumps(explore(a.url, a.max_pages), ensure_ascii=False, indent=1)
+    text = json.dumps(explore(a.url, a.max_pages, a.more_secs), ensure_ascii=False, indent=1)
     if a.out:
         Path(a.out).write_text(text)
     print(text)

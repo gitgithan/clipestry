@@ -58,7 +58,7 @@ def check_models() -> dict:
 
 def _cfg(json_out: bool = True, **extra):
     from google.genai import types
-    kw = dict(thinking_config=types.ThinkingConfig(thinking_level="low"), **extra)
+    kw = dict(thinking_config=types.ThinkingConfig(thinking_level="low"), labels=usage.labels(), **extra)
     if json_out:
         kw["response_mime_type"] = "application/json"
     return types.GenerateContentConfig(**kw)
@@ -123,7 +123,7 @@ def generate(model: str, parts_text: str, video_url: Optional[str] = None, windo
             extra["response_mime_type"] = "application/json"
         if video_url:
             extra["media_resolution"] = "MEDIA_RESOLUTION_LOW"
-        cfg = types.GenerateContentConfig(thinking_config=types.ThinkingConfig(thinking_level="low"), **extra)
+        cfg = types.GenerateContentConfig(thinking_config=types.ThinkingConfig(thinking_level="low"), labels=usage.labels(), **extra)
         last = None
         for m in model_chain(model):
             for attempt in range(2):  # brief retry on the same model, then move to the next model
@@ -224,7 +224,7 @@ def tts(text: str) -> Optional[bytes]:
         from google.genai import types
         r = client().models.generate_content(
             model=config.MODEL_TTS, contents=text,
-            config=types.GenerateContentConfig(response_modalities=["AUDIO"]))
+            config=types.GenerateContentConfig(response_modalities=["AUDIO"], labels=usage.labels()))
         usage.record_call("tts", config.MODEL_TTS, r, chars=len(text))
         pcm = _trim_tts_tail(r.candidates[0].content.parts[0].inline_data.data)
         buf = io.BytesIO()

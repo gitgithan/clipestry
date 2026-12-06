@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config, guard
-from .routers import conference, graph, langcompare, proactive, profile, voice
+from .routers import catalog, conference, graph, langcompare, proactive, profile, voice
 from .routers.graph import seed_preparsed
 from .services import usage
 
@@ -58,7 +58,7 @@ async def usage_log(request: Request, call_next):
 
 seed_preparsed()
 
-for _r in (graph, proactive, voice, langcompare, conference, profile):
+for _r in (graph, proactive, voice, langcompare, conference, profile, catalog):
     app.include_router(_r.router)
 
 # ---------------- static ----------------
