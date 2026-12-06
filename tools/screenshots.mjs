@@ -71,23 +71,26 @@ await p.screenshot({ path: `${OUT}/compare-ideas.png` })
 }
 
 // Lang Compare (pairs and comparison are cached for the CEO keynote)
-const q = await mk(1600, 900)
+const q = await mk(1600, 1300)
 await q.locator('nav button', { hasText: 'Lang Compare' }).click(); await q.waitForTimeout(800)
-await q.getByRole('button', { name: '中文' }).click(); await q.getByRole('button', { name: /Find .* versions/ }).click()
+await q.getByRole('button', { name: '中文', exact: true }).click(); await q.getByRole('button', { name: /Find .* versions/ }).click()
 await q.getByRole('button', { name: /Compare with the English talk/ }).first().waitFor({ timeout: 90000 })
 await q.getByRole('button', { name: /Compare with the English talk/ }).first().click()
 await q.waitForSelector('text=Slide density', { timeout: 150000 }); await q.waitForTimeout(4000)
-// simultaneous seek: click a shared idea, both videos jump to where each talk covers it
-const players = q.locator('section', { hasText: 'both videos jump' }).first()
-await players.evaluate(e => e.scrollIntoView({ block: 'start' })); await q.waitForTimeout(600)
+// simultaneous seek: click a shared idea, both videos jump to where each talk covers it.
+// Start each player on its own first: two YouTube players starting at once in automated Chromium can leave one stuck.
+const yt = () => q.frames().filter(f => /youtube/.test(f.url()))
+const vstate = () => Promise.all(yt().map(f => f.evaluate(() => { const v = document.querySelector('video'); return v ? [v.readyState, v.currentTime] : [0, 0] }).catch(() => [0, 0])))
+for (const id of ['b:c1', 'a:c1']) { await q.locator(`.react-flow__node[data-id="${id}"]`).click(); for (let k = 0; k < 12; k++) { await q.waitForTimeout(1000); if ((await vstate()).filter(v => v[0] >= 3).length >= (id === 'b:c1' ? 1 : 2)) break } }
+for (const f of yt()) await f.evaluate(() => document.querySelector('video')?.pause()).catch(() => {})
 await q.locator('.react-flow__node[data-id="a:c8"]').click()
-const times = async () => Promise.all(q.frames().filter(f => /youtube/.test(f.url())).map(f => f.evaluate(() => document.querySelector('video')?.currentTime ?? -1).catch(() => -1)))
-for (let k = 0; k < 30; k++) { await q.waitForTimeout(1000); const t = await times(); if (t.length === 2 && t.every(x => x > 60)) break }
+for (let k = 0; k < 20; k++) { await q.waitForTimeout(1000); const v = await vstate(); if (v.length === 2 && v.every(x => x[0] >= 3 && x[1] > 60)) break }
 await q.waitForTimeout(2500)
-console.log('seek times', (await times()).map(x => x.toFixed(1)))
+console.log('seek', JSON.stringify(await vstate()))
 await q.locator('.react-flow__node[data-id="a:c8"]').hover()
+await q.evaluate(() => document.querySelector('.overflow-y-auto')?.scrollTo(0, 0)); await q.waitForTimeout(500)
 await q.screenshot({ path: `${OUT}/lang-seek.png` })
 // case studies and framing differences
-await q.locator('section', { hasText: 'Case studies' }).last().evaluate(e => e.scrollIntoView({ block: 'start' })); await q.waitForTimeout(800)
+await q.setViewportSize({ width: 1600, height: 900 }); await q.locator('section', { hasText: 'Case studies' }).last().evaluate(e => e.scrollIntoView({ block: 'start' })); await q.waitForTimeout(800)
 await q.screenshot({ path: `${OUT}/lang-details.png` })
 console.log('done'); await b.close()

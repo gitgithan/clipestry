@@ -29,52 +29,102 @@ Your description and marks are **saved only in your browser** and sent with each
 
 ## 📸 Screenshots
 
-### Conference: tell us about you, get talks picked, confirm suggested topics
+<table><tr>
+<td width="50%" valign="top">
 
-- **① Tell us about you:** a text box with a 🎤 mic button (browser speech recognition) and quick role chips
-- **② Choose talks:** Gemini 4 Hydrogen ranks the talks from their titles and ticks up to 6 (★ for you); each row shows length and whether it is parsed already (free) or new, with a cost line before you press Scan
-- **③ Check your topics:** one merged list for all scanned talks; the AI-suggested marks are highlighted and tagged **AI**, each chip has separate ✓ (I know this) and ★ (I want to learn this) buttons
-- **④ Talks ranked for you** by how many of your ★ topics they cover
+**Conference: tell us about you, get talks picked**
 
-![Conference: about-you box with mic, talks picked for you, AI-suggested topic marks and talks ranked for you](docs/screenshots/conference.png)
+<img src="docs/screenshots/conference.png" alt="Conference: about-you box with mic, talks picked for you, AI-suggested topic marks and talks ranked for you" width="100%">
 
-### Single video: the talk plays while Clipestry follows it
+- **① Tell us about you:** type, or press 🎤 and say it
+- **② Choose talks:** Gemini 4 Hydrogen picks up to 6 from the titles (★ for you); parsed talks are free, and a cost line shows before Scan
+- **③ Check your topics:** AI-suggested marks tagged **AI**; each chip has ✓ I know this and ★ I want to learn this
+- **④ Talks ranked for you** by how many ★ topics they cover
 
-- **Left:** the video, then the timeline: one lane for topics, plus one lane per trigger type (✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded). **Click any dot to jump there and hear that alert;** the ▶ next to each lane name plays that lane's sound.
-- **Right rail, top: Now discussing.** The idea on screen now, with its type icon, a Before → Now pair when it replaces something, and **In your terms:** an analogy built from your own words or a topic you marked as known
-- **Right rail, middle: Map around this idea.** What it builds on and leads to, at most 2 per side; **Follow** keeps it in step with the talk
-- **Right rail, bottom: Copilot.** The newest spoken alert as a card, earlier ones as one-line rows; choosing a language translates them straight away
+</td>
+<td width="50%" valign="top">
 
-![Single video: keynote playing, trigger lanes, Now discussing with an analogy in your terms, map around this idea and copilot alerts](docs/screenshots/single-video.png)
+**Your topics, above the video**
 
-**Your topics** opens above the video: the same about-you box (type or 🎤) with **✦ Suggest marks**, and the two-button chips. Marks are shared between the Conference and Single video tabs.
+<img src="docs/screenshots/your-topics.png" alt="Your topics panel: about-you box with mic and AI-suggested topic marks" width="100%">
 
-![Your topics panel: about-you box with mic and AI-suggested topic marks](docs/screenshots/your-topics.png)
+- The same about-you box (type or 🎤) with **✦ Suggest marks**, and the two-button chips
+- Marks are shared between the Conference and Single video tabs, and saved only in your browser
 
-### Full map: press M
+</td>
+</tr></table>
+
+<table><tr>
+<td width="50%" valign="top">
+
+**Single video: the talk plays while Clipestry follows it**
+
+<img src="docs/screenshots/single-video.png" alt="Single video: keynote playing, trigger lanes, Now discussing with an analogy in your terms, map around this idea and copilot alerts" width="100%">
+
+- **Timeline:** a topic lane plus one lane per trigger type; click any dot to jump there and hear that alert; ▶ by a lane plays its sound
+- **Now discussing:** the idea on screen, Before → Now when it replaces something, and **In your terms** (an analogy from your own words)
+- **Map around this idea:** what it builds on and leads to; **Follow** keeps it in step
+- **Copilot:** speaks each alert's headline; **×** closes an alert (and stops it speaking), **🔊 Voice / 🔇 Muted**, **■ Stop**, **Clear**, **▶ replay**; choose a language to translate
+
+</td>
+<td width="50%" valign="top">
+
+**Full map: press M**
+
+<img src="docs/screenshots/map-mode.png" alt="Map mode: full concept map over the video, player in the corner" width="100%">
 
 - **M** lays the full concept map over the video and shrinks the player to a corner, without reloading it; **Esc** goes back
-- Red badges mark what each announcement replaces; the analogy card opens beside the map
+- Red badges mark what each announcement replaces
 
-![Map mode: full concept map over the video, player in the corner](docs/screenshots/map-mode.png)
+</td>
+</tr></table>
 
-### Sources, and comparing two ideas
+<table><tr>
+<td width="50%" valign="top">
 
-- **Sources:** each idea's paper, blog or code (each with its own tile), with a jump-to-moment link, and every "what this talk replaces" item
-- **Compare two concepts:** choose two ideas (or press **⇄ Compare with another idea** on the Now card) for the shared foundation, key differences and trade-offs
-- **Caveat:** lineage comes from Gemini 4 Neon with Google Search grounding; links and supersedes are model output and are not independently verified
+**Sources**
 
-![Sources tab: papers, blogs and code behind each idea, and what the talk replaces](docs/screenshots/sources.png)
+<img src="docs/screenshots/sources.png" alt="Sources tab: papers, blogs and code behind each idea, and what the talk replaces" width="100%">
 
-![Compare two concepts: shared foundation, key differences and trade-offs](docs/screenshots/compare-ideas.png)
+- Each idea's paper, blog or code, with a jump-to-moment link, and every "what this talk replaces" item
+- Found by Gemini 4 Neon with Google Search grounding; model output, not independently verified
 
-### Lang Compare: an English keynote next to a Chinese recap of the same event
+</td>
+<td width="50%" valign="top">
 
-- **Shown:** both talks, a summary of each, slide density, concept coverage (shared vs unique to each language) and case studies
-- **Models:** Gemini 4 Neon read both videos; `gemini-embedding-2` aligned the concepts across languages
-- **Honest labels:** the pair is a recap in another language, not a dub, and the screen says so
+**Compare two ideas**
 
-![Lang Compare view: both talks, summaries, slide density, concept coverage and case studies](docs/screenshots/lang-compare.png)
+<img src="docs/screenshots/compare-ideas.png" alt="Compare two concepts: shared foundation, key differences and trade-offs" width="100%">
+
+- Choose two ideas, or press **⇄ Compare with another idea** on the Now card
+- Shared foundation, key differences and trade-offs
+
+</td>
+</tr></table>
+
+<table><tr>
+<td width="50%" valign="top">
+
+**Lang Compare: click one idea, both videos jump**
+
+<img src="docs/screenshots/lang-seek.png" alt="Lang Compare: the English keynote and a Chinese recap side by side; clicking a shared idea in the coverage map jumps both videos to it" width="100%">
+
+- **English talk ⇄ a version in 中文 or 日本語:** Clipestry finds the other-language version and labels it honestly (here a recap, not a dub)
+- **Simultaneous seek:** click a shared idea in the map and **both videos jump** to where each talk covers it (here EN 11:13 and ZH 3:26); a one-language idea jumps its own video
+- **Coverage map:** green lines join the same idea in both languages, labelled with how similar they are; blue is EN only, orange ZH only
+
+</td>
+<td width="50%" valign="top">
+
+**Lang Compare: what differs**
+
+<img src="docs/screenshots/lang-details.png" alt="Lang Compare: slide density, case studies, framing differences and takeaways" width="100%">
+
+- Slide density, case studies each talk cites, how each frames the same news, and takeaways (**Narrate takeaways** reads them aloud)
+- Gemini 4 Neon reads both videos; `gemini-embedding-2` aligns the ideas across languages
+
+</td>
+</tr></table>
 
 ## 😩 Pain points
 
@@ -136,7 +186,7 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Powered by:** **Gemini 4 Neon**, structured JSON output.
 
 ### 🌐 Cross-language compare
-- **You get:** an English talk next to a Chinese or Japanese recap, compared on slide density, concepts, case studies and framing.
+- **You get:** an English talk next to a Chinese or Japanese version, compared on slide density, concepts, case studies and framing. **Click an idea and both videos jump to it**, each to its own moment.
 - **Powered by:** **Gemini 4 Neon** watches both videos; **gemini-embedding-2** aligns the concepts.
 
 ### 🗂️ Conference tab
