@@ -24,7 +24,7 @@ const c0 = await mk(1440, 2000)
 await c0.waitForSelector('textarea', { timeout: 60000 })
 await c0.locator('textarea').fill(ABOUT)
 await c0.getByRole('button', { name: 'Find talks for me' }).click()
-await c0.waitForSelector('text=★ for you', { timeout: 60000 })
+await c0.waitForSelector('span:text-is("for you")', { timeout: 60000 })
 await c0.waitForSelector('button:has-text("Find talks for me"):not([disabled])'); await c0.waitForTimeout(2500)
 let safe = false
 for (let k = 0; k < 5 && !safe; k++) { await c0.getByRole('button', { name: 'Already parsed (free)' }).click(); await c0.waitForTimeout(800); safe = /0 new to parse/.test(await c0.locator('body').innerText()) }

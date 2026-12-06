@@ -265,7 +265,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         {(res.a.summary_en || res.b.summary_en) && (
           <section className="panel p-3">
             <div className="label mb-2">What each talk is about</div>
-            <div className="grid grid-cols-2 gap-6 text-[11.5px] leading-snug">
+            <div className="grid grid-cols-2 gap-6 text-[13px] leading-snug [&>p]:max-w-[75ch]">
               <p className="text-slate-300"><b style={{ color: C_A }}>EN</b> {res.a.summary_en}</p>
               <p className="text-slate-300"><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> {res.b.summary_en}</p>
             </div>
@@ -279,17 +279,17 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
               <Bars title="Words per slide" unit="" a={res.density.a.words_per_slide} b={res.density.b.words_per_slide} max={dmax('words_per_slide')} bl={res.b.lang.toUpperCase()} />
               <Bars title="Text-heavy slides" unit="%" a={res.density.a.text_heavy_pct} b={res.density.b.text_heavy_pct} max={100} bl={res.b.lang.toUpperCase()} />
             </div>
-            <div className="space-y-2 text-[11.5px]">
+            <div className="space-y-2 text-[13px]">
               <div><b style={{ color: C_A }}>EN</b> <span className="text-slate-300">{res.density.a.visual_style}</span></div>
               <div><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> <span className="text-slate-300">{res.density.b.visual_style}</span></div>
-              {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[11px] text-slate-300">{res.density.a.evidence} {res.density.b.evidence}</p>}
+              {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[13px] text-slate-300 max-w-[75ch]">{res.density.a.evidence} {res.density.b.evidence}</p>}
             </div>
           </div>
         </section>
 
         <section className="panel p-3">
           <div className="label mb-2">Case studies</div>
-          <div className="grid grid-cols-2 gap-x-4 text-[11.5px]">
+          <div className="grid grid-cols-2 gap-x-4 text-[13px]">
             <b style={{ color: C_A }}>EN</b><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b>
             {Array.from({ length: Math.max(res.case_studies.a.length, res.case_studies.b.length) }).map((_, i) => {
               const cell = (cs: (typeof res.case_studies.a)[number] | undefined, side: 'a' | 'b') => cs ? (
@@ -307,7 +307,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         <section className="grid grid-cols-2 gap-3">
           <div className="panel p-3">
             <div className="label mb-2">Framing differences</div>
-            <div className="rounded-lg overflow-hidden border border-white/5 text-[11.5px]">
+            <div className="rounded-lg overflow-hidden border border-white/5 text-[13px]">
               {res.framing.map((f, i) => (
                 <div key={i} className="grid grid-cols-[90px_1fr_1fr] gap-2 px-2 py-1.5 odd:bg-ink-900/60">
                   <b className="text-slate-400">{f.aspect}</b><span>{f.a}</span><span>{f.b}</span></div>))}
@@ -316,7 +316,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
           <div className="panel p-3">
             <div className="flex items-center mb-2"><span className="label">Takeaways</span>
               <button className="btn ml-auto" onClick={narrate}>{narrating ? 'Narrating…' : 'Narrate takeaways'}</button></div>
-            <ul className="list-disc ml-4 text-[14px] text-slate-300 space-y-1">{res.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
+            <ul className="list-disc ml-4 text-[14px] text-slate-300 space-y-1 max-w-[80ch]">{res.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
           </div>
         </section>
       </>)}
