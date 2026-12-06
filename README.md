@@ -460,6 +460,7 @@ flowchart TD
 
 - [`docs/CONTRACT.md`](docs/CONTRACT.md): the API contract
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md): how to playtest
+- [`docs/LOADING-VS-PARSING.md`](docs/LOADING-VS-PARSING.md): the design rule that loading a conference is complete and cheap while parsing is a manual, bounded choice
 - [`docs/DATA.md`](docs/DATA.md) and [`docs/PAIRS.md`](docs/PAIRS.md): data and the language pairs
 - [`docs/CONFERENCES.md`](docs/CONFERENCES.md): where each conference's talks and videos come from
 - [`docs/BUGS.md`](docs/BUGS.md): bugs we hit, how we found them, and how we prevent them
