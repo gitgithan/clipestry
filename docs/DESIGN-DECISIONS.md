@@ -44,3 +44,12 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 ## Secrets
 
 - The YouTube key and the developer token are Secret Manager secrets attached to the service; each secret is readable only by the service's runtime account. Nothing secret is printed, committed or copied to the Codespace (`tools/cs.sh` excludes `.env`).
+
+## Map order is conceptual
+
+- Left to right means foundations first. `source BUILDS_ON target` reads "source builds on target", so the target is the foundation and the map turns the link round to run from foundation to dependent.
+- A plain `RELATES` link has no direction, so it is drawn from the idea that comes up first in the talk. Supersedes links point at the legacy item and are left as they are.
+- "Builds on" and "Leads to" in "Around this idea" use the same rule, so the two views never disagree.
+- The parse prompt defines the direction explicitly. Talks parsed earlier keep the direction the model gave them, so their order can be wrong until they are parsed again.
+- A note on the map states the rule, and says the order is the model's reading and should be checked against the video.
+- **Trade-off:** a talk that states its conclusion first now shows that conclusion on the right, which can differ from the order you hear it. The timeline under the video still shows talk order.

@@ -15,11 +15,18 @@ export default function MiniMap({ concepts, edges, knowledge, center, follow, on
     const list = [...new Set(ids)].map(id => byId.get(id)).filter((c): c is Concept => !!c && c.id !== center?.id).sort((a, b) => rank(a) - rank(b))
     return { shown: list.slice(0, MAX), more: Math.max(0, list.length - MAX) }
   }
-  // Linked ideas split by when they come in the talk: the model's edge direction is not reliable, the talk's order is.
-  const linked = center ? edges.filter(e => e.source === center.id || e.target === center.id).map(e => e.source === center.id ? e.target : e.source) : []
+  // Conceptual order, the same as the full map: "source BUILDS_ON target" means source builds on target, so the target is the foundation. A plain RELATES
+  // link has no direction, so it goes by when the idea comes up in the talk.
+  const mine = center ? edges.filter(e => (e.source === center.id || e.target === center.id) && e.source !== e.target) : []
   const at = (id: string) => byId.get(id)?.start_s ?? 0
-  const left = side(center ? linked.filter(id => at(id) < center.start_s) : [])
-  const right = side(center ? linked.filter(id => at(id) >= center.start_s) : [])
+  const before: string[] = [], after: string[] = []
+  for (const e of mine) {
+    const other = e.source === center!.id ? e.target : e.source
+    if (e.relation === 'BUILDS_ON') (e.source === center!.id ? before : after).push(other)
+    else if (e.relation === 'RELATES') (at(other) < center!.start_s ? before : after).push(other)
+  }
+  const left = side(before)
+  const right = side(after)
   const node = (c: Concept) => {
     const st = knowledge[c.id]
     return (

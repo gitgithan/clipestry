@@ -66,7 +66,7 @@ describe('MiniMap: Around this idea', () => {
     return head.nextElementSibling as HTMLElement
   }
 
-  it('Builds on = linked ideas earlier in the talk; Leads to = later (whatever the edge direction)', () => {
+  it('Builds on = the foundations of this idea (and plain links that come up earlier); Leads to = ideas built on it (and later plain links)', () => {
     render(<MiniMap {...mm} center={byId('c3')} />)
     const builds = within(row(/BUILDS ON/)).getAllByRole('button').map(b => b.textContent)
     const leads = within(row(/LEADS TO/)).getAllByRole('button').map(b => b.textContent)
@@ -87,5 +87,15 @@ describe('MiniMap: Around this idea', () => {
     expect(onPick).toHaveBeenCalledWith(byId('c5'))
     await userEvent.click(screen.getByRole('button', { name: /Follow the talk/ }))
     expect(onFollow).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('MiniMap: conceptual order', () => {
+  it('uses the direction of builds-on links, not the order of the talk', () => {
+    const cs = [{ id: 'x', label: 'Thesis stated first', start_s: 5 }, { id: 'y', label: 'Mechanism', start_s: 300 }] as never[]
+    const edges = [{ id: 'e', source: 'x', target: 'y', relation: 'BUILDS_ON' }] as never[]   // the thesis (said first) builds on the mechanism
+    render(<MiniMap concepts={cs} edges={edges} knowledge={{}} follow onFollow={vi.fn()} onPick={vi.fn()} onFull={vi.fn()} center={cs[0]} />)
+    const region = screen.getByRole('region', { name: 'Around this idea' })
+    expect(within(within(region).getByText(/BUILDS ON/).nextElementSibling as HTMLElement).getByRole('button').textContent).toContain('Mechanism')
   })
 })

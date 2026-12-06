@@ -166,6 +166,8 @@ LIVE_PROMPT = """Watch this video segment and extract a knowledge graph as JSON 
 concepts[{id,label,summary,start_s,end_s,kind(CONCEPT|TECHNIQUE|SERVICE),level(1-3),related[ids]}],
 lineage[{id,concept_id,kind(RESEARCH_PAPER|OSS_PROJECT|ENGINEERING_BLOG),title,url,year,at_s}],
 supersedes[{id,concept_id,legacy_label,note,at_s}], edges[{id,source,target,relation(RELATES|BUILDS_ON|SUPERSEDES)}].
+Edge direction matters: `source BUILDS_ON target` reads as "source builds on target", so target is the foundation (the idea you must understand first) and source is the idea that depends on it, whatever order the speaker mentions them in.
+Use RELATES (direction ignored) for ideas that are connected but where neither is the foundation of the other. SUPERSEDES goes from a concept to a supersedes id.
 {scope} Use only facts present in the video."""
 WINDOW_S, MAX_WINDOWS, SINGLE_WINDOW_S = 2400, 3, 3600
 

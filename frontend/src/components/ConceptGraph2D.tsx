@@ -60,15 +60,20 @@ interface Props {
 
 const REL_COLOR: Record<string, string> = { RELATES: LOOM.relates, BUILDS_ON: TRIGGERS.UPDATES_PRIOR_BELIEF.color, SUPERSEDES: TRIGGERS.LEGACY_SUPERSEDED.color }
 
-/** Point every link from the idea that comes earlier in the talk to the one that comes later, so the map reads left to right in the order the talk builds
- *  and agrees with "Builds on" / "Leads to" (the model's own direction is not reliable). Links to the legacy things a talk supersedes are left as they are. */
-export function inTalkOrder(concepts: Concept[], edges: Edge[]): Edge[] {
+/** Conceptual order: "source BUILDS_ON target" means source builds on target, so the foundation is the target. The map is drawn foundation first, so a
+ *  BUILDS_ON link is turned round to run from the foundation to the idea that builds on it, and foundations sit on the left. A RELATES link has no direction, so it is drawn from the idea that comes earlier in the talk to the later one. Links to the
+ *  legacy things a talk supersedes are left as they are. */
+export function conceptualOrder(concepts: Concept[], edges: Edge[]): Edge[] {
   const at = new Map(concepts.map(c => [c.id, c.start_s]))
-  return edges.map(e => at.has(e.source) && at.has(e.target) && (at.get(e.source) as number) > (at.get(e.target) as number) ? { ...e, source: e.target, target: e.source } : e)
+  return edges.map(e => {
+    const flip = e.relation === 'BUILDS_ON' ? true
+      : e.relation === 'RELATES' && at.has(e.source) && at.has(e.target) && (at.get(e.source) as number) > (at.get(e.target) as number)
+    return flip ? { ...e, source: e.target, target: e.source } : e
+  })
 }
 
 export default function ConceptGraph2D(p0: Props) {
-  const edgesInOrder = useMemo(() => inTalkOrder(p0.concepts, p0.edges), [p0.concepts, p0.edges])
+  const edgesInOrder = useMemo(() => conceptualOrder(p0.concepts, p0.edges), [p0.concepts, p0.edges])
   const p = { ...p0, edges: edgesInOrder }
   // Dependency-free layered layout: columns by BFS depth over directed edges (fallback: level), rows by start time.
   const pos = useMemo(() => {
@@ -126,7 +131,9 @@ export default function ConceptGraph2D(p0: Props) {
       </ReactFlow>
       <button className={`btn !py-1 !text-[13px] absolute right-3 bottom-3 ${follow ? 'btn-primary' : ''}`} onClick={() => setFollow(f => !f)}
         title="Glide the map to the concept being discussed or spoken">⌖ Follow the talk: {follow ? 'on' : 'off'}</button>
-      <div className="absolute z-10 left-14 bottom-3 flex flex-wrap gap-x-3 gap-y-1 max-w-[calc(100%-280px)] text-xs text-slate-300 pointer-events-none panel px-2.5 py-1.5">
+      <div className="absolute z-10 left-14 bottom-3 flex flex-col gap-1 max-w-[calc(100%-280px)] text-xs text-slate-300 pointer-events-none panel px-2.5 py-1.5">
+        <p className="text-slate-300" data-testid="map-note">Read left to right: foundations on the left, the ideas that build on them to the right. A solid arrow points from a foundation to what builds on it. A dashed line is a plain link, drawn from the idea that comes up first in the talk. Orange marks something the talk replaces. The order is the model's reading of the talk, so check it against the video.</p>
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
         <span><i className="inline-block w-3 border-t border-dashed border-slate-500 align-middle" /> relates</span>
         <span><i className="inline-block w-3 border-t border-cyan2 align-middle" /> builds on</span>
         <span><i className="inline-block w-3 border-t border-warn align-middle" /> supersedes</span>
@@ -134,6 +141,7 @@ export default function ConceptGraph2D(p0: Props) {
         {(['CONCEPT', 'TECHNIQUE', 'SERVICE'] as const).map(k => <span key={k} className="inline-flex items-center gap-1"><KindIcon kind={k} size={12} color={LOOM.muted} />{KIND_NAME[k].toLowerCase()}</span>)}
         <span className="text-accent">● now in video</span>
         <span className="text-cyan2">🔊 being spoken</span>
+        </div>
       </div>
       {p.selected && (
         <div className="absolute right-3 top-3 w-72 max-h-[calc(100%-280px)] overflow-y-auto panel p-3 pop border-accent/60">
