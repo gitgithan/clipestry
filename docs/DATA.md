@@ -97,14 +97,20 @@ Public facts are stored once and shared by everyone; nothing here depends on who
 
 A scan of pasted talks must name the catalog they come from (`catalog`: `playlist:<id>` or `video:<id>`), and each video is checked against that one record.
 
-## Abuse limits (all server-side; the values are environment settings, not secrets)
+## Abuse controls
 
-| Limit | Default | Setting |
+All enforced on the server, so reading this page or the code gives nobody a way round them. The exact values are not written here: they are defaults in `backend/guard.py` and environment settings on the service, so they can change without a deploy.
+
+| Control | What it protects | Setting |
 |---|---|---|
-| New playlists a visitor can add per day (stored ones are free) | 3 | `NEW_PLAYLISTS_PER_VIEWER_PER_DAY` |
-| Service-wide YouTube units per day for reading new playlists (a build costs up to 11) | 3000 | `YOUTUBE_UNITS_PER_DAY` |
-| Bad pastes (not a public web address) before pasting is blocked for 24 h | 3 | `STRIKES_BEFORE_BLOCK` |
-| Talks read per pasted playlist | 500 | in `resolve.py` |
-| New video parses per day, service-wide | 60 | `MAX_NEW_PARSES_PER_DAY` |
+| Per-visitor allowance of new playlists per day (a playlist someone already added is free) | YouTube quota and storage | `NEW_PLAYLISTS_PER_VIEWER_PER_DAY` |
+| Service-wide daily budget of YouTube quota for reading new playlists | Keeps most of the project's own YouTube quota free | `YOUTUBE_UNITS_PER_DAY` |
+| Service-wide daily budget of new video parses | Gemini cost | `MAX_NEW_PARSES_PER_DAY` |
+| Strikes for pastes that are not a public web address (malformed, or an internal host); enough of them pause pasting for a day | Probing, internal-address tricks | `STRIKES_BEFORE_BLOCK` |
+| A cap on talks read from one pasted playlist | Storage and parse fan-out | `MAX_TALKS` in `backend/services/resolve.py` |
+| Remembering unreadable playlists for a day | Repeated pastes of the same dead link | none |
+| Per-address request limits per minute on every costly route | Bursts | `_RULES` in `backend/main.py` |
+| Write-only feedback and requests; no route lists them | Nobody can read other people's notes | none |
+| Billing alert and Cloud Run instance cap (set in the cloud console, not in this repo) | The worst case whatever the code does | console |
 
-Counters live in each instance's memory (see `guard.py`). A visitor's address is never written to the store.
+Counters live in each instance's memory (see `guard.py`), and a visitor's address is never written to the store. Messages to the visitor say what happened and when to try again, never the rule behind it.
