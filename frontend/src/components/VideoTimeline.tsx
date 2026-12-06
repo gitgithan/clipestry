@@ -131,7 +131,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
           {TRACKS.map(tr => (
             <div key={tr.id} className="contents">
               <div className="self-center leading-tight"><div className="text-[13px] font-semibold flex items-center gap-1" style={{ color: tr.color }}>{tr.name}
-                {LANE_CLASS[tr.id] && <button type="button" className="ml-auto w-5 h-5 rounded-full grid place-items-center text-[9px] border border-white/15 text-slate-300 hover:text-slate-50 hover:border-white/40" title="Hear this trigger's sound" aria-label={`Hear the ${tr.name} sound`} onClick={() => playCue(LANE_CLASS[tr.id]!, true)}>▶</button>}</div><div className="text-xs text-slate-400">{tr.sub}</div></div>
+                {LANE_CLASS[tr.id] && <button type="button" className="ml-auto w-5 h-5 rounded-full grid place-items-center text-[11px] border border-white/15 text-slate-300 hover:text-slate-50 hover:border-white/40" title="Hear this trigger's sound" aria-label={`Hear the ${tr.name} sound`} onClick={() => playCue(LANE_CLASS[tr.id]!, true)}>▶</button>}</div><div className="text-xs text-slate-400">{tr.sub}</div></div>
               <div className="relative h-7 rounded-md bg-ink-900/80 cursor-pointer overflow-hidden" onClick={seekFromBar}>
                 {items.filter(i => laneOf(i) === tr.id).map((i, k) => {
                   const point = tr.point
@@ -143,7 +143,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                     <button key={k} title={point ? `${tr.name} at ${fmt(i.start_s)}: ${i.label}. Click to jump here and hear this alert` : `${i.label} · ${fmt(i.start_s)}`}
                       onClick={e => { e.stopPropagation(); onSeekItem(i) }}
                       className={`absolute top-1 bottom-1 rounded text-[13px] font-medium px-1 truncate text-left transition hover:brightness-125 ${point ? 'w-3.5 h-3.5 !top-1/2 !bottom-auto -translate-y-1/2 -ml-[7px] rounded-full px-0 ring-1 ring-white/40 hover:ring-2 hover:ring-white hover:scale-125 cursor-pointer' : ''} ${active ? 'ring-1 ring-white' : ''}`}
-                      style={{ left, width: w, background: col + (active ? 'ff' : '66'), color: active ? '#0e1116' : '#e9edf3', borderLeft: point ? undefined : `2px solid ${col}` }}>
+                      style={{ left, width: w, background: col + (active ? 'ff' : '66'), color: active ? '#0e1116' : '#e9edf3' }}>
                       {point ? '' : i.label}
                     </button>
                   )
@@ -158,7 +158,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
           </div>
         </div>
       </div>
-      <p className="text-[13px] text-slate-300 leading-snug">
+      <p className="text-[13px] text-slate-300 leading-snug max-w-[80ch]">
         <b className="text-slate-100">Triggers</b> are the dots in lanes 2-5: the moments the copilot speaks up, with a matching sound. Click any dot to jump there and hear that alert, or press <b className="text-slate-100">⏭ Next trigger</b>. The ✓ and ★ dots appear after you mark topics in step 2; 📚 and ⚠ are always on.
       </p>
     </div>

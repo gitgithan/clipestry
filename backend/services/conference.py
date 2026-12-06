@@ -27,6 +27,18 @@ def _stored(vid: str) -> Optional[dict]:
     return g if g and g.get("concepts") else None
 
 
+def real_duration(vid: str):
+    """The video's real length from YouTube, cached (lengths don't change)."""
+    k = f"dur:{vid}"
+    v = store.kv_get(k)
+    if v:
+        return v
+    v = discovery.video_duration(vid)
+    if v:
+        store.kv_put(k, v)
+    return v
+
+
 def _channel_id(channel: Optional[str]) -> Optional[str]:
     if not channel:
         return "UCd6MoB9NC6uYN2grvUNT-Zg"
@@ -41,7 +53,7 @@ def _gather(channel: Optional[str], event: Optional[str]) -> tuple[list[dict], s
     cands: dict[str, dict] = {c["video_id"]: dict(c) for c in rss if c.get("video_id")}
     # already-parsed videos that match the event are free: always candidates
     try:
-        for r in store.local.sql("SELECT session_id AS id, title, graph_json FROM sessions WHERE session_id NOT LIKE 'zz_%'"):
+        for r in store.list_sessions():
             t = r["title"] or ""
             if r["id"] not in cands and (r["id"] in PRE or re.search(r"re:?\s?invent|reinvent", t, re.I)):
                 cands[r["id"]] = {"video_id": r["id"], "title": t, "published": ""}
@@ -52,7 +64,10 @@ def _gather(channel: Optional[str], event: Optional[str]) -> tuple[list[dict], s
         g = _stored(c["video_id"])
         c["parsed"] = bool(g)
         d = (g or {}).get("video", {}).get("duration_s") if g else None
-        c["duration_s"] = d or discovery.video_duration(c["video_id"])
+        real = real_duration(c["video_id"])
+        c["duration_s"] = real or d
+        # a parse can cover less than the whole video (long keynotes): say how far its ideas reach
+        c["covered_s"] = d if (g and real and d and d < 0.9 * real) else None
         if g and not c.get("title"):
             c["title"] = g["video"]["title"]
         return c
@@ -122,7 +137,7 @@ def candidates(channel: Optional[str] = None, event: Optional[str] = None, limit
                 why.append("short: about 1 min to parse")
         out.append({"video_id": r["video_id"], "title": r["title"], "duration_s": r["duration_s"] or None, "published": r.get("published", ""),
                     "parsed": r["parsed"], "keynote": "keynote" in title, "recommended": r["video_id"] in rec,
-                    "score": round(_score(r, topic, True), 1), "why": why,
+                    "score": round(_score(r, topic, True), 1), "why": why, "covered_s": r.get("covered_s"),
                     "est_parse_s": 0 if r["parsed"] else (120 if d > 1800 else 55)})
     return out
 
@@ -190,6 +205,13 @@ def status() -> dict:
             "total": len(vids), "running": any(v["status"] in ("queued", "parsing") for v in vids)}
 
 
+def _video_row(g: dict) -> dict:
+    vid, d = g["video"]["video_id"], g["video"].get("duration_s")
+    real = real_duration(vid)
+    return {"video_id": vid, "title": g["video"]["title"], "duration_s": real or d, "concepts": len(g["concepts"]),
+            "covered_s": d if (real and d and d < 0.9 * real) else None}
+
+
 def _done_graphs() -> list[dict]:
     gs = []
     for vid in list(_order):
@@ -216,8 +238,7 @@ def concepts() -> dict:
             if len(c.get("summary", "")) > len(e["summary"]):
                 e["summary"] = c["summary"]
     items = sorted(pool.values(), key=lambda e: (-len(e["videos"]), e["level"], e["label"].lower()))
-    return {"concepts": items, "videos": [{"video_id": g["video"]["video_id"], "title": g["video"]["title"],
-                                           "duration_s": g["video"].get("duration_s"), "concepts": len(g["concepts"])}
+    return {"concepts": items, "videos": [_video_row(g)
                                           for g in _done_graphs()]}
 
 

@@ -26,6 +26,8 @@ const LANGS: [string, string][] = [['en', 'English'], ['es', 'Español'], ['fr',
 
 export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, speakingUid, onReplay, lang, onLang, onTranslate, translating, translations, canTranslate, onDismiss, onClear, onStop }: Props) {
   const top = useRef<HTMLDivElement>(null)
+  const seen = useRef(false)   // after alerts were shown and dismissed, the empty state should not say "yet"
+  if (alerts.length > 0) seen.current = true
   useEffect(() => { top.current?.scrollTo({ top: 0, behavior: 'smooth' }) }, [alerts.length])
   return (
     <section className="panel p-3 flex flex-col min-h-0 h-full">
@@ -38,13 +40,14 @@ export default function ProactiveCopilot({ alerts, muted, onMute, onAlertClick, 
             </select>
             {translating && <span className="text-[11px] text-slate-300">translating…</span>}
           </>)}
-          <button className="btn !py-0.5 !px-2 !text-xs" title="Stop whatever is speaking right now" onClick={onStop}>■ Stop</button>
-          <button className={`btn !py-0.5 !px-2 !text-xs ${muted ? '!text-warn' : ''}`} onClick={() => onMute(!muted)}>{muted ? '🔇 Muted' : '🔊 Voice'}</button>
-          {alerts.length > 0 && <button className="btn !py-0.5 !px-2 !text-xs" title="Remove all alerts" onClick={onClear}>Clear ({alerts.length})</button>}
+          <button className="btn !py-0.5 !px-2 !text-xs" title="Stop the copilot's voice now (the video keeps playing)" onClick={onStop}>■ Stop voice</button>
+          <button className={`btn !py-0.5 !px-2 !text-xs ${muted ? '!text-warn' : ''}`} title={muted ? 'Alerts are silent; click to hear them again' : 'Keep the alerts on screen but silent'} onClick={() => onMute(!muted)}>{muted ? '🔇 Unmute voice' : '🔊 Mute voice'}</button>
+          {alerts.length > 0 && <button className="btn !py-0.5 !px-2 !text-xs" title="Remove all alerts from this list" onClick={onClear}>Clear all ({alerts.length})</button>}
         </div>
       </div>
       <div ref={top} className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
-        {alerts.length === 0 && <p className="text-[14px] text-slate-300 py-5 text-center leading-snug">No alerts yet. Press play, or press <b className="text-slate-100">⏭ Next trigger</b> under the video. The copilot speaks (with a sound) at each trigger: ✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded.</p>}
+        {alerts.length === 0 && seen.current && <p className="text-[14px] text-slate-300 py-5 text-center leading-snug">No alerts showing. The next one comes at the next trigger dot, or press <b className="text-slate-100">⏭ Next trigger</b>.</p>}
+        {alerts.length === 0 && !seen.current && <p className="text-[14px] text-slate-300 py-5 text-center leading-snug">No alerts yet. Press play, or press <b className="text-slate-100">⏭ Next trigger</b> under the video. The copilot speaks (with a sound) at each trigger: ✓ familiar ground, ★ you wanted this, 📚 where it came from, ⚠ legacy superseded.</p>}
         {alerts.map((a, idx) => {
           const s = STYLE[a.class] ?? STYLE.REINFORCES_KNOWN
           if (idx > 0 && speakingUid !== a.uid) return (

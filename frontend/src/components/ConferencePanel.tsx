@@ -4,7 +4,9 @@ import type { ConfPool, ConfStatus, KState } from '../types'
 import AboutYou from './AboutYou'
 import TopicChip from './TopicChip'
 
-const dur = (s: number | null) => s ? (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m` : `${Math.round(s / 60)} min`) : '?'
+const dur = (s: number | null | undefined) => s ? (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m` : `${Math.round(s / 60)} min`) : '—'
+/** Length, plus how far the ideas reach when a parse covered only the start of a long video. */
+const lenText = (d: number | null, covered?: number | null) => covered ? `${dur(d)}, ideas from the first ${dur(covered)}` : dur(d)
 const BAR: Record<string, string> = { queued: 'bg-slate-500', parsing: 'bg-accent', done: 'bg-known', failed: 'bg-warn', skipped: 'bg-slate-600' }
 /** Rough expected parse time (s) for the progress bar. */
 const expect = (d: number | null) => (d && d > 1800 ? 120 : 55)
@@ -15,7 +17,7 @@ export async function probeConference(): Promise<boolean> {
 
 interface Cand {
   video_id: string; title: string; duration_s: number | null; parsed: boolean; keynote: boolean; recommended: boolean
-  score: number; why: string[]; est_parse_s: number
+  score: number; why: string[]; est_parse_s: number; covered_s?: number | null
 }
 const MAX_NEW = 6
 const Num = ({ n }: { n: number }) => <i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">{n}</i>
@@ -43,6 +45,8 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
   const [sugMsg, setSugMsg] = useState<string | null>(null)
   const [tfilter, setTfilter] = useState('')
   const suggestedFor = useRef('')
+  const topicsRef = useRef<HTMLElement>(null)
+  const wasRunning = useRef(false)
 
   const refresh = useCallback(async () => {
     const r = await api<ConfStatus>('/api/conference/status')
@@ -74,6 +78,11 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     const h = window.setInterval(() => { void refresh(); tick(n => n + 1) }, 1500)
     return () => clearInterval(h)
   }, [status?.running, refresh])
+  // When a scan finishes, bring step 3 into view (it appears below the fold).
+  useEffect(() => {
+    if (status?.running) wasRunning.current = true
+    else if (wasRunning.current && pool?.concepts.length) { wasRunning.current = false; topicsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  }, [status?.running, pool?.concepts.length])
   useEffect(() => {
     if (status && status.done !== doneSeen.current) { doneSeen.current = status.done; void loadPool() }
   }, [status, loadPool])
@@ -92,7 +101,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     setSuggesting(true); setSugMsg(null)
     const n = await onSuggest(pool.concepts.map(c => ({ key: c.key, label: c.label, summary: c.summary })))
     setSuggesting(false)
-    setSugMsg(n > 0 ? `Marked ${n} topic${n === 1 ? '' : 's'} from what you said (tagged AI). Check them and change any that are wrong.` : 'No confident matches from what you said; mark topics yourself, or add more detail above.')
+    setSugMsg(n > 0 ? `Marked ${n} topic${n === 1 ? '' : 's'} from what you said (tagged “suggested”). Check them and change any that are wrong.` : 'No confident matches from what you said; mark topics yourself, or add more detail above.')
   }, [pool, about, onSuggest])
   // After a scan brings in new topics, suggest marks from what the viewer said (once per set of topics).
   useEffect(() => {
@@ -140,7 +149,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
 
       <section className="panel p-3 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <span className="label flex items-center gap-2"><Num n={2} />Choose which talks to scan <span className="normal-case tracking-normal font-normal text-slate-300">{about.trim() ? 'ranked for you; ' : ''}nothing is parsed until you press Scan</span></span>
+          <span className="label flex items-center gap-2"><Num n={2} />Choose which talks to scan <span className="normal-case tracking-normal font-normal text-slate-300">{about.trim() ? 'picked for you from the titles; ' : 'keynotes and already-parsed talks are ticked by default; '}nothing is parsed until you press Scan</span></span>
           <button className="btn" onClick={() => void loadCands(about.trim() || undefined)} disabled={loadingC}>{loadingC ? 'Loading…' : 'Refresh list'}</button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -159,9 +168,9 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
                 <input type="checkbox" className="w-4 h-4 accent-[#5b9bff]" checked={on} onChange={() => toggle(c.video_id)} />
                 <span className="min-w-0"><span className="block truncate text-slate-100">{c.title}</span>
                   {c.why[0]?.startsWith('for you: ') && <span className="block truncate text-xs text-accent">{c.why[0].slice(9)}</span>}</span>
-                <span className="font-mono text-slate-300 text-[13px]">{dur(c.duration_s)}</span>
+                <span className="font-mono text-slate-300 text-[13px] whitespace-nowrap" title={c.covered_s ? `Ideas found in the first ${dur(c.covered_s)}` : undefined}>{dur(c.duration_s)}{c.covered_s ? '*' : ''}</span>
                 <span className="flex flex-wrap gap-1 justify-end">
-                  {c.recommended && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-ink-950">{about.trim() ? '★ for you' : '★ recommended'}</span>}
+                  {c.recommended && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-ink-950" title={about.trim() ? 'Picked from the titles for what you told us' : 'Ticked by default: keynotes and talks already parsed'}>{about.trim() ? 'for you' : 'default'}</span>}
                   {c.parsed ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-known text-ink-950">✓ parsed · free</span>
                     : <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-want text-ink-950">{c.why.find(w => w.includes('parse') || w.includes('skipped')) ?? 'new'}</span>}
                   {c.keynote && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-cyan2 text-ink-950">keynote</span>}
@@ -172,6 +181,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
         <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-white/10">
           <p className="text-[14px] text-slate-200">
             <b>{chosen.length}</b> selected · <span className="text-known">{free} already parsed (free)</span> · <span className="text-want">{fresh.length} new to parse{fresh.length ? ` ≈ ${estMin} min` : ''}</span>
+            {fresh.length > 0 && free > 0 && <button className="ml-2 underline text-slate-200 hover:text-slate-50" onClick={() => setSel(new Set(chosen.filter(c => c.parsed).map(c => c.video_id)))}>leave out the {fresh.length} new (scan only the free ones)</button>}
             {fresh.length > MAX_NEW && <span className="text-warn"> · only the first {MAX_NEW} new talks will be parsed, deselect some to choose which</span>}
             {chosen.some(c => (c.duration_s ?? 0) > 3 * 3600) && <span className="text-warn"> · a very long video is selected and will take a long time</span>}
           </p>
@@ -188,12 +198,12 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             return (
               <div key={v.video_id} className="grid grid-cols-[minmax(0,1fr)_70px_240px_90px] gap-3 items-center text-[13px]">
                 <span className="truncate text-slate-200" title={v.title}>{v.title}</span>
-                <span className="font-mono text-slate-300">{dur(v.duration_s)}</span>
+                <span className="font-mono text-slate-300 whitespace-nowrap">{dur(v.duration_s)}</span>
                 <div className="h-2 rounded bg-ink-900/80 overflow-hidden">
                   <div className={`h-full rounded transition-all duration-700 ${BAR[v.status]} ${v.status === 'parsing' ? 'animate-pulse' : ''}`} style={{ width: `${pct}%` }} />
                 </div>
                 <span className={`font-mono text-right ${v.status === 'failed' ? 'text-warn' : v.status === 'done' ? 'text-known' : 'text-slate-300'}`} title={v.error ?? ''}>
-                  {v.status === 'done' ? `${v.concepts} concepts` : v.status === 'parsing' ? `parsing ${Math.round(v.elapsed_s)}s` : v.status}
+                  {v.status === 'done' ? `${v.concepts} ideas` : v.status === 'parsing' ? `parsing ${Math.round(v.elapsed_s)}s` : v.status}
                 </span>
               </div>)
           })}
@@ -201,7 +211,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
       </section>
 
       {pool && pool.concepts.length > 0 && (
-        <section className="panel p-3 space-y-2">
+        <section ref={topicsRef} className="panel p-3 space-y-2 scroll-mt-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <span className="label flex items-center gap-2"><Num n={3} />Check your topics, once for all {pool.videos.length} scanned talks <span className="normal-case tracking-normal font-normal text-slate-300">✓ I know this · ★ I want to learn this · {pool.concepts.length} topics</span></span>
             <span className="flex items-center gap-2">
@@ -227,13 +237,14 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
                   <span className="font-mono text-xs text-slate-300 mt-0.5">#{i + 1}</span>
                   <span className="text-[14px] font-semibold text-slate-100 leading-snug line-clamp-2" title={v.title}>{v.title}</span>
                 </div>
-                <div className="h-1.5 rounded bg-ink-900/80 overflow-hidden"><div className="h-full bg-gradient-to-r from-accent to-cyan2" style={{ width: `${(v.score / maxScore) * 100}%` }} /></div>
-                <p className="text-[13px] text-slate-400 flex-1">
-                  <b className="text-want">{v.want}</b> thing{v.want === 1 ? '' : 's'} you want to learn, <b className="text-known">{v.known}</b> you know
-                  <span className="text-slate-400"> · score {v.score} · {v.concepts} concepts · {dur(v.duration_s)}</span>
+                <div className="h-1.5 rounded bg-ink-900/80 overflow-hidden" title="How many of your topics it covers"><div className="h-full bg-want" style={{ width: `${(v.score / maxScore) * 100}%` }} /></div>
+                <p className="text-[13px] text-slate-300 flex-1">
+                  {v.want + v.known === 0 ? <span className="text-slate-400">None of your topics</span>
+                    : <><b className="text-want">{v.want}</b> you want to learn{v.known > 0 && <>, <b className="text-known">{v.known}</b> you know</>}</>}
+                  <span className="text-slate-400"> · {v.concepts} ideas · <span className="whitespace-nowrap">{lenText(v.duration_s, v.covered_s)}</span></span>
                 </p>
                 {(v.wantNames.length > 0 || v.knownNames.length > 0) && (
-                  <p className="text-[10.5px] leading-snug text-slate-300">
+                  <p className="text-[13px] leading-snug text-slate-300">
                     {v.wantNames.length > 0 && <span><span className="text-want">★ </span>{v.wantNames.join(', ')}</span>}
                     {v.wantNames.length > 0 && v.knownNames.length > 0 && <br />}
                     {v.knownNames.length > 0 && <span><span className="text-known">✓ </span>{v.knownNames.join(', ')}</span>}

@@ -185,10 +185,10 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
   return (
     <div className="h-full min-h-0 overflow-y-auto p-3 space-y-3">
       <section className="panel p-3">
-        <p className="text-[13px] text-slate-300 mb-2">The same event, told in two languages: Clipestry finds a version of the English talk in another language and compares the two side by side.</p>
+        <p className="text-[13px] text-slate-300 mb-2 max-w-[80ch]">The same event, told in two languages: Clipestry finds a version of the English talk in another language and compares the two side by side.</p>
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border min-w-0" style={{ borderColor: C_A + '88', background: C_A + '14' }}>
-            <b className="text-xs" style={{ color: C_A }}>EN</b>
+          <div className="flex items-center gap-2 min-w-0" title="The English talk is fixed: the keynote of this event">
+            <span className="text-[13px] text-slate-300">English talk</span><b className="text-xs" style={{ color: C_A }}>EN</b>
             <span className="text-[14px] font-semibold text-slate-100 truncate max-w-[360px]">{defaultTitle || 'AWS re:Invent 2026 CEO keynote'}</span>
           </div>
           <span className="text-xl text-slate-300" aria-hidden>⇄</span>
@@ -203,7 +203,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
           <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : `Find ${LANGS.find(l => l.id === lang)?.name ?? ''} versions`}</button>
           {busy && <button className="btn" onClick={cancel}>Cancel</button>}
           {(pairSource || res) && (res?.source ?? pairSource) === 'fixture' && (
-            <span className="ml-auto text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10">Offline: showing saved results</span>)}
+            <span className="ml-auto text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10"title="Gemini could not be reached, so earlier results are shown">Showing saved results (live search unavailable)</span>)}
         </div>
         {err && <p className="text-xs text-warn mt-2">{err}</p>}
         {[...pairNotes, ...(res?.notes ?? [])].length > 0 && (
@@ -218,11 +218,11 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
             <div key={p.video_id} className="panel p-3 pop space-y-2">
               <div className="flex items-center gap-2">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${REL_STYLE[p.relation] ?? 'border-white/20 text-slate-300'}`} title={p.relation}>{REL_NAME[p.relation] ?? 'Related video'}</span>
-                <span className="text-xs text-slate-400" title="How sure we are that this covers the same event">{Math.round(p.confidence * 100)}% sure</span>
+                <span className="text-xs text-slate-400" title="How sure we are that this covers the same event">{Math.round(p.confidence * 100)}% likely the same event</span>
                 <span className="ml-auto font-mono text-xs text-slate-300">{p.duration_s != null ? fmt(p.duration_s) : '—'}</span>
               </div>
               <div className="text-[13px] font-semibold leading-snug">{p.title}</div>
-              <div className="text-[13px] text-slate-300">{p.channel}</div>
+              <div className="text-[13px] text-slate-300">Channel: {p.channel}</div>
               <ul className="list-disc ml-4 text-[13px] text-slate-400">{(p.reasons ?? []).map((r, i) => <li key={i}>{r}</li>)}</ul>
               <button className="btn btn-primary" disabled={busy} onClick={() => compare(p)}>{comparing === p.video_id ? 'Comparing…' : '⇄ Compare with the English talk'}</button>
             </div>))}
@@ -250,7 +250,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         <section className="panel overflow-hidden">
           <div className="flex items-center gap-4 px-3 pt-3 text-[13px]">
             <span className="label">Concept coverage</span>
-            <span style={{ color: C_SHARED }}>● in both (line label = how similar)</span>
+            <span style={{ color: C_SHARED }}>● in both (the number on each line: how similar, 1 = the same)</span>
             <span style={{ color: C_A }}>● EN only</span>
             <span style={{ color: C_B }}>● {res.b.lang.toUpperCase()} only</span>
           </div>
@@ -282,7 +282,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
             <div className="space-y-2 text-[11.5px]">
               <div><b style={{ color: C_A }}>EN</b> <span className="text-slate-300">{res.density.a.visual_style}</span></div>
               <div><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> <span className="text-slate-300">{res.density.b.visual_style}</span></div>
-              {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[10.5px] text-slate-300">{res.density.a.evidence} {res.density.b.evidence}</p>}
+              {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[11px] text-slate-300">{res.density.a.evidence} {res.density.b.evidence}</p>}
             </div>
           </div>
         </section>
@@ -296,7 +296,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
                 <button key={side + i} onClick={() => side === 'a' ? seekBoth(cs.at_s) : seekBoth(undefined, cs.at_s)}
                   className={`text-left px-2 py-1.5 mt-1 rounded-lg border hover:brightness-125 ${isShared(cs.name) ? 'border-known/60 bg-known/10' : 'border-white/5 bg-ink-900/60'}`}>
                   <div className="font-semibold text-slate-100">{cs.name} {isShared(cs.name) && <span className="text-[13px] text-known">SHARED</span>}</div>
-                  <div className="text-[10.5px] text-slate-300">{cs.industry} · {fmt(cs.at_s)}</div>
+                  <div className="text-[11px] text-slate-300">{cs.industry} · {fmt(cs.at_s)}</div>
                   <div className="text-slate-400">{cs.claim}</div>
                 </button>) : <div key={side + i} />
               return [cell(res.case_studies.a[i], 'a'), cell(res.case_studies.b[i], 'b')]

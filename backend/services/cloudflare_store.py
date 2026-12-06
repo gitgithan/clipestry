@@ -158,6 +158,7 @@ class Store:
             self._both("sql", "INSERT OR REPLACE INTO concepts VALUES(?,?,?,?,?,?,?,?)",
                        [session_id, c["id"], c["label"], c["summary"], c["start_s"], c["end_s"], c["kind"], c["level"]])
         self._gcp_do("put_graph", session_id, graph, now)
+        self._sessions_cache = (0.0, [])
 
     def get_graph(self, session_id: str) -> Optional[dict]:
         g = self._gcp_do("get_graph", session_id)
@@ -171,6 +172,25 @@ class Store:
             except Exception:
                 continue
         return None
+
+    _sessions_cache: tuple[float, list] = (0.0, [])
+
+    def list_sessions(self) -> list[dict]:
+        """All stored talks with at least one concept, newest first: Firestore when available (shared by every
+        instance), else this instance's SQLite. Cached for 60 s."""
+        t, rows = self._sessions_cache
+        if time.time() - t < 60 and rows:
+            return rows
+        rows = self._gcp_do("list_sessions")
+        if rows is None:
+            try:
+                rows = self.local.sql("SELECT s.session_id AS id, s.title AS title, s.source AS source, s.created_at AS created_at, "
+                                      "json_array_length(json_extract(s.graph_json, '$.concepts')) AS concepts FROM sessions s")
+            except Exception:
+                rows = []
+        rows = sorted([r for r in rows if r.get("concepts") and not str(r["id"]).startswith("zz_")], key=lambda r: -(r.get("created_at") or 0))
+        self._sessions_cache = (time.time(), rows)
+        return rows
 
     # ---- knowledge ----
     def set_knowledge(self, session_id: str, items: list[dict]) -> None:

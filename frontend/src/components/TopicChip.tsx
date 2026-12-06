@@ -12,7 +12,7 @@ export default function TopicChip({ label, state, onSet, why, title, extra }: Pr
     <span className={`inline-flex items-center gap-0.5 pl-2.5 pr-1 py-0.5 rounded-full border text-[13px] font-medium ${box}`} title={[title, why && `Suggested: ${why}`].filter(Boolean).join('\n')}>
       <span className={`mr-1 ${state === 'known' ? 'text-known' : state === 'want' ? 'text-want' : 'text-slate-100'}`}>{label}</span>
       {extra && <span className="mr-1 text-xs font-mono text-slate-400">{extra}</span>}
-      {why && state !== 'neutral' && <span className="mr-0.5 text-[10px] font-bold px-1 rounded bg-cyan2/25 text-cyan2" aria-label="suggested">AI</span>}
+      {why && state !== 'neutral' && <span className="mr-0.5 text-[11px] font-semibold px-1 rounded border border-cyan2/70 text-slate-100" aria-label="suggested" title="Suggested from what you told us; change it if it is wrong">suggested</span>}
       {btn('known', '✓', 'I know this')}{btn('want', '★', 'I want to learn this')}
     </span>)
 }

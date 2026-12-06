@@ -180,8 +180,12 @@ def find_pairs(video_id: str, languages: Optional[list[str]] = None) -> dict:
     return res
 
 
+LANG_NAME = {"zh": "Chinese", "ja": "Japanese"}
+
+
 def _duration_gate(pair: dict, en_dur: Optional[int]) -> dict:
-    """Same-presentation pairs have similar lengths. Ratio >1.5x or <0.67x vs the English video => RECAP, confidence <= 0.3."""
+    """Same-presentation pairs have similar lengths. Ratio >1.5x or <0.67x vs the English video => a RECAP, not a dub.
+    The length says what kind of video it is, not whether it covers the same event, so confidence is left alone."""
     d = pair.get("duration_s")
     if not en_dur or not d:
         return pair
@@ -190,8 +194,7 @@ def _duration_gate(pair: dict, en_dur: Optional[int]) -> dict:
     if ratio > 1.5 or ratio < 0.67:
         n = max(ratio, 1 / ratio)
         pair["relation"] = "RECAP"
-        pair["confidence"] = min(float(pair.get("confidence") or 0), 0.3)
-        pair["reasons"] = [r for r in pair.get("reasons", []) if r] + [f"duration differs {n:.1f}x"]
+        pair["reasons"] = [r for r in pair.get("reasons", []) if r] + [f"{n:.0f}× {'shorter' if ratio < 1 else 'longer'} than the English talk"]
     return pair
 
 
@@ -199,14 +202,14 @@ def _seed_pairs(en_id: str, lang: str, title_en: str) -> list[dict]:
     out = []
     for s in SEEDS.get(lang, []):
         if s["en"] == en_id:
-            out.append({"lang": lang, "video_id": s["video_id"], "title": f"{lang.upper()} recap of the keynote (seed)", "channel": s["channel"],
-                        "duration_s": s["duration_s"], "relation": "RECAP", "confidence": 0.6,
-                        "reasons": ["verified seed pair (manually checked candidate)", "recap in another language, not a dub"]})
+            out.append({"lang": lang, "video_id": s["video_id"], "title": f"{LANG_NAME.get(lang, lang.upper())} recap of the keynote", "channel": s["channel"],
+                        "duration_s": s["duration_s"], "relation": "RECAP", "confidence": 0.9,
+                        "reasons": ["checked by hand: covers this keynote", f"a recap in {LANG_NAME.get(lang, lang)}, not a translation of the talk"]})
     if not out and SEEDS.get(lang):
         s = SEEDS[lang][0]
-        out.append({"lang": lang, "video_id": s["video_id"], "title": f"{lang.upper()} recap (seed)", "channel": s["channel"],
+        out.append({"lang": lang, "video_id": s["video_id"], "title": f"{LANG_NAME.get(lang, lang.upper())} recap of another talk at the event", "channel": s["channel"],
                     "duration_s": s["duration_s"], "relation": "RECAP", "confidence": 0.3,
-                    "reasons": ["fallback seed; not verified to match this specific English video"]})
+                    "reasons": ["not checked against this English talk; it may cover a different session"]})
     return out
 
 

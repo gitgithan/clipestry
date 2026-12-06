@@ -114,7 +114,7 @@ export default function ConceptGraph2D(p: Props) {
         <Follow id={follow ? p.followId ?? null : null} pos={pos} />
       </ReactFlow>
       <button className={`btn !py-1 !text-[13px] absolute right-3 bottom-3 ${follow ? 'btn-primary' : ''}`} onClick={() => setFollow(f => !f)}
-        title="Glide the map to the concept being discussed or spoken">⌖ Follow {follow ? 'on' : 'off'}</button>
+        title="Glide the map to the concept being discussed or spoken">⌖ Follow the talk: {follow ? 'on' : 'off'}</button>
       <div className="absolute left-3 bottom-3 flex gap-3 text-xs text-slate-300 pointer-events-none">
         <span><i className="inline-block w-3 border-t border-dashed border-slate-500 align-middle" /> relates</span>
         <span><i className="inline-block w-3 border-t border-cyan2 align-middle" /> builds on</span>

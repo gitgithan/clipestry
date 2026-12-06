@@ -54,10 +54,26 @@ class _Gcp:
             {"k": key, "v": val, "expires_at": datetime.now(timezone.utc) + timedelta(seconds=KV_TTL_S)}, timeout=_T)
 
     # ---- tables ----
+    def list_sessions(self) -> list[dict]:
+        """Every stored talk: id, title, source, concept count (counted from the graph when the doc predates the field)."""
+        out = []
+        for d in self._col("sessions").select(["session_id", "title", "source", "created_at", "concepts"]).stream(timeout=_T):
+            x = d.to_dict()
+            n = x.get("concepts")
+            if n is None:
+                g = self._col("sessions").document(d.id).get(timeout=_T).to_dict() or {}
+                try:
+                    n = len(json.loads(g.get("graph_json") or "{}").get("concepts", []))
+                except Exception:
+                    n = 0
+            out.append({"id": x.get("session_id") or d.id, "title": x.get("title") or "", "source": x.get("source"),
+                        "concepts": n, "created_at": x.get("created_at") or 0})
+        return out
+
     def put_graph(self, session_id: str, graph: dict, now: int) -> None:
         self._col("sessions").document(_id(session_id)).set(
             {"session_id": session_id, "title": graph["video"]["title"], "source": graph.get("source"),
-             "graph_json": json.dumps(graph), "created_at": now}, timeout=_T)
+             "graph_json": json.dumps(graph), "created_at": now, "concepts": len(graph.get("concepts", []))}, timeout=_T)
         batch = self.db.batch()
         for c in graph["concepts"]:
             batch.set(self._col("concepts").document(_id(session_id, c["id"])),

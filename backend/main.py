@@ -96,16 +96,9 @@ def list_sessions():
                                            "concepts": len(g["concepts"]), "preparsed": True}
         except Exception:
             continue
-    try:
-        rows = store.local.sql(
-            "SELECT s.session_id AS id, s.title AS title, s.source AS source, "
-            "json_array_length(json_extract(s.graph_json, '$.concepts')) AS concepts "
-            "FROM sessions s WHERE s.session_id NOT LIKE 'zz_%' ORDER BY s.created_at DESC")
-        for r in rows:
-            if r["concepts"] and r["id"] not in out:
-                out[r["id"]] = {"video_id": r["id"], "title": r["title"], "source": r["source"], "concepts": r["concepts"], "preparsed": False}
-    except Exception as e:
-        log.warning("sessions query failed: %s", e)
+    for r in store.list_sessions():
+        if r["id"] not in out:
+            out[r["id"]] = {"video_id": r["id"], "title": r["title"], "source": r["source"], "concepts": r["concepts"], "preparsed": False}
     return {"sessions": list(out.values())}
 
 

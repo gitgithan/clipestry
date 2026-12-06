@@ -298,7 +298,7 @@ export default function App() {
             </nav>)}
         </div>
         <div className="flex items-center gap-3">
-          {source === 'fixture' && <span className="text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10" title="Gemini could not be reached, so saved results are shown">Offline: showing saved results</span>}
+          {source === 'fixture' && <span className="text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10" title="Gemini could not be reached, so earlier results are shown">Showing saved results (live search unavailable)</span>}
         </div>
       </header>
       {cmpOk && (  /* stays mounted (just hidden) so found pairs and compare results survive tab switches */

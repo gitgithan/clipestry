@@ -32,7 +32,7 @@ export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoa
     if (r.ok && r.data?.sessions) setSessions(r.data.sessions); else if (unavailable(r)) setSessions(null)
   }
   useEffect(() => { void refreshSessions() }, [])
-  useEffect(() => { if (graph) setPicked(graph.video.video_id) }, [graph?.video.video_id])
+  useEffect(() => { if (graph) { setPicked(graph.video.video_id); void refreshSessions() } }, [graph?.video.video_id])  // eslint-disable-line react-hooks/exhaustive-deps
   const pick = async (id: string) => { setPicked(id); if (id && onLoad) await onLoad(id) }
   const parseOther = async () => {
     const m = paste.trim().match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})(?![\w-])/) ?? paste.trim().match(/^([\w-]{11})$/)
@@ -53,9 +53,10 @@ export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoa
   const [moreOpen, setMoreOpen] = useState(false)
   useEffect(() => { setTopicsOpen(!!graph && nKnow + nWant === 0) }, [graph?.video.video_id])  // eslint-disable-line react-hooks/exhaustive-deps
   const select = sessions && sessions.length > 0 && onLoad ? (
-    <select className="input !w-auto min-w-0 flex-1 !py-1.5" value={picked} onChange={e => void pick(e.target.value)} aria-label="Pre-parsed videos">
-      <option value="">Choose a parsed video…</option>
-      {sessions.map(s => <option key={s.video_id} value={s.video_id}>{s.preparsed ? '★ ' : ''}{s.title} ({s.concepts} concepts)</option>)}
+    <select className="input !w-auto min-w-0 flex-1 !py-1.5" value={picked} onChange={e => void pick(e.target.value)} aria-label="Talk">
+      <option value="">Choose a talk…</option>
+      {graph && !sessions.some(s => s.video_id === graph.video.video_id) && <option value={graph.video.video_id}>{graph.video.title} ({graph.concepts.length} ideas)</option>}
+      {sessions.map(s => <option key={s.video_id} value={s.video_id}>{s.title} ({s.concepts} ideas)</option>)}
     </select>) : null
   const other = (
     <div className="space-y-2 pop">
