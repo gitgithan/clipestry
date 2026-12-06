@@ -4,10 +4,11 @@ import type { CmpDensity, CompareResult, LangPair } from '../types'
 import LangWarps from './LangWarps'
 import { playCue } from '../utils/soundCues'
 import { mmss } from '../utils/format'
+import { LOOM } from '../theme'
+import { COMPARE_LANGS, langName } from '../utils/langs'
 
 const DEFAULT_EN = 'Q4zmoZfJdEs'
-const LANGS = [{ id: 'zh', name: '中文', speech: 'zh-CN' }, { id: 'ja', name: '日本語', speech: 'ja-JP' }]
-const C_SHARED = '#4cc777', C_A = '#8aa9e6', C_B = '#f0a43a'
+const C_SHARED = LOOM.known, C_A = LOOM.accent, C_B = LOOM.want
 const STATUS = ['Fetching both videos by URL…', 'Gemini is watching the English video…', 'Gemini is watching the other-language video…',
   'Reading slides and counting words…', 'Aligning concepts across languages…', 'Comparing case studies and framing…', 'Almost there — writing takeaways…']
 const REL_NAME: Record<string, string> = { DUB: 'Dubbed version', OFFICIAL_LOCAL: 'Official local-language talk', RECAP: 'Recap in another language', SAME_EVENT: 'Same event' }
@@ -145,12 +146,12 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border" style={{ borderColor: C_B + '88', background: C_B + '14' }}>
             <span className="text-[13px] text-slate-200">a version in</span>
             <div className="flex gap-1">
-              {LANGS.map(l => (
-                <button key={l.id} className={`btn !py-1 !text-[14px] ${lang === l.id ? 'btn-primary' : ''}`} disabled={busy}
-                  onClick={() => { setLang(l.id); setPairs(null); setRes(null); setErr('') }}>{l.name}</button>))}
+              {COMPARE_LANGS.map(l => (
+                <button key={l} className={`btn !py-1 !text-[14px] ${lang === l ? 'btn-primary' : ''}`} disabled={busy}
+                  onClick={() => { setLang(l); setPairs(null); setRes(null); setErr('') }}>{langName(l)}</button>))}
             </div>
           </div>
-          <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : `Find ${LANGS.find(l => l.id === lang)?.name ?? ''} versions`}</button>
+          <button className="btn btn-primary" disabled={busy} onClick={find}>{finding ? 'Searching…' : `Find ${langName(lang)} versions`}</button>
           {busy && <button className="btn" onClick={cancel}>Cancel</button>}
           {(pairSource || res) && (res?.source ?? pairSource) === 'fixture' && (
             <span className="ml-auto text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10"title="Gemini could not be reached, so earlier results are shown">Showing saved results (live search unavailable)</span>)}
@@ -200,8 +201,8 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
 
         <section className="panel p-4">
           <div className="flex items-baseline gap-4 flex-wrap mb-3">
-            <h2 className="text-[16px] font-semibold text-slate-100">{res.aligned.length} ideas in both, {res.a.concepts.filter(c => !res.aligned.some(x => x.a_id === c.id)).length} only in English, {res.b.concepts.filter(c => !res.aligned.some(x => x.b_id === c.id)).length} only in {({ zh: '中文', ja: '日本語' } as Record<string, string>)[res.b.lang] ?? res.b.lang.toUpperCase()}</h2>
-            <span className="text-[13px] text-slate-300"><b style={{ color: C_SHARED }}>━</b> in both (the number on each line: how similar, 1 = the same) · <b style={{ color: C_A }}>○</b> English only · <b style={{ color: C_B }}>○</b> {({ zh: '中文', ja: '日本語' } as Record<string, string>)[res.b.lang] ?? res.b.lang.toUpperCase()} only</span>
+            <h2 className="text-[16px] font-semibold text-slate-100">{res.aligned.length} ideas in both, {res.a.concepts.filter(c => !res.aligned.some(x => x.a_id === c.id)).length} only in English, {res.b.concepts.filter(c => !res.aligned.some(x => x.b_id === c.id)).length} only in {langName(res.b.lang)}</h2>
+            <span className="text-[13px] text-slate-300"><b style={{ color: C_SHARED }}>━</b> in both (the number on each line: how similar, 1 = the same) · <b style={{ color: C_A }}>○</b> English only · <b style={{ color: C_B }}>○</b> {langName(res.b.lang)} only</span>
           </div>
           <LangWarps res={res} colors={{ shared: C_SHARED, a: C_A, b: C_B }} onSeek={seekBoth} />
         </section>

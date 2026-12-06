@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import type { Graph } from '../types'
 import { mmss } from '../utils/format'
+import { LOOM } from '../theme'
+import { TRIGGERS } from '../utils/triggers'
 
 // Told apart by fill first: Paper solid, Blog outlined, Code dark.
-const DOC = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17140f" strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true"><path d="M6 2.5h8l4 4v15H6z" /><path d="M9 11h6M9 14.5h6M9 18h4" /></svg>
-const FEED = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a68bff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" /><circle cx="6" cy="18" r="1.6" fill="#a68bff" /></svg>
+const DOC = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={LOOM.ground} strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true"><path d="M6 2.5h8l4 4v15H6z" /><path d="M9 11h6M9 14.5h6M9 18h4" /></svg>
+const FEED = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={TRIGGERS.UPDATES_PRIOR_BELIEF.color} strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" /><circle cx="6" cy="18" r="1.6" fill={TRIGGERS.UPDATES_PRIOR_BELIEF.color} /></svg>
 const KIND: Record<string, { label: string; tile: string; icon: ReactNode }> = {
   RESEARCH_PAPER: { label: 'Paper', tile: 'bg-cyan2', icon: DOC },
   ENGINEERING_BLOG: { label: 'Blog', tile: 'bg-ink-950 border-2 border-cyan2', icon: FEED },

@@ -3,6 +3,8 @@ import { ReactFlow, Background, Controls, Handle, Position, MarkerType, useReact
 import '@xyflow/react/dist/style.css'
 import { KindIcon, KIND_NAME, kindOf } from '../utils/kinds'
 import type { Analogy, Concept, Edge, KState, Supersede } from '../types'
+import { LOOM } from '../theme'
+import { TRIGGERS } from '../utils/triggers'
 
 interface NData extends Record<string, unknown> {
   concept: Concept; state: KState; active: boolean; hot: boolean; legacy: Supersede[]; isNew: boolean; now: boolean; speaking: boolean
@@ -22,7 +24,7 @@ function ConceptNode({ data }: NodeProps<Node<NData>>) {
       <Handle type="target" position={Position.Left} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
       <div className="flex items-center gap-1.5">
         <span className={`w-1.5 h-1.5 rounded-full ${state === 'known' ? 'bg-known' : state === 'want' ? 'bg-want' : 'bg-slate-600'}`} />
-        <KindIcon kind={concept.kind} size={12} color="#c2b7a5" /><span className="text-[11px] uppercase tracking-wider text-slate-300">{KIND_NAME[kindOf(concept.kind)]}</span>
+        <KindIcon kind={concept.kind} size={12} color={LOOM.muted} /><span className="text-[11px] uppercase tracking-wider text-slate-300">{KIND_NAME[kindOf(concept.kind)]}</span>
       </div>
       <div className="text-[14px] font-semibold leading-tight mt-0.5 text-slate-100">{concept.label}</div>
       {legacy.length > 0 && (
@@ -56,7 +58,7 @@ interface Props {
   onNodeClick: (c: Concept) => void; onCloseCard: () => void
 }
 
-const REL_COLOR: Record<string, string> = { RELATES: '#6f665a', BUILDS_ON: '#a68bff', SUPERSEDES: '#f16a5f' }
+const REL_COLOR: Record<string, string> = { RELATES: LOOM.relates, BUILDS_ON: TRIGGERS.UPDATES_PRIOR_BELIEF.color, SUPERSEDES: TRIGGERS.LEGACY_SUPERSEDED.color }
 
 export default function ConceptGraph2D(p: Props) {
   // Dependency-free layered layout: columns by BFS depth over directed edges (fallback: level), rows by start time.
@@ -94,11 +96,11 @@ export default function ConceptGraph2D(p: Props) {
   const edges: RFEdge[] = useMemo(() => p.edges.filter(e => ids.has(e.source) && ids.has(e.target)).map(e => {
     const hot = p.hotEdges.has(e.id)
     const live = hot || (p.activeIds.has(e.source) && p.activeIds.has(e.target))
-    const col = hot ? '#ffffff' : live ? '#8aa9e6' : REL_COLOR[e.relation] ?? '#6f665a'
+    const col = hot ? LOOM.white : live ? LOOM.accent : REL_COLOR[e.relation] ?? LOOM.relates
     return {
       id: e.id, source: e.source, target: e.target, animated: live || e.relation === 'SUPERSEDES',
       label: e.relation === 'SUPERSEDES' ? 'SUPERSEDES' : undefined,
-      labelStyle: { fill: '#f16a5f', fontSize: 9, fontWeight: 700 }, labelBgStyle: { fill: '#1d1913' },
+      labelStyle: { fill: TRIGGERS.LEGACY_SUPERSEDED.color, fontSize: 9, fontWeight: 700 }, labelBgStyle: { fill: LOOM.panel },
       style: { stroke: col, strokeWidth: hot ? 3 : live ? 2.2 : 1.4, strokeDasharray: e.relation === 'RELATES' ? '4 4' : undefined },
       markerEnd: { type: MarkerType.ArrowClosed, color: col, width: 14, height: 14 },
     }
@@ -109,7 +111,7 @@ export default function ConceptGraph2D(p: Props) {
     <div className="relative w-full h-full">
       <ReactFlow key={p.concepts.length > 0 ? 'g' : 'e'} nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.15, minZoom: 0.8 }}
         onNodeClick={(_, n) => p.onNodeClick((n.data as NData).concept)} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.5}>
-        <Background color="#3a332a" gap={22} />
+        <Background color={LOOM.line} gap={22} />
         <Controls showInteractive={false} />
         <Follow id={follow ? p.followId ?? null : null} pos={pos} />
       </ReactFlow>

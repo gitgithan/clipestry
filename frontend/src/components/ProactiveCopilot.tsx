@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { TRIGGERS } from '../utils/triggers'
 import type { AlertItem, EventClass } from '../types'
 import { mmss } from '../utils/format'
+import { ALERT_LANGS, langName } from '../utils/langs'
 
 const STYLE: Record<EventClass, { color: string; tag: string; icon: string }> = Object.fromEntries(
   (Object.keys(TRIGGERS) as EventClass[]).map(k => [k, { color: TRIGGERS[k].color, tag: TRIGGERS[k].name, icon: TRIGGERS[k].icon }])) as never
@@ -28,7 +29,6 @@ interface Props {
   /** Rendered between the alert slot and the history (the mini map row). */
   between?: ReactNode
 }
-const LANGS: [string, string][] = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['ja', '日本語'], ['zh', '中文'], ['hi', 'हिन्दी'], ['pt', 'Português'], ['ko', '한국어']]
 
 /** The copilot: one fixed alert slot (what is being said now, "+N next"), then a history in talk order. Nothing moves. */
 export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, onAlertClick, speakingUid, onReplay, lang, onLang, translating, translations, canTranslate, onNext, onDismiss, onClear, onStop, between }: Props) {
@@ -46,7 +46,7 @@ export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, o
         <div className="flex items-center gap-1.5">
           {canTranslate && (<>
             <select className="input !w-[84px] !py-0.5 !text-xs" title="Language of the spoken alerts" aria-label="Alert language" value={lang} onChange={e => onLang(e.target.value)}>
-              {LANGS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+              {ALERT_LANGS.map(c => <option key={c} value={c}>{langName(c)}</option>)}
             </select>
             {translating && <span className="text-[11px] text-slate-300">translating…</span>}
           </>)}
