@@ -91,13 +91,13 @@ for (let tryN = 1; tryN <= 5 && !ok; tryN++) {
   await q.getByRole('button', { name: '中文', exact: true }).click(); await q.getByRole('button', { name: /Find .* versions/ }).click()
   await q.getByRole('button', { name: /Compare with the English talk/ }).first().click()
   await q.waitForSelector('text=Slide density', { timeout: 150000 }); await q.waitForTimeout(3000)
-  await q.locator('.react-flow__node[data-id="a:c8"]').click()
+  await q.locator('[data-id="a:c8"]').click()
   for (let k = 0; k < 10 && !ok; k++) { await q.waitForTimeout(1000); const v = await vstate(); ok = v.length === 2 && v.every(x => x[0] >= 3 && x[1] > 60) }
   console.log('lang seek try', tryN, ok ? 'both jumped' : 'a player stuck', JSON.stringify(await vstate()))
 }
 if (!ok) throw new Error('a Lang Compare player never played')
 await q.waitForTimeout(2500)
-await q.locator('.react-flow__node[data-id="a:c8"]').hover()
+await q.locator('[data-id="a:c8"]').hover()
 await q.evaluate(() => document.querySelector('.overflow-y-auto')?.scrollTo(0, 0)); await q.waitForTimeout(500)
 await q.screenshot({ path: `${OUT}/lang-seek.png` })
 // case studies and framing differences

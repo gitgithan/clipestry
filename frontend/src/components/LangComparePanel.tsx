@@ -6,7 +6,7 @@ import { playCue } from '../utils/soundCues'
 
 const DEFAULT_EN = 'Q4zmoZfJdEs'
 const LANGS = [{ id: 'zh', name: '中文', speech: 'zh-CN' }, { id: 'ja', name: '日本語', speech: 'ja-JP' }]
-const C_SHARED = '#4cc777', C_A = '#5b9bff', C_B = '#f0a43a'
+const C_SHARED = '#4cc777', C_A = '#8aa9e6', C_B = '#f0a43a'
 const STATUS = ['Fetching both videos by URL…', 'Gemini is watching the English video…', 'Gemini is watching the other-language video…',
   'Reading slides and counting words…', 'Aligning concepts across languages…', 'Comparing case studies and framing…', 'Almost there — writing takeaways…']
 const REL_NAME: Record<string, string> = { DUB: 'Dubbed version', OFFICIAL_LOCAL: 'Official local-language talk', RECAP: 'Recap in another language', SAME_EVENT: 'Same event' }

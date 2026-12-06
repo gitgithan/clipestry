@@ -55,8 +55,8 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
         </div>
         {/* the threads and their crossings */}
         <svg width={MID} height={H} className="overflow-visible" role="img" aria-label={`English ideas on the left thread, ${lang} ideas on the right; ideas in both are joined`}>
-          <line x1={0} y1={4} x2={0} y2={H - 4} stroke="#e9edf3" strokeOpacity={0.3} strokeWidth={3} />
-          <line x1={MID} y1={4} x2={MID} y2={H - 4} stroke="#e9edf3" strokeOpacity={0.3} strokeWidth={3} />
+          <line x1={0} y1={4} x2={0} y2={H - 4} stroke="#efe8dc" strokeOpacity={0.3} strokeWidth={3} />
+          <line x1={MID} y1={4} x2={MID} y2={H - 4} stroke="#efe8dc" strokeOpacity={0.3} strokeWidth={3} />
           {res.aligned.map(al => {
             const ia = iA.get(al.a_id), ib = iB.get(al.b_id); if (ia === undefined || ib === undefined) return null
             const y1 = yA(ia), y2 = yB(ib), on = hot === key(al.a_id, al.b_id)
@@ -70,15 +70,15 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
                 <path d={d} stroke={colors.shared} strokeWidth={on ? 4.5 : 2.5} strokeOpacity={on ? 1 : 0.75} fill="none" />
                 {/* label a quarter of the way along (t = 0.25 on the curve): English rows never share a y, so labels never collide */}
                 <text x={MID * 0.297} y={y1 + (y2 - y1) * 0.156 - 6} textAnchor="middle" fontSize={on ? 13 : 12} fontWeight={on ? 700 : 500}
-                  fill={on ? '#e9edf3' : '#cbd5e1'} stroke="#161b22" strokeWidth={4} paintOrder="stroke">{al.similarity.toFixed(2)}</text>
+                  fill={on ? '#efe8dc' : '#ddd3c3'} stroke="#1d1913" strokeWidth={4} paintOrder="stroke">{al.similarity.toFixed(2)}</text>
               </g>)
           })}
           {A.map((c, i) => pairA.has(c.id)
-            ? <circle key={'a' + c.id} cx={0} cy={yA(i)} r={hotA(c.id) ? 8 : 6} fill={colors.shared} stroke="#161b22" strokeWidth={2} />
-            : <circle key={'a' + c.id} cx={0} cy={yA(i)} r={5} fill="#161b22" stroke={colors.a} strokeWidth={2} />)}
+            ? <circle key={'a' + c.id} cx={0} cy={yA(i)} r={hotA(c.id) ? 8 : 6} fill={colors.shared} stroke="#1d1913" strokeWidth={2} />
+            : <circle key={'a' + c.id} cx={0} cy={yA(i)} r={5} fill="#1d1913" stroke={colors.a} strokeWidth={2} />)}
           {B.map((c, i) => pairB.has(c.id)
-            ? <circle key={'b' + c.id} cx={MID} cy={yB(i)} r={hotB(c.id) ? 8 : 6} fill={colors.shared} stroke="#161b22" strokeWidth={2} />
-            : <circle key={'b' + c.id} cx={MID} cy={yB(i)} r={5} fill="#161b22" stroke={colors.b} strokeWidth={2} />)}
+            ? <circle key={'b' + c.id} cx={MID} cy={yB(i)} r={hotB(c.id) ? 8 : 6} fill={colors.shared} stroke="#1d1913" strokeWidth={2} />
+            : <circle key={'b' + c.id} cx={MID} cy={yB(i)} r={5} fill="#1d1913" stroke={colors.b} strokeWidth={2} />)}
         </svg>
         {/* the other language's ideas, with an English gloss */}
         <div className="relative">

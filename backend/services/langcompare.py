@@ -169,7 +169,7 @@ def _oembed_title(vid: str) -> str:
 def find_pairs(video_id: str, languages: Optional[list[str]] = None) -> dict:
     """Cached wrapper: the search + Gemini confirmation is slow, and the UI probes this endpoint on every page load."""
     langs = ",".join(sorted(l for l in (languages or ["zh", "ja"])))
-    key = f"pairs:{video_id or 'default'}:{langs}"
+    key = f"pairs:v2:{video_id or 'default'}:{langs}"  # v2: plain-language reasons; older entries had internal labels
     hit = store.kv_get(key)
     if hit and hit.get("pairs"):
         return hit
@@ -203,12 +203,12 @@ def _seed_pairs(en_id: str, lang: str, title_en: str) -> list[dict]:
     for s in SEEDS.get(lang, []):
         if s["en"] == en_id:
             out.append({"lang": lang, "video_id": s["video_id"], "title": f"{LANG_NAME.get(lang, lang.upper())} recap of the keynote", "channel": s["channel"],
-                        "duration_s": s["duration_s"], "relation": "RECAP", "confidence": 0.9,
+                        "duration_s": s["duration_s"], "relation": "RECAP", "confidence": 0.9, "seed": True,
                         "reasons": ["checked by hand: covers this keynote", f"a recap in {LANG_NAME.get(lang, lang)}, not a translation of the talk"]})
     if not out and SEEDS.get(lang):
         s = SEEDS[lang][0]
         out.append({"lang": lang, "video_id": s["video_id"], "title": f"{LANG_NAME.get(lang, lang.upper())} recap of another talk at the event", "channel": s["channel"],
-                    "duration_s": s["duration_s"], "relation": "RECAP", "confidence": 0.3,
+                    "duration_s": s["duration_s"], "relation": "RECAP", "confidence": 0.3, "seed": True,
                     "reasons": ["not checked against this English talk; it may cover a different session"]})
     return out
 
@@ -268,7 +268,7 @@ def _find_pairs_uncached(video_id: str, languages: Optional[list[str]] = None) -
         pairs += [p for p in _seed_pairs(video_id, lang, title_en) if p["video_id"] not in have]
     en_dur = _length_of(video_id)
     pairs = [_duration_gate(p, en_dur) for p in pairs]
-    live_n = sum(1 for p in pairs if not any("seed" in r for r in p["reasons"]))
+    live_n = sum(1 for p in pairs if not p.get("seed"))  # hand-checked pairs carry seed=True
     return {"pairs": pairs, "source": "live" if live_n else "fixture", "notes": notes + [f"{live_n} live-verified, {len(pairs) - live_n} seed pairs"]}
 
 
