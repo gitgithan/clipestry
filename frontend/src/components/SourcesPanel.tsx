@@ -23,7 +23,7 @@ export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: 
       {(graph.match || (graph.notes?.length ?? 0) > 0) && (
         <details className="text-[13px] text-slate-400">
           <summary className="cursor-pointer text-[13px] text-slate-200 hover:text-slate-50">Why this video was matched to the talk{graph.match ? ` · match ${Math.round(graph.match.score * (graph.match.score <= 1 ? 100 : 1))}%` : ''}</summary>
-          <ul className="list-disc ml-4 mt-1.5 space-y-0.5">
+          <ul className="list-disc ml-4 mt-1.5 space-y-0.5 max-w-[70ch]">
             {(graph.match?.reasons ?? []).map((r, i) => <li key={'r' + i}>{r}</li>)}
             {(graph.notes ?? []).map((n, i) => <li key={'n' + i} className="text-slate-300">{n}</li>)}
           </ul>
