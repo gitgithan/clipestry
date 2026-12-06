@@ -64,7 +64,7 @@ await p.getByRole('button', { name: /Explain this in terms/ }).click().catch(() 
 await p.mouse.move(700, 880); await p.waitForTimeout(400)
 await p.screenshot({ path: `${OUT}/single-video.png` }); console.log('single-video')
 await p.keyboard.press('m'); await p.waitForTimeout(2500)
-await p.locator('button.react-flow__controls-fitview').first().click().catch(() => {}); await p.waitForTimeout(1200)
+// The default map view keeps text readable (zoom floor 0.8); don't press fit-view, which zooms out to show every node.
 await p.screenshot({ path: `${OUT}/map-mode.png` })
 await p.keyboard.press('Escape'); await p.waitForTimeout(800)
 await p.getByRole('tab', { name: /Sources/ }).evaluate(e => e.scrollIntoView({ block: 'start' })); await p.waitForTimeout(600)
