@@ -73,7 +73,15 @@ class GcpBackend:
                 return False, used
             t.set(ref, {"k": key, "n": used + n, "expires_at": d["expires_at"] if live else now + timedelta(seconds=ttl_s)})
             return True, used + n
-        return txn(self.db.transaction(timeout=_T))
+        import random
+        import time as _time
+        for attempt in range(8):             # many requests at once on one counter make Firestore abort some transactions: try again, not give up
+            try:
+                return txn(self.db.transaction(max_attempts=10))
+            except Exception as e:  # noqa: BLE001
+                if attempt == 7 or not ("Aborted" in type(e).__name__ or "Failed to commit transaction" in str(e)):
+                    raise
+                _time.sleep(random.uniform(0.05, 0.25) * (attempt + 1))
 
     def counter_peek(self, key: str) -> tuple[int, int]:
         """(used, seconds left in the window); (0, 0) when none."""

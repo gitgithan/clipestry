@@ -10,6 +10,8 @@ Developer scripts. None of them run inside the deployed app, and nobody triggers
 | `sitemap_probe.py` | Live check: can we find each conference edition's sitemap? |
 | `explorer_probe.py` | Live check: what the explorer (`backend/services/conference_agent.py`) finds on each edition |
 | `render_catalog.mjs` | The explorer's browser helper: loads a public catalog page and saves the JSON the page itself fetches |
+| `live_check.py` | Tests the real service and Firestore (feedback, playlist records, counters) with marked test records that it removes afterwards |
+| `feedback.py` | Prints what visitors asked for and the conference requests (read-only) |
 | `seed_playlists.py` | Builds a conference catalog from official YouTube playlists (needs `YOUTUBE_API_KEY` in `.env`) |
 | `seed_conference.py` | Builds a catalog from an explorer result; merges runs and never shrinks a list |
 
