@@ -145,9 +145,9 @@ class Store:
                 continue
         return None
 
-    def kv_put(self, key: str, val: Any) -> None:
+    def kv_put(self, key: str, val: Any, keep: bool = False) -> None:
         self._both("kv_put", key, json.dumps(val))
-        self._gcp_do("kv_put", key, json.dumps(val))
+        self._gcp_do("kv_put", key, json.dumps(val), keep)
 
     # ---- sessions / graph ----
     def put_graph(self, session_id: str, graph: dict) -> None:

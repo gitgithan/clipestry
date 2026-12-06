@@ -49,9 +49,12 @@ class _Gcp:
             return None
         return x.get("v")
 
-    def kv_put(self, key: str, val: str) -> None:
-        self._col("kv").document(_id(key)).set(
-            {"k": key, "v": val, "expires_at": datetime.now(timezone.utc) + timedelta(seconds=KV_TTL_S)}, timeout=_T)
+    def kv_put(self, key: str, val: str, keep: bool = False) -> None:
+        """keep=True: facts that never change (a video's length) are stored without an expiry."""
+        doc = {"k": key, "v": val}
+        if not keep:
+            doc["expires_at"] = datetime.now(timezone.utc) + timedelta(seconds=KV_TTL_S)
+        self._col("kv").document(_id(key)).set(doc, timeout=_T)
 
     # ---- tables ----
     def list_sessions(self) -> list[dict]:

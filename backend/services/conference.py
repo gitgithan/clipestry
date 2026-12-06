@@ -35,7 +35,7 @@ def real_duration(vid: str):
         return v
     v = discovery.video_duration(vid)
     if v:
-        store.kv_put(k, v)
+        store.kv_put(k, v, keep=True)
     return v
 
 

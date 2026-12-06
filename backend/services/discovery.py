@@ -12,6 +12,8 @@ from . import gemini_media
 from .cloudflare_store import store
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; ClipestryBot/0.1)"}
+# YouTube answers datacenter IPs with a consent page unless consent is already given; this cookie says it was (reject-all).
+YT_COOKIE = {"Cookie": "SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg; CONSENT=YES+", "Accept-Language": "en-US,en;q=0.9"}
 WINDOW = ("2026-11-30", "2026-12-04")
 TOKENS = {"re:invent", "reinvent", "2026", "aws", "keynote"}
 
@@ -22,7 +24,7 @@ def _get(url: str) -> Optional[httpx.Response]:
         for _ in range(5):
             if not guard.safe_public_url(url):
                 return None
-            r = httpx.get(url, headers=UA, timeout=8, follow_redirects=False)
+            r = httpx.get(url, headers={**UA, **(YT_COOKIE if "youtube.com" in url else {})}, timeout=8, follow_redirects=False)
             if r.is_redirect and r.headers.get("location"):
                 url = str(httpx.URL(url).join(r.headers["location"]))
                 continue
