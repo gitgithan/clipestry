@@ -3,6 +3,7 @@ import { TRIGGERS } from '../utils/triggers'
 import { playCue } from '../utils/soundCues'
 import type { EventClass } from '../types'
 import type { Graph, KState, TrackItem } from '../types'
+import { mmss } from '../utils/format'
 
 declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void } }
 
@@ -48,7 +49,6 @@ const TOPIC_Y = 42
 const WEFT_LANES: Lane[] = ['known', 'want', 'lineage', 'supersedes']
 const LANE_Y = [78, 114, 150, 186]
 const TWIST = 'repeating-linear-gradient(115deg, rgba(0,0,0,.3) 0 2px, transparent 2px 6px)'
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   { graph, knowledge, activeConceptIds, onTime, onPlaying, onSimulate, simulating, onSeekItem, overlay, onToggleMap }, ref) {
@@ -136,7 +136,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-sm font-semibold truncate">{graph.video.title}</div>
-          <div className="text-[13px] text-slate-300 truncate">{graph.video.channel} · <span className="font-mono">{fmt(t)} / {fmt(dur)}</span></div>
+          <div className="text-[13px] text-slate-300 truncate">{graph.video.channel} · <span className="font-mono">{mmss(t)} / {mmss(dur)}</span></div>
         </div>
         {onToggleMap && <button className="btn shrink-0" onClick={onToggleMap} title="Show the full concept map over the video; the video keeps playing in the corner (M, Esc to close)">{overlay ? '▢ Back to video' : '🗺 Full map'} <kbd className="ml-1 px-1.5 rounded bg-white/10 border border-white/20 text-xs font-mono">{overlay ? 'Esc' : 'M'}</kbd></button>}
         {onSimulate && <button className="btn btn-primary shrink-0" disabled={simulating} onClick={onSimulate} title="Skip the video to the next moment where the copilot speaks up, and play that alert">⏭ Next trigger</button>}
@@ -157,7 +157,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
             {TRACKS.map(tr => tr.id === 'concept' ? (
               <div key={tr.id} className="h-[60px] flex flex-col justify-center">
                 <div className="h-6 text-[13px] leading-6 truncate" aria-live="polite">
-                  {hover ? <><span className="text-slate-400">{fmt(hover.s)} </span><b style={{ color: hover.color }}>{hover.label}</b></>
+                  {hover ? <><span className="text-slate-400">{mmss(hover.s)} </span><b style={{ color: hover.color }}>{hover.label}</b></>
                     : current ? <><span className="text-slate-400">Now: </span><b className="text-slate-100">{current.label}</b></>
                     : <span className="text-slate-400">Hover the thread to see each topic; click to jump.</span>}
                 </div>
@@ -167,7 +167,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
                     const st = knowledge[c.id], on = activeConceptIds.has(c.id)
                     const col = st === 'want' ? TRIGGERS.WANT_TO_LEARN_HIT.color : st === 'known' ? TRIGGERS.REINFORCES_KNOWN.color : '#8a8070'
                     return (
-                      <button key={c.id} aria-label={`${c.label} at ${fmt(c.start_s)}`}
+                      <button key={c.id} aria-label={`${c.label} at ${mmss(c.start_s)}`}
                         onClick={e => { e.stopPropagation(); onSeekItem({ track: 'concept', ref_id: c.id, label: c.label, start_s: c.start_s, end_s: c.end_s }) }}
                         onMouseEnter={() => setHover({ s: c.start_s, label: c.label, color: col })}
                         className={`absolute top-1/2 -translate-y-1/2 rounded-full transition-[height] ${on ? 'h-3 ring-1 ring-white' : 'h-2 hover:h-3'}`}
@@ -179,7 +179,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
               <div key={tr.id} className="relative h-9 cursor-pointer" onClick={seekFromBar}>
                 <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 rounded-full" style={{ background: tr.color, opacity: 0.35 }} />
                 {items.filter(i => laneOf(i) === tr.id).map((i, k) => (
-                  <button key={k} title={`${tr.name} at ${fmt(i.start_s)}: ${i.label}. Click to jump here and hear this alert`}
+                  <button key={k} title={`${tr.name} at ${mmss(i.start_s)}: ${i.label}. Click to jump here and hear this alert`}
                     onClick={e => { e.stopPropagation(); onSeekItem(i) }}
                     onMouseEnter={() => setHover({ s: i.start_s, label: i.label, color: tr.color })}
                     className="absolute z-10 top-1/2 -translate-y-1/2 -ml-[7px] w-3.5 h-3.5 rounded-full ring-2 ring-ink-900 hover:scale-125 transition-transform"

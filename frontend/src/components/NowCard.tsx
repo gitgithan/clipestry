@@ -1,5 +1,6 @@
 import type { Analogy, Concept, Graph, KState } from '../types'
-import { KIND_NAME, KindIcon, kindOf, mmss } from '../utils/kinds'
+import { KIND_NAME, KindIcon, kindOf } from '../utils/kinds'
+import { mmss } from '../utils/format'
 
 interface Props {
   graph: Graph; concept: Concept | null; knowledge: Record<string, KState>

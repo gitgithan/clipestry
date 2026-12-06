@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { CompareResult, Concept } from '../types'
+import { mmss } from '../utils/format'
 
 type C = Concept & { english_label?: string }
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const MID = 240            // width of the crossing area between the two threads
 const ROW_A = 44, ROW_B = 54  // the other language's rows carry an English gloss line
 
@@ -49,7 +49,7 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
                 title={`${c.summary ?? c.label}\nClick: ${al ? 'both videos jump here' : 'the English video jumps here'}`}
                 className="absolute right-0 pr-4 max-w-full -translate-y-1/2 text-right leading-tight whitespace-nowrap overflow-hidden text-ellipsis hover:brightness-125" style={{ top: yA(i) }}>
                 <span className={`text-[14px] ${al ? 'text-slate-100' : 'text-slate-300'} ${on ? 'font-bold' : al ? 'font-semibold' : ''}`}>{c.label}</span>
-                <span className="ml-2 text-[12px] font-mono text-slate-400">{fmt(c.start_s)}</span>
+                <span className="ml-2 text-[12px] font-mono text-slate-400">{mmss(c.start_s)}</span>
               </button>)
           })}
         </div>
@@ -89,7 +89,7 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
               <button key={c.id} data-id={'b:' + c.id} onClick={() => seekB(c)} onMouseEnter={() => al && setHot(key(al.a_id, al.b_id))} onMouseLeave={() => setHot(null)}
                 title={`${c.summary ?? c.label}\nClick: ${al ? 'both videos jump here' : `the ${lang} video jumps here`}`}
                 className="absolute left-0 pl-4 max-w-full -translate-y-1/2 text-left leading-tight whitespace-nowrap overflow-hidden hover:brightness-125" style={{ top: yB(i) }}>
-                <span className="mr-2 text-[12px] font-mono text-slate-400">{fmt(c.start_s)}</span>
+                <span className="mr-2 text-[12px] font-mono text-slate-400">{mmss(c.start_s)}</span>
                 <span className={`text-[14px] ${al ? 'text-slate-100' : 'text-slate-300'} ${on ? 'font-bold' : al ? 'font-semibold' : ''}`}>{c.label}</span>
                 {gloss && <span className="block text-[12px] text-slate-400 mt-0.5 overflow-hidden text-ellipsis">{gloss}</span>}
               </button>)

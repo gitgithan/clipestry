@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { TRIGGERS } from '../utils/triggers'
 import type { AlertItem, EventClass } from '../types'
+import { mmss } from '../utils/format'
 
 const STYLE: Record<EventClass, { color: string; tag: string; icon: string }> = Object.fromEntries(
   (Object.keys(TRIGGERS) as EventClass[]).map(k => [k, { color: TRIGGERS[k].color, tag: TRIGGERS[k].name, icon: TRIGGERS[k].icon }])) as never
@@ -28,7 +29,6 @@ interface Props {
   between?: ReactNode
 }
 const LANGS: [string, string][] = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['ja', '日本語'], ['zh', '中文'], ['hi', 'हिन्दी'], ['pt', 'Português'], ['ko', '한국어']]
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /** The copilot: one fixed alert slot (what is being said now, "+N next"), then a history in talk order. Nothing moves. */
 export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, onAlertClick, speakingUid, onReplay, lang, onLang, translating, translations, canTranslate, onNext, onDismiss, onClear, onStop, between }: Props) {

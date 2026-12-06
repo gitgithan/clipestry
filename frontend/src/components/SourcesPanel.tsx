@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Graph } from '../types'
+import { mmss } from '../utils/format'
 
 // Told apart by fill first: Paper solid, Blog outlined, Code dark.
 const DOC = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17140f" strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true"><path d="M6 2.5h8l4 4v15H6z" /><path d="M9 11h6M9 14.5h6M9 18h4" /></svg>
@@ -9,7 +10,6 @@ const KIND: Record<string, { label: string; tile: string; icon: ReactNode }> = {
   ENGINEERING_BLOG: { label: 'Blog', tile: 'bg-ink-950 border-2 border-cyan2', icon: FEED },
   OSS_PROJECT: { label: 'Code', tile: 'bg-slate-100', icon: <span className="font-mono text-[11px] font-bold text-ink-950">&lt;/&gt;</span> },
 }
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /** Lists everything the timeline only shows as thin markers: where each idea came from, and what the talk replaces. */
 export default function SourcesPanel({ graph, onSeek }: { graph: Graph; onSeek: (s: number, conceptId?: string) => void }) {
