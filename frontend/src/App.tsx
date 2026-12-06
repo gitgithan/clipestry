@@ -225,7 +225,7 @@ export default function App() {
     setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
     window.clearTimeout(hotTimer.current)
     hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
-    void speak(`${ev.headline}. ${ev.body}`, lang, item.uid, ev.concept_id)
+    void speak(ev.headline, lang, item.uid, ev.concept_id)  // speak the headline only; the body stays on the card
   }
   const tick = async (simulate: boolean, trigger?: string) => {
     if (!sid) return
@@ -351,7 +351,7 @@ export default function App() {
               onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setMapMode(true)} />
             <div className="flex-1 min-h-0">
               <ProactiveCopilot alerts={alerts} muted={muted} onMute={m => { setMutedState(m); setMuted(m); if (m) stopAudio() }}
-                speakingUid={speakingUid} onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? `${x.headline}. ${x.body}` : `${a.headline}. ${a.body}`, lang, a.uid, a.concept_id) }}
+                speakingUid={speakingUid} onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? x.headline : a.headline, lang, a.uid, a.concept_id) }}
                 lang={lang} onLang={l => { setLang(l); void translateAlerts(alerts, l) }} translating={translating}
                 onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
                 onDismiss={uid => { q.current = q.current.filter(x => x.uid !== uid); if (cur.current === uid) skipCurrent(); setAlerts(a => a.filter(x => x.uid !== uid)) }} onClear={() => { stopAudio(); setAlerts([]) }} onStop={stopAudio} />

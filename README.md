@@ -124,7 +124,7 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Powered by:** moment detection is rules over the graph; the wording is personalised by **Gemini 4 Hydrogen**.
 
 ### 🗣️ Spoken companion
-- **You get:** each alert is spoken aloud; changing your picks mid-session changes later commentary without reconnecting.
+- **You get:** each alert's one-line headline is spoken aloud, with the detail on the card; changing your picks mid-session changes later commentary without reconnecting.
 - **Powered by:** **Gemini 4 Live** over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech.
 
 ### 🌏 Alerts in your language
