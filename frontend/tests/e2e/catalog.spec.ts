@@ -38,7 +38,7 @@ test.describe('conference picker', () => {
     await expect(talk(page, 'aws-003')).toHaveAttribute('data-selected', 'true')
     await expect(talk(page, 'aws-003')).toHaveCSS('outline-style', 'solid')
     await talk(page, 'aws-007').click({ modifiers: ['Shift'] })
-    await expect(tray(page)).toHaveText('5 selected · about 5 min to parse · 0 already parsed')
+    await expect(tray(page)).toHaveText('5 selected · about 8 min to parse · 0 already parsed')
     // talks without a video cannot be picked
     await page.getByRole('button', { name: /^\+ \d+ more$/ }).click()   // the single lane shows 25 first
     await talk(page, 'aws-040').click({ modifiers: ['Control'] })

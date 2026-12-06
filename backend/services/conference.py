@@ -156,6 +156,11 @@ def _run(vid: str) -> None:
         j.update(status="failed", error=str(e)[:300])
     finally:
         j["ended"] = time.time()
+        try:      # real parse times, to calibrate the estimate shown in the picker
+            from . import usage
+            usage._emit({"event": "parse_done", "talk": vid, "video_s": j.get("duration_s") or 0, "secs": round(j["ended"] - (j.get("started") or j["ended"]), 1), "status": j["status"], "viewer": usage.viewer.get()})
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def _catalog_title(vid: str, catalog_id: Optional[str] = None) -> Optional[str]:

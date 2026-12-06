@@ -16,8 +16,12 @@ export interface Catalog {
 /** A talk with a guaranteed id and the fields the view reads. */
 export interface Talk extends CatalogTalk { id: string; speakers: string[]; abstract: string; hasVideo: boolean; isParsed: boolean }
 
-export const SECONDS_PER_TALK = 55
-export const SECONDS_PER_LONG_TALK = 120
+/** Parse time model, from measured runs: a fixed start-up, then about 9 s of Gemini time per minute of video, and a talk is read in windows of 40 minutes at most (long ones in parallel). */
+export const PARSE_BASE_S = 25
+export const PARSE_S_PER_VIDEO_MIN = 9
+export const PARSE_WINDOW_S = 2400
+export const PARSE_WORKERS = 3
+export const UNKNOWN_LENGTH_S = 1500
 export const MAX_NEW = 10
 export const RANK_CAP = 300
 export const LANE_PAGE = 25
@@ -89,9 +93,16 @@ export function groupLanes(talks: Talk[], field: string | null, label = 'All tal
   return lanes.map(([k, ts], i) => ({ key: k, title: k, talks: ts, colour: laneColour(i) }))
 }
 
-/** Minutes to parse the new talks among these (durations are mostly unknown, so 55 s each; 120 s for a known long one). */
+/** Expected seconds to parse one talk of this length (an unknown length is taken as 25 minutes). */
+export function parseSeconds(durationS?: number | null): number {
+  return PARSE_BASE_S + PARSE_S_PER_VIDEO_MIN * Math.min(durationS || UNKNOWN_LENGTH_S, PARSE_WINDOW_S) / 60
+}
+
+/** Expected seconds to parse these talks: the server runs a few at once, so the longest queue of talks decides, not the sum. */
 export function estimateSeconds(newTalks: { duration_s?: number | null }[]): number {
-  return newTalks.reduce((a, t) => a + ((t.duration_s ?? 0) > 1800 ? SECONDS_PER_LONG_TALK : SECONDS_PER_TALK), 0)
+  const lanes = new Array(Math.min(PARSE_WORKERS, Math.max(1, newTalks.length))).fill(0)
+  for (const s of newTalks.map(t => parseSeconds(t.duration_s)).sort((a, b) => b - a)) lanes[lanes.indexOf(Math.min(...lanes))] += s
+  return Math.round(Math.max(...lanes))
 }
 export const minutes = (s: number) => Math.max(1, Math.round(s / 60))
 

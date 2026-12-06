@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estimateSeconds, filterTalks, groupLanes, minutes, NO_FILTERS, normTalks, partialText, rangeIds, usableFacets, valuesOf } from '../../src/utils/catalog'
+import { estimateSeconds, parseSeconds, filterTalks, groupLanes, minutes, NO_FILTERS, normTalks, partialText, rangeIds, usableFacets, valuesOf } from '../../src/utils/catalog'
 import aws from '../fixtures/catalog-aws.json'
 import { bigCatalog } from '../fixtures/bigCatalog'
 
@@ -41,8 +41,12 @@ describe('catalog helpers', () => {
   })
 
   it('estimates 55 s per new talk and 120 s for one known to be long', () => {
-    expect(estimateSeconds([{}, {}, { duration_s: null }])).toBe(165)
-    expect(estimateSeconds([{ duration_s: 2400 }, {}])).toBe(175)
+    expect(parseSeconds(null)).toBe(250)                                               // unknown length: 25 minutes assumed
+    expect(estimateSeconds([{ duration_s: 600 }])).toBe(115)                         // 25 s + 9 s for each of 10 minutes
+    expect(estimateSeconds([{ duration_s: 2400 }])).toBe(385)                        // a 40-minute window
+    expect(estimateSeconds([{ duration_s: 7200 }])).toBe(385)                        // longer talks are read in parallel windows, so no longer
+    expect(estimateSeconds([{ duration_s: 600 }, { duration_s: 600 }, { duration_s: 600 }])).toBe(115)   // three at once
+    expect(estimateSeconds([{ duration_s: 600 }, { duration_s: 600 }, { duration_s: 600 }, { duration_s: 600 }])).toBe(230)
     expect(minutes(275)).toBe(5); expect(minutes(10)).toBe(1)
   })
 

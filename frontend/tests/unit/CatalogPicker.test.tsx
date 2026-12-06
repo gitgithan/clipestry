@@ -131,7 +131,7 @@ describe('CatalogPicker', () => {
     await ready()
     await userEvent.click(check('aws-000'))        // parsed
     for (const id of ['aws-003', 'aws-004', 'aws-005', 'aws-006', 'aws-007']) await userEvent.click(check(id))
-    expect(tray()).toBe('6 selected · about 5 min to parse · 1 already parsed')
+    expect(tray()).toBe('6 selected · about 8 min to parse · 1 already parsed')
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
     expect(tray()).toContain('0 selected')
     await userEvent.click(screen.getByRole('button', { name: /Select all matching \(30\)/ }))   // 30 of the 60 have a video
@@ -144,7 +144,7 @@ describe('CatalogPicker', () => {
     await ready()
     await userEvent.click(screen.getByRole('button', { name: /Select all matching/ }))   // 3 parsed + 27 new
     expect(tray()).toContain('Parse the first 10 now, the rest next')
-    expect(tray()).toContain('about 9 min to parse')   // 10 x 55 s
+    expect(tray()).toContain('about 17 min to parse')   // 10 unknown-length talks, three at a time
     await userEvent.click(screen.getByRole('button', { name: 'Parse first 10' }))
     const [ids, n] = onParse.mock.calls[0]
     expect(n).toBe(10); expect(ids).toHaveLength(13); expect(new Set(ids).size).toBe(13)

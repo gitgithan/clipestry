@@ -6,14 +6,14 @@ import TopicChip, { MarkLegend } from './TopicChip'
 import type { SuggestTopic } from '../hooks/useProfile'
 import { duration } from '../utils/format'
 import CatalogPicker, { type Star } from './CatalogPicker'
-import { MAX_NEW as CAT_MAX_NEW, type CatalogInfo } from '../utils/catalog'
+import { MAX_NEW as CAT_MAX_NEW, parseSeconds, type CatalogInfo } from '../utils/catalog'
 import { explain, parseFailReason } from '../utils/limits'
 
 /** Length, plus how far the ideas reach when a parse covered only the start of a long video. */
 const lenText = (d: number | null, covered?: number | null) => covered ? `${duration(d)}, ideas from the first ${duration(covered)}` : duration(d)
 const BAR: Record<string, string> = { queued: 'bg-slate-500', parsing: 'bg-accent', done: 'bg-known', failed: 'bg-warn', skipped: 'bg-slate-600' }
-/** Rough expected parse time (s) for the progress bar. */
-const expect = (d: number | null) => (d && d > 1800 ? 120 : 55)
+/** Expected parse time (s) for the progress bar: the same model as the estimate in the picker. */
+const expect = (d: number | null) => parseSeconds(d)
 
 export async function probeConference(): Promise<boolean> {
   return !unavailable(await api('/api/conference/status'))
@@ -53,6 +53,13 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
   const suggestedFor = useRef('')
   const topicsRef = useRef<HTMLElement>(null)
   const wasRunning = useRef(false)
+  const progressRef = useRef<HTMLDivElement>(null)
+  const started = useRef(false)
+  // The progress sits under the talk list, often out of sight: when a parse starts, bring it into view once.
+  useEffect(() => {
+    if (status?.running && !started.current) { started.current = true; progressRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }
+    if (!status?.running) started.current = false
+  }, [status?.running, status?.videos?.length])
 
   const refresh = useCallback(async () => {
     const r = await api<ConfStatus>('/api/conference/status')
@@ -215,7 +222,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
         </>)}
         {err && <p className="text-[14px] text-warn">{err}</p>}
         {(status?.videos?.length ?? 0) > 0 && (
-        <div className="space-y-1.5 pt-1">
+        <div className="space-y-1.5 pt-1" ref={progressRef}>
           <div className="text-[13px] text-slate-300 font-semibold">Scan progress</div>
           {(status?.videos ?? []).map(v => {
             const pct = v.status === 'done' ? 100 : v.status === 'parsing' ? Math.min(95, (v.elapsed_s / expect(v.duration_s)) * 100) : v.status === 'failed' ? 100 : 4
@@ -227,7 +234,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
                   <div className={`h-full rounded transition-all duration-700 ${BAR[v.status]} ${v.status === 'parsing' ? 'animate-pulse' : ''}`} style={{ width: `${pct}%` }} />
                 </div>
                 <span className={`font-mono text-right ${v.status === 'failed' ? 'text-warn' : v.status === 'done' ? 'text-known' : 'text-slate-300'}`} title={v.error ?? ''}>
-                  {v.status === 'done' ? `${v.concepts} ideas` : v.status === 'parsing' ? `parsing ${Math.round(v.elapsed_s)}s` : v.status}
+                  {v.status === 'done' ? `${v.concepts} ideas` : v.status === 'parsing' ? `parsing ${Math.round(v.elapsed_s)}s of about ${Math.round(expect(v.duration_s))}s${v.elapsed_s > expect(v.duration_s) ? ', longer than usual' : ''}` : v.status}
                 </span>
                 {v.status === 'failed' && <p className="col-span-4 text-[12px] text-warn" data-testid="fail-reason">{parseFailReason(v.error)}</p>}
               </div>)

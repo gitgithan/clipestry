@@ -68,7 +68,7 @@ export default function FeedbackBox() {
             </div>
             <div className="flex items-center gap-3">
               <button className="btn btn-primary" disabled={!ok || state === 'sending'} onClick={() => void send()}>{state === 'sending' ? 'Sending…' : 'Send'}</button>
-              <span className="text-xs text-slate-400">Anonymous: we store only what you type here.</span>
+              <span className="text-xs text-slate-400">{ok || state === 'sending' ? 'Anonymous: we store only what you type here.' : `Write at least 5 characters to send (${text.trim().length} so far).`}</span>
             </div>
             {state === 'failed' && <p className="text-want text-[13px]">{problem}</p>}
           </>)}
