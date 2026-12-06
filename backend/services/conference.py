@@ -40,12 +40,12 @@ def _channel_id(channel: Optional[str]) -> Optional[str]:
     return discovery.resolve_channel_id(channel)
 
 
-def _gather(channel: Optional[str], event: Optional[str]) -> tuple[list[dict], str]:
-    """All candidate event videos with title, duration and parsed flag. No Gemini calls."""
+def _gather(channel: Optional[str], event: Optional[str]) -> tuple[list[dict], str, int]:
+    """Candidate event videos with title, duration and parsed flag, and how many videos were searched. No Gemini calls."""
     cid = _channel_id(channel or config.DEFAULT_CHANNEL_URL) or "UCd6MoB9NC6uYN2grvUNT-Zg"
-    rss = discovery.fetch_rss(cid)
+    listing = discovery.fetch_uploads(cid) or discovery.fetch_rss(cid)   # the uploads page has up to 100; the RSS feed only the latest 15
     topic = event or "AWS re:Invent 2026"
-    cands: dict[str, dict] = {c["video_id"]: dict(c) for c in rss if c.get("video_id")}
+    cands: dict[str, dict] = {c["video_id"]: dict(c) for c in listing if c.get("video_id")}
     # already-parsed videos that match the event are free: always candidates
     try:
         for r in store.list_sessions():
@@ -67,9 +67,11 @@ def _gather(channel: Optional[str], event: Optional[str]) -> tuple[list[dict], s
             c["title"] = g["video"]["title"]
         return c
 
+    searched = len(cands)
+    best = sorted(cands.values(), key=lambda c: -discovery.score_candidate({"title": c.get("title", ""), "published": c.get("published", "")}, topic)[0])
     with ThreadPoolExecutor(max_workers=8) as ex:
-        rows = list(ex.map(enrich, list(cands.values())[:30]))
-    return [r for r in rows if r["title"]], topic
+        rows = list(ex.map(enrich, best[:40]))   # lengths are looked up for the 40 best title matches only
+    return [r for r in rows if r["title"]], topic, searched
 
 
 def _score(r: dict, topic: str, prefer_short: bool) -> float:
@@ -108,13 +110,13 @@ def _choose(rows: list[dict], topic: str, limit: int, prefer_short: bool) -> lis
 
 
 def pick(channel: Optional[str], event: Optional[str], limit: int, prefer_short: bool) -> list[dict]:
-    rows, topic = _gather(channel, event)
+    rows, topic, _ = _gather(channel, event)
     return _choose(rows, topic, limit, prefer_short)
 
 
-def candidates(channel: Optional[str] = None, event: Optional[str] = None, limit: int = 6) -> list[dict]:
-    """Everything the user could scan, best first, each with why it is (not) recommended. Parses nothing."""
-    rows, topic = _gather(channel, event)
+def candidates(channel: Optional[str] = None, event: Optional[str] = None, limit: int = 6) -> tuple[list[dict], int]:
+    """The best-matching talks (with the number of videos searched), each with why it is (not) recommended. Parses nothing."""
+    rows, topic, searched = _gather(channel, event)
     rec = {r["video_id"] for r in _choose(rows, topic, max(1, min(limit, 10)), True)}
     out = []
     for r in sorted(rows, key=lambda r: -_score(r, topic, True)):
@@ -136,7 +138,7 @@ def candidates(channel: Optional[str] = None, event: Optional[str] = None, limit
                     "parsed": r["parsed"], "keynote": "keynote" in title, "recommended": r["video_id"] in rec,
                     "score": round(_score(r, topic, True), 1), "why": why, "covered_s": r.get("covered_s"),
                     "est_parse_s": 0 if r["parsed"] else (120 if d > 1800 else 55)})
-    return out
+    return out, searched
 
 
 def _run(vid: str) -> None:
@@ -160,7 +162,7 @@ def scan(channel: Optional[str] = None, event: Optional[str] = None, limit: int 
     """Queue the chosen talks for parsing (already-parsed ones are done at once). max_new caps new parses."""
     with _scan_lock:
         if video_ids:   # the user chose exactly these talks: parse only them (never more than asked)
-            rows, _ = _gather(channel, event)
+            rows, _, _ = _gather(channel, event)
             by = {r["video_id"]: r for r in rows}
             chosen = [by[v] for v in dict.fromkeys(video_ids) if v in by][:10]
         else:

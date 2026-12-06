@@ -17,7 +17,7 @@ def conference_scan(req: ConfScanReq):
 @router.post("/api/conference/candidates")
 def conference_candidates(req: ConfScanReq):
     """Free step before scanning: the talks the user can choose from, with why each is or is not recommended."""
-    vids = conference.candidates(req.channel, req.event, req.limit)
+    vids, searched = conference.candidates(req.channel, req.event, req.limit)
     if req.about and req.about.strip():   # rank by what the viewer said, from titles only (nothing is parsed)
         picks = profile.rank_talks(req.about, [{"video_id": v["video_id"], "title": v["title"]} for v in vids])["picks"]
         if picks:
@@ -27,7 +27,7 @@ def conference_candidates(req: ConfScanReq):
                 if v["video_id"] in picks:
                     v["why"] = [f"for you: {picks[v['video_id']]}"] + v["why"]
             vids.sort(key=lambda v: (order.index(v["video_id"]) if v["video_id"] in picks else 99))
-    return {"videos": vids}
+    return {"videos": vids, "searched": searched}
 
 
 @router.get("/api/conference/status")

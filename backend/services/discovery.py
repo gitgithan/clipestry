@@ -58,6 +58,39 @@ def resolve_channel_id(channel_url: str) -> Optional[str]:
     return None
 
 
+def fetch_uploads(channel_id: str, limit: int = 100) -> list[dict]:
+    """A channel's uploads (up to ~100, newest first) from its public uploads-playlist page: far more than the 15 the RSS feed
+    returns. First page only, no private endpoints. Empty list when YouTube answers anything unexpected (callers fall back to RSS)."""
+    if not channel_id.startswith("UC"):
+        return []
+    r = _get(f"https://www.youtube.com/playlist?list=UU{channel_id[2:]}&hl=en")
+    if r is None or r.status_code != 200:
+        return []
+    m = re.search(r"var ytInitialData = (\{.*?\});</script>", r.text)
+    if not m:
+        return []
+    out: list[dict] = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            v = o.get("playlistVideoRenderer")
+            if v and v.get("videoId"):
+                try:
+                    out.append({"video_id": v["videoId"], "title": v["title"]["runs"][0]["text"], "published": ""})
+                except Exception:
+                    pass
+            for x in o.values():
+                walk(x)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+    try:
+        walk(json.loads(m.group(1)))
+    except Exception:
+        return []
+    return out[:limit]
+
+
 def fetch_rss(channel_id: str) -> list[dict]:
     r = _get(f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}")
     if r is None or r.status_code != 200:

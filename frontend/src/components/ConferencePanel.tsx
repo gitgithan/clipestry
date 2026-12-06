@@ -35,6 +35,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
   const [scanning, setScanning] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [cands, setCands] = useState<Cand[] | null>(null)
+  const [searched, setSearched] = useState(0)
   const [sel, setSel] = useState<Set<string>>(new Set())
   const [filter, setFilter] = useState('')
   const [loadingC, setLoadingC] = useState(false)
@@ -61,10 +62,10 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
 
   const loadCands = useCallback(async (aboutText?: string) => {
     setLoadingC(true); if (aboutText) setRanking(true)
-    const r = await api<{ videos: Cand[] }>('/api/conference/candidates', aboutText ? { about: aboutText } : {})
+    const r = await api<{ videos: Cand[]; searched?: number }>('/api/conference/candidates', aboutText ? { about: aboutText } : {})
     setLoadingC(false); setRanking(false)
     if (unavailable(r)) { onUnavailable(); return }
-    if (r.ok && r.data) { setCands(r.data.videos); setSel(new Set(r.data.videos.filter(v => v.recommended).map(v => v.video_id))) }
+    if (r.ok && r.data) { setCands(r.data.videos); setSearched(r.data.searched ?? 0); setSel(new Set(r.data.videos.filter(v => v.recommended).map(v => v.video_id))) }
     else setErr(`Could not list talks (${r.status || 'network'})`)
   }, [onUnavailable])
 
@@ -162,6 +163,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
           {filter && <button className="btn !py-1" onClick={() => setSel(p => new Set([...p, ...shown.map(c => c.video_id)]))}>Select the {shown.length} shown</button>}
         </div>
         {!cands && <p className="text-[14px] text-slate-300">Finding the conference talks…</p>}
+        {cands && searched > 0 && <p className="text-[13px] text-slate-300" data-testid="coverage">Searched {searched} videos on the channel; showing the {cands.length} best matches. Use the filter to find a specific talk.</p>}
         <div className="space-y-1 max-h-[26rem] overflow-y-auto">
           {shown.map(c => {
             const on = sel.has(c.video_id)

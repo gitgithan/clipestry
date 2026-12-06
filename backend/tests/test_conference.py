@@ -156,3 +156,27 @@ def test_scan_of_parsed_talks_then_merged_concepts(client, youtube):
 
 def test_scan_rejects_bad_video_ids(client):
     assert client.post("/api/conference/scan", json={"video_ids": ["bad id"]}).status_code == 422
+
+
+def _uploads_page(ids_titles):
+    import json
+    items = [{"playlistVideoRenderer": {"videoId": v, "title": {"runs": [{"text": t}]}}} for v, t in ids_titles]
+    return "<html><script>var ytInitialData = " + json.dumps({"contents": items}) + ";</script></html>"
+
+
+def test_candidates_use_the_uploads_page_beyond_the_15_the_feed_returns(client, web):
+    many = [(f"VIDEO{n:06d}", f"AWS re:Invent 2026 - Session {n}") for n in range(60)]
+    web.add(r"youtube\.com/playlist\?list=UU", text=_uploads_page(many))
+    web.add(r"youtube\.com/feeds/videos\.xml", text=rss_xml(RSS))   # would give only 4; must not be used
+    for vid, _ in many:
+        web.add(rf"youtube\.com/watch\?v={vid}$", text=watch_page(900))
+    r = client.post("/api/conference/candidates", json={"limit": 3}).json()
+    assert 60 <= r["searched"] <= 63                 # all 60 listed by the uploads page, plus the talks already parsed
+    assert 3 <= len(r["videos"]) <= 40 + 3           # lengths looked up for the best 40 only (plus parsed talks)
+    assert "KEYNOTE0001" not in {v["video_id"] for v in r["videos"]}
+
+
+def test_candidates_fall_back_to_the_feed_when_the_uploads_page_is_unusable(client, youtube):
+    youtube.add(r"youtube\.com/playlist\?list=UU", text="<html>consent</html>")
+    r = client.post("/api/conference/candidates", json={"limit": 3}).json()
+    assert r["searched"] >= 4 and "KEYNOTE0001" in {v["video_id"] for v in r["videos"]}
