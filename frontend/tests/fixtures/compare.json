@@ -1,0 +1,50 @@
+{
+  "pairs": { "pairs": [ { "lang": "zh", "video_id": "vidZHZHZHZ1", "title": "亚马逊云科技 主题演讲", "channel": "AWS China", "duration_s": 1200, "relation": "OFFICIAL_LOCAL", "confidence": 0.9, "reasons": ["Same keynote, Chinese stage"] } ], "source": "live", "notes": [] },
+  "result": {
+    "a": { "video_id": "vidAAAAAAA1", "lang": "en", "title": "Building Agents on AWS", "duration_s": 600, "summary_en": "Agents and chips.",
+      "concepts": [
+        { "id": "a3", "label": "Agent Guardrails", "start_s": 260, "end_s": 300 },
+        { "id": "a1", "label": "Serverless Basics", "start_s": 5, "end_s": 60 },
+        { "id": "a2", "label": "Amazon Bedrock", "start_s": 150, "end_s": 200 },
+        { "id": "a4", "label": "Trainium Chips", "start_s": 380, "end_s": 400 },
+        { "id": "a5", "label": "Cooling", "start_s": 410, "end_s": 420 },
+        { "id": "a6", "label": "Networking", "start_s": 420, "end_s": 430 },
+        { "id": "a7", "label": "Storage Tiers", "start_s": 430, "end_s": 440 },
+        { "id": "a8", "label": "Observability", "start_s": 440, "end_s": 450 },
+        { "id": "a9", "label": "Cost Controls", "start_s": 450, "end_s": 460 },
+        { "id": "a10", "label": "Identity", "start_s": 460, "end_s": 470 },
+        { "id": "a11", "label": "Regions", "start_s": 470, "end_s": 480 },
+        { "id": "a12", "label": "Closing Demo", "start_s": 590, "end_s": 600 }
+      ] },
+    "b": { "video_id": "vidZHZHZHZ1", "lang": "zh", "title": "亚马逊云科技 主题演讲", "duration_s": 1200, "summary_en": "Same keynote in Chinese.",
+      "concepts": [
+        { "id": "b1", "label": "无服务器基础", "english_label": "Serverless basics", "start_s": 30, "end_s": 90 },
+        { "id": "b2", "label": "亚马逊 Bedrock", "english_label": "Amazon Bedrock", "start_s": 300, "end_s": 360 },
+        { "id": "b3", "label": "智能体护栏", "english_label": "Agent guardrails", "start_s": 500, "end_s": 560 },
+        { "id": "b4", "label": "本地客户案例", "english_label": "Local customer story", "start_s": 700, "end_s": 760 },
+        { "id": "b5", "label": "数据中心", "english_label": "Data centers", "start_s": 800, "end_s": 810 },
+        { "id": "b6", "label": "芯片", "english_label": "Chips", "start_s": 810, "end_s": 820 },
+        { "id": "b7", "label": "网络", "english_label": "Network", "start_s": 820, "end_s": 830 },
+        { "id": "b8", "label": "存储", "english_label": "Storage", "start_s": 830, "end_s": 840 },
+        { "id": "b9", "label": "监控", "english_label": "Monitoring", "start_s": 840, "end_s": 850 },
+        { "id": "b10", "label": "成本", "english_label": "Cost", "start_s": 850, "end_s": 860 },
+        { "id": "b11", "label": "身份", "english_label": "Identity", "start_s": 860, "end_s": 870 },
+        { "id": "b12", "label": "结束演示", "english_label": "Closing demo", "start_s": 1100, "end_s": 1150 }
+      ] },
+    "aligned": [
+      { "a_id": "a1", "b_id": "b1", "similarity": 0.91 },
+      { "a_id": "a2", "b_id": "b2", "similarity": 0.87 },
+      { "a_id": "a3", "b_id": "b3", "similarity": 0.74 },
+      { "a_id": "a12", "b_id": "b12", "similarity": 0.66 }
+    ],
+    "only_a": [], "only_b": [],
+    "density": {
+      "a": { "slides_per_min": 2, "words_per_slide": 12, "text_heavy_pct": 20, "visual_style": "Big visuals" },
+      "b": { "slides_per_min": 3, "words_per_slide": 30, "text_heavy_pct": 60, "visual_style": "Dense text" }
+    },
+    "case_studies": { "a": [ { "name": "Acme", "industry": "Retail", "claim": "Faster", "at_s": 200 } ], "b": [ { "name": "Acme", "industry": "Retail", "claim": "更快", "at_s": 400 } ], "shared": [ { "name": "Acme" } ] },
+    "framing": [ { "aspect": "Tone", "a": "Builder", "b": "Business" } ],
+    "takeaways": ["Both talks centre on agents."],
+    "source": "live", "notes": []
+  }
+}

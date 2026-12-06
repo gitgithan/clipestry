@@ -1,0 +1,121 @@
+// Everything the app talks to, faked in the browser: the API (page.route), Gemini Live (/ws/live closed),
+// the YouTube IFrame API (window.YT), the embed iframes of Lang Compare, speechSynthesis and Audio.
+// Nothing leaves the machine: any other request is aborted.
+import { expect, type Page, type Route } from '@playwright/test'
+import graph from '../fixtures/graph.json' with { type: 'json' }
+import conference from '../fixtures/conference.json' with { type: 'json' }
+import compare from '../fixtures/compare.json' with { type: 'json' }
+
+export type Ev = { class: string; concept_id: string; headline: string; body: string; at_s: number; highlight_nodes: string[]; highlight_edges: string[] }
+const ev = (cls: string, concept_id: string, at_s: number, headline: string): Ev =>
+  ({ class: cls, concept_id, at_s, headline, body: `${headline}. More detail here.`, highlight_nodes: [concept_id], highlight_edges: [] })
+
+/** The trigger behind each timeline dot (id as App.seekItem builds it). */
+export const TRIGGER_EVENTS: Record<string, Ev> = {
+  'rk:c2': ev('REINFORCES_KNOWN', 'c2', 60, 'You know Event Sourcing'),
+  'ub:l1': ev('UPDATES_PRIOR_BELIEF', 'c2', 70, 'Event Sourcing came from a paper'),
+  'ls:s1': ev('LEGACY_SUPERSEDED', 'c3', 160, 'Bedrock replaces hand-built hosting'),
+  'wl:c4': ev('WANT_TO_LEARN_HIT', 'c4', 260, 'You wanted Agent Guardrails'),
+}
+export const PLAY_EVENTS = {
+  late: ev('WANT_TO_LEARN_HIT', 'c5', 400, 'Trainium is coming up'),
+  early: ev('UPDATES_PRIOR_BELIEF', 'c1', 20, 'Serverless has a history'),
+  mid: ev('LEGACY_SUPERSEDED', 'c3', 200, 'Old hosting is gone'),
+}
+export const LONG_ANALOGY = 'Think of it like the Kafka cluster you already run: '.repeat(12)
+
+export interface Ctl {
+  /** Events returned, one per playback tick, while the video plays. */
+  playback: Ev[]
+  ticks: { t: number; simulate: boolean; trigger?: string }[]
+  narrated: string[]
+}
+interface Opts { conference?: boolean; compare?: boolean; marks?: Record<string, string>; analogyMs?: number }
+
+const json = (route: Route, data: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
+
+export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
+  const ctl: Ctl = { playback: [], ticks: [], narrated: [] }
+  await page.addInitScript(({ marks }) => {
+    if (!localStorage.getItem('__seeded')) {
+      localStorage.setItem('__seeded', '1'); localStorage.setItem('howto-hidden', '1')
+      if (marks) localStorage.setItem('clipestry-marks', JSON.stringify(marks))
+    }
+    // YouTube IFrame API: a player whose clock the test sets (window.__player.t); __lag makes seekTo report the old time.
+    const w = window as any
+    w.YT = { Player: class {
+      o: any; t = 0; seeks: number[] = []
+      constructor(id: string, o: any) { this.o = o; w.__player = this; const el = document.getElementById(id); if (el) el.textContent = 'fake player'; setTimeout(() => o.events.onReady({ target: this }), 10) }
+      seekTo(s: number) { this.seeks.push(s); if (!w.__lag) this.t = s }
+      getCurrentTime() { return this.t }
+      getDuration() { return 600 }
+      playVideo() { this.o.events.onStateChange({ data: 1 }) }
+      pauseVideo() { this.o.events.onStateChange({ data: 2 }) }
+      destroy() {}
+    } }
+    // speechSynthesis: an utterance "plays" until the test calls __speech.finish().
+    const sp: any = { spoken: [] as string[], current: null, pending: false, paused: false, speaking: false,
+      speak(u: any) { this.spoken.push(u.text); this.current = u }, cancel() { this.current = null },
+      getVoices() { return [] }, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {} }
+    Object.defineProperty(window, 'speechSynthesis', { value: sp, configurable: true })
+    w.__speech = { get spoken() { return sp.spoken }, get busy() { return !!sp.current },
+      finish() { const u = sp.current; sp.current = null; u?.onend?.(new Event('end')) } }
+    w.Audio = class { onended: any = null; onerror: any = null; play() { setTimeout(() => this.onended?.(), 0); return Promise.resolve() } pause() {} }
+  }, { marks: o.marks })
+
+  await page.routeWebSocket(/\/ws\/live/, ws => ws.close())
+  await page.route('**/*', async route => {
+    const req = route.request(), url = new URL(req.url())
+    if (url.hostname === 'www.youtube.com' && url.pathname.startsWith('/embed/')) {
+      return route.fulfill({ contentType: 'text/html', body: '<!doctype html><body>embed<script>window.__msgs=[];addEventListener("message",e=>{try{__msgs.push(JSON.parse(e.data))}catch(_){}})</script></body>' })
+    }
+    if (url.hostname !== '127.0.0.1') return route.abort()
+    if (!url.pathname.startsWith('/api/')) return route.continue()
+    const p = url.pathname, body = req.postDataJSON?.() ?? {}
+    if (p === '/api/conference/status') return o.conference ? json(route, conference.status) : json(route, {}, 404)
+    if (p === '/api/conference/concepts') return json(route, conference.pool)
+    if (p === '/api/conference/candidates') return json(route, conference.candidates)
+    if (p === '/api/pairs/find') return !o.compare ? json(route, {}, 404) : body.video_id ? json(route, compare.pairs) : json(route, { detail: 'missing' }, 422)
+    if (p === '/api/compare') return json(route, compare.result)
+    if (p === '/api/sessions') return json(route, { sessions: [{ video_id: graph.video.video_id, title: graph.video.title, source: 'live', concepts: graph.concepts.length, preparsed: true }] })
+    if (p.startsWith('/api/graph/')) return json(route, graph)
+    if (p === '/api/live/context') return json(route, { ok: true })
+    if (p === '/api/narrate') { ctl.narrated.push(body.text); return json(route, { audio_url: null, text: body.text, lang: body.lang }) }
+    if (p === '/api/translate') return json(route, { text: body.text })
+    if (p === '/api/profile/suggest') return json(route, { suggestions: [] })
+    if (p === '/api/analogies') {
+      if (o.analogyMs) await new Promise(r => setTimeout(r, o.analogyMs))
+      return json(route, { analogies: body.concept_ids.map((id: string) => ({ concept_id: id, anchor_concept_id: null, anchor_label: 'Kafka', text: LONG_ANALOGY })) })
+    }
+    if (p === '/api/proactive/tick') {
+      ctl.ticks.push({ t: body.t, simulate: body.simulate, trigger: body.trigger })
+      if (body.trigger) return json(route, { event: TRIGGER_EVENTS[body.trigger] ?? null })
+      if (body.simulate) {
+        const all = Object.values(TRIGGER_EVENTS).sort((a, b) => a.at_s - b.at_s)
+        return json(route, { event: all.find(e => e.at_s > body.t + 0.5) ?? all[0] })
+      }
+      return json(route, { event: ctl.playback.shift() ?? null })
+    }
+    return json(route, { detail: 'not mocked' }, 404)
+  })
+  return ctl
+}
+
+/** Open the app and load the test talk in Single video. */
+export async function openTalk(page: Page) {
+  await page.goto('/')
+  await page.getByLabel('Talk').selectOption(graph.video.video_id)
+  await expect(page.getByRole('button', { name: /Full map/ }).first()).toBeVisible()
+  await page.waitForFunction(() => !!(window as any).__player)
+}
+export const setTime = (page: Page, t: number) => page.evaluate(t => { (window as any).__player.t = t }, t)
+export const play = (page: Page) => page.evaluate(() => (window as any).__player.playVideo())
+/** End the utterance being spoken (waits until one is actually playing: the narrate round trip comes first). */
+export const finishSpeech = async (page: Page) => {
+  await page.waitForFunction(() => (window as any).__speech.busy)
+  await page.evaluate(() => (window as any).__speech.finish())
+}
+export const speechBusy = (page: Page) => page.evaluate(() => (window as any).__speech.busy as boolean)
+export const seeks = (page: Page) => page.evaluate(() => (window as any).__player.seeks as number[])
+export const slot = (page: Page) => page.getByRole('region', { name: 'Copilot alert' })
+export const history = (page: Page) => page.getByRole('region', { name: 'Earlier alerts' })

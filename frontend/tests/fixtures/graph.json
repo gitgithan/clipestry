@@ -1,0 +1,29 @@
+{
+  "video": { "video_id": "vidAAAAAAA1", "title": "Building Agents on AWS", "channel": "AWS Events", "duration_s": 600 },
+  "session": { "session_code": "KEY001", "title": "Building Agents on AWS" },
+  "source": "live",
+  "concepts": [
+    { "id": "c1", "label": "Serverless Basics", "summary": "Functions that scale to zero.", "start_s": 0, "end_s": 60, "kind": "CONCEPT", "level": 1 },
+    { "id": "c2", "label": "Event Sourcing", "summary": "Store every change as an event.", "start_s": 60, "end_s": 150, "kind": "TECHNIQUE", "level": 1 },
+    { "id": "c3", "label": "Amazon Bedrock", "summary": "Managed foundation models.", "start_s": 150, "end_s": 260, "kind": "SERVICE", "level": 2 },
+    { "id": "c4", "label": "Agent Guardrails", "summary": "Policies that keep agents safe.", "start_s": 260, "end_s": 380, "kind": "CONCEPT", "level": 2 },
+    { "id": "c5", "label": "Trainium Chips", "summary": "Custom training silicon.", "start_s": 380, "end_s": 500, "kind": "SERVICE", "level": 3 },
+    { "id": "c6", "label": "Data Center Cooling", "summary": "Liquid cooling at scale.", "start_s": 500, "end_s": 600, "kind": "CONCEPT", "level": 3 }
+  ],
+  "edges": [
+    { "id": "e1", "source": "c3", "target": "c2", "relation": "BUILDS_ON" },
+    { "id": "e2", "source": "c3", "target": "c4", "relation": "RELATES" },
+    { "id": "e3", "source": "c1", "target": "c3", "relation": "RELATES" },
+    { "id": "e4", "source": "c5", "target": "c3", "relation": "BUILDS_ON" }
+  ],
+  "lineage": [
+    { "id": "l1", "concept_id": "c2", "kind": "RESEARCH_PAPER", "title": "Event Sourcing Paper", "year": 2005, "at_s": 70 }
+  ],
+  "supersedes": [
+    { "id": "s1", "concept_id": "c3", "legacy_label": "Hand-built model hosting", "note": "Now managed", "at_s": 160 }
+  ],
+  "timeline_tracks": [
+    { "track": "lineage", "ref_id": "l1", "label": "Event Sourcing Paper", "start_s": 70, "end_s": 70 },
+    { "track": "supersedes", "ref_id": "s1", "label": "Hand-built model hosting", "start_s": 160, "end_s": 160 }
+  ]
+}
