@@ -461,6 +461,7 @@ flowchart TD
 - [`docs/CONTRACT.md`](docs/CONTRACT.md): the API contract
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md): how to playtest
 - [`docs/DATA.md`](docs/DATA.md) and [`docs/PAIRS.md`](docs/PAIRS.md): data and the language pairs
+- [`docs/CONFERENCES.md`](docs/CONFERENCES.md): where each conference's talks and videos come from
 - [`docs/BUGS.md`](docs/BUGS.md): bugs we hit, how we found them, and how we prevent them
 - [`docs/LESSONS.md`](docs/LESSONS.md): lessons learned
 - [`docs/UX-BACKLOG.md`](docs/UX-BACKLOG.md): UX review findings and their fixes

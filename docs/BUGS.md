@@ -67,6 +67,12 @@ Newest first within each area. "Capture" means the demo-video and README screens
 - **Never wait silently:** every page gets a default timeout, step logs and a crash handler; check long runs after a few minutes.
 - **Make wrong output fail:** throw when state is wrong (no marks, video not playing, would parse new talks) rather than saving a misleading shot.
 - **Same bug, two tools:** the README screenshot tool and the demo capture hit the same problems (YouTube stalls, Live socket, seeding). Fix both, or share the helpers.
+- **Listing every talk (complete parsing):** a site that publishes a list rarely publishes all of it, so every result states "N of M" and is never called complete unless the source says its size. See [`CONFERENCES.md`](CONFERENCES.md).
+- **A 200 is not a hit:** many conference sites answer any path with their app page, and `robots.txt` can name a sitemap that returns 404. Accept a file only if it parses as the thing we wanted.
+- **Names and years change:** `io.google/2023` now redirects to 2026, and old catalogs move to a new platform. Keep each edition's own address and record how we found it.
+- **Do not use private endpoints:** the public pages (a playlist's first page, a catalog's own JSON) are enough, and a safety check rightly blocked the private ones. Plan for "first page only" and say so.
+- **Test where it runs:** YouTube answers cloud addresses differently from ours (error 150 on Codespaces, a consent page on Cloud Run), so confirm important results once from the deployed service.
+- **Split cost by who caused it:** label every model call with `app_origin` (dev or prod) and the feature, so the bill separates our own runs from app users.
 
 ## Data safety
 
