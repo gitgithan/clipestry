@@ -128,7 +128,7 @@ def test_store_never_raises_when_firestore_breaks(monkeypatch):
     store.kv_put("k1", {"v": 1})
     assert store.kv_get("k1") == {"v": 1}
     assert store.get_graph("0wajYQ2eZGA")["video"]["video_id"] == "0wajYQ2eZGA"
-    assert store.cf_error and store.cf_error.startswith("gcp: ")
+    assert store.store_error and store.store_error.startswith("gcp: ")
 
 
 def test_store_backend_sqlite_keeps_vertex_project_but_skips_gcp():

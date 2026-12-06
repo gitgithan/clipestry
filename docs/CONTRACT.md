@@ -35,7 +35,7 @@ POST /api/analogies {session_id, concept_ids?: [], knowledge?: {concept_id: "kno
 POST /api/concept/diff {session_id, a: concept_id|free text, b: concept_id|free text}
      -> {shared_foundation: str, differences: [{aspect, a, b}], tradeoffs: [str], graph_delta: {add_nodes: [], add_edges: [Edge]}, source}
 POST /api/profile/suggest {about: str, topics: [{key, label, summary?}]}   -> {suggestions: [{key, state: "known"|"want", why}], source}
-GET  /api/health    -> {ok, gemini: bool, cloudflare: bool, models: {...}, store: "sqlite"|"gcp"|"cloudflare", cloudflare_error,
+GET  /api/health    -> {ok, gemini: bool, models: {...}, store: "sqlite"|"gcp", store_error,
                         models_missing: ["key=model"], models_check: {listed, error}}
 ```
 

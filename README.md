@@ -6,11 +6,12 @@
 
 ## 🎯 What it does
 
-Clipestry takes a conference's YouTube talks (default: AWS re:Invent 2026) and uses Gemini (all on Vertex AI) to:
+Clipestry takes a conference's YouTube talks and uses Gemini (all on Vertex AI) to:
 
+- **Load a whole conference for free:** open a shipped catalog (for example AWS re:Invent 2026 or AI Engineer), or paste a YouTube playlist or a single video. Every talk is listed with its title, description and length, ready to filter, group and search.
 - **Listen to you:** type or say what you work on and what you want from the conference
 - **Pick talks for you** from their titles, before anything is parsed
-- **Extract** each talk's ideas, the research and open-source work behind them, and the legacy tools they replace
+- **Extract** each talk's ideas, the research and open-source work behind them, and the legacy tools they replace, but only for the talks you choose to parse
 - **Suggest which topics you know or want to learn**, for you to confirm with one click
 - **Explain** new ideas in terms of your own work, or a topic you already know
 - **Speak up** at the moments in the video that matter to you
@@ -19,25 +20,27 @@ Clipestry takes a conference's YouTube talks (default: AWS re:Invent 2026) and u
 ## 🚀 How to use it
 
 1. **Conference tab, ① Tell us about you:** type a sentence or press the 🎤 mic and say it (for example: "I'm a backend engineer running Kubernetes and Kafka. I want to learn how AWS builds AI chips"). Press **Find talks for me**.
-2. **② Choose talks:** the talks picked for you are ticked and tagged **for you**. Nothing is parsed until you press **Scan**; already-parsed talks are free.
-3. **③ Talks ranked for you:** Gemini marks the topics it thinks you know (✓) or want to learn (★), tagged **suggested**. Each talk shows what it covers ("Covers 3 things you want") with those topics as chips; fix a mark only where it's wrong, and the change applies to every talk with that topic. **See all topics** opens the full list.
-4. **Open a talk** in Single video and press play. The timeline under the video is woven from threads: the talk's topics run along the top, coloured by your marks, and each moment the copilot speaks up is a thread rising to its topic. The copilot speaks one alert at a time; **⏭ Next trigger** jumps to the next moment.
-5. **Explore:** **Explain this in terms I know**, press **M** for the full map over the video (Esc to go back), open the sources, or **⇄ Compare** two ideas.
-6. **Lang Compare:** put the English talk next to a Chinese or Japanese version, and click any idea to jump both videos to it.
+2. **② Choose a conference, then pick talks:** pick a shipped conference, or paste a link (a conference website, a YouTube playlist or a single video; all three open in the same picker). Search, filter, group, and tick talks with Ctrl+click, Shift+click or a lane title. Nothing is parsed until you press **Parse**; the tray shows how many are already parsed (free), how many are new, and a time estimate based on the videos' lengths.
+3. **Parse** only the talks you ticked. A progress row per talk shows while Gemini reads each video. If a daily limit is reached, the message says which one and when it resets.
+4. **③ Talks ranked for you:** Gemini marks the topics it thinks you know (✓) or want to learn (★), tagged **suggested**. Each talk shows what it covers ("Covers 3 things you want") with those topics as chips; fix a mark on any card and every talk updates.
+5. **Watch a parsed talk:** pick one already-parsed talk and press **▶ Watch in Single video** (also in the expanded talk). The timeline under the video is woven from threads: the talk's topics run along the top, coloured by your marks, and each moment the copilot speaks up is a thread rising from it.
+6. **Explore:** **Explain this in terms I know**, press **M** for the full map over the video (Esc to go back), open the sources, or **⇄ Compare** two ideas.
+7. **Lang Compare:** put the English talk next to a Chinese or Japanese version, and click any idea to jump both videos to it.
+8. **Feedback:** the box in the header takes conference requests, feature ideas and problems.
 
-Your description and marks are **saved only in your browser** and sent with each request; there are no accounts and nothing about you is stored on the server.
+Your description and marks are **saved only in your browser** and sent with each request; there are no accounts and nothing about you is stored on the server except a random browser pseudonym used for usage and fairness limits (see `docs/DATA.md`).
 
 ## 📸 Screenshots
 
 <table><tr>
 <td width="50%" valign="top">
 
-**Conference: tell us about you, get talks picked**
+**Conference: tell us about you, get talks picked** (screenshot from an earlier version of the picker)
 
 <img src="docs/screenshots/conference.png" alt="Conference: about-you box with mic, talks picked for you, and talks ranked for you with their suggested topic marks" width="100%">
 
 - **① Tell us about you:** type, or press 🎤 and say it
-- **② Choose talks:** Gemini 4 Hydrogen picks up to 6 from the titles (tagged for you); parsed talks are free, and a cost line shows before Scan
+- **② Choose talks:** pick a conference or paste a link, then tick talks; parsed talks are free, and the tray shows a time estimate before Parse
 - **③ Talks ranked for you:** "Covers 7 things you want", with those topics as chips (tagged **suggested** when Gemini picked them); fix a mark on any card and every talk updates. **See all topics** opens the full list
 
 </td>
@@ -251,7 +254,7 @@ Your description and marks are **saved only in your browser** and sent with each
 
 ## ⚠️ Known limitations
 
-- **Lineage and supersedes are model output.** Links are not independently checked, and supersedes carry no source quote yet.
+- **Lineage, supersedes and edge directions are model output.** Links are not independently checked, and supersedes carry no source quote yet.
 - **Video coverage is per window.** Long videos are split into up to 3 windows (~2400 s each) analysed in parallel. If a window fails, the graph notes a "coverage gap" and the partial result is not cached.
 - **Quota (429)** can hit individual windows. Failed windows are retried briefly, then skipped, or the app falls back to the placeholder fixture.
 - **First parse is slow:** about 1 minute when quota is healthy, up to ~10 minutes under load or retries. Later requests come from cache.
@@ -328,13 +331,22 @@ flowchart LR
   end
 
   subgraph Web["Public web"]
-    EV["Event page and catalog"]
+    EV["Event pages (developer tools only)"]
     YRSS["YouTube RSS / oEmbed"]
+    YAPI["YouTube Data API<br/>playlists, descriptions, lengths"]
+  end
+
+  subgraph Secrets["Secret Manager"]
+    SEC["YouTube API key<br/>developer token"]
   end
 
   subgraph Persistence
-    GCP["Firestore + Cloud Storage<br/>(Google, via ADC)"]
+    GCP["Firestore + Cloud Storage<br/>(main; data, shared limit counters)"]
     LOCAL["SQLite + local files<br/>(fallback, ephemeral on Cloud Run)"]
+  end
+
+  subgraph Ops["Usage and cost"]
+    LOGS["Cloud Logging usage lines"] --> BQ["BigQuery views<br/>cost by actor, heavy viewers"]
   end
 
   UI -->|HTTPS JSON| API
@@ -349,9 +361,13 @@ flowchart LR
   AG --> G4
   AG --> EV
   AG --> YRSS
+  AG --> YAPI
+  SEC -.-> AG
+  API --> LOGS
   API --> STORE
   STORE -->|STORE_BACKEND=gcp| GCP
   STORE -->|otherwise or on init failure| LOCAL
+  UI -->|X-Client-Id, X-Dev-Token| API
 ```
 
 ### ☁️ Where Cloud Run fits
@@ -359,23 +375,28 @@ flowchart LR
 - **One container** (`Dockerfile`, port `8080`) builds the Vite frontend and serves it from FastAPI, so the app is a single Cloud Run service and the browser sees one origin
 - **Stateless compute only:** it runs the API and calls Gemini on Vertex AI with the service account's credentials
 - **Deploy:** `./deploy.sh` (build, then `gcloud run deploy clipestry`)
-- **No Gemini secret:** there is no API key; the service account needs `roles/aiplatform.user`
+- **No Gemini key:** Gemini is reached with the service account's credentials, which need `roles/aiplatform.user`. The YouTube Data API key and the developer token are the only secrets, both in Secret Manager
 
 ### 💾 How data persistence works
 
-- **One store adapter** handles all reads and writes. This deployment uses **Firestore and Cloud Storage**; the Cloudflare backend is implemented but has never been run against a real account.
-- **Backend order:** Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite; `STORE_BACKEND=sqlite` forces SQLite even with `GOOGLE_CLOUD_PROJECT` set
-- **Failures fall through** to the next backend, and the reason shows in `/api/health` (`store`, `cloudflare_error`); the app never crashes on a bad backend
+- **One store adapter** handles all reads and writes. **Firestore and Cloud Storage are the main backend.** Local SQLite is always present: every write also lands there, and it serves reads when Google has nothing or is unreachable (local development uses it alone).
+- **Selection:** Google is used when `STORE_BACKEND=gcp`, or when `GOOGLE_CLOUD_PROJECT` is set and Application Default Credentials work. `STORE_BACKEND=sqlite` forces SQLite even with the project set.
+- **Failures fall back** to SQLite and the reason shows in `/api/health` (`store`, `store_error`); the app never crashes on a bad backend.
 
-| Data | Cloudflare | Google | Fallback |
-|---|---|---|---|
-| Sessions, concepts, diffs, asset records | D1 tables | Firestore collections `sessions`, `concepts`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
-| Cached discovery, diffs, compares, suggestions | Workers KV: `discover:<hash>`, `diff:<session>:<a>:<b>`, `compare:<a>:<b>`, `pairs:v2:…`, `suggest:<hash>`, `rank:<hash>`, `analogy:…`, `dur:<video>` (no expiry) | Firestore `kv` collection with an `expires_at` field (7 days) | Same SQLite file |
-| Generated audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | GCS bucket `<project>-clipestry`, same key layout; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
+| Data | Google (main) | Fallback |
+|---|---|---|
+| Sessions, concepts, diffs, asset records | Firestore collections `sessions`, `concepts`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
+| Parsed graphs, one per video | Firestore, keyed by video id, shared by every input | SQLite |
+| Video records and playlist caches | Firestore `kv`: `video:<id>` (kept), `playlist:<id>` (7 days), `bad-link:<id>` (1 day) | SQLite |
+| Cached results | Firestore `kv`: `discover:<hash>`, `diff:<session>:<a>:<b>`, `compare:<a>:<b>`, `pairs:v2:…`, `suggest:<hash>`, `rank:<hash>`, `analogy:…`; entries expire after 7 days unless kept; `dur:<video>` has no expiry | Same SQLite file |
+| Requests and feedback | Firestore `kv`: `conference-request:<sha1>`, `feedback:<ts>-<rand>` (kept, write-only for visitors) | SQLite |
+| Limit counters | Firestore `limits`: daily budgets, per-viewer allowances, strikes, blocks; shared by every instance | Per instance in memory, only if Firestore fails |
+| Generated audio | GCS bucket `<project>-clipestry`; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
 
 - **Google access:** `google-cloud-firestore` and `google-cloud-storage` with ADC (`gcloud auth application-default login` locally; on Cloud Run the runtime service account needs `roles/datastore.user` and object access on the bucket). Set `GCS_BUCKET` to override the bucket name.
 - **Caveat:** Cloud Run's local disk is ephemeral. Without `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp`.
 - **Caching is shared, people are not:** caches are keyed by content (video, concept pair, the words of a description), so the first visitor pays for a parse and everyone after gets it free. Your description and marks live only in your browser. There are no accounts.
+- Details of every record and the abuse controls: `docs/DATA.md`.
 
 ## 🧰 Tech stack
 
@@ -387,7 +408,7 @@ flowchart LR
 | Audio | Web Audio API chimes, server speech (`/api/narrate`) with browser `speechSynthesis` fallback, browser `SpeechRecognition` for the 🎤 input |
 | Backend | Python 3.11+, FastAPI, httpx |
 | AI | `google-genai` SDK on Vertex AI only: `generate_content` (video by URL, Google Search grounding, structured JSON, `thinking_level`), speech output (`gemini-3.8-flash-tts`), and `embed_content`. Gemini 4 Hydrogen first, Gemini 3.8 Flash as backup. See the model section above |
-| Persistence | Firestore + Cloud Storage (used on Cloud Run); SQLite and local files locally. A Cloudflare D1/KV/R2 backend is implemented but untested and unused |
+| Persistence | Firestore + Cloud Storage on Cloud Run; SQLite and local files for local development and as the fallback |
 | Hosting | Google Cloud Run (Docker, port 8080) |
 
 ## 🛠️ For developers
@@ -413,7 +434,7 @@ For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies t
 
 ### Code layout
 
-Backend: `main.py` only builds the app; routes live in `backend/routers/` by area, and all storage goes through `services/store.py`.
+Backend: `main.py` only builds the app; routes live in `backend/routers/` by area, all storage goes through `services/store.py`, and every limit goes through `guard.py` and `limits.py`.
 
 ```mermaid
 flowchart TD
@@ -426,6 +447,11 @@ flowchart TD
   MAIN --> RFB[routers/feedback<br/>write-only feedback]
   RCT --> GUARD[guard + limits<br/>shared Firestore counters, abuse controls]
   RC --> GUARD
+  RCT --> CAT[services/catalog and resolve<br/>shipped catalogs, playlists, per-video records] --> YTA[(YouTube Data API)]
+  RFB --> FB[services/feedback]
+  GUARD --> STORE
+  FB --> STORE
+  CAT --> STORE
   MAIN --> RLC[routers/langcompare<br/>pairs, compare]
   MAIN --> RPF[routers/profile<br/>suggest]
   RG --> DISC[services/discovery<br/>RSS, oEmbed, windowed parse, lineage]
@@ -439,9 +465,8 @@ flowchart TD
   LC --> DISC
   DISC & LC & GDA & PROF --> GM[services/gemini_media<br/>generate, JSON, embed, speech] --> GEM[(Gemini)]
   DISC & CONF & LC & GDA & PROF --> STORE[services/store<br/>Store and cached]
-  STORE --> SL[store_local: SQLite]
-  STORE --> SG[store_gcp: Firestore and Cloud Storage]
-  STORE -.unused.-> SC[store_cloudflare]
+  STORE --> SL[store_local: SQLite<br/>fallback]
+  STORE --> SG[store_gcp: Firestore and Cloud Storage<br/>main backend]
 ```
 
 Frontend: `App.tsx` composes; the alert slot, voice queue and marks are hooks, with one pure reducer for the slot.
@@ -452,7 +477,9 @@ flowchart TD
   App --> useAlertSlot[hooks/useAlertSlot: alerts, mute, language]
   useAlertSlot --> reducer[hooks/alertSlot: pure slotReducer]
   useAlertSlot --> useVoiceQueue[hooks/useVoiceQueue: one utterance at a time]
-  App --> Conf[ConferencePanel]
+  App --> Conf[ConferencePanel] --> Picker[CatalogPicker: catalogs, filters, tray, parse]
+  App --> FBX[FeedbackBox]
+  Picker -.-> lim[utils/limits: explain, reset times]
   App --> Lang[LangComparePanel] --> Warps[LangWarps]
   App --> VT[VideoTimeline: player, woven timeline] --> Map[ConceptGraph2D: map mode]
   App --> Now[NowCard]

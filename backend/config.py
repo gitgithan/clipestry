@@ -25,13 +25,6 @@ VERTEX_PROJECT = env("GOOGLE_CLOUD_PROJECT") or env("GCP_PROJECT")
 VERTEX_LOCATION = env("GEMINI_LOCATION", "global")
 YOUTUBE_API_KEY = env("YOUTUBE_API_KEY")
 
-CF_ACCOUNT = env("CLOUDFLARE_ACCOUNT_ID")
-CF_TOKEN = env("CLOUDFLARE_API_TOKEN")
-CF_D1 = env("CLOUDFLARE_D1_DATABASE_ID")
-CF_KV = env("CLOUDFLARE_KV_NAMESPACE_ID")
-R2_BUCKET = env("R2_BUCKET", "clipestry")
-CLOUDFLARE_ENABLED = bool(CF_ACCOUNT and CF_TOKEN and CF_D1 and CF_KV)
-
 MODELS = {
     "discovery": env("MODEL_DISCOVERY", "gemini-4-hydrogen"),
     "diff": env("MODEL_DIFF", "gemini-4-hydrogen"),

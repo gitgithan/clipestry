@@ -1,10 +1,9 @@
-"""The store adapter: one interface over three backends.
+"""The store adapter: one interface over two backends.
 
-- store_local.LocalBackend: SQLite + files in DATA_DIR (always present; every write lands here too)
-- store_gcp.GcpBackend: Firestore (tables + kv cache) and Cloud Storage (assets); the deployed backend
-- store_cloudflare.CloudflareBackend: D1/KV/R2 (unused in production, kept for completeness)
+- store_gcp.GcpBackend: Firestore (tables + kv cache) and Cloud Storage (assets); the main backend
+- store_local.LocalBackend: SQLite + files in DATA_DIR (always present; every write lands here too, and it is the fallback)
 
-Selection: Cloudflare > Google > SQLite; init failures fall through with a recorded reason.
+Selection: Google when configured and working, else SQLite; an init failure falls back with a recorded reason.
 Every public method swallows backend errors and falls back to local; it never raises."""
 import json
 import threading
@@ -12,7 +11,6 @@ import time
 from typing import Any, Callable, Optional, TypeVar
 
 from .. import config
-from .store_cloudflare import CloudflareBackend
 from .store_local import LocalBackend
 
 
@@ -21,18 +19,11 @@ class Store:
 
     def __init__(self) -> None:
         self.local = LocalBackend()
-        self.cf: Optional[CloudflareBackend] = None
         self.gcp = None
-        self._cf_error: Optional[str] = None
         self.gcp_error: Optional[str] = None
         self._mem: dict[str, list] = {}          # counters when Firestore is not in use (or fails): per instance
         self._mem_lock = threading.Lock()
-        if config.CLOUDFLARE_ENABLED:
-            try:
-                self.cf = CloudflareBackend()
-            except Exception as e:  # never crash
-                self._cf_error = f"{type(e).__name__}: {e}"
-        if not self.cf and config.GCP_REQUESTED:
+        if config.GCP_REQUESTED:
             try:
                 from .store_gcp import GcpBackend
                 self.gcp = GcpBackend()
@@ -42,17 +33,13 @@ class Store:
                 self.gcp_error = f"{type(e).__name__}: {str(e)[:300]}"
 
     @property
-    def cf_error(self) -> Optional[str]:
-        """Last remote-backend problem; /api/health surfaces this (Cloudflare, else Google init/runtime error)."""
-        return self._cf_error or (f"gcp: {self.gcp_error}" if self.gcp_error else None)
-
-    @cf_error.setter
-    def cf_error(self, v: Optional[str]) -> None:
-        self._cf_error = v
+    def store_error(self) -> Optional[str]:
+        """Last Google backend problem (init or runtime); /api/health surfaces it."""
+        return f"gcp: {self.gcp_error}" if self.gcp_error else None
 
     @property
     def backend(self) -> str:
-        return "cloudflare" if self.cf else "gcp" if self.gcp else "sqlite"
+        return "gcp" if self.gcp else "sqlite"
 
     def _gcp_do(self, fn: str, *a):
         """Run a Google backend call; record errors, never raise."""
@@ -65,19 +52,13 @@ class Store:
             return None
 
     def _both(self, fn: str, *a):
-        """Write to local always; mirror to Cloudflare if available."""
-        res = getattr(self.local, fn)(*a)
-        if self.cf:
-            try:
-                getattr(self.cf, fn)(*a)
-            except Exception as e:
-                self.cf_error = f"{fn}: {e}"
-        return res
+        """Write to local always (the Google mirror of each table is written by its own method)."""
+        return getattr(self.local, fn)(*a)
 
     # ---- KV ----
     def kv_get(self, key: str) -> Optional[Any]:
         """JSON value for key from the first backend that has a non-empty one (expired Firestore entries read as missing)."""
-        for b in ([self.cf] if self.cf else []) + ([self.gcp] if self.gcp else []) + [self.local]:
+        for b in ([self.gcp] if self.gcp else []) + [self.local]:
             try:
                 v = b.kv_get(key)
                 if v:
@@ -87,7 +68,7 @@ class Store:
         return None
 
     def kv_put(self, key: str, val: Any, keep: bool = False) -> None:
-        """Store val as JSON. Firestore entries expire after 7 days unless keep=True; SQLite and Cloudflare never expire."""
+        """Store val as JSON. Firestore entries expire after 7 days unless keep=True; SQLite never expires."""
         self._both("kv_put", key, json.dumps(val))
         self._gcp_do("kv_put", key, json.dumps(val), keep)
 
@@ -142,17 +123,16 @@ class Store:
         self._sessions_cache = (0.0, [])
 
     def get_graph(self, session_id: str) -> Optional[dict]:
-        """A saved graph: Firestore first (shared by every instance), then Cloudflare, then SQLite."""
+        """A saved graph: Firestore first (shared by every instance), then SQLite."""
         g = self._gcp_do("get_graph", session_id)
         if g:
             return g
-        for b in ([self.cf] if self.cf else []) + [self.local]:
-            try:
-                r = b.sql("SELECT graph_json FROM sessions WHERE session_id=?", [session_id])
-                if r:
-                    return json.loads(r[0]["graph_json"])
-            except Exception:
-                continue
+        try:
+            r = self.local.sql("SELECT graph_json FROM sessions WHERE session_id=?", [session_id])
+            if r:
+                return json.loads(r[0]["graph_json"])
+        except Exception:
+            pass
         return None
 
     _sessions_cache: tuple[float, list] = (0.0, [])
@@ -184,21 +164,13 @@ class Store:
                    [f"{a}:{b}", session_id, a, b, json.dumps(diff), int(time.time() * 1000)])
         self._gcp_do("put_diff", session_id, a, b, diff, int(time.time() * 1000))
 
-    # ---- assets (R2 or local files) ----
+    # ---- assets (Cloud Storage or local files) ----
     def put_asset(self, session_id: str, kind: str, data: bytes, ext: str = "png",
                   content_type: str = "image/png") -> dict:
         ts = int(time.time() * 1000)
-        r2_key = f"clipestry/{session_id}/{ts}_{kind}"
         fname = f"{session_id}_{ts}_{kind}.{ext}"
         (config.ASSETS_DIR / fname).write_bytes(data)
         url = f"/generated_assets/{fname}"
-        stored_r2 = None
-        if self.cf:
-            try:
-                self.cf.r2_put(r2_key, data, content_type)
-                stored_r2 = r2_key
-            except Exception as e:
-                self.cf_error = f"r2: {e}"
         gcs_key = None
         if self.gcp:
             g = self._gcp_do("put_asset", session_id, kind, data, content_type, ts)
@@ -207,8 +179,8 @@ class Store:
                 url = g["signed_url"] or url  # else the local copy served by the /generated_assets mount
                 self._gcp_do("record_asset", gcs_key, session_id, kind, url, ts)
         self._both("sql", "INSERT OR REPLACE INTO generated_assets VALUES(?,?,?,?,?)",
-                   [gcs_key or r2_key, session_id, kind, url, ts])
-        return {"url": url, "r2_key": stored_r2, "gcs_key": gcs_key}
+                   [gcs_key or f"local/{session_id}/{ts}_{kind}", session_id, kind, url, ts])
+        return {"url": url, "gcs_key": gcs_key}
 
 
 store = Store()

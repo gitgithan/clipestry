@@ -1,6 +1,6 @@
 # Data: what Clipestry stores and where
 
-Status (verified 2026-12-06 against the project in `GOOGLE_CLOUD_PROJECT`): **Firestore and Cloud Storage are working.** When `GOOGLE_CLOUD_PROJECT` is set the app reads and writes Firestore (`/api/health` reports `store: "gcp"`) and keeps a SQLite mirror in `data/clipestry.db`. Without it, SQLite only. Cloudflare D1/KV/R2 are implemented but unused.
+Status (verified 2026-12-06 against the project in `GOOGLE_CLOUD_PROJECT`): **Firestore and Cloud Storage are working.** When `GOOGLE_CLOUD_PROJECT` is set the app reads and writes Firestore (`/api/health` reports `store: "gcp"`) and keeps a SQLite mirror in `data/clipestry.db`. Without it, SQLite only.
 
 ## What is stored
 
@@ -58,7 +58,7 @@ erDiagram
     string session_id FK
     string kind "audio (card records are from older builds)"
     string gcs_key
-    string r2_key "Cloudflare only, null here"
+    string r2_key "older name for gcs_key, kept so old records still read"
     string url
     int created_at
   }

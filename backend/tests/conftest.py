@@ -16,8 +16,8 @@ import pytest
 
 # ---- scrub the environment before anything from backend/ is imported ----
 for _k in ("GOOGLE_CLOUD_PROJECT", "GCLOUD_PROJECT", "GCP_PROJECT", "STORE_BACKEND",
-           "GCS_BUCKET", "YOUTUBE_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN",
-           "CLOUDFLARE_D1_DATABASE_ID", "CLOUDFLARE_KV_NAMESPACE_ID", "GOOGLE_APPLICATION_CREDENTIALS"):
+           "GCS_BUCKET", "YOUTUBE_API_KEY",
+           "GOOGLE_APPLICATION_CREDENTIALS"):
     os.environ[_k] = ""   # present-but-empty: python-dotenv will not override it from a local .env
 
 # Test-only limits (the real ones live in .env and the service settings). Set before import, overriding any local .env.

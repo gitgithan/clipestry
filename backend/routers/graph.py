@@ -63,7 +63,7 @@ def health():
     if time.time() - _health_cache["t"] > 60:
         _health_cache.update(t=time.time(), v=gemini_media.check_models())
     chk = _health_cache["v"]
-    return {"ok": True, "gemini": gemini_media.enabled(), "cloudflare": store.backend == "cloudflare",
-            "store": store.backend, "cloudflare_error": store.cf_error,
+    return {"ok": True, "gemini": gemini_media.enabled(),
+            "store": store.backend, "store_error": store.store_error,
             "models": config.MODELS, "models_missing": chk["missing"],
             "models_check": {"listed": chk["available"], "error": chk["error"]}}

@@ -16,14 +16,13 @@ def test_health_reports_offline_mode(client):
     assert j["ok"] is True
     assert j["gemini"] is False
     assert j["store"] == "sqlite"
-    assert j["cloudflare"] is False
     assert j["models"] == config.MODELS
     assert j["models_missing"] == []
 
 
 def test_store_falls_back_to_local_sqlite():
     assert store.backend == "sqlite"
-    assert store.gcp is None and store.cf is None
+    assert store.gcp is None
     assert (config.DATA_DIR / "clipestry.db").exists()
 
 
