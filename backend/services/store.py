@@ -1,101 +1,38 @@
-"""One interface, three backends: Cloudflare (D1/KV/R2), Google (Firestore + GCS) or local SQLite + files.
+"""The store adapter: one interface over three backends.
+
+- store_local.LocalBackend: SQLite + files in DATA_DIR (always present; every write lands here too)
+- store_gcp.GcpBackend: Firestore (tables + kv cache) and Cloud Storage (assets); the deployed backend
+- store_cloudflare.CloudflareBackend: D1/KV/R2 (unused in production, kept for completeness)
+
 Selection: Cloudflare > Google > SQLite; init failures fall through with a recorded reason.
 Every public method swallows backend errors and falls back to local; it never raises."""
 import json
-import sqlite3
-import threading
 import time
-from typing import Any, Optional
-
-import httpx
+from typing import Any, Callable, Optional, TypeVar
 
 from .. import config
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS sessions(session_id TEXT PRIMARY KEY, title TEXT, source TEXT, graph_json TEXT, created_at INTEGER);
-CREATE TABLE IF NOT EXISTS concepts(session_id TEXT, id TEXT, label TEXT, summary TEXT, start_s REAL, end_s REAL, kind TEXT, level INTEGER, PRIMARY KEY(session_id,id));
-CREATE TABLE IF NOT EXISTS user_knowledge(session_id TEXT, concept_id TEXT, state TEXT, updated_at INTEGER, PRIMARY KEY(session_id,concept_id));
-CREATE TABLE IF NOT EXISTS concept_diffs(key TEXT PRIMARY KEY, session_id TEXT, a TEXT, b TEXT, json TEXT, created_at INTEGER);
-CREATE TABLE IF NOT EXISTS generated_assets(r2_key TEXT PRIMARY KEY, session_id TEXT, kind TEXT, url TEXT, created_at INTEGER);
-CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT);
-"""
-
-
-class _Local:
-    name = "sqlite"
-
-    def __init__(self):
-        self.path = config.DATA_DIR / "clipestry.db"
-        self.lock = threading.Lock()
-        with self._conn() as c:
-            c.executescript(SCHEMA)
-
-    def _conn(self):
-        return sqlite3.connect(self.path, timeout=10)
-
-    def sql(self, sql: str, params: list = ()) -> list[dict]:
-        with self.lock, self._conn() as c:
-            c.row_factory = sqlite3.Row
-            cur = c.execute(sql, list(params))
-            rows = [dict(r) for r in cur.fetchall()] if cur.description else []
-            c.commit()
-            return rows
-
-    def kv_get(self, key: str) -> Optional[str]:
-        r = self.sql("SELECT v FROM kv WHERE k=?", [key])
-        return r[0]["v"] if r else None
-
-    def kv_put(self, key: str, val: str) -> None:
-        self.sql("INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)", [key, val])
-
-
-class _Cloudflare:
-    name = "cloudflare"
-
-    def __init__(self):
-        self.base = f"https://api.cloudflare.com/client/v4/accounts/{config.CF_ACCOUNT}"
-        self.h = {"Authorization": f"Bearer {config.CF_TOKEN}"}
-        self.sql("SELECT 1")  # raises if unusable
-        for stmt in SCHEMA.split(";"):
-            if stmt.strip() and "kv(" not in stmt:
-                self.sql(stmt)
-
-    def sql(self, sql: str, params: list = ()) -> list[dict]:
-        r = httpx.post(f"{self.base}/d1/database/{config.CF_D1}/query", headers=self.h,
-                       json={"sql": sql, "params": list(params)}, timeout=10)
-        r.raise_for_status()
-        j = r.json()
-        return (j.get("result") or [{}])[0].get("results", [])
-
-    def kv_get(self, key: str) -> Optional[str]:
-        r = httpx.get(f"{self.base}/storage/kv/namespaces/{config.CF_KV}/values/{key}", headers=self.h, timeout=8)
-        return r.text if r.status_code == 200 else None
-
-    def kv_put(self, key: str, val: str) -> None:
-        httpx.put(f"{self.base}/storage/kv/namespaces/{config.CF_KV}/values/{key}", headers=self.h,
-                  content=val.encode(), timeout=8).raise_for_status()
-
-    def r2_put(self, key: str, data: bytes, content_type: str) -> None:
-        httpx.put(f"{self.base}/r2/buckets/{config.R2_BUCKET}/objects/{key}",
-                  headers={**self.h, "Content-Type": content_type}, content=data, timeout=20).raise_for_status()
+from .store_cloudflare import CloudflareBackend
+from .store_local import LocalBackend
 
 
 class Store:
-    def __init__(self):
-        self.local = _Local()
-        self.cf: Optional[_Cloudflare] = None
+    """Reads try the remote backend first, then SQLite; writes always land in SQLite and are mirrored remotely."""
+
+    def __init__(self) -> None:
+        self.local = LocalBackend()
+        self.cf: Optional[CloudflareBackend] = None
         self.gcp = None
         self._cf_error: Optional[str] = None
         self.gcp_error: Optional[str] = None
         if config.CLOUDFLARE_ENABLED:
             try:
-                self.cf = _Cloudflare()
+                self.cf = CloudflareBackend()
             except Exception as e:  # never crash
                 self._cf_error = f"{type(e).__name__}: {e}"
         if not self.cf and config.GCP_REQUESTED:
             try:
-                from .gcp_store import _Gcp
-                self.gcp = _Gcp()
+                from .store_gcp import GcpBackend
+                self.gcp = GcpBackend()
             except BaseException as e:  # never crash (missing deps, no ADC, API disabled, no bucket)
                 if isinstance(e, (KeyboardInterrupt, SystemExit)):
                     raise
@@ -136,6 +73,7 @@ class Store:
 
     # ---- KV ----
     def kv_get(self, key: str) -> Optional[Any]:
+        """JSON value for key from the first backend that has a non-empty one (expired Firestore entries read as missing)."""
         for b in ([self.cf] if self.cf else []) + ([self.gcp] if self.gcp else []) + [self.local]:
             try:
                 v = b.kv_get(key)
@@ -146,11 +84,13 @@ class Store:
         return None
 
     def kv_put(self, key: str, val: Any, keep: bool = False) -> None:
+        """Store val as JSON. Firestore entries expire after 7 days unless keep=True; SQLite and Cloudflare never expire."""
         self._both("kv_put", key, json.dumps(val))
         self._gcp_do("kv_put", key, json.dumps(val), keep)
 
     # ---- sessions / graph ----
     def put_graph(self, session_id: str, graph: dict) -> None:
+        """Save a talk's graph (and its concepts table rows); resets the list_sessions cache."""
         now = int(time.time() * 1000)
         self._both("sql", "INSERT OR REPLACE INTO sessions VALUES(?,?,?,?,?)",
                    [session_id, graph["video"]["title"], graph.get("source"), json.dumps(graph), now])
@@ -161,6 +101,7 @@ class Store:
         self._sessions_cache = (0.0, [])
 
     def get_graph(self, session_id: str) -> Optional[dict]:
+        """A saved graph: Firestore first (shared by every instance), then Cloudflare, then SQLite."""
         g = self._gcp_do("get_graph", session_id)
         if g:
             return g
@@ -191,21 +132,6 @@ class Store:
         rows = sorted([r for r in rows if r.get("concepts") and not str(r["id"]).startswith("zz_")], key=lambda r: -(r.get("created_at") or 0))
         self._sessions_cache = (time.time(), rows)
         return rows
-
-    # ---- knowledge ----
-    def set_knowledge(self, session_id: str, items: list[dict]) -> None:
-        now = int(time.time() * 1000)
-        for it in items:
-            self._both("sql", "INSERT OR REPLACE INTO user_knowledge VALUES(?,?,?,?)",
-                       [session_id, it["concept_id"], it["state"], now])
-        self._gcp_do("set_knowledge", session_id, items, now)
-
-    def get_knowledge(self, session_id: str) -> list[dict]:
-        r = self._gcp_do("get_knowledge", session_id)
-        if r:
-            return r
-        rows = self.local.sql("SELECT concept_id, state FROM user_knowledge WHERE session_id=?", [session_id])
-        return [{"concept_id": r["concept_id"], "state": r["state"]} for r in rows]
 
     # ---- diffs ----
     def get_diff(self, a: str, b: str) -> Optional[dict]:
@@ -245,3 +171,20 @@ class Store:
 
 
 store = Store()
+
+
+T = TypeVar("T")
+
+
+def cached(key: str, compute: Callable[[], T], *, valid: Callable[[Any], bool] = bool,
+           store_if: Optional[Callable[[T], bool]] = None, keep: bool = False) -> T:
+    """Read-through kv cache. Returns the stored value for `key` when valid(value); otherwise runs compute() and
+    stores its result when store_if(result) holds (default: valid). keep=True stores without expiry (in Firestore),
+    for facts that never change. Key strings are shared with production data: never change an existing one."""
+    hit = store.kv_get(key)
+    if hit is not None and valid(hit):
+        return hit
+    val = compute()
+    if (store_if or valid)(val):
+        store.kv_put(key, val, keep=keep)
+    return val

@@ -1,7 +1,10 @@
 """Gemini access. Everything here degrades to None/False when no key or on failure."""
 import json
-import threading
 import logging
+import math
+import re
+import threading
+import time
 from typing import Any, Optional
 
 from .. import config
@@ -122,11 +125,61 @@ def generate_json(model: str, prompt: str, video_url: Optional[str] = None) -> O
         raise last
     except Exception as e:
         log.warning("generate_json failed: %s", e)
-        generate_json.last_error = f"{type(e).__name__}: {e}"[:200]
         return None
 
 
-generate_json.last_error = None
+def extract_json(text: str) -> Any:
+    try:
+        return json.loads(text)
+    except Exception:
+        m = re.search(r"(\{.*\}|\[.*\])", text or "", re.S)
+        return json.loads(m.group(1)) if m else None
+
+
+def generate(model: str, parts_text: str, video_url: Optional[str] = None, window: Optional[tuple] = None,
+         grounding: bool = False, json_mime: bool = True) -> Optional[Any]:
+    """Generate with a video window (by URL, never downloaded), Google Search grounding or JSON output.
+    Tries the model chain with one short retry on 503. Returns parsed JSON or None; the last error is in generate.err."""
+    if not enabled():
+        return None
+    try:
+        from google.genai import types
+        parts = []
+        if video_url:
+            kw = {}
+            if window:
+                kw["video_metadata"] = types.VideoMetadata(start_offset=f"{window[0]}s", end_offset=f"{window[1]}s")
+            parts.append(types.Part(file_data=types.FileData(file_uri=video_url, mime_type="video/mp4"), **kw))
+        parts.append(types.Part(text=parts_text))
+        extra = {}
+        if grounding:
+            extra["tools"] = [types.Tool(google_search=types.GoogleSearch())]
+        elif json_mime:
+            extra["response_mime_type"] = "application/json"
+        if video_url:
+            extra["media_resolution"] = "MEDIA_RESOLUTION_LOW"
+        cfg = types.GenerateContentConfig(thinking_config=types.ThinkingConfig(thinking_level="low"), **extra)
+        last = None
+        for m in model_chain(model):
+            for attempt in range(2):  # brief retry on the same model, then move to the next model
+                try:
+                    r = client_for(m).models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=cfg)
+                    return extract_json(r.text)
+                except Exception as e:
+                    last = e
+                    if not is_retryable(e):
+                        raise
+                    if attempt == 0 and any(x in str(e) for x in ("503", "UNAVAILABLE")):
+                        time.sleep(4)
+                        continue
+                    break
+        raise last
+    except Exception as e:
+        generate.err = f"{type(e).__name__}: {e}"[:240]
+        return None
+
+
+generate.err = None
 
 
 def generate_text(model: str, prompt: str) -> Optional[str]:
@@ -164,11 +217,16 @@ def embed(texts: list[str]) -> Optional[list[list[float]]]:
         return None
 
 
+def cosine(a: list[float], b: list[float]) -> float:
+    """Cosine similarity of two embedding vectors; 0.0 when either is all zeros."""
+    na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(x * x for x in b))
+    return sum(x * y for x, y in zip(a, b)) / (na * nb) if na and nb else 0.0
+
+
 def _trim_tts_tail(pcm: bytes, rate: int = 24000) -> bytes:
     """gemini-3.8-flash-tts appends a fixed ~150 ms loud noise burst (audible as a buzz) after a stretch of EXACT digital
     silence, which natural speech never contains. Cut at that silence and fade out the last 30 ms."""
     import array
-    import math
     a = array.array("h")
     a.frombytes(pcm[: len(pcm) // 2 * 2])
     win = int(rate * 0.02)

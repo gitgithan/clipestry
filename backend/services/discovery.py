@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 from xml.etree import ElementTree as ET
 
@@ -9,7 +10,7 @@ import httpx
 
 from .. import config, guard
 from . import gemini_media
-from .cloudflare_store import store
+from .store import store
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; ClipestryBot/0.1)"}
 # YouTube answers datacenter IPs with a consent page unless consent is already given; this cookie says it was (reject-all).
@@ -126,6 +127,7 @@ WINDOW_S, MAX_WINDOWS, SINGLE_WINDOW_S = 2400, 3, 3600
 
 
 def video_duration(video_id: str) -> Optional[int]:
+    """Length in seconds from the watch page, or None."""
     r = _get(f"https://www.youtube.com/watch?v={video_id}")
     if r is not None and r.status_code == 200:
         m = re.search(r'"lengthSeconds":"(\d+)"', r.text)
@@ -135,6 +137,7 @@ def video_duration(video_id: str) -> Optional[int]:
 
 
 def plan_windows(duration: Optional[int]) -> list[tuple[int, int]]:
+    """Split a video into at most MAX_WINDOWS equal parse windows (one 0-3600 s window when the length is unknown)."""
     if not duration:
         return [(0, SINGLE_WINDOW_S)]
     n = min(MAX_WINDOWS, max(1, -(-duration // WINDOW_S)))
@@ -146,7 +149,7 @@ def _norm_label(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
 
 
-def _num(v, default=0) -> int:
+def _num(v: object, default: int = 0) -> int:
     try:
         return int(float(v))
     except Exception:
@@ -202,8 +205,6 @@ def merge_windows(results: list[tuple[int, int, Optional[dict]]]) -> dict:
 
 def _live_windowed(video_id: str, url: str, duration: Optional[int], notes: list[str]) -> Optional[tuple[dict, bool]]:
     """Returns (merged, complete) or None if every window failed."""
-    from concurrent.futures import ThreadPoolExecutor
-    from . import langcompare
     wins = plan_windows(duration)
     gemini_media.client()  # init the genai client before threads
     def run(w):
@@ -212,8 +213,8 @@ def _live_windowed(video_id: str, url: str, duration: Optional[int], notes: list
                  f"All start_s, end_s and at_s values MUST be absolute seconds in the full video (clip time + {a}). "
                  f"Return 5-8 concepts covering this segment.") if len(wins) > 1 or duration else "Return 8-12 concepts covering the first hour."
         prompt = LIVE_PROMPT.replace("{scope}", scope)
-        d = langcompare._gen(config.MODELS["discovery"], prompt, video_url=url, window=(a, b))
-        return d if isinstance(d, dict) and d.get("concepts") else None, langcompare._gen.err
+        d = gemini_media.generate(config.MODELS["discovery"], prompt, video_url=url, window=(a, b))
+        return d if isinstance(d, dict) and d.get("concepts") else None, gemini_media.generate.err
     with ThreadPoolExecutor(max_workers=len(wins)) as ex:
         outs = list(ex.map(run, wins))
     results = [(a, b, d) for (a, b), (d, _) in zip(wins, outs)]
@@ -250,8 +251,7 @@ def build_graph(video_id: str, meta: dict, notes: list[str]) -> dict:
             g["_partial"] = True
         return g
     if gemini_media.enabled():
-        from . import langcompare
-        notes.append(f"live Gemini discovery failed ({langcompare._gen.err}); fell back to fixture")
+        notes.append(f"live Gemini discovery failed ({gemini_media.generate.err}); fell back to fixture")
     fx = config.FIXTURES_DIR / f"{video_id}.json"
     if fx.exists():
         g = json.loads(fx.read_text())
@@ -268,14 +268,13 @@ def enrich_lineage(g: dict) -> dict:
     UPDATES_PRIOR_BELIEF alerts have real, linkable sources. Runs once per cached graph; never raises."""
     if any(str(n).startswith("lineage:") for n in g.get("notes", [])):
         return g
-    from . import langcompare
     cmap = {c["id"]: c for c in g["concepts"]}
     listing = "\n".join(f'- id={c["id"]}: {c["label"]} - {c["summary"][:160]}' for c in g["concepts"][:14])
     prompt = ("These concepts were presented in a 2026 AWS re:Invent talk. For each one where you can FIND, via search, a real earlier "
               "RESEARCH_PAPER, OSS_PROJECT or ENGINEERING_BLOG that preceded it (published before December 2026), give it. "
               "Only include entries you verified through search results with a working URL; skip any concept you are unsure about. "
               'Return ONLY JSON: {"lineage":[{"concept_id":str,"kind":"RESEARCH_PAPER|OSS_PROJECT|ENGINEERING_BLOG","title":str,"url":str,"year":int}]}\n' + listing)
-    out = langcompare._gen(config.MODELS["discovery"], prompt, grounding=True)
+    out = gemini_media.generate(config.MODELS["discovery"], prompt, grounding=True)
     items = (out or {}).get("lineage") if isinstance(out, dict) else None
     good = []
     for it in items or []:
@@ -288,11 +287,13 @@ def enrich_lineage(g: dict) -> dict:
             continue
     g["lineage"] = good[:6]
     g["timeline_tracks"] = _tracks(g)
-    g.setdefault("notes", []).append(f"lineage: {len(g['lineage'])} grounded sources" if good else f"lineage: none verified ({langcompare._gen.err or 'no results'})"[:160])
+    g.setdefault("notes", []).append(f"lineage: {len(g['lineage'])} grounded sources" if good else f"lineage: none verified ({gemini_media.generate.err or 'no results'})"[:160])
     return g
 
 
 def discover(req: dict) -> dict:
+    """Pick a talk (forced video_id, configured default, or best RSS match), build its graph and save it.
+    Cached by the normalised request; degraded or partial results are saved but not cached."""
     norm = {"channel": (req.get("youtube_channel_url") or config.DEFAULT_CHANNEL_URL).rstrip("/"),
             "event": (req.get("event_url") or config.DEFAULT_EVENT_URL).rstrip("/"),
             "video": req.get("video_id") or "", "default": config.DEFAULT_VIDEO_ID, "model": config.MODELS["discovery"], "topic": (req.get("topic") or "").strip().lower()}

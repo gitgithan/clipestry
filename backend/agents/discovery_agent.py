@@ -1,3 +1,4 @@
+"""Entry point for discovery requests (kept as an agent seam; the work is in services/discovery)."""
 from ..services import discovery
 
 

@@ -1,11 +1,14 @@
-"""Analogies (P0), proactive tick + diff (P1)."""
+"""Analogies (P0), proactive tick + diff (P1), and the offline translate fallback (P2)."""
+import hashlib
 import re
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from typing import Optional
 
 from .. import config
 from ..services import gemini_media
-from ..services.cloudflare_store import store
+from ..services.store import cached, store
 
-STOP = {"the", "and", "for", "with", "that", "that", "from", "into", "are", "its", "this", "can", "over", "than", "without", "alone", "using", "they"}
+STOP = {"the", "and", "for", "with", "that", "from", "into", "are", "its", "this", "can", "over", "than", "without", "alone", "using", "they"}
 
 
 def toks(s: str) -> set[str]:
@@ -27,10 +30,7 @@ def _pick_anchor(c: dict, known: list[dict]) -> tuple[dict | None, bool]:
         return None, False
     vecs = gemini_media.embed([_ctext(c)] + [_ctext(k) for k in known]) if gemini_media.enabled() else None
     if vecs and len(vecs) == len(known) + 1:
-        import math
-        def cos(x, y):
-            return sum(p * q for p, q in zip(x, y)) / ((math.sqrt(sum(p * p for p in x)) * math.sqrt(sum(q * q for q in y))) or 1)
-        best = max(range(len(known)), key=lambda i: cos(vecs[0], vecs[i + 1]))
+        best = max(range(len(known)), key=lambda i: gemini_media.cosine(vecs[0], vecs[i + 1]))
         return known[best], True
     scored = sorted(known, key=lambda k: (-_overlap(c, k), -(k["id"] in c.get("related", [])), k["label"]))
     # prefer an explicitly related concept on ties/zero overlap
@@ -65,7 +65,6 @@ def _gen_analogies(session_id: str, pairs: list[tuple]) -> dict:
 
 def _about_analogies(session_id: str, about: str, targets: list[dict]) -> dict:
     """No marked-known topic to bridge from: explain each idea in terms of what the viewer said about their own work."""
-    import hashlib
     h = hashlib.sha1(about.strip().lower().encode()).hexdigest()[:16]
     got, todo = {}, []
     for c in targets:
@@ -89,6 +88,7 @@ def _about_analogies(session_id: str, about: str, targets: list[dict]) -> dict:
 
 
 def analogies(session_id: str, graph: dict, concept_ids: list[str] | None, kn: dict | None = None, about: str = "") -> list[dict]:
+    """One analogy per target idea, bridged from an idea the viewer marked known, else from their own words."""
     kn = dict(kn or {})   # this viewer's marks, sent with the request (never shared between viewers)
     cmap = {c["id"]: c for c in graph["concepts"]}
     known = [cmap[i] for i, s in kn.items() if s == "known" and i in cmap]
@@ -125,6 +125,7 @@ _fired: dict[str, set[str]] = {}
 
 
 def _triggers(graph: dict, kn: dict[str, str]) -> list[dict]:
+    """Every alert moment for this viewer, by time: rk: known idea, wl: wanted idea, ub: lineage, ls: superseded."""
     cmap = {c["id"]: c for c in graph["concepts"]}
     edges = graph.get("edges", [])
     out = []
@@ -182,11 +183,11 @@ def _alert_text(session_id: str, graph: dict, kn: dict, trig: dict) -> dict | No
     cmap = {c["id"]: c for c in graph["concepts"]}
     known = sorted(cmap[i]["label"] for i, st in kn.items() if st == "known" and i in cmap)
     want = sorted(cmap[i]["label"] for i, st in kn.items() if st == "want" and i in cmap)
-    import hashlib
     ck = f"alert:{session_id}:{trig['id']}:" + hashlib.sha1("|".join(known + ["#"] + want).encode()).hexdigest()[:10]
-    hit = store.kv_get(ck)
-    if hit:
-        return hit
+    return cached(ck, lambda: _alert_from_gemini(trig, known, want))
+
+
+def _alert_from_gemini(trig: dict, known: list[str], want: list[str]) -> Optional[dict]:
     out = gemini_media.generate_json(config.MODEL_FAST,
         f"You are a live companion whispering alerts to someone watching a tech talk. Class: {trig['class']} ({_TONE[trig['class']]}).\n"
         f"Moment: {trig['headline']}. Facts: {trig['body'][:400]}\n"
@@ -194,9 +195,7 @@ def _alert_text(session_id: str, graph: dict, kn: dict, trig: dict) -> dict | No
         'Write a headline (max 9 words) and a spoken body (max 28 words, one or two sentences, mention a known concept only if it truly helps). '
         'Use only the facts given. Return ONLY JSON: {"headline":str,"body":str}')
     if isinstance(out, dict) and out.get("headline") and out.get("body"):
-        res = {"headline": str(out["headline"]).strip(), "body": str(out["body"]).strip()}
-        store.kv_put(ck, res)
-        return res
+        return {"headline": str(out["headline"]).strip(), "body": str(out["body"]).strip()}
     return None
 
 
@@ -206,12 +205,11 @@ def _enrich(session_id: str, graph: dict, kn: dict, trig: dict, wait_s: float = 
     global _pool
     if not gemini_media.enabled():
         return trig
-    from concurrent.futures import ThreadPoolExecutor, TimeoutError as _TO
     _pool = _pool or ThreadPoolExecutor(max_workers=4)
     fut = _pool.submit(_alert_text, session_id, graph, kn, trig)
     try:
         r = fut.result(timeout=wait_s)
-    except _TO:
+    except FutureTimeout:
         return trig
     except Exception:
         return trig
@@ -219,6 +217,8 @@ def _enrich(session_id: str, graph: dict, kn: dict, trig: dict, wait_s: float = 
 
 
 def tick(session_id: str, graph: dict, t: float, simulate: bool, trigger: str | None = None, kn: dict | None = None, viewer: str | None = None) -> dict:
+    """The alert to show now: the clicked trigger, the next one after t (simulate), or one within 3 s of t not yet
+    fired for this viewer. Returns {"event": None} when there is nothing to show."""
     kn = dict(kn or {})   # this viewer's marks, sent with the request
     fk = f"{viewer}.{session_id}" if viewer else session_id   # what has already fired, per viewer
     trig = _triggers(graph, kn)
@@ -258,6 +258,7 @@ def _desc(c: dict | None, label: str) -> str:
 
 
 def diff(session_id: str, graph: dict, a: str, b: str) -> dict:
+    """Compare two ideas (ids or free text); cached per pair. Adds a graph_delta for ideas not in the talk."""
     cached = store.get_diff(a, b)
     if cached:
         return cached
@@ -283,7 +284,7 @@ def diff(session_id: str, graph: dict, a: str, b: str) -> dict:
     return res
 
 
-def _fixture_diff(graph: dict, ca, la, cb, lb) -> dict:
+def _fixture_diff(graph: dict, ca: dict | None, la: str, cb: dict | None, lb: str) -> dict:
     kinds = f"{ca['kind'].lower()} (level {ca['level']})" if ca else "outside the talk"
     kindb = f"{cb['kind'].lower()} (level {cb['level']})" if cb else "outside the talk"
     shared = []
@@ -325,6 +326,7 @@ DICT = {
 
 
 def translate(text: str, lang: str) -> dict:
+    """Gemini translation, else a tiny word list (or a [lang] prefix) marked source=fixture."""
     if gemini_media.enabled():
         out = gemini_media.generate_text(config.MODELS["translate"], f"Translate to {lang}. Output only the translation:\n{text}")
         if out:
