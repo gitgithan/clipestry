@@ -82,9 +82,9 @@ Decided: show meaning with colour plus a second cue (icon, shape or strike-throu
 
 Detector on the live site before: conference 1, single 1, map 3, sources 1, lang 3 (the earlier totals 2/3/12/3/9 had already dropped after the colour-coding work). Accepted hits: repeating-stripes weave texture, map node boxes ("nested cards"), Lang Compare warps SVG.
 
-- [x] Language switch: going back to English cleared the on-screen translations but not the copy used for speech, so a replay or an unmute could be spoken in the old language; `transRef` is now cleared and speech ignores it when the language is English; unit test `useAlertSlot.test.ts` (COMMIT)
-- [x] Detector: Lang Compare notes list and Concept Diff tradeoffs list ran past 80 characters; capped at 70ch (COMMIT)
-- [x] Review: Conference card counts showed "★ 0" when nothing was wanted; zero counts are now left out (COMMIT)
+- [x] Language switch: going back to English cleared the on-screen translations but not the copy used for speech, so a replay or an unmute could be spoken in the old language; `transRef` is now cleared and speech ignores it when the language is English; unit test `useAlertSlot.test.ts` (5ce0d2d)
+- [x] Detector: Lang Compare notes list and Concept Diff tradeoffs list ran past 80 characters; capped at 70ch (5ce0d2d)
+- [x] Review: Conference card counts showed "★ 0" when nothing was wanted; zero counts are now left out (5ce0d2d)
 - [ ] Review: "No confident matches" on suggest. Not a bug: the live `/api/profile/suggest` returns marks for a specific description; vague input legitimately yields none. Left as is
 - [ ] Review: alert header is icon-only with the name on hover; kept by design (the timeline is the legend and the empty-state help lists the icons)
 - [ ] Review: Before and Now are truncated; the full text is on hover (`title`) already; kept
