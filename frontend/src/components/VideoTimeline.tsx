@@ -66,10 +66,10 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   const [ready, setReady] = useState(false)
   const cb = useRef({ onTime, onPlaying }); cb.current = { onTime, onPlaying }
 
-  // After a jump the player can report its old position until it catches up; trust the target for up to 3 s,
+  // After a jump the player can report its old position until it catches up; trust the target until it gets there (at most 15 s: a cold player can take a while to load),
   // or the clock, the Now card and the next "Next trigger" would use a stale time.
   const pending = useRef<{ s: number; until: number } | null>(null)
-  const seek = (s: number) => { pending.current = { s, until: Date.now() + 3000 }; try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } setT(s); cb.current.onTime(s) }
+  const seek = (s: number) => { pending.current = { s, until: Date.now() + 15000 }; try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } setT(s); cb.current.onTime(s) }
   useImperativeHandle(ref, () => ({ seekTo: seek }))
 
   useEffect(() => {
