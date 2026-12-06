@@ -8,7 +8,7 @@
  "explored_at": "2026-12-07",
  "found_via": "catalog",
  "complete": false,
- "note": "2046 of 2971 announced talks; read from the JSON the catalog page itself loads",
+ "note": "2046 of 2971 announced talks from the event catalog; 4 have a YouTube video so far (AWS had posted only the keynotes by 2026-12-07)",
  "lane_field": "topic",
  "facets": [
   {
@@ -30072,9 +30072,9 @@
     "Tony Xu"
    ],
    "abstract": "Join AWS CEO Matt Garman for the re:Invent 2026 CEO Keynote as he shares the latest innovations powering the agentic era. From AI infrastructure and inference to data, agent platforms, and the software agents AWS is building, see how AWS gives you the depth, breadth, and integration to build what's next with new announcements and stories from customers already doing it.",
-   "url": null,
-   "video_id": null,
-   "provenance": "catalog",
+   "url": "https://www.youtube.com/watch?v=Q4zmoZfJdEs",
+   "video_id": "Q4zmoZfJdEs",
+   "provenance": "catalog+video",
    "attrs": {
     "Embargo Session?": [
      "No"
@@ -125376,9 +125376,9 @@
    "level": null,
    "speakers": [],
    "abstract": "Agents don't follow a script. They change plans mid-task, reach for tools they didn't know they'd need, and create demand you can't predict. For two decades, the hardest workloads builders brought to AWS have pushed us to rethink everything from Graviton and Trainium to the shape of the data center network, to the way storage scales, and how we prove systems behave as intended. Join AWS's top engineers and scientists for an under-the-hood look at the technology that came out of that pressure, the kind of story you won't hear anywhere else. See how AWS infrastructure adapts as your work changes, freeing you to stop engineering around constraints and build anything you can imagine.",
-   "url": null,
-   "video_id": null,
-   "provenance": "catalog",
+   "url": "https://www.youtube.com/watch?v=0wajYQ2eZGA",
+   "video_id": "0wajYQ2eZGA",
+   "provenance": "catalog+video",
    "attrs": {
     "Embargo Session?": [
      "No"
@@ -133731,9 +133731,9 @@
     "Matt Garman"
    ],
    "abstract": "AWS Partners, this one's for you. You're powering today's biggest transformations, and AWS is building alongside you to make co-selling and going to market simpler. This is your biggest moment of re:Invent, where you'll leave knowing where to invest and how to win in the agentic era. Join Dr. Ruba Borno and guests including AWS CEO Matt Garman for a game plan built on agent-run migrations with your data plugged in, your expertise embedded in customer tools, and more profitable business models, plus a Marketplace and Partner Central demo on reaching more buyers faster. Don't miss it.",
-   "url": null,
-   "video_id": null,
-   "provenance": "catalog",
+   "url": "https://www.youtube.com/watch?v=lphJhplchWQ",
+   "video_id": "lphJhplchWQ",
+   "provenance": "catalog+video",
    "attrs": {
     "Embargo Session?": [
      "No"
@@ -135715,9 +135715,9 @@
    "level": null,
    "speakers": [],
    "abstract": "The future is already here...it's just not evenly distributed in production. Most teams have agents that shine in a demo and stall before they do real work. The ones who get to production changed three things: how agents reach their data, how they measure what agents are worth, and the limits they set. Join Swami Sivasubramanian and Andy Warfield to learn how to make these same shifts in your organization.",
-   "url": null,
-   "video_id": null,
-   "provenance": "catalog",
+   "url": "https://www.youtube.com/watch?v=z8R2Bu9C7y8",
+   "video_id": "z8R2Bu9C7y8",
+   "provenance": "catalog+video",
    "attrs": {
     "Embargo Session?": [
      "No"

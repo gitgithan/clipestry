@@ -1,0 +1,856 @@
+{
+ "id": "ai-engineer-code-2026",
+ "name": "AI Engineer CODE Summit 2026",
+ "organizer": "AI Engineer",
+ "year": 2026,
+ "source_url": "https://www.ai.engineer/",
+ "match": [],
+ "explored_at": "2026-12-07",
+ "found_via": "playlist",
+ "complete": true,
+ "note": "all 56 videos of the official playlist",
+ "lane_field": null,
+ "facets": [],
+ "talks": [
+  {
+   "title": "Agent Shapes: From Long-Horizon to Open-Ended — Yacine Mahdid, @deeplearningexplained",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=QMtY2ZVLyUY",
+   "video_id": "QMtY2ZVLyUY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-12-05"
+    ]
+   }
+  },
+  {
+   "title": "The New Job of the Data Team Is Providing Context to AI — George Fraser, Fivetran",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=jluFLznjXSo",
+   "video_id": "jluFLznjXSo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-12-04"
+    ]
+   }
+  },
+  {
+   "title": "Closing the Agentic Loop — Kent C. Dodds",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Zo4hSRXD1Ww",
+   "video_id": "Zo4hSRXD1Ww",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-12-03"
+    ]
+   }
+  },
+  {
+   "title": "\"I'm more productive, but I've never felt so tired.\" — Scott Tolinski, @syntaxfm",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=6zJIyE-Wy_8",
+   "video_id": "6zJIyE-Wy_8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Ontologies as Guardrails for Agents — Frank Coyle, UC Berkeley",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=438fSpJ-FjE",
+   "video_id": "438fSpJ-FjE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Autocomplete for Actions: System One from the UI to the DB — Scott Roberts, Workday",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5hhlNHRVxB4",
+   "video_id": "5hhlNHRVxB4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your LLM Judge Is Hallucinating Too — Brian Kennedy, ZoomInfo",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=DQwcuXgAIA0",
+   "video_id": "DQwcuXgAIA0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Stop Paying LLM Prices for Yes-or-No Answers — Chinmay Goyal, Glean",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=K5_ST-kMrvY",
+   "video_id": "K5_ST-kMrvY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Why Cloudflare Became a Neolab — Michelle Chen, Cloudflare",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=cYcYfM9Mvwo",
+   "video_id": "cYcYfM9Mvwo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Execution Is Free. How Ambitious Are You? — Jason Liu, OpenAI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=bFcob2p6u3A",
+   "video_id": "bFcob2p6u3A",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Stop Building Software Factories — Justin McCarthy, Diffusion",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1S4hx3wgvBE",
+   "video_id": "1S4hx3wgvBE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "1,000 Claude Agents Formalized Fermat's Last Theorem — Lance Martin, Anthropic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=wrfbI5eyLAI",
+   "video_id": "wrfbI5eyLAI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "How 21 People Built a $100M+ Agent Company — Quinn Slack, Amp",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Xyb1Bn_L2U4",
+   "video_id": "Xyb1Bn_L2U4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "How to Ship Millions of Lines of Agent-Written Code — Jarred Sumner, Anthropic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=TvsF67C2F54",
+   "video_id": "TvsF67C2F54",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Software Factories: Escape from Trash Mountain — Steve Yegge, Gas Town",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=SRhXgeNluIk",
+   "video_id": "SRhXgeNluIk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "12 Rules for a Software Factory That Doesn't Ship Slop — Dex Horthy, Factory",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=-NFMsM2y0Vk",
+   "video_id": "-NFMsM2y0Vk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Build the Workshop Before the Software Factory — Armin Ronacher, Earendil",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=JNexz3Tbiu8",
+   "video_id": "JNexz3Tbiu8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "What Runs Where? Local AI in Production — Ahmad Osman, Osmantic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=GKSQYbELDzw",
+   "video_id": "GKSQYbELDzw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "How to build an agent that builds the culture — Zach Bruggeman, Ramp",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=MDI81OaZAD4",
+   "video_id": "MDI81OaZAD4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Engineer Your Coding Agents Like Any Other System — Zach Lloyd, Warp",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=0LeT996Hz3E",
+   "video_id": "0LeT996Hz3E",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "The Sweet Side of the Bitter Lesson — Thariq Shihipar, Independent",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=xRJMiaUoD_8",
+   "video_id": "xRJMiaUoD_8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "What it takes to set intelligence free — Fabian Hedin, CTO, Lovable",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=pZWPq_ZAmM4",
+   "video_id": "pZWPq_ZAmM4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Post-Training Gemini 4 for Real Engineering Work — Melvin Johnson, Google DeepMind",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=fTHByDwTxGM",
+   "video_id": "fTHByDwTxGM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "40x More Merged PRs With 2.7x the Engineers — Walden Yan, CPO, Cognition",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=U92J5mCDLMc",
+   "video_id": "U92J5mCDLMc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "2026 in LLMs — Simon Willison",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=9RKrSF9d2SE",
+   "video_id": "9RKrSF9d2SE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "New Ways of Working with Codex — Dominik Kundel & Charlie Guo, OpenAI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=IPh9YsWvDQk",
+   "video_id": "IPh9YsWvDQk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "How I cloned Adobe with AI — Brandon Thomas, ArtCraft",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=UCL4K36SHp0",
+   "video_id": "UCL4K36SHp0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "\"Where is all the automation?\" — Diogo Almeida, TypeSafe AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Cyt3LU8TyNc",
+   "video_id": "Cyt3LU8TyNc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=O_zcc6Xl12g",
+   "video_id": "O_zcc6Xl12g",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "AIE CODE: Google DeepMind, OpenAI, ArtCraft, Cognition, Exa, Anthropic, Amp, et al",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=y9JtCCZP2MQ",
+   "video_id": "y9JtCCZP2MQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Rethinking Claude Code Best Practices — Lydia Hallie, Anthropic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=vlfCjWuv4es",
+   "video_id": "vlfCjWuv4es",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "AIE CODE: Google DeepMind, Anthropic, SpaceXSI, TypeSafe, Lovable, Ramp, etc (System One theme)",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZZ19zhYnDKY",
+   "video_id": "ZZ19zhYnDKY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Stop Shipping LLM Settings That Only Win on Paper - Rohan Pandey & Balaji Varadarajan, DigitalOcean",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=cWrYEBlWpcY",
+   "video_id": "cWrYEBlWpcY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your SKILL.md Is 70% Stuff the Model Already Knows - Nikolay Petrov, Intel",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=yzx4IuEh_tU",
+   "video_id": "yzx4IuEh_tU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your Spec Has Bugs. Catch Them Before Your Agent Codes. - Rajath Mahendrappa Kotyal, AWS",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=0EnLxIbAvYk",
+   "video_id": "0EnLxIbAvYk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "225,000 Lines of Tests, Written and Merged by Agents - Kush Agrawal, Duolingo",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=D_4Rn6uLdQM",
+   "video_id": "D_4Rn6uLdQM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Agents Made Code Free. Maintaining It Didn't Get Cheaper. - Dmitry Buykin, Maersk",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=oeknLUsN_GE",
+   "video_id": "oeknLUsN_GE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Pick Problems That Survive When AI Solves Coding - Ara Khan, Cline",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=iK9gmxXyBR0",
+   "video_id": "iK9gmxXyBR0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your Agent Doesn't Need an LLM for Every Decision - Raymond Weitekamp, OpenProse",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=hFNbPmzzcEs",
+   "video_id": "hFNbPmzzcEs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your Sub-Agents Are a Distributed System. Treat Them Like One. - Girish Konda, Microsoft",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=DxP5aW4VknQ",
+   "video_id": "DxP5aW4VknQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your Team's Agents Are All Shipping to the Same Code at Once - Patrick Debois, Tessl",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=fTUinMqA1XQ",
+   "video_id": "fTUinMqA1XQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Every Company Is Building Agents That Can't Work Together - Justin Schroeder, Standard Agents",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3Krz7Rdd4JI",
+   "video_id": "3Krz7Rdd4JI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your PR Says the Tests Passed. Prove It. - Stephen Chin & Cassandra Chin",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gbeuC0ud1p4",
+   "video_id": "gbeuC0ud1p4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Your Agent Hates Your CLI - Ayush Bhardwaj, Allos AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=rS36lYuvXQ8",
+   "video_id": "rS36lYuvXQ8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Every Correction You Give Your Agent Is Data - Brian Douglas, Paper Compute",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=vg3JdjGuJwM",
+   "video_id": "vg3JdjGuJwM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Merge Is the Bottleneck - Prasanna Sankar, Vorflux",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=TlOAhw9t5DA",
+   "video_id": "TlOAhw9t5DA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "You Can't Tell What an Agent Skill Will Do by Reading It - Roey Ben Chaim, Zenity",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_7P580m4kPY",
+   "video_id": "_7P580m4kPY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Give Your On-Call Its Own AI Teammate - Swaapnika Motapothula, Chinmay Gandhi & Vlad Tsvang, Meta",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_NBx2NNOuA4",
+   "video_id": "_NBx2NNOuA4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "The Agents Were Fine. Everything Around Them Broke. - Joey Wang, Harvey",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ktbAVYsAxpk",
+   "video_id": "ktbAVYsAxpk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "60% of Our Data PRs Now Merge With No Human Review - Chetas Joshi, Robinhood",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=MQiojLnK-E0",
+   "video_id": "MQiojLnK-E0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "An Agent That Fixes Its Own Mistakes - Saloni Gandhi & Ziwei Guo, LinkedIn",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=yH7_SIIgI-Y",
+   "video_id": "yH7_SIIgI-Y",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your Self-Hosted LLM Needs to Say No - Harshul Jain & Parv Khatri, Audible & SAP",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ntVpbyDTYaQ",
+   "video_id": "ntVpbyDTYaQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your KV Cache Can Spot Attacks on Your AI Agents - Ari Azarafrooz, Intrinsec AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1NWnSwCB4NM",
+   "video_id": "1NWnSwCB4NM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "AI Writes Code Faster Than Uber Can Merge It - Preetam Dwivedi & Manjari Akella, Uber",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=hX140a5klW0",
+   "video_id": "hX140a5klW0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Your Coding Agent Can't Undo Its Own Mistakes - Tanmay Sah & Dolly Sah",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=BT1Mo-fD-g0",
+   "video_id": "BT1Mo-fD-g0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Get Frontier Coding Results at 70% Lower Cost - Nouha Dziri, Cohere",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=maitMe9HCvw",
+   "video_id": "maitMe9HCvw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  }
+ ]
+}

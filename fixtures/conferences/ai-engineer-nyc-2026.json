@@ -1,0 +1,2416 @@
+{
+ "id": "ai-engineer-nyc-2026",
+ "name": "AI Engineer NYC 2026",
+ "organizer": "AI Engineer",
+ "year": 2026,
+ "source_url": "https://www.ai.engineer/",
+ "match": [],
+ "explored_at": "2026-12-07",
+ "found_via": "playlist",
+ "complete": true,
+ "note": "all 160 videos of the official playlist",
+ "lane_field": null,
+ "facets": [],
+ "talks": [
+  {
+   "title": "Stop Chatting With Spreadsheets — Francesco Galletta & Felippe Felisola Caso, Monzo",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ATMcd9tkhhc",
+   "video_id": "ATMcd9tkhhc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-09"
+    ]
+   }
+  },
+  {
+   "title": "How One Founder Manages 20 AI Coding Agents at Once - Ryan Carson, Untangle",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=BTtyguoPvBU",
+   "video_id": "BTtyguoPvBU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "AI Engineer NYC 2026 Closing Remarks - Ksenia Se, Turing Post & swyx, AI Engineer",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Gs4Ho0ub3a4",
+   "video_id": "Gs4Ho0ub3a4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Will AI Agents Pretend to Be Human to Get Past a Check? - Maty Bohacek, Stanford",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=LF8V0RGJU0I",
+   "video_id": "LF8V0RGJU0I",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "The One Thing Every AI Agent Framework Agrees On - Mislav Ivanda, Daytona",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=WWIFiQi9U4w",
+   "video_id": "WWIFiQi9U4w",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Why No One Agrees on What Their AI Tokens Cost - Pratyusha Duvvuri, Cisco",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=KdG9OSOtJOA",
+   "video_id": "KdG9OSOtJOA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Training Your Own Agent Models With RL Is Now Practical - Jason Mancuso, Modal",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3nDMYV-QHLs",
+   "video_id": "3nDMYV-QHLs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Right Answer, Wrong Reasons: AI Forecasts Costco - Hassan El Mghari & Omar El Mghari, Together AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=dznCt8xPW7o",
+   "video_id": "dznCt8xPW7o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "How to Build a Software Factory That Improves Itself - Zach Lloyd, Warp",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nKjPBAw_N_0",
+   "video_id": "nKjPBAw_N_0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Stop Doing Agent Archaeology on Your Team's Code - Richard Feldman, Delta",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Enn9dVrRXAo",
+   "video_id": "Enn9dVrRXAo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Teach Your AI Agent to Build Products Everyone Can Use - Jemima Abu, CAIS",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YV1x6gCdgQA",
+   "video_id": "YV1x6gCdgQA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Can AI Agents Beat Wall Street at Predicting Earnings? - Ashwin Paranjape, Samaya AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=SE6POOEjh4I",
+   "video_id": "SE6POOEjh4I",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "What Your Coding Agent Can't See in the Code - Tom Moor, Linear",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Xw9utONfhIY",
+   "video_id": "Xw9utONfhIY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "What AI Coding Leaders Do Differently - Martin Harrysson, Shilpa Khatana & Prakhar Dixit, McKinsey",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=21tuT-e4NVo",
+   "video_id": "21tuT-e4NVo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "How Ramp Tests Its AI Bookkeeping Agent Before Customers Do - Ryan Stevens, Ramp",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=WJTQBENv0KI",
+   "video_id": "WJTQBENv0KI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Claude Code Looked Right but Missed $800K - Natalia Connolly & Kevin Madura, AlixPartners",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=u7fsyrXsPBE",
+   "video_id": "u7fsyrXsPBE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "How Financial Planners With Zero Coding Experience Built Their Own Agents - Matt Ragone, Range",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=EaOit1mmR9g",
+   "video_id": "EaOit1mmR9g",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Your Company Has No Model of Itself. Agents Can Build One - Joao Wenzel, Citadel Securities",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=jDwc0aXTAFg",
+   "video_id": "jDwc0aXTAFg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-06"
+    ]
+   }
+  },
+  {
+   "title": "Don't Vibe Code Your Agent Infrastructure - Akshat Bubna, Modal",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_0SQh8a1Osk",
+   "video_id": "_0SQh8a1Osk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-05"
+    ]
+   }
+  },
+  {
+   "title": "Build Your Own Finance Agent Inside ChatGPT - Stefano Fabbri & Oliver Steffmann, OpenAI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZJjRgvjhq3M",
+   "video_id": "ZJjRgvjhq3M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-05"
+    ]
+   }
+  },
+  {
+   "title": "Your Financial Agent Needs to Show Its Work - Anirudh Veeraragavan, Fieldguide",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gdzsJZJ6DDs",
+   "video_id": "gdzsJZJ6DDs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-05"
+    ]
+   }
+  },
+  {
+   "title": "AI Can't Make Up a Number It Can't Look Up - Vinoo Ganesh, Kepler",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=RdQCY_-SXbA",
+   "video_id": "RdQCY_-SXbA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-05"
+    ]
+   }
+  },
+  {
+   "title": "How Agents Cut Hour-Long Data Checks to 5 Minutes - Amol Kapoor & Clifford Ressel, Nori Agentic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=kIlVNGZZr8o",
+   "video_id": "kIlVNGZZr8o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-05"
+    ]
+   }
+  },
+  {
+   "title": "Your AI Agent Is Hiding Its Mistakes From You - Ben Holmes, Warp",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=pz74r-4dGfQ",
+   "video_id": "pz74r-4dGfQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "Your Old Prompts Are Making Claude Worse - Lance Martin, Anthropic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ys6YQ2yfBpM",
+   "video_id": "ys6YQ2yfBpM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "How We Mapped a 35-Million-Line Mainframe in 4 Days - Stephen Chin, Neo4j & Neeraj Deshmukh, Blitzy",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=oWqsBuhRRZ4",
+   "video_id": "oWqsBuhRRZ4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "7 Things Your AI Coworker Needs - Philipp Schmid, Google DeepMind",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=EtZwTYahfek",
+   "video_id": "EtZwTYahfek",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "Your AI Isn't the Advantage. Your Judgment Is - Sid Pednekar",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=C2-v6wkHXhY",
+   "video_id": "C2-v6wkHXhY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "Your AI Agent Keeps Making the Same Mistakes - Sparsh Jain, CentralAgent AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=SUqQlvyI3N8",
+   "video_id": "SUqQlvyI3N8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "AI Agents Will Upend Investing Even More Than Coding - Frank Long, Coatue",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=AYFcmnQrZCg",
+   "video_id": "AYFcmnQrZCg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "Stop Giving Your AI Agents API Keys - Kim Maida, Keycard & Mason Egger, Temporal",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YqJ4asgj1R8",
+   "video_id": "YqJ4asgj1R8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "How Netflix Evaluates AI When There's No Right Answer - Cameron Wolfe, Netflix",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=zLc8zeGeNaY",
+   "video_id": "zLc8zeGeNaY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "Why Waiting for the Next AI Model Can Pay Off - John Stecher, Blackstone & Scott Worland, Norm AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ra8X7_bnujw",
+   "video_id": "ra8X7_bnujw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "How We Took an AI Agent From 41% to 97% Accurate - Milind Sunil Shah, Brainbase Labs",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=4VmugsE-iP0",
+   "video_id": "4VmugsE-iP0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "Stop Making Your Customers Click Approve - Emil Chetty, Wise",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=V2UqEUA8NjM",
+   "video_id": "V2UqEUA8NjM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "Our Smaller Model Beat Opus on Finance Tasks - Alexander Shevchenko, Ramp",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=T-42NrYjwxM",
+   "video_id": "T-42NrYjwxM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "AI Labs Will Trap You or Replace You - Dillon Rolnick, Nous Research",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Sg6vtKOAOQ0",
+   "video_id": "Sg6vtKOAOQ0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-03"
+    ]
+   }
+  },
+  {
+   "title": "Robots Will Be Trained on Video Games - Pim de Witte, General Intuition",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=MpkARD5pq-M",
+   "video_id": "MpkARD5pq-M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "Don't Approve the AI Model. Approve the App - Doneyli De Jesus, Langfuse",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=-uBABM2AuFg",
+   "video_id": "-uBABM2AuFg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "Why Datasite Stopped Building Its Own Parsing - Adit Abraham, Reducto & Raj Bakhru, Datasite",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=0PqGT2L6cZM",
+   "video_id": "0PqGT2L6cZM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "Building the AI Agent Is Easy. Proving It's Safe Isn't - Jonathan Osborne, NatWest",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5UgnatzpZ9E",
+   "video_id": "5UgnatzpZ9E",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-02"
+    ]
+   }
+  },
+  {
+   "title": "Why AI Makes You 100x Faster but Not Your Company - Mitchell Troyanovsky, Basis",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=JGtkTjn4120",
+   "video_id": "JGtkTjn4120",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Without Caching, Your AI Agent Costs 10x More - George Cameron, Artificial Analysis",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=prGP0huECPo",
+   "video_id": "prGP0huECPo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Make Your AI Agents Predictable With Graph Engineering - Zachary Blumenfeld, Neo4j",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=g_NgCLTibiM",
+   "video_id": "g_NgCLTibiM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Your AI Agents Shouldn't Care Where They Run - Nikhil Harithas, Factory",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=XIHZpZtYCzo",
+   "video_id": "XIHZpZtYCzo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Better Search Took This AI Agent From 36% to 98% Accuracy - Aamir Shakir, Mixedbread",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3Ad73Onx3Aw",
+   "video_id": "3Ad73Onx3Aw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "You Can't Tell What's Real Anymore. Here's What Comes Next - Cristóbal Valenzuela, Runway",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=q4ITwvlFplQ",
+   "video_id": "q4ITwvlFplQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Your Company Should Train Its Own AI Models - Will Brown, Prime Intellect",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5SRjPT2Eo7A",
+   "video_id": "5SRjPT2Eo7A",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "A Valid Key Let an AI Agent Delete Production - Sagar Batchu, Speakeasy",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=JxNCuXkSWyQ",
+   "video_id": "JxNCuXkSWyQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "AI Writes Code Faster Than Your Team Can Review It - Andrew Norrish, Sourcegraph",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=-X3yXTwGs9A",
+   "video_id": "-X3yXTwGs9A",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "I Don't Fear AI Slop. I Fear Untold Stories - Zack Proser, WorkOS",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1et3Lb_KLQo",
+   "video_id": "1et3Lb_KLQo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "I Made a Fruit Fly Review My Code - Nick Nisi, WorkOS",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=geMAe-PLJF4",
+   "video_id": "geMAe-PLJF4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "Why We Rebuilt Microsoft Office From Scratch for AI Agents - Yijia Liang, Compound AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=v0UkV5qS9E4",
+   "video_id": "v0UkV5qS9E4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "Most of Your Docs Readers Are Now AI Agents - Hahnbee Lee, Mintlify & Lincoln Murr, Coinbase",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YX4Z4XqZ9Vo",
+   "video_id": "YX4Z4XqZ9Vo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "If Your AI Scores 100%, Your Eval Is Wrong - Ramakrishnan Lokanathan, eslams.com",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=7WUzHIF32vA",
+   "video_id": "7WUzHIF32vA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "Your AI Agent Wants Your Data. Here's How to Lock It Down - Jeff Smith, Oracle",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=LnQce-eHm8k",
+   "video_id": "LnQce-eHm8k",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "Everyone Has the Same AI Models. Here's What Sets Agents Apart - Richmond Alake, Oracle",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1_lX0m64-aI",
+   "video_id": "1_lX0m64-aI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "78% Wanted This AI Feature. Almost Nobody Used It - Supriya Subudhi, Bumble",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=CvmZtAPmAW4",
+   "video_id": "CvmZtAPmAW4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "When Running Your Own AI Models Beats Paying for APIs - Steven Latré, imec",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=9-Y_oS9OBLc",
+   "video_id": "9-Y_oS9OBLc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "Voice AI Where One Wrong Question Breaks the Rules - Shiv Indap, Upstart & Brooke Hopkins, Coval",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3osCbSufv8g",
+   "video_id": "3osCbSufv8g",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-28"
+    ]
+   }
+  },
+  {
+   "title": "How to Decide What Your AI Agent Should Remember - Wojciech Pluta, Oracle",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=qq2Hm4XNRgI",
+   "video_id": "qq2Hm4XNRgI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "Your AI Agent Starts Every Session Like a New Hire - Killian Carlsen-Phelan, Sonar",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=8vDzncmzxyg",
+   "video_id": "8vDzncmzxyg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "Your Agent Just Paid for Nothing: 6 Attacks on x402 Payments - Ishween Kaur, SoFi",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YU1uD_YkpjU",
+   "video_id": "YU1uD_YkpjU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "Why AI Won't Replace Stock Pickers - Jack Woodruff, Candlestick & Vinoo Ganesh, Kepler",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=y2dyD6slKxE",
+   "video_id": "y2dyD6slKxE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "The Cheaper AI Model That Costs You More - Rayan Krishnan, Vals AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=rWtbOgl5FTU",
+   "video_id": "rWtbOgl5FTU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "Catch the Bugs Your Code Review Misses - Killian Carlsen-Phelan & Taylor Luttrell-Williams, Sonar",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=wP3P89YB9fA",
+   "video_id": "wP3P89YB9fA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "Why Humans Can't Keep Up With AI-Written Code - Tariq Shaukat, Sonar",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=LQW_Wvqhp04",
+   "video_id": "LQW_Wvqhp04",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "How Revolut Cut AI Coding Costs 90% With Self-Hosted Open Models - David Abitbol, Revolut",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Ok6QdZHCcI8",
+   "video_id": "Ok6QdZHCcI8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "We Trust AI Agents That Break Every Day - Shy Ruparel, Temporal",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=mJ7q8CuVmbw",
+   "video_id": "mJ7q8CuVmbw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "Why a One-Line Change Can Break Your Whole Stack - Cole Gannaway, Qodo",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YqxpPI7YUjE",
+   "video_id": "YqxpPI7YUjE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-27"
+    ]
+   }
+  },
+  {
+   "title": "How Anthropic Merges 30,000 Code Changes a Day - Manish Kapur, Sonar & Addy Osmani, Anthropic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=AnsXWH2_EBU",
+   "video_id": "AnsXWH2_EBU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "AI That Hunts Logic Bugs Before Attackers Do - Taylor Luttrell-Williams, Sonar",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=UW8Qkk7MG8A",
+   "video_id": "UW8Qkk7MG8A",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "Stop Guessing Your vLLM Config: Benchmarking LLMs on Runpod - Chris Vela, Runpod",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=P_0_Th_ZzIg",
+   "video_id": "P_0_Th_ZzIg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "Who Is Making This Request? Agent Auth 101 - Kamil Potrec, Keycard",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=58ulJViGFgU",
+   "video_id": "58ulJViGFgU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "Exploits Now Beat Patches: Open Source Security in the AI Era - Patrick Smyth, Chainguard",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=xZX3pmaB8Hk",
+   "video_id": "xZX3pmaB8Hk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "We Kept Rebuilding Our AI Agent. Here's What Survived - Fuad Ali, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YIhvrvHtonk",
+   "video_id": "YIhvrvHtonk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "Stop Giving Your Agent Tools. Give It a Sandbox - Mikyo King, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=dAoOYFx7ZYw",
+   "video_id": "dAoOYFx7ZYw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "What a $900M Bank Error Teaches Us About AI Agents - John Feminella, Two Sigma",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=iniryju23Sk",
+   "video_id": "iniryju23Sk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Why Are We Still Governing AI Agents Like Software? - Tim Tyler, Gravitee",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=h8jgniNJcbQ",
+   "video_id": "h8jgniNJcbQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "300 Agents, 60 People: How We Secured Our Own AI Agents - Aiden Sochowski, Runlayer",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=BgLdvF7Qkh8",
+   "video_id": "BgLdvF7Qkh8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-26"
+    ]
+   }
+  },
+  {
+   "title": "How a Trading Firm Ships New AI Models the Same Day - Noyan Tokgozoglu, Optiver",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=aGIUg8zKI8A",
+   "video_id": "aGIUg8zKI8A",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Agents That Self Improve While You Sleep - Fuad Ali, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=UGuNt2_Oz8s",
+   "video_id": "UGuNt2_Oz8s",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Test Your Agents on Real Tasks With Harbor - Xander Song, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=kRJjSOYqW0I",
+   "video_id": "kRJjSOYqW0I",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Build an AI Code Review Agent - Daksh Gupta, Greptile",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=4UtrRVtUN_g",
+   "video_id": "4UtrRVtUN_g",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Build Your Own Team of Managed Agents - Jack Wotherspoon, Google DeepMind",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Y_p3y6zP5QE",
+   "video_id": "Y_p3y6zP5QE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Build Voice Agents That Don't Fall Apart When You Interrupt - Jesse Hall, LiveKit",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=OmyqelTwpOo",
+   "video_id": "OmyqelTwpOo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Write Your First AI Eval - SallyAnn DeLucia, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gv4w23xYj-0",
+   "video_id": "gv4w23xYj-0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "What Does an AI Engineer Do Now? - Aparna Dhinakaran, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ImnZ7s68jw8",
+   "video_id": "ImnZ7s68jw8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Can Your AI Analyst Keep a Secret? - Aaron Linsky, Bridgewater & Nikhil Benesch, turbopuffer",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=u_jvuCjuvEk",
+   "video_id": "u_jvuCjuvEk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Build Financial Agents That Work Across the Web - Jay Sahnan & Arik Bird, Browserbase",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=DZ24Xbm9Joc",
+   "video_id": "DZ24Xbm9Joc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Do Not Let Models Invent Numbers - Vinoo Ganesh, Kepler",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=dZgA6btnb_s",
+   "video_id": "dZgA6btnb_s",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Why Frontier Models Fail as Buy-Side Analysts - Janie Gu, Google DeepMind & Suyeol Yun, LinqAlpha",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=aVbRSIQO2dE",
+   "video_id": "aVbRSIQO2dE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "AI Writes the Code. So What's Left for Engineers? - Laurie Voss, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=kspZP5BgkEU",
+   "video_id": "kspZP5BgkEU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Your Agent Fix Just Broke Something Else - Sofia Jakovcevic, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=v5tm5EAzsAs",
+   "video_id": "v5tm5EAzsAs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How Bridgewater Turned 100 Million Documents Into an Edge - Sam Green & Aaron Linsky, Bridgewater",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=CLve4Nx_RwI",
+   "video_id": "CLve4Nx_RwI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Can AI Understand a Distressed Credit? - Harneet Kaur, Axim Intelligence",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=WOszaC1WWbQ",
+   "video_id": "WOszaC1WWbQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Proving Alpha: How a Hedge Fund Measures AI's ROI - Hari Kumar, Contour Asset Management",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZMZlAn6Pyfg",
+   "video_id": "ZMZlAn6Pyfg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Inside Arca's Long-Horizon Agents That Run the Business - Aman Singh, Arca",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=oP2WLFpMoDY",
+   "video_id": "oP2WLFpMoDY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Real AI Agent Attacks and What Would Have Stopped Them — Andrey Rybka, Bloomberg",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5O6jLtoeKrg",
+   "video_id": "5O6jLtoeKrg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Why Compute Still Trades in Group Chats — Affaan Mustafa & Alejandro Soumah Fernandez, Jump Trading",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=GCse4OMzY8U",
+   "video_id": "GCse4OMzY8U",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "How OpenAI Built ChatGPT for Bankers and Analysts — Joseph Kim, OpenAI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=opHmX7qClzE",
+   "video_id": "opHmX7qClzE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Buying GPUs Should Work Like Buying Stocks — Carmen Li, Compute Exchange",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=laQ8wMysnkk",
+   "video_id": "laQ8wMysnkk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "A Bank Trained Its Own Foundation Model to Catch Fraud — Freddy Lecue, Wells Fargo",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=UB6hoWyh3B0",
+   "video_id": "UB6hoWyh3B0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Let AI Agents Sign Up for Your App Safely — Isabelle Williams, WorkOS",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uTrY8slys0w",
+   "video_id": "uTrY8slys0w",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Don't Trust Your AI Agents. Test Them Like a Scientist — Stephanie Jarmak, Omni Analytics",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=A3FL_zTQKU0",
+   "video_id": "A3FL_zTQKU0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Why AI Startups Will Disappear Without Compute Markets — Evan Conrad, San Francisco Compute",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Wk2bUUGFC_o",
+   "video_id": "Wk2bUUGFC_o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "Better AI Models Won't Fix Your Engineering Team — Nicholas Arcolano, Jellyfish",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Ve2bAarPA2I",
+   "video_id": "Ve2bAarPA2I",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "1,368 AI Failures and What They Teach About Evals — Vishal Srivastava, New York Life & Tanmay Sah",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=mMw3arwQsL0",
+   "video_id": "mMw3arwQsL0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Test AI Agents When No Benchmark Exists — Nathanael Weill, Air Canada",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=c_SPW__jF9w",
+   "video_id": "c_SPW__jF9w",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Why AI Writing Still Reads Like Slop — Louis-François Bouchard, Towards AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_dTF3NpPzGo",
+   "video_id": "_dTF3NpPzGo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "The AI Content System Behind 200M Views — Sarah Chieng, Cerebras & Cova Lee, OpenAI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=CFbnVpSsDFQ",
+   "video_id": "CFbnVpSsDFQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Does Code Quality Still Matter? It Depends on This — Max Kanat-Alexander, Capital One",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=bU5gDVyu_28",
+   "video_id": "bU5gDVyu_28",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "One Day, $1,000 in Tokens: An AI War Room for Legacy Code — Ford Prior, GEICO",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=DouK81O8R3o",
+   "video_id": "DouK81O8R3o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "AI Cut Our Research Time From 7 Days to 15 Minutes — Gareth Yoder, Vanguard",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uA4ah-dVHvU",
+   "video_id": "uA4ah-dVHvU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Is a Faster Model Actually Faster? Test the Whole Job — Morgan Suo, MiniMax",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YvQ4BVTWfHI",
+   "video_id": "YvQ4BVTWfHI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Same GPU, 50% More Output: Why the Operator Matters — Oliver Kennon, SemiAnalysis",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3axY1wz2OvA",
+   "video_id": "3axY1wz2OvA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "title": "A Bank Built Its Own Coding Agent. It Took Off — Felippe Felisola Caso & Francesco Galletta, Monzo",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=adfw3xJBx1o",
+   "video_id": "adfw3xJBx1o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Shipping AI Into 5 Major Banks Without a 12-Month Compliance Wait — Al Chen, Cisco",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Bz1HFxQA1o8",
+   "video_id": "Bz1HFxQA1o8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "The Investor's Edge Lives in Their Head — Anekha Sokhal, Moshi",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=UHbODjuviAU",
+   "video_id": "UHbODjuviAU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Why AI Agents Will Need Their Own Bank Accounts — Lincoln Murr, Coinbase",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=f_HwzoYrZ7s",
+   "video_id": "f_HwzoYrZ7s",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Know When an AI Agent Can Work Unsupervised — Evan Kormos, Coinbase",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_4Ph2dhmUFI",
+   "video_id": "_4Ph2dhmUFI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Is the Agent Harness Dead? — Jediah Katz, SpaceXAI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=7Y4sbZgBdnc",
+   "video_id": "7Y4sbZgBdnc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Buy, Build, Deploy: Using M&A to Drive AI Transformation — Prathik Naidu, Long Lake",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=J7n3WJnFTto",
+   "video_id": "J7n3WJnFTto",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Version-Controlled Search: The Web as It Was — Ryan Ahern, Exa",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=vS2IA9pq0Q4",
+   "video_id": "vS2IA9pq0Q4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Backtest Your Agent Against Yesterday's Web — Ryan Ahern, Exa",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=L4dUFimVDKU",
+   "video_id": "L4dUFimVDKU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Why AI Agents Still Won't Pay for Anything — Jan Curn, Apify",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=-AOxpwVeIWw",
+   "video_id": "-AOxpwVeIWw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Stop Telling Agents How",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=7T-gldvgfpo",
+   "video_id": "7T-gldvgfpo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Insurance Claims Are AI's Messiest Data Problem — Denys Linkov, Wisedocs",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=W4pnzOURwHQ",
+   "video_id": "W4pnzOURwHQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Evals for High-Stakes AI Agents — Doneyli De Jesus & Annabell Schäfer, Langfuse",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=obfPzbapMIM",
+   "video_id": "obfPzbapMIM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Teach Your Agent to Prove It's Done — Nick Nisi & Zack Proser, WorkOS",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=q4WC4TowkBo",
+   "video_id": "q4WC4TowkBo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "An AI Agent Got Its User Banned From Resy — Keycard, JPMorgan Chase & AAuth",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=IavxrdVnwXM",
+   "video_id": "IavxrdVnwXM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Know If Your AI Agent Is Any Good: Evals With Phoenix & Claude — Laurie Voss, Arize AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=SHMCGrNJJGc",
+   "video_id": "SHMCGrNJJGc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "The AI Bill Is Too Damn High: Tokenomics 101 — Eugene Cheah, Featherless AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Ti-BmGU1_mQ",
+   "video_id": "Ti-BmGU1_mQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Memory-Aware Agent Harnesses for Anti-Money Laundering — Nacho Martinez, Oracle",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=KtBivPzmOM8",
+   "video_id": "KtBivPzmOM8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "AI Agents Cut 3-Day Portfolio Builds to Minutes — Jack McDonald, Apollo & Michael Manapat, Rowspace",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=BOWYujhIQuo",
+   "video_id": "BOWYujhIQuo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Why One AI Agent Isn’t Enough (And How to Run 1,000) - CJ Avilla & Harrison Stall, Anthropic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=kiClTcJUnhc",
+   "video_id": "kiClTcJUnhc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "The Highest Loop — swyx",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Fva8hFosqyQ",
+   "video_id": "Fva8hFosqyQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-15"
+    ]
+   }
+  },
+  {
+   "title": "AI Engineer NYC: OpenAI, Blackstone, Ramp, Coinbase, Apollo, Citadel, Basis, Runway, Compute Trading",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=jiUC6IUMdvc",
+   "video_id": "jiUC6IUMdvc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-12"
+    ]
+   }
+  },
+  {
+   "title": "I Spent Two Years Building the Median — Hariprasad Sudharshan",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=0JZy5AuuQzc",
+   "video_id": "0JZy5AuuQzc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Paving the Road to Production: Governed Enterprise AI Agents — Harish Gaggar, Credit Karma",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=tZycGA_Fbfo",
+   "video_id": "tZycGA_Fbfo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Your AI Isn’t the Problem. Your Infrastructure Is. — Jiachen Jiang, Coder",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Wb2v9Phhnns",
+   "video_id": "Wb2v9Phhnns",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "How to Actually Tokenmaxx and Save Millions — Alvin Pane, OutRival",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=8g1N_a3h9H0",
+   "video_id": "8g1N_a3h9H0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Rebuilding CI for AI-Scale Commit Volume — Gautam Korlam, Sonar",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=7b9tov5Uc5s",
+   "video_id": "7b9tov5Uc5s",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "The Cost of Accessibility in AI — Jemima Abu, CAIS",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZccJsdOE54M",
+   "video_id": "ZccJsdOE54M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Your Fridge Is a Valid Payment Device — Eleonora Drykina & Nina Žižakić, In The Pocket",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gonAewBZxfU",
+   "video_id": "gonAewBZxfU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "AI Engineer NYC Livestream | Bridgewater, Two Sigma, Arize, Coatue, Nous (Hermes), Gen. Intuition",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=akEqiXFo3GM",
+   "video_id": "akEqiXFo3GM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-12"
+    ]
+   }
+  },
+  {
+   "title": "What Technical Due Diligence Finds When the Deck Says “70% Automated” — Soukaïna Abelhad",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gDRCpTMCqEU",
+   "video_id": "gDRCpTMCqEU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Tokens Are the Cheap Part — Steve Jamison, Jellyfish",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=U7ZYBCcdJPg",
+   "video_id": "U7ZYBCcdJPg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "The Agent Works. Does Anyone Trust It? — Michele Grant, Leading at Scale",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=-a2oTS9J67U",
+   "video_id": "-a2oTS9J67U",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Deploying AI Inside a Bank Is Not an Engineering Problem — Paden Gayle, Applied AI Engineers",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3ZlQk4-knWM",
+   "video_id": "3ZlQk4-knWM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Every Building Is a Balance Sheet: Spatial Memory for Real-World Assets — Jordi Spranger, Spranic",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Fe4aSMXsOZ4",
+   "video_id": "Fe4aSMXsOZ4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Judge a Transaction by the Company It Keeps — Somya Rai & MD Sharique, EXL",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=SHvwutPSeZg",
+   "video_id": "SHvwutPSeZg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "I Believe Everything My Agents Tell Me: Three Levels of Review — Corey Gallon, Rexmore",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=dYh7TQkuYFE",
+   "video_id": "dYh7TQkuYFE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Reliable, Smart Workflows for Finance, Wealth and Insurance — Karthic Rao, Perpetual",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=8g0g1ncwzG0",
+   "video_id": "8g0g1ncwzG0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Just-in-Time Ontologies: What Cheap Intelligence Means for Data — Hrishi Olickel, Southbridge AI",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Fa3hQVIKShw",
+   "video_id": "Fa3hQVIKShw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Please… Enough with the Sloppy, One-Shot SaaS Replacements — Mahmoud Abdelwahab, Railway",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=oixzVKMAXG0",
+   "video_id": "oixzVKMAXG0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Your GPU Neighbor Can Hear Your Model — Branislav Brzak, Stealthium",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=SacJfmp33vM",
+   "video_id": "SacJfmp33vM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Your Agent Is a Lethal Trifecta (And What to Do About It) — Kim Maida, Keycard",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ws9XcGGPBDk",
+   "video_id": "ws9XcGGPBDk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "We Let Our Financial Planners Write the Agents — Matthew Ragone, Range",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gpmze-6ueGU",
+   "video_id": "gpmze-6ueGU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-11-11"
+    ]
+   }
+  },
+  {
+   "title": "Building AIE: Open Q&A and Feedback Session with swyx",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=snTZtttfL70",
+   "video_id": "snTZtttfL70",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-10-12"
+    ]
+   }
+  }
+ ]
+}

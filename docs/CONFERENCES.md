@@ -6,11 +6,25 @@ The app ships a **catalog** per conference edition (`fixtures/conferences/*.json
 
 | Route | Gives | Limit |
 |---|---|---|
-| YouTube playlist page | Title and video id of each video, in order | First page only (about 22 to 100); the page states the playlist's size |
+| YouTube Data API (`YOUTUBE_API_KEY`, official) | Every video of a playlist or channel, a channel's playlists, lengths | Needs a key restricted to the YouTube Data API; a service account cannot call it (`youtubeSignupRequired`) |
+| YouTube playlist page (no key) | Title and video id of each video, in order | First page only (about 22 to 100); the page states the playlist's size |
 | Channel uploads page (`UU` + channel id) | Up to 100 latest uploads | The RSS feed gives only 15 |
 | Sitemap (`robots.txt`, then guessed paths, including year folders) | Page addresses; titles are often opaque ids | Not every site has one; the explorer rejects app pages that answer 200 for any path |
 | Links followed from the page (2 levels, 30 pages) | Talk pages and YouTube links | Incomplete unless the schedule is found |
 | The catalog's own JSON (headless browser) | Title, topic, level, abstract, speakers | "Show more" loads 50 at a time; slow (about 12 minutes for 2,971 talks) |
+
+## Seeded editions (latest of each conference)
+
+| Catalog | Talks | Source |
+|---|---|---|
+| AWS re:Invent 2026 | 2,046 of 2,971 with metadata; 4 with video so far | Event catalog (browser) joined to the AWS Events channel by title. AWS had posted only the keynotes by 2026-12-07 |
+| Google I/O 2026 | 68 | Official 'All sessions' and 'Keynotes' playlists; tracks from the topic playlists (AI, Android, Chrome, Cloud, ...) |
+| Google Cloud Next 2026 | 47 | 'Sessions Google Cloud Next 2026' playlist |
+| Microsoft Build 2026 | 222 | 'Microsoft Build 2026' playlist (224 listed, private ones skipped); tracks from its 6 topic playlists |
+| Microsoft Ignite 2026 | 715 | 'Microsoft Ignite 2026' playlist on the Microsoft Events channel; tracks from 21 topic playlists |
+| AI Engineer World's Fair, NYC and CODE 2026 | 539, 160, 56 | Each event's 'Complete Playlist' |
+
+Built with `tools/seed_playlists.py` (playlists) and `tools/seed_conference.py` (explorer output); `backend/services/video_join.py` joins site metadata to videos by session code, then title.
 
 ## Editions
 

@@ -1,0 +1,1074 @@
+{
+ "id": "google-io-2026",
+ "name": "Google I/O 2026",
+ "organizer": "Google",
+ "year": 2026,
+ "source_url": "https://io.google/2026/",
+ "match": [
+  "io.google/2026"
+ ],
+ "explored_at": "2026-12-07",
+ "found_via": "playlist",
+ "complete": true,
+ "note": "all 68 videos of the official playlist; tracks from 7 topic playlists",
+ "lane_field": "track",
+ "facets": [
+  {
+   "field": "track",
+   "label": "Track",
+   "distinct_values": [
+    {
+     "value": "Android",
+     "count": 24
+    },
+    {
+     "value": "AI",
+     "count": 17
+    },
+    {
+     "value": "Keynotes",
+     "count": 14
+    },
+    {
+     "value": "Chrome",
+     "count": 12
+    },
+    {
+     "value": "Cloud",
+     "count": 10
+    },
+    {
+     "value": "Dialogues",
+     "count": 6
+    },
+    {
+     "value": "Professional development",
+     "count": 4
+    }
+   ],
+   "coverage": 1.0
+  }
+ ],
+ "talks": [
+  {
+   "title": "Google I/O '26 Keynote",
+   "track": "Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=wYSncx9zLIU",
+   "video_id": "wYSncx9zLIU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Developer Keynote (Google I/O '26)",
+   "track": "Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=aqmpZocmR8o",
+   "video_id": "aqmpZocmR8o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Android",
+   "track": "Android, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=8PxuWdjESfg",
+   "video_id": "8PxuWdjESfg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Android accessibility updates",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=EDqgZS8q2rA",
+   "video_id": "EDqgZS8q2rA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build adaptive widgets for cars, phones, watches, and more",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=VnjgKzAa0ws",
+   "video_id": "VnjgKzAa0ws",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Extend your mobile app for AI glasses",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=83CF7AhozJ8",
+   "video_id": "83CF7AhozJ8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build a modern note-taking app on Android",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZyFb2geQ-GQ",
+   "video_id": "ZyFb2geQ-GQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Design and build desktop-class Android experiences",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=V8WPpDx8PWg",
+   "video_id": "V8WPpDx8PWg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build native Android experiences for web apps using WebView",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=4_Sw2jfzOuc",
+   "video_id": "4_Sw2jfzOuc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Make Material your own",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=HbAFGivZ158",
+   "video_id": "HbAFGivZ158",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "The latest from Google Pay and Google Wallet",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=prVc7FamKsU",
+   "video_id": "prVc7FamKsU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Engineering memory-performant Android apps",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=fOXJR5qLq54",
+   "video_id": "fOXJR5qLq54",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Chrome",
+   "track": "Chrome, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YuMdsHIXatY",
+   "video_id": "YuMdsHIXatY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Vibe design to build incredible web UI",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nC7TrzUYvig",
+   "video_id": "nC7TrzUYvig",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Modernize authentication with passkeys, digital credentials, and more",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=xzMx2khmGJ4",
+   "video_id": "xzMx2khmGJ4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build next-generation UIs with the HTML-in-Canvas API",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=TUtKGTeFWjQ",
+   "video_id": "TUtKGTeFWjQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Software engineering at the tipping point",
+   "track": "Professional development",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=2n41YjR5QfU",
+   "video_id": "2n41YjR5QfU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build core skills to thrive as an AI-era developer",
+   "track": "Professional development",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=q_Jq4IgYImk",
+   "video_id": "q_Jq4IgYImk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "A fireside chat on the evolution of the developer craft",
+   "track": "Professional development",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=VTYx7Ex-0bA",
+   "video_id": "VTYx7Ex-0bA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Match what your AI does with what users want to do",
+   "track": "Professional development",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=7UBmLXP_LKw",
+   "video_id": "7UBmLXP_LKw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Grow your smart home business with Gemini for Home",
+   "track": "AI, Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1ucAu7lTsmM",
+   "video_id": "1ucAu7lTsmM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Building agents with real-world reasoning",
+   "track": "AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=e7gFaim6vLs",
+   "video_id": "e7gFaim6vLs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Create advanced data driven Gemini API apps",
+   "track": "AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_Op9QfXDBuM",
+   "video_id": "_Op9QfXDBuM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Power the future of robotics with Gemini",
+   "track": "AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=kCXQce1dtNE",
+   "video_id": "kCXQce1dtNE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Beyond the keynote with Sundar Pichai",
+   "track": "Dialogues, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=9C20esBUf-Q",
+   "video_id": "9C20esBUf-Q",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Google AI",
+   "track": "AI, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=SSe1VmVrtw0",
+   "video_id": "SSe1VmVrtw0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "What’s new in Google Play",
+   "track": "Android, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=fwLiTPtPHjw",
+   "video_id": "fwLiTPtPHjw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Unlock modern web capabilities in your AI coding workflows",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=bo3i0FzDUYo",
+   "video_id": "bo3i0FzDUYo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "How to write really good Flutter code",
+   "track": "Cloud",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=O0UjId1VoRU",
+   "video_id": "O0UjId1VoRU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Develop and integrate AI agents with Google Workspace",
+   "track": "Cloud",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=erRPuV1EQ_c",
+   "video_id": "erRPuV1EQ_c",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Agent-first workflows from prompt to production",
+   "track": "Cloud",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=CBL6KgCsQNY",
+   "video_id": "CBL6KgCsQNY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build next-gen AI experiences with Google AI Studio and Google Antigravity",
+   "track": "AI, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=orudZzP8vUc",
+   "video_id": "orudZzP8vUc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Android development tools",
+   "track": "Android, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=N4GgGBKnHe4",
+   "video_id": "N4GgGBKnHe4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Angular",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=MbkjTNg2rcg",
+   "video_id": "MbkjTNg2rcg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build an AI agent app with Go ADK, Cloud Run, and Flutter",
+   "track": "Cloud",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=zuYmRY4X0rg",
+   "video_id": "zuYmRY4X0rg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build full-stack apps with Google AI Studio, Cloud Run, and Cloud SQL",
+   "track": "Cloud",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=8F8RRNYNWe4",
+   "video_id": "8F8RRNYNWe4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Supercharge Android media experiences with Jetpack Media3 and CameraX",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Ch1EwR18Dqc",
+   "video_id": "Ch1EwR18Dqc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "The latest in Android XR",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1KOO2lqsdaA",
+   "video_id": "1KOO2lqsdaA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Grow your business with Google Play",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=alVIYAu51V8",
+   "video_id": "alVIYAu51V8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Deploy Android on-device AI with ML Kit GenAI and LiteRT-LM",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Z7zx_sTbFPI",
+   "video_id": "Z7zx_sTbFPI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build adaptive layouts with Navigation 3",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=j0k8qizH0KY",
+   "video_id": "j0k8qizH0KY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build beautiful, premium, adaptive apps with Material",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=zRBi6oBtpoo",
+   "video_id": "zRBi6oBtpoo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Make your UI adaptive with Android Studio's AI agent",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=vCHU6eUFxdk",
+   "video_id": "vCHU6eUFxdk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build custom design systems with Jetpack Compose's new Styles API",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=e-wlF3cmJms",
+   "video_id": "e-wlF3cmJms",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Elevate the Chrome Extensions developer experience",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=g2qrMnvvL6E",
+   "video_id": "g2qrMnvvL6E",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Break boundaries with Gemini in Chrome DevTools",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=HKZ9mw6TaCo",
+   "video_id": "HKZ9mw6TaCo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build new features using built-in AI in Chrome",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ddBxvuH35tI",
+   "video_id": "ddBxvuH35tI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Scale AI with Google's TPU software stack",
+   "track": "AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nC418kwKyLM",
+   "video_id": "nC418kwKyLM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Build agents with Gemini API",
+   "track": "AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=OdrOmc_RX8A",
+   "video_id": "OdrOmc_RX8A",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Defining the agentic AI era",
+   "track": "AI, Dialogues",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=bc4QwDd5jB0",
+   "video_id": "bc4QwDd5jB0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Building the quantum-AI future with Hartmut Neven and James Manyika",
+   "track": "AI, Dialogues",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=yQPnb4gxKRc",
+   "video_id": "yQPnb4gxKRc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "A new era of discovery: AI and the frontiers of science with Demis Hassabis",
+   "track": "AI, Dialogues",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=dgBLVm2L1P4",
+   "video_id": "dgBLVm2L1P4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Physical AI: the new era of robotics",
+   "track": "AI, Dialogues",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=jn3iypY-cN4",
+   "video_id": "jn3iypY-cN4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Directing the future: craft and creativity in the age of AI",
+   "track": "AI, Dialogues",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3AIme0FZr4g",
+   "video_id": "3AIme0FZr4g",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-21"
+    ]
+   }
+  },
+  {
+   "title": "Adaptive development for the expanding Android ecosystem",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=thfNTC9x_Ys",
+   "video_id": "thfNTC9x_Ys",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Web UI",
+   "track": "Chrome, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uT7MVcCQ4rw",
+   "video_id": "uT7MVcCQ4rw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Go",
+   "track": "Cloud, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=l4lneZYtjQg",
+   "video_id": "l4lneZYtjQg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "What's new in the Gemma open model family",
+   "track": "AI, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=oUtiZbrehrw",
+   "video_id": "oUtiZbrehrw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "Bring the power of on-device AI to life with Google AI Edge and Gemma",
+   "track": "AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=boy-UjB8hpA",
+   "video_id": "boy-UjB8hpA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "Build intelligent Android apps with Google's AI",
+   "track": "AI, Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_iuXykdlTkk",
+   "video_id": "_iuXykdlTkk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "Supercharge your AI coding workflow with Chrome DevTools for agents",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1AD81ZselPk",
+   "video_id": "1AD81ZselPk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "The ABCs of agent building",
+   "track": "Cloud",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=rjoMZyxncUI",
+   "video_id": "rjoMZyxncUI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Firebase",
+   "track": "Cloud, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=16jTqLC66PU",
+   "video_id": "16jTqLC66PU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "What's new in Flutter",
+   "track": "Cloud, Keynotes",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=I1uIbGh1dGE",
+   "video_id": "I1uIbGh1dGE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "Build agent-native apps with Firebase and Google AI",
+   "track": "Cloud",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nq55ERaUQpw",
+   "video_id": "nq55ERaUQpw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "The future of software development",
+   "track": "AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=v0RQiNJ9nhw",
+   "video_id": "v0RQiNJ9nhw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "Develop faster with AI in Android Studio",
+   "track": "Android",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uriDDQZWXXw",
+   "video_id": "uriDDQZWXXw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "title": "Build your website for the agentic era",
+   "track": "Chrome",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=HdCc-KezQPk",
+   "video_id": "HdCc-KezQPk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-05-22"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,3380 @@
+{
+ "id": "microsoft-build-2026",
+ "name": "Microsoft Build 2026",
+ "organizer": "Microsoft",
+ "year": 2026,
+ "source_url": "https://build.microsoft.com/",
+ "match": [
+  "build.microsoft.com"
+ ],
+ "explored_at": "2026-12-07",
+ "found_via": "playlist",
+ "complete": true,
+ "note": "all 222 videos of the official playlist; tracks from 6 topic playlists",
+ "lane_field": "track",
+ "facets": [
+  {
+   "field": "track",
+   "label": "Track",
+   "distinct_values": [
+    {
+     "value": "Developer tools & frameworks",
+     "count": 47
+    },
+    {
+     "value": "Agents & apps",
+     "count": 45
+    },
+    {
+     "value": "Cloud platform & data",
+     "count": 42
+    },
+    {
+     "value": "Windows",
+     "count": 13
+    },
+    {
+     "value": "Working with models",
+     "count": 13
+    },
+    {
+     "value": "Responsible AI",
+     "count": 9
+    }
+   ],
+   "coverage": 0.76
+  }
+ ],
+ "talks": [
+  {
+   "title": "Microsoft Build 2026 | Satya Nadella Opening Keynote",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=FFMm454fxNA",
+   "video_id": "FFMm454fxNA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "OpenClaw + Windows: Microsoft Build 2026",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=J7ol1VDkg7w",
+   "video_id": "J7ol1VDkg7w",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "WSL improvements and the new Containers CLI and APIs | DEM346",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=i0M13ZvL04M",
+   "video_id": "i0M13ZvL04M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Scott and Mark learn...how agents reshape software engineering | BRK247",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1h8UU_OVRTE",
+   "video_id": "1h8UU_OVRTE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Scott and Mark learn to Vibe Check with Steve Sanderson | LIVE116",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=zh6fMtL_cSM",
+   "video_id": "zh6fMtL_cSM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Union types in C# | DEM304",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=7qW92AwlrjM",
+   "video_id": "7qW92AwlrjM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build the thing that builds the thing | BRK245",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=o5IQMijn-Ks",
+   "video_id": "o5IQMijn-Ks",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Multi-agent patterns in VS Code you won't learn from docs | BRK201",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=n-ifKF4tn-4",
+   "video_id": "n-ifKF4tn-4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "Scott and Mark learn to Vibe Check | LIVE101",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=PbSc09IfFLM",
+   "video_id": "PbSc09IfFLM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Building WinUI Apps with C# First Patterns and AI Assisted Workflows | OD854",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=tPO3vwRVB-M",
+   "video_id": "tPO3vwRVB-M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Agentic analytics with Power BI and Microsoft Fabric | OD817",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uzkuj6ii3ec",
+   "video_id": "uzkuj6ii3ec",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Agent Skills | LIVE150",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Q6LR0mXArIQ",
+   "video_id": "Q6LR0mXArIQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "The New Agents Window in VS Code | LIVE169",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=oB-AA6312EA",
+   "video_id": "oB-AA6312EA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "GitHub App + Rayfin: Microsoft Build 2026",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gJX6MOyef8Q",
+   "video_id": "gJX6MOyef8Q",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Claude Is in Copilot. Here's What That Actually Means | LIVE168",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZEL3pr-lwLs",
+   "video_id": "ZEL3pr-lwLs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "Coding and Personal Agents with Ollama | LIVE145",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=DFd0iiCX6tc",
+   "video_id": "DFd0iiCX6tc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Late to agentic coding? Don't panic, build. | DEM303",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=6F7HgRhWL9E",
+   "video_id": "6F7HgRhWL9E",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "What's new in GitHub Copilot CLI? | LIVE152",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=y6IS0pKiAes",
+   "video_id": "y6IS0pKiAes",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Aspire for agents: Transform how you build and deploy distributed apps | BRK205",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ge5PM7pX49k",
+   "video_id": "ge5PM7pX49k",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "From rows to reasoning: Designing databases for AI apps and agents | BRK223",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=E5PHOR7cz2w",
+   "video_id": "E5PHOR7cz2w",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Frontier Tuning: Microsoft Build 2026",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ynxh3ujRIKk",
+   "video_id": "ynxh3ujRIKk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Developer Experience on Windows: Microsoft Build 2026",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=xVWHZkuhgys",
+   "video_id": "xVWHZkuhgys",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build and ship faster with a developer-optimized experience on Windows | BRK261",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=V6mdr7Lw1TA",
+   "video_id": "V6mdr7Lw1TA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build multimodal agents that reason interact and take action | DEM330",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=A-hzeIWn5BA",
+   "video_id": "A-hzeIWn5BA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-10"
+    ]
+   }
+  },
+  {
+   "title": "Build secure and enterprise-ready agents with Agent 365 | BRK251",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=S8OtcBnfeGU",
+   "video_id": "S8OtcBnfeGU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-11"
+    ]
+   }
+  },
+  {
+   "title": "Your agent anywhere: MultiClient MultiDevice with GitHub Copilot SDK | BRK206-R1",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3N5h_jb3PS0",
+   "video_id": "3N5h_jb3PS0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": ".NET 11 in depth: Runtime, libraries, and SDK for the AI era | OD806",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=dgPJwHXDj0o",
+   "video_id": "dgPJwHXDj0o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "TypeScript updates: Latest Features and What's next | LIVE155",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=p3CvOAbs6G0",
+   "video_id": "p3CvOAbs6G0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "From prototype to production build and run agents at scale | BRK241",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_8UKz197JuM",
+   "video_id": "_8UKz197JuM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Data, apps, and agents: the future of app dev with Rayfin | BRK225",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZsPq5ZVj3fE",
+   "video_id": "ZsPq5ZVj3fE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Microsoft IQ: Microsoft Build 2026",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=X4SOHRhJwfE",
+   "video_id": "X4SOHRhJwfE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Why your AI code doesn’t ship: Closing the gap to production | BRK200",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5YFPfuOhpwU",
+   "video_id": "5YFPfuOhpwU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Unlock Claude in Microsoft Foundry | ODSP934",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=9d64QkY7-ZY",
+   "video_id": "9d64QkY7-ZY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "GitHub Copilot in Visual Studio: Agents That Debug, Profile, and Test | BRK207",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Nt87zSqfk-o",
+   "video_id": "Nt87zSqfk-o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "MDASH: Microsoft Build 2026",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=8QBDaRbur70",
+   "video_id": "8QBDaRbur70",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build agentic apps in minutes with Rayfin and Microsoft Fabric | DEM313",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=CpOZv3vfPws",
+   "video_id": "CpOZv3vfPws",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Ship faster with Claude Code and Cowork in Microsoft Foundry | DEMSP388",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1NBzjJom-mI",
+   "video_id": "1NBzjJom-mI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Microsoft Discovery: Microsoft Build 2026",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uHtva5r9itY",
+   "video_id": "uHtva5r9itY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Organizational intelligence in action — with Anthropic | LIVESP129",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uRXTv0tgV0I",
+   "video_id": "uRXTv0tgV0I",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Microsoft Foundry + Agent 365: Microsoft Build 2026",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=PpALo1gAiuE",
+   "video_id": "PpALo1gAiuE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "GitHub, Copilot, VS Code, and More: Live from San Francisco | LIVE104",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=AtWmQTfHZ74",
+   "video_id": "AtWmQTfHZ74",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "Under the hood of Microsoft AI models | DEM323",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5vz1pUSpRAE",
+   "video_id": "5vz1pUSpRAE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "How Microsoft AI builds coding models optimized for GitHub Copilot | LIVE158",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Agc6Ik00R1g",
+   "video_id": "Agc6Ik00R1g",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "Using AI tools to teach old apps new tricks | BRK220",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=VyKWfAuAEbY",
+   "video_id": "VyKWfAuAEbY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-11"
+    ]
+   }
+  },
+  {
+   "title": "Majorana 2: The Topological Leap Toward Quantum Computing at Scale | DEM314",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=rjgsMQ-CO7o",
+   "video_id": "rjgsMQ-CO7o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Your Browser Lives in VS Code Now | LIVE154",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=u06ybMn4W1s",
+   "video_id": "u06ybMn4W1s",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "Azure Storage for AI workloads​ | OD870",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=50ZODW1SNOU",
+   "video_id": "50ZODW1SNOU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-12"
+    ]
+   }
+  },
+  {
+   "title": "Build fast, not fragile with Rayfin and Microsoft Fabric | OD810",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=KQJvzNfJHzk",
+   "video_id": "KQJvzNfJHzk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Behind the Keynote: How Windows Made OpenClaw Work in the Keynote Demo | LIVE144",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=P0klw6aVw04",
+   "video_id": "P0klw6aVw04",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "From Skeptic to Superpower: Real‑World AI Coding Workflows That Scale | BRK229",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YoP2TaXxcd0",
+   "video_id": "YoP2TaXxcd0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-11"
+    ]
+   }
+  },
+  {
+   "title": "Azure DevOps meets GitHub, the path to AI powered SDLC | BRK202",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=flf2nfwDcJE",
+   "video_id": "flf2nfwDcJE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Scott and Mark learn to Vibe Check with Simon Willison | LIVE113",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=-b1e0tyMVvY",
+   "video_id": "-b1e0tyMVvY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Extend GitHub Copilot with the Copilot SDK | LIVE151",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=mvkAnYYeB0M",
+   "video_id": "mvkAnYYeB0M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Future of Developer Productivity: Microsoft’s EngThrive Framework in Practice | BRK210",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=wDqipcHkaEM",
+   "video_id": "wDqipcHkaEM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Claw and agent harness in Microsoft Foundry | BRK243",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=e_ZJy3RsNkg",
+   "video_id": "e_ZJy3RsNkg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Build context-aware agents: From data to decisions | BRK240",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=1Syw4dOTfH8",
+   "video_id": "1Syw4dOTfH8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-11"
+    ]
+   }
+  },
+  {
+   "title": "Scott and Mark learn to Vibe Check with Cassidy Williams | LIVE114",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=la02mLeX0Is",
+   "video_id": "la02mLeX0Is",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "So you want to become an MVP? | DEM375",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=EB1QP42PlKU",
+   "video_id": "EB1QP42PlKU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build Apps w/ Local AI for Unmetered Intelligence on every Windows PC | BRK260",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=vzMXOmZXSJ8",
+   "video_id": "vzMXOmZXSJ8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "From CLI to PR: Automating the path to merged code | BRK203",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=4cVkF40rgUc",
+   "video_id": "4cVkF40rgUc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-11"
+    ]
+   }
+  },
+  {
+   "title": "Inside Azure innovations with Mark Russinovich | BRK226",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=yByo-WWGnMs",
+   "video_id": "yByo-WWGnMs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-11"
+    ]
+   }
+  },
+  {
+   "title": "AI Building Blocks for .NET: Add intelligence to your C# apps | OD805",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=LB64QnwhLZM",
+   "video_id": "LB64QnwhLZM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "The PM/dev handoff isn't what it used to be | LIVE167",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ND7l5R8evoQ",
+   "video_id": "ND7l5R8evoQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "AMD quick take: Live from Microsoft Build | LIVESP120",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=HEG-Gx6VrrM",
+   "video_id": "HEG-Gx6VrrM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "GitHub Agentic Workflows: Automation That Actually Reads the Room | DEM350",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=0XTyicuhdKE",
+   "video_id": "0XTyicuhdKE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Build persistent and scalable AI agent memory with TiDB | ODSP918",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=J0o-Dkt5tnI",
+   "video_id": "J0o-Dkt5tnI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Ensuring your code works when AI testing isn’t enough | BRK208",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=9RzqagabeOk",
+   "video_id": "9RzqagabeOk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "The AI-native Data Engineer | OD818",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=I-m7bUUprzY",
+   "video_id": "I-m7bUUprzY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Simplifying .NET Installs with dotnetup | OD804",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZMnyohA5yrw",
+   "video_id": "ZMnyohA5yrw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Japan Wrap-up Session | BRK209",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Guf6iCNZKt8",
+   "video_id": "Guf6iCNZKt8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Qualcomm quick take: Live from Microsoft Build | LIVESP126",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=GSvAwiyUQIs",
+   "video_id": "GSvAwiyUQIs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Building for the agentic web with .NET 11 | OD802",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=z2ppHjPRTjQ",
+   "video_id": "z2ppHjPRTjQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Profile and optimize agentic AI on Windows | DEMSP384",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=OWR3K-ZsS4g",
+   "video_id": "OWR3K-ZsS4g",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "How we ship models in VS Code | LIVE161",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=82WO6R--wxo",
+   "video_id": "82WO6R--wxo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "Scott and Mark learn to Vibe Check with Swyx | LIVE115",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=K893N9c0upY",
+   "video_id": "K893N9c0upY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Observe and control agents across any framework with open source tools | BRK250",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=k93337cRR2E",
+   "video_id": "k93337cRR2E",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Foundry IQ: Fuel agents with enterprise knowledge and agentic retrieval | BRK246",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=FRptM_WiBRg",
+   "video_id": "FRptM_WiBRg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "The honest practitioner's take on agentic AI on Kubernetes | BRK222",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_SzOdHMVPnY",
+   "video_id": "_SzOdHMVPnY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Beyond REST: .NET Apps That Talk to Hardware | DEM365",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5wvM8H_MUQU",
+   "video_id": "5wvM8H_MUQU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Build and ship faster with a developer-optimized Windows experience | LIVE172",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=lGrcC737YLo",
+   "video_id": "lGrcC737YLo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Distributed systems to AI platforms with Mark Russinovich & Ion Stoica | BRK227",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=21bi6p1XMGc",
+   "video_id": "21bi6p1XMGc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-11"
+    ]
+   }
+  },
+  {
+   "title": "From issue to merge in one loop: the GitHub Copilot app | LIVE162",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=mXv4TTGtljw",
+   "video_id": "mXv4TTGtljw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "PepsiCo’s blueprint for agentic AI | BRK224",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=jlzlk_vh4r8",
+   "video_id": "jlzlk_vh4r8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "From local AI PCs to Azure: The future of open-source AI development | LIVESP128",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=LDX-j3krr0I",
+   "video_id": "LDX-j3krr0I",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Expand local AI reach with Windows ML | OD851",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=t7b3iMr-IvA",
+   "video_id": "t7b3iMr-IvA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Student to Startup | LIVE142",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=DUXGJOF_2rE",
+   "video_id": "DUXGJOF_2rE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Toolboxes in Foundry: Build, Search and Govern Your Tools | LIVE163",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=sTRGx7yClLo",
+   "video_id": "sTRGx7yClLo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Taking your AI to the edge with .NET MAUI | OD803",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=YSr1W-d4GVw",
+   "video_id": "YSr1W-d4GVw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Deploy. Observe. Learn. Reinforcement learning for production agents | BRK231",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uyxSyo7PJ7k",
+   "video_id": "uyxSyo7PJ7k",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Hosted Agents Live: From Code to Production AI at Scale | LIVE170",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=wGTMRjCK5Uk",
+   "video_id": "wGTMRjCK5Uk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Is DOOM a Tensor? | LIVE165",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5Pe1m-dgOOs",
+   "video_id": "5Pe1m-dgOOs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "Build, deploy, and run Linux workloads on Azure | OD827",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=z7KV4KwoU0s",
+   "video_id": "z7KV4KwoU0s",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "What’s real, ready, and next for developers with Scott Guthrie | LIVE109",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=il8JKKLAtuA",
+   "video_id": "il8JKKLAtuA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Building Agents You Can Trust on Windows | BRK262",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=CU4Wngb3JnA",
+   "video_id": "CU4Wngb3JnA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Local models, developer control, and the future of AI runtimes | BRK235",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gkocotnw56o",
+   "video_id": "gkocotnw56o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Designing VS Code’s UX for the Agentic Era | LIVE156",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZDYphmbJUJw",
+   "video_id": "ZDYphmbJUJw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "From zero to teammate in 25 minutes: Build a Teams agent live | DEM332",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=vaerCmx8754",
+   "video_id": "vaerCmx8754",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Embracing frontier R&D with Microsoft Discovery | DEM315",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=aQxY7DSxggY",
+   "video_id": "aQxY7DSxggY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Apply orchestration patterns for production AI agents | ODSP906",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=kUDXvURx-yk",
+   "video_id": "kUDXvURx-yk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Behind the Scenes: Accelerating the AI Agent DevOps Lifecycle with End-to-End | LIVE159",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=gFTjd-rqssA",
+   "video_id": "gFTjd-rqssA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Fabric IQ: Bringing enterprise intelligence into the developer workflow | OD812",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ZUbLJDM82EQ",
+   "video_id": "ZUbLJDM82EQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Multi-agents in action with 3 AI agents, 3 frameworks, tools & models | DEM312",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=27FNddH0g7o",
+   "video_id": "27FNddH0g7o",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Create enterprise apps with AI and MCP | ODSP923",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=hGbAbsaaHEI",
+   "video_id": "hGbAbsaaHEI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Agent supervision is the new senior engineering skill | BRK244",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=QyX2w7Mr-iE",
+   "video_id": "QyX2w7Mr-iE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Data Science & Machine Learning with Microsoft Fabric | DEM368",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=NjC_P9Sy3gU",
+   "video_id": "NjC_P9Sy3gU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Your PC, Your Rules: AI Agents Meet Windows Personalization | OD858",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=59YAaqcZ650",
+   "video_id": "59YAaqcZ650",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Accelerating developer productivity with Windows 365 | OD855",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=qDo0TPRaN-E",
+   "video_id": "qDo0TPRaN-E",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Security for AI and Agent Augmented Coding on Windows | OD853",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=FzcEGNe_twk",
+   "video_id": "FzcEGNe_twk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build AI across client and cloud with AMD ROCm and Microsoft | BRKSP93",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=WQuFQ3eJ_c8",
+   "video_id": "WQuFQ3eJ_c8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-09"
+    ]
+   }
+  },
+  {
+   "title": "Modernize intelligent apps and agents with .NET that scale as you grow | OD801",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=wtUD8IV7rdA",
+   "video_id": "wtUD8IV7rdA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Orchestrate special agents with NVIDIA Nemotron models on Foundry | BRKSP94",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ELusMKrFJso",
+   "video_id": "ELusMKrFJso",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "AI Skills Navigator: Accelerate tech skills with personalized learning | DEM351",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=HTSQzsXzXz4",
+   "video_id": "HTSQzsXzXz4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Develop faster on Windows with AI playbooks and local agents | DEMSP386",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=jAnboPwfCms",
+   "video_id": "jAnboPwfCms",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Building a Multi-Agent Workflow in Microsoft Fabric | DEM362",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=px76jA-Vdmw",
+   "video_id": "px76jA-Vdmw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Microsoft Dataverse plugin: unleashing coding agents on the enterprise | OD849",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=3f3rCMF0ESA",
+   "video_id": "3f3rCMF0ESA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Turn APIs, tools, and data into real agent velocity | DEM331",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=b23ZV37_9Hw",
+   "video_id": "b23ZV37_9Hw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "From observability to ROI for AI agents on any framework | BRK252",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=a7FELS8hQAE",
+   "video_id": "a7FELS8hQAE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Software Defensibility in the era of AI coding | BRK233",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=JcgFwYraFCE",
+   "video_id": "JcgFwYraFCE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Using autonomous SRE to move from alerts to action | OD800",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=sf3y8TRcBDI",
+   "video_id": "sf3y8TRcBDI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build 2026 podcast with Satya Nadella, Sarah Guo and Elad Gil from No Priors, and Swyx | LIVE100",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=33QaXP1d9Q8",
+   "video_id": "33QaXP1d9Q8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Onboarding a Developer with AI: A Better First-Day Experience | DEM367",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=kppO36BR6pg",
+   "video_id": "kppO36BR6pg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Build smarter AI systems in Foundry as models and costs evolve | BRK230",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=05naxQpKqaU",
+   "video_id": "05naxQpKqaU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build work-ready agents with Foundry + Work IQ, govern with Agent 365 | DEM340",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uQEvIZKUyCc",
+   "video_id": "uQEvIZKUyCc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "From workflows to agentic automation with Azure Logic Apps | OD832",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=MglAzcQEkUg",
+   "video_id": "MglAzcQEkUg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Day 1 Recap: What You Missed (or Watched Twice) | LIVE149",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=SJo7gKv0Eqg",
+   "video_id": "SJo7gKv0Eqg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Build AI‑driven UIs in .NET MAUI with design systems | ODSP902",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=htZlWar7dkM",
+   "video_id": "htZlWar7dkM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Powering enterprise-grade AI agents with Windows 365 for Agents | OD852",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=JWkPMfBu-xs",
+   "video_id": "JWkPMfBu-xs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "The Three IQs: Ground Your Agents in Knowledge, Data, and Work | LIVE171",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=HCE084lbsLg",
+   "video_id": "HCE084lbsLg",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "From prompt to app, build AI powered apps on Windows | DEM345",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=wMSRtYCL_HU",
+   "video_id": "wMSRtYCL_HU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Create enterprise AI apps at scale with Bolt and Microsoft | ODSP940",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=w8vAY4vK3HQ",
+   "video_id": "w8vAY4vK3HQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build modern .NET apps with Uno Platform, AI, and visual tools | ODSP929",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=t_cKjNtB2aU",
+   "video_id": "t_cKjNtB2aU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Govern AI models, tools, and agents with Azure API Management | OD831",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=EZLAjW0xPxM",
+   "video_id": "EZLAjW0xPxM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Real-Time Intelligence: Building event-driven AI apps and agents | OD819",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ywmZvOPekU4",
+   "video_id": "ywmZvOPekU4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Create multimodal AI agents with persistent memory | DEMSP390",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=o_rcIQUU-k4",
+   "video_id": "o_rcIQUU-k4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Post-Training and Deploying Open Source Reasoning Models in Foundry | BRK232",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ISurXM76eXI",
+   "video_id": "ISurXM76eXI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Low-latency AI for developer workflows | ODSP930",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=qYYfkvGKzJY",
+   "video_id": "qYYfkvGKzJY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build and deploy AI at the edge for real-world impact | OD837",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5RTUT3U96bc",
+   "video_id": "5RTUT3U96bc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Deliver production-ready AI search on unstructured data with RAG | ODSP925",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=4qjrKSe3QF8",
+   "video_id": "4qjrKSe3QF8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "How Foundry integrates with open-source frameworks and tools | DEM333",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=AmqjXd7v_x4",
+   "video_id": "AmqjXd7v_x4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Intel quick take: Live from Microsoft Build | LIVESP122",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=z5aDF3y_2e0",
+   "video_id": "z5aDF3y_2e0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Mitigate software supply chain risks in Github Actions | ODSP938",
+   "track": "Developer tools & frameworks, Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=FPjvL-No46E",
+   "video_id": "FPjvL-No46E",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Turn your agents into action: Connect tools, APIs, and documents | BRK242",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nZM5PkjzSKo",
+   "video_id": "nZM5PkjzSKo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Hugging Face open‑source models to production on Microsoft Foundry | DEM320",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=5lB9Bk4KEF8",
+   "video_id": "5lB9Bk4KEF8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Build agentic testing systems to validate AI generated code | ODSP912",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=NXodiipqNco",
+   "video_id": "NXodiipqNco",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Connected Experience APIs for Windows apps | OD857",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=L9U0J3LJu6w",
+   "video_id": "L9U0J3LJu6w",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build AI-first business apps that turn dashboards into actions | ODSP911",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_dTUUKlvKx8",
+   "video_id": "_dTUUKlvKx8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Streamline your end-to-end developer workflow with AI | ODSP908",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=JFA6LiVTmuw",
+   "video_id": "JFA6LiVTmuw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Any agent, any cloud: Standardized tracing with Foundry+OpenTelemetry | DEM341",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=WprbDyANqy0",
+   "video_id": "WprbDyANqy0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Design systems for every user including people and LLMs | ODSP916",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=XcI81nVWmWU",
+   "video_id": "XcI81nVWmWU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build AI-powered collaboration on a visual canvas | ODSP904",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=aC8SgUwATbk",
+   "video_id": "aC8SgUwATbk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "What’s New in Azure Data: HorizonDB and Rayfin | LIVE143",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=j8iKPajnkWQ",
+   "video_id": "j8iKPajnkWQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Run AI SREs without burning token budgets | ODSP928",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=rF_5XrsZBL0",
+   "video_id": "rF_5XrsZBL0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Enable agents for enterprises using Agent 365 SDK | OD840",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_OtDAmR3vIk",
+   "video_id": "_OtDAmR3vIk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Agentic infrastructure needs agentic observability | ODSP933",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=rXd7KDBmU5A",
+   "video_id": "rXd7KDBmU5A",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Ship safer code from your IDE with Aikido | ODSP932",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=MJWTrlaGk5s",
+   "video_id": "MJWTrlaGk5s",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Hardening Windows: Security Foundations Developers Can Build On | OD859",
+   "track": "Windows",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=TXxLcwuohMw",
+   "video_id": "TXxLcwuohMw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Understand and fix Agent Framework apps with observability and evals | DEM361",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=wFB7wmWvL6U",
+   "video_id": "wFB7wmWvL6U",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Smaller, faster, smarter: Distilling models with fine‑tuning | DEM322",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=EkZmVdfjPL0",
+   "video_id": "EkZmVdfjPL0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Resolve support cases with multi-agent workflows | ODSP915",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=ofGlquMeYKw",
+   "video_id": "ofGlquMeYKw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "From Test Kitchen to Table: A Demo-driven Tour of Foundry Portal for AI Developers | OD836",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=vcBF4XPE6I8",
+   "video_id": "vcBF4XPE6I8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build realtime multimodal agents with LiveKit and Azure | ODSP937",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_K7gAvZgHw0",
+   "video_id": "_K7gAvZgHw0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Idea to production-ready agent in seconds on AI-native runtime | BRK221",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=4VPLRt25bec",
+   "video_id": "4VPLRt25bec",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Rethinking CI: Actions, AI Agents, and the End of Commit-Fail-Commit | DEM301",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Mt11hZql5Kc",
+   "video_id": "Mt11hZql5Kc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Turn foundation models into production AI on Microsoft Foundry | BRKSP91",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=sOvtPvaog3M",
+   "video_id": "sOvtPvaog3M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "AI solutions built to power industrial innovation and sovereign control | OD839",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=8Y7IIw6jlSM",
+   "video_id": "8Y7IIw6jlSM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Programming robots | LIVE141",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Hx0cmcDlmSU",
+   "video_id": "Hx0cmcDlmSU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Secure agent workflows in GitHub Copilot with NVIDIA OpenShell | DEMSP387",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=0mLL3aS9Wxw",
+   "video_id": "0mLL3aS9Wxw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Simplify app dev with cloud-native PostgreSQL in Azure HorizonDB | DEM364",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=_9JC2s7G3l8",
+   "video_id": "_9JC2s7G3l8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "So you want to become an MVP? | LIVE176",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=uPr-7YBe7ME",
+   "video_id": "uPr-7YBe7ME",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Orchestrate omnichannel AI agents with Foundry and Twilio | DEMSP393",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=JmSXpYisEVQ",
+   "video_id": "JmSXpYisEVQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build automated agents using optimized AI Foundry models on Snapdragon | DEMSP380",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=vc4tADfTnYY",
+   "video_id": "vc4tADfTnYY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Stop routing docstrings to 70B models with on-device AI on Snapdragon | BRKSP90",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=0m9u3iioX8Y",
+   "video_id": "0m9u3iioX8Y",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-11"
+    ]
+   }
+  },
+  {
+   "title": "Responsible AI in Action: From Principles to Real‑World Engineering | DEM369",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=XWpXxUc-GJY",
+   "video_id": "XWpXxUc-GJY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Unify your entire data estate on a single, AI-ready data lake | OD815",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Alb2Tnw4moo",
+   "video_id": "Alb2Tnw4moo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Run AI at scale with Ray + Kubernetes using Anyscale on Azure | ODSP914",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nwR1NBm3Uug",
+   "video_id": "nwR1NBm3Uug",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Latest Cobalt VMs and Azure Boost enhancements​ | OD828",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=K5j58fPl2sE",
+   "video_id": "K5j58fPl2sE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build context-aware agents using GitHub Copilot, Elastic, and Azure AI | DEMSP385",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=tg2zMWEM3a0",
+   "video_id": "tg2zMWEM3a0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "GitHub Copilot Anywhere: From Remote Control CLIs to Cloud Sandboxes | DEM305",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=JJmmunwXcu8",
+   "video_id": "JJmmunwXcu8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Move AI workflows from test to production on Microsoft Foundry | DEMSP383",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=KLmRDETMCog",
+   "video_id": "KLmRDETMCog",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Fireworks AI quick take: Live from Microsoft Build | LIVESP125",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=9eIOpmy3WXk",
+   "video_id": "9eIOpmy3WXk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Smarter PostgreSQL migrations to power modern, intelligent apps | OD822",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=GbjjE9_3lWQ",
+   "video_id": "GbjjE9_3lWQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Ship fast, stay secure: from code to runtime | OD841",
+   "track": "Responsible AI",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=FcymSA7jZL8",
+   "video_id": "FcymSA7jZL8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Build and deploy an Azure app with your agent team | DEM302",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=c4xpRbUytLw",
+   "video_id": "c4xpRbUytLw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Teach AI agents to manage context with Elastic Agent Builder | DEMSP395",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=jxKihBelsH0",
+   "video_id": "jxKihBelsH0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Develop a conversational search experience without rebuilding your app | ODSP922",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=avlMmJZUPuU",
+   "video_id": "avlMmJZUPuU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Scale agentic AI cost‑efficiently on Azure with Arm Cobalt VMs | DEMSP381",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=MGCfkPbRMzU",
+   "video_id": "MGCfkPbRMzU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Build AI Apps with Oracle AI Database@Azure, MCP, and GitHub Copilot | DEMSP382",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=44nyOX45Jn8",
+   "video_id": "44nyOX45Jn8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "NVIDIA quick take: Live from Microsoft Build | LIVESP123",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=fanK9aSA0cY",
+   "video_id": "fanK9aSA0cY",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Supercharged profiling: Finding performance bugs with agents | DEM300",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=VF0M8QwIRIs",
+   "video_id": "VF0M8QwIRIs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Shipping custom models at scale from fine-tuning to inference | BRK234",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=StIDwTzcE_w",
+   "video_id": "StIDwTzcE_w",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Backing the future of innovation | LIVE110",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=MfOGRlbhR-s",
+   "video_id": "MfOGRlbhR-s",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Scale cloud-native workloads with Azure Linux | DEM311",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=mkeb8FbATG8",
+   "video_id": "mkeb8FbATG8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Ship code faster with AI-powered NoSQL schema design | DEM310",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=9D9Npc-7VoQ",
+   "video_id": "9D9Npc-7VoQ",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Faster AI Responses with Semantic Caching in Azure Managed Redis | OD823",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=QQXnwN302n8",
+   "video_id": "QQXnwN302n8",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Scale enterprise .NET apps with AI‑assisted cross‑platform workflows | DEMSP394",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=djj1Cu46Ipk",
+   "video_id": "djj1Cu46Ipk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "The story of the Global AI Community that spans every continent | DEM376",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=xSEVf01iGvo",
+   "video_id": "xSEVf01iGvo",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Imagine Cup World Championship | LIVE199",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=PZKPxNoYs0Y",
+   "video_id": "PZKPxNoYs0Y",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Build collaborative agents into apps with APIs | ODSP926",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=jVyhNmi3TWc",
+   "video_id": "jVyhNmi3TWc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Powering modern data analytics in Fabric Data Warehouse | OD813",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=pEuUGSZxk8M",
+   "video_id": "pEuUGSZxk8M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Take AI agents from prototype to production with OpenTelemetry | ODSP909",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Jyu3QUA7XXM",
+   "video_id": "Jyu3QUA7XXM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Discover, govern, and scale Azure resources with HashiCorp Terraform | ODSP901",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=w9CXxGHi2HA",
+   "video_id": "w9CXxGHi2HA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Safeguard data across you apps and agents development cycle | OD829",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=08aYE2rRhEs",
+   "video_id": "08aYE2rRhEs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Post-Training and Deploying Open Source Reasoning Models in Foundry | DEM321",
+   "track": "Working with models",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=UFhvE3cF0TA",
+   "video_id": "UFhvE3cF0TA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Move from data to intelligence with Oracle MCP and Microsoft IQ | ODSP919",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=F2dmwt8fPfM",
+   "video_id": "F2dmwt8fPfM",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Designing Reliable Multi‑Agent Apps with Azure Cosmos DB | OD820",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=2mZNsC58S64",
+   "video_id": "2mZNsC58S64",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Monitor GenAI applications beyond golden signals | ODSP907",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=NtLuXXNKbJw",
+   "video_id": "NtLuXXNKbJw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Building Impact Through Developer Communities | DEM377",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=bif_25YMM6M",
+   "video_id": "bif_25YMM6M",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Modern resiliency from build to recovery through Agentic AI | BRK228",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nzDPYlNXRf0",
+   "video_id": "nzDPYlNXRf0",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "OM1: Modular by Design, Hardware-Agnostic by Default. Your gateway to next-gen robotics | DEM306",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=FMEW8cgzmsc",
+   "video_id": "FMEW8cgzmsc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Securing, scaling, and sustaining your data estate in Microsoft Fabric | OD816",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=o5wYeUtWGnw",
+   "video_id": "o5wYeUtWGnw",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Powering the next AI frontier with a unified data platform | OD811",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=CfRuzCajbVA",
+   "video_id": "CfRuzCajbVA",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Scale agentic AI from on-device to cloud orchestration | BRKSP92",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=2O1pBbxk0ac",
+   "video_id": "2O1pBbxk0ac",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "How Xoople Scales Python for AI using Anyscale on Azure | LIVE148",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Boz5u4-61XI",
+   "video_id": "Boz5u4-61XI",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-05"
+    ]
+   }
+  },
+  {
+   "title": "Building Azure DocumentDB on Open-Source Foundations | OD821",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nvwl9Qp1x3I",
+   "video_id": "nvwl9Qp1x3I",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Scalable Applications Without Polyglot tax: Azure SQL Hyperscale | OD824",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=qjuHjZKqUms",
+   "video_id": "qjuHjZKqUms",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "From the Field: Accelerate Your Development for Microsoft Marketplace | DEM363",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=qcPXTWUP_xk",
+   "video_id": "qcPXTWUP_xk",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-04"
+    ]
+   }
+  },
+  {
+   "title": "Performance tuning on Cobalt with Arm Performix​ | ODSP900",
+   "track": "Developer tools & frameworks",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=J43ze2sO5-U",
+   "video_id": "J43ze2sO5-U",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-03"
+    ]
+   }
+  },
+  {
+   "title": "Modernize Java apps with AI​ | OD871",
+   "track": "Cloud platform & data",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Jb1E2mnWKqc",
+   "video_id": "Jb1E2mnWKqc",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-15"
+    ]
+   }
+  },
+  {
+   "title": "Microsoft Build 2026 Day 1 LIVE | Opening Keynote, Live Coding & Demos",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=HG0twQJ7aG4",
+   "video_id": "HG0twQJ7aG4",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-16"
+    ]
+   }
+  },
+  {
+   "title": "Microsoft Build 2026 Day 2 LIVE | GitHub Copilot, VS Code, Foundry & Community Sessions",
+   "track": null,
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=nlGqajJEsWs",
+   "video_id": "nlGqajJEsWs",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-16"
+    ]
+   }
+  },
+  {
+   "title": "Build agents where work happens: chats channels and meetings in Microsoft Teams | DEM334",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=Q9uv_y04rJE",
+   "video_id": "Q9uv_y04rJE",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-06-22"
+    ]
+   }
+  },
+  {
+   "title": "Discovering Power App Data with M365 Copilot using MCP | DEM360",
+   "track": "Agents & apps",
+   "level": null,
+   "speakers": [],
+   "abstract": "",
+   "url": "https://www.youtube.com/watch?v=mJ-7v30gfiU",
+   "video_id": "mJ-7v30gfiU",
+   "provenance": "playlist",
+   "attrs": {
+    "Published": [
+     "2026-07-02"
+    ]
+   }
+  }
+ ]
+}

@@ -72,6 +72,7 @@ Newest first within each area. "Capture" means the demo-video and README screens
 - **Names and years change:** `io.google/2023` now redirects to 2026, and old catalogs move to a new platform. Keep each edition's own address and record how we found it.
 - **Do not use private endpoints:** the public pages (a playlist's first page, a catalog's own JSON) are enough, and a safety check rightly blocked the private ones. Plan for "first page only" and say so.
 - **Test where it runs:** YouTube answers cloud addresses differently from ours (error 150 on Codespaces, a consent page on Cloud Run), so confirm important results once from the deployed service.
+- **A service account cannot call the YouTube Data API:** it answers `youtubeSignupRequired`, so use an API key restricted to that one API (kept in `.env`, never printed). Impersonating the service account to test it was blocked as a privilege change; the documentation answered the question without it.
 - **Split cost by who caused it:** label every model call with `app_origin` (dev or prod) and the feature, so the bill separates our own runs from app users.
 
 ## Data safety
