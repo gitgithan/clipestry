@@ -12,8 +12,6 @@ export const viewer: string = (() => {
   }
   return v
 })()
-/** Key for this viewer's own Gemini Live voice session on a video (never shared with other viewers). */
-export const liveKey = (videoId: string) => `${viewer}.${videoId}`.slice(0, 64)
 
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d } catch { return d } }
 export const loadMarks = () => read<Record<string, KState>>(MK, {})

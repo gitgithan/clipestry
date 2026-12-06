@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react'
 import { api, unavailable } from '../api'
 import type { AlertItem, ProactiveEvent } from '../types'
-import { liveTranslate } from '../utils/liveVoice'
-import { liveKey } from '../utils/profile'
 import { playCue, setMuted as setCuesMuted } from '../utils/soundCues'
 import { emptySlot, shownBy, slotReducer, type SlotAction, type SlotState } from './alertSlot'
 import { useVoiceQueue } from './useVoiceQueue'
@@ -43,8 +41,6 @@ export function useAlertSlot(sid: string) {
   }
 
   const translateOne = async (text: string, l: string) => {
-    const lt = await liveTranslate(liveKey(sidRef.current), text, l)
-    if (lt) return lt
     const r = await api<{ text: string }>('/api/translate', { text, lang: l })
     if (unavailable(r)) setTransOff(true)
     return r.ok && r.data?.text ? r.data.text : text

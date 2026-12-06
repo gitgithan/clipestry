@@ -1,14 +1,12 @@
 import { useRef, useState } from 'react'
 import { api, unavailable } from '../api'
-import { liveIdle, liveSay, stopLive } from '../utils/liveVoice'
-import { liveKey } from '../utils/profile'
 
 /** One thing to say. `slot` items belong to the alert slot: when one finishes on its own, the slot moves on. */
 export interface Utterance { uid: number | null; text: string; l: string; cid: string | null; slot?: boolean }
 
 /**
- * The copilot's voice: utterances are spoken one after another, never overlapping, through Gemini Live, then the
- * narrate route (server TTS), then the browser's own speech. skip() ends the current one; stopAll() also drops the rest.
+ * The copilot's voice: utterances are spoken one after another, never overlapping, through the
+ * narrate route (server TTS, Gemini on Vertex), then the browser's own speech. skip() ends the current one; stopAll() also drops the rest.
  */
 export function useVoiceQueue(sid: string, onSlotSpoken: (uid: number) => void) {
   const [speakingUid, setSpeakingUid] = useState<number | null>(null)  // the alert card being voiced right now
@@ -23,7 +21,7 @@ export function useVoiceQueue(sid: string, onSlotSpoken: (uid: number) => void) 
   const audioEl = useRef<HTMLAudioElement | null>(null)
 
   const skip = () => {
-    epoch.current++; window.speechSynthesis?.cancel(); audioEl.current?.pause(); audioEl.current = null; stopLive()
+    epoch.current++; window.speechSynthesis?.cancel(); audioEl.current?.pause(); audioEl.current = null
     const r = endRes.current; endRes.current = null; r?.()
   }
   const stopAll = () => { q.current = []; skip() }
@@ -38,16 +36,9 @@ export function useVoiceQueue(sid: string, onSlotSpoken: (uid: number) => void) 
     u.onend = () => res(); u.onerror = () => res()
     window.speechSynthesis.speak(u)
   })
-  const waitLiveEnd = (my: number) => new Promise<void>(res => {
-    endRes.current = res
-    const poll = () => { if (epoch.current !== my || liveIdle()) return res(); window.setTimeout(poll, 100) }
-    poll()
-  })
   // Speak one utterance and resolve when it has finished playing (or was stopped).
   const speakOne = async (text: string, l: string) => {
     const my = epoch.current, sid = sidRef.current
-    if (await liveSay(liveKey(sid), text, l)) { await waitLiveEnd(my); return }
-    if (epoch.current !== my) return  // stopped while waiting
     if (!narrOff.current) {
       const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, lang: l })
       if (epoch.current !== my) return

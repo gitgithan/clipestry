@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadMarks, saveMarks, loadWhy, saveWhy, loadAbout, saveAbout, liveKey, viewer } from '../../src/utils/profile'
+import { loadMarks, saveMarks, loadWhy, saveWhy, loadAbout, saveAbout, viewer } from '../../src/utils/profile'
 import { normKey } from '../../src/types'
 
 describe('profile kept in this browser', () => {
@@ -13,8 +13,7 @@ describe('profile kept in this browser', () => {
     saveAbout('I run Kafka'); expect(loadAbout()).toBe('I run Kafka')
     localStorage.setItem('clipestry-marks', '{oops'); expect(loadMarks()).toEqual({})
   })
-  it('the live voice key is per viewer and video', () => {
+  it('the viewer id is a short random token', () => {
     expect(viewer).toMatch(/^[a-z0-9]{8,24}$/)
-    expect(liveKey('abc')).toBe(`${viewer}.abc`)
   })
 })

@@ -15,7 +15,6 @@ const mk = async (w, h) => { const c = await b.newContext({ viewport: { width: w
     try { const j = await res.json(); if (j.event && typeof j.event.at_s === 'number') last = j.event.at_s } catch {}
     await r.fulfill({ response: res }) })
   p.setDefaultTimeout(60000); p.on('crash', () => console.log('page crashed'));
-  await p.routeWebSocket(/\/ws\/live/, ws => ws.close())   // no live voice in screenshots (audio playback is not needed and has crashed the page)
   await p.goto(BASE, { waitUntil: 'domcontentloaded' }); return p }
 
 if (process.env.ONLY !== 'lang') {   // ONLY=lang retakes just the Lang Compare shots

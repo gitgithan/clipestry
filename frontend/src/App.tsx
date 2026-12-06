@@ -4,7 +4,7 @@ import { normKey } from './types'
 import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
 import DiscoverySeeder from './components/DiscoverySeeder'
 import HowTo from './components/HowTo'
-import { liveKey, viewer } from './utils/profile'
+import { viewer } from './utils/profile'
 import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
 import ConceptGraph2D from './components/ConceptGraph2D'
 import ProactiveCopilot from './components/ProactiveCopilot'
@@ -65,13 +65,6 @@ export default function App() {
   }, [graph, extraNodes, conf])
   const kRef = useRef(knowledge); kRef.current = knowledge
   const onChip = (c: Concept, next: KState) => setMark(normKey(c.label), next)
-  // Push changed marks to this viewer's own live voice session immediately (nothing is stored server-side).
-  useEffect(() => {
-    if (!sid) return
-    void api('/api/live/context', { session_id: liveKey(sid), items: Object.entries(knowledge).map(([concept_id, state]) => ({ concept_id, state })) })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [knowledge])
-
   // The one concept the video is discussing right now: among those active at the playhead, the one that started last.
   const nowId = useMemo(() => {
     if (!graph || t <= 0) return null

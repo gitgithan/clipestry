@@ -1,4 +1,4 @@
-// Everything the app talks to, faked in the browser: the API (page.route), Gemini Live (/ws/live closed),
+// Everything the app talks to, faked in the browser: the API (page.route),
 // the YouTube IFrame API (window.YT), the embed iframes of Lang Compare, speechSynthesis and Audio.
 // Nothing leaves the machine: any other request is aborted.
 import { expect, type Page, type Route } from '@playwright/test'
@@ -64,7 +64,6 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     w.Audio = class { onended: any = null; onerror: any = null; play() { setTimeout(() => this.onended?.(), 0); return Promise.resolve() } pause() {} }
   }, { marks: o.marks })
 
-  await page.routeWebSocket(/\/ws\/live/, ws => ws.close())
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url())
     if (url.hostname === 'www.youtube.com' && url.pathname.startsWith('/embed/')) {
@@ -80,7 +79,6 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     if (p === '/api/compare') return json(route, compare.result)
     if (p === '/api/sessions') return json(route, { sessions: [{ video_id: graph.video.video_id, title: graph.video.title, source: 'live', concepts: graph.concepts.length, preparsed: true }] })
     if (p.startsWith('/api/graph/')) return json(route, graph)
-    if (p === '/api/live/context') return json(route, { ok: true })
     if (p === '/api/narrate') { ctl.narrated.push(body.text); return json(route, { audio_url: null, text: body.text, lang: body.lang }) }
     if (p === '/api/translate') return json(route, { text: body.text })
     if (p === '/api/profile/suggest') return json(route, { suggestions: [] })
