@@ -108,3 +108,27 @@ class SuggestTopic(BaseModel):
 class SuggestReq(BaseModel):
     about: str = Field(max_length=600)
     topics: list[SuggestTopic] = Field(max_length=150)
+
+
+# ---- conference catalogs ----
+class ResolveReq(BaseModel):
+    url: str = Field(..., min_length=1, max_length=2000)
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, v):
+        return guard.check_public_url(v.strip())
+
+
+class ConfRequestReq(ResolveReq):
+    note: Optional[str] = Field(None, max_length=300)
+
+
+class RankTalk(BaseModel):
+    id: str = Field(..., min_length=1, max_length=120)
+    title: str = Field(..., max_length=300)
+
+
+class RankReq(BaseModel):
+    about: str = Field(..., min_length=1, max_length=600)
+    talks: list[RankTalk] = Field(..., max_length=300)

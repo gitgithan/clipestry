@@ -157,13 +157,37 @@ def _run(vid: str) -> None:
         j["ended"] = time.time()
 
 
+def _catalog_title(vid: str) -> Optional[str]:
+    """The title of a talk that belongs to a shipped catalog or a playlist catalog built by resolve; None for any other video."""
+    from . import catalog, resolve
+    t = catalog.video_title(vid)
+    return t if t is not None else resolve.playlist_video_title(vid)
+
+
+def _catalog_row(vid: str, title: str) -> dict:
+    g = _stored(vid)
+    dur = (g or {}).get("video", {}).get("duration_s") if g else None
+    try:
+        dur = real_duration(vid) or dur
+    except Exception:
+        pass
+    return {"video_id": vid, "title": (g or {}).get("video", {}).get("title") or title or vid, "duration_s": dur, "published": "", "parsed": bool(g)}
+
+
 def scan(channel: Optional[str] = None, event: Optional[str] = None, limit: int = 6, prefer_short: bool = True,
          max_new: Optional[int] = None, video_ids: Optional[list[str]] = None) -> list[dict]:
     """Queue the chosen talks for parsing (already-parsed ones are done at once). max_new caps new parses."""
     with _scan_lock:
         if video_ids:   # the user chose exactly these talks: parse only them (never more than asked)
-            rows, _, _ = _gather(channel, event)
-            by = {r["video_id"]: r for r in rows}
+            ids = list(dict.fromkeys(video_ids))
+            known = {v: _catalog_title(v) for v in ids}      # talks of shipped or playlist catalogs
+            by = {}
+            if any(t is None for t in known.values()):
+                rows, _, _ = _gather(channel, event)
+                by = {r["video_id"]: r for r in rows}
+            for v, t in known.items():
+                if t is not None and v not in by:
+                    by[v] = _catalog_row(v, t)
             chosen = [by[v] for v in dict.fromkeys(video_ids) if v in by][:10]
         else:
             chosen = pick(channel, event, max(1, min(limit, 12)), prefer_short)

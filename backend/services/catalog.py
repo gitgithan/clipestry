@@ -29,15 +29,34 @@ def listing() -> list[dict]:
              "complete": d.get("complete", False), "note": d.get("note", ""), "explored_at": d.get("explored_at")} for d in _all().values()]
 
 
+def parsed_set(vids) -> set[str]:
+    """Which of these video ids have a stored graph. One cached session listing, then a graph read only for ids that appear in it
+    (a 2,000-talk catalog costs a handful of reads, not 2,000)."""
+    from .store import store
+    try:
+        known = {r["id"] for r in store.list_sessions()}
+    except Exception:
+        known = set()
+    return {v for v in dict.fromkeys(vids) if v and v in known and conference._stored(v)}
+
+
+@lru_cache(maxsize=1)
+def _video_titles() -> dict[str, str]:
+    return {t["video_id"]: t.get("title", "") for d in _all().values() for t in d["talks"] if t.get("video_id")}
+
+
+def video_title(vid: str) -> Optional[str]:
+    """The title of a talk in a shipped catalog, or None when the video belongs to none."""
+    return _video_titles().get(vid)
+
+
 def get(cid: str) -> Optional[dict]:
     """The catalog with each talk's `parsed` flag filled in from the store (parsed talks are free and instant)."""
     d = _all().get(cid)
     if not d:
         return None
-    talks = []
-    for i, t in enumerate(d["talks"]):
-        vid = t.get("video_id")
-        talks.append({**t, "id": f"{cid}:{i}", "parsed": bool(vid and conference._stored(vid))})
+    done = parsed_set([t.get("video_id") for t in d["talks"]])
+    talks = [{**t, "id": f"{cid}:{i}", "parsed": bool(t.get("video_id") in done)} for i, t in enumerate(d["talks"])]
     return {**{k: v for k, v in d.items() if k != "talks"}, "talks": talks}
 
 

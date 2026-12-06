@@ -83,6 +83,11 @@ def record_request(path: str, method: str, status: int, started: float) -> None:
            "feature": feature.get(), "viewer": viewer.get()})
 
 
+def record_request_for_conference(url: str) -> None:
+    """Someone asked for a conference to be added (only its normalised address; nothing about the viewer)."""
+    _emit({"event": "conference_request", "url": url})
+
+
 def record_page_view() -> None:
     """The app page was opened (one per page load; assets and API calls are not counted)."""
     _emit({"event": "page_view", "viewer": viewer.get()})

@@ -15,7 +15,8 @@ app = FastAPI(title="Clipestry")
 # Per-IP limits (requests per minute) for the paths that cost money or time; everything else under /api shares a general cap.
 _RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/narrate", 20),
           ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3), ("POST", "/api/conference/candidates", 6),
-          ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/suggest", 10)]
+          ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/suggest", 10),
+          ("POST", "/api/catalog/resolve", 20), ("POST", "/api/catalog/request", 6), ("POST", "/api/catalog/rank", 10)]
 
 
 @app.middleware("http")

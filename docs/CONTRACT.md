@@ -74,6 +74,23 @@ GET  /api/conference/status
 GET  /api/conference/concepts                                            -> merged topics across scanned talks, keyed by normalized label
 ```
 
+`scan` accepts a video id from the AWS channel feed, from a shipped catalog, or from a playlist catalog built by `resolve`; any other id is ignored.
+
+## Conference catalogs
+
+```text
+GET  /api/catalog, /api/catalog/match?url=, /api/catalog/{id}           -> shipped editions (parsed flags come from one cached session listing)
+POST /api/catalog/resolve {url}
+     -> {kind: "catalog", id} | {kind: "playlist", id: "playlist:<list_id>", catalog} | {kind: "video", video_id} | {kind: "unknown"}
+POST /api/catalog/request {url, note?: <=300}                           -> {ok: true, count}
+POST /api/catalog/rank {about, talks: [{id, title}] (<=300)}            -> {picks: {talk_id: reason}} ({} without Gemini)
+```
+
+- **resolve:** a private or invalid address is 422. Only YouTube playlists are read (every video through the YouTube Data API when `YOUTUBE_API_KEY` is set, else the public page's first ~100 with `complete: false` and a plain-words `note`); other pages are never crawled, so they stay `unknown`. The catalog-shaped playlist object is cached in kv `playlist-catalog:<list_id>` for 1 day; each of its videos is remembered in `playlist-video:<video_id>` so `scan` accepts it.
+- **request:** stores only the normalised address, the note, first-seen time and a count in kv `conference-request:<sha1 of address>` (no expiry; nothing about the viewer) and logs a usage line `{event: "conference_request", url}`. There is no endpoint that lists requests; the developer reads them from the store.
+- **rank:** from titles only, reuses `profile.rank_talks` (cached by content).
+- **Limits per IP per minute:** resolve 20, request 6, rank 10.
+
 - **Candidates** parse nothing. With `about`, Gemini picks up to 6 from the titles and `why[0]` starts with `for you: `. Without it, keynotes and already-parsed talks are recommended.
 - **`duration_s`** is the real video length (looked up once and cached without expiry, kv `dur:<video_id>`); **`covered_s`** is how far the parsed ideas reach when that is shorter.
 

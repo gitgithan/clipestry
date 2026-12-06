@@ -67,16 +67,16 @@ def suggest(about: str, topics: list[dict]) -> dict:
     return {**res, "source": "live" if out is not None else "none"}
 
 
-def rank_talks(about: str, talks: list[dict]) -> dict:
+def rank_talks(about: str, talks: list[dict], limit: int = 60) -> dict:
     """talks: [{video_id, title}] -> {"picks": {video_id: why}} for the talks worth scanning for this viewer."""
     about = about.strip()
     if not about or not talks:
         return {"picks": {}}
-    ck = _key("rank", about.lower(), sorted(t["video_id"] for t in talks))
+    ck = _key("rank", about.lower(), sorted(t["video_id"] for t in talks), *([limit] if limit != 60 else []))
     hit = _cached(ck)
     if hit:
         return hit
-    lines = "\n".join(f'- id="{t["video_id"]}" | {t["title"]}' for t in talks[:60])
+    lines = "\n".join(f'- id="{t["video_id"]}" | {t["title"]}' for t in talks[:limit])
     out = gemini_media.generate_json(config.MODEL_FAST, (
         "Pick the conference talks most worth this viewer's time, from titles only. Choose at most 6, best first. "
         "For each give a reason of at most 10 words tied to what they said.\n"
