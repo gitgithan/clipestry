@@ -2,11 +2,22 @@
   "name": "Clipestry",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "features": {
-    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/sshd:1": {
+      "version": "latest"
+    }
   },
-  "forwardPorts": [8080],
+  "forwardPorts": [
+    8080
+  ],
   "portsAttributes": {
-    "8080": { "label": "Clipestry", "visibility": "public", "onAutoForward": "openBrowser" }
+    "8080": {
+      "label": "Clipestry",
+      "visibility": "public",
+      "onAutoForward": "openBrowser"
+    }
   },
   "postCreateCommand": "(test -f requirements.txt && pip install -r requirements.txt || pip install fastapi 'uvicorn[standard]' httpx pydantic python-dotenv) && (test -f frontend/package.json && cd frontend && npm install || true)"
 }
