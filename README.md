@@ -128,26 +128,31 @@ Your description and marks are **saved only in your browser** and sent with each
 ## 🚶 User journeys
 
 ### 1. First-time viewer: "Get me to the part I care about"
+
 1. On **Conference**, press 🎤 and say what you do and what you want, then **Find talks for me**.
 2. Keep the talks picked for you (or **Already parsed (free)**) and press **Scan**.
 3. On each ranked talk, glance over the suggested ✓/★ marks and fix any that are wrong.
 4. Open the top-ranked talk and press play: the threads on the timeline show where your topics appear, and the copilot speaks at each one.
 
 ### 2. Learner: "Explain it in terms I already understand"
+
 1. Your description already says you run Kubernetes; or mark a topic you know with ✓.
 2. When a new idea comes up, the Now card shows **In your terms:** an analogy from your own work.
 3. Press **M** to see where it sits in the whole talk, Esc to return.
 
 ### 3. Practitioner: "What does this replace?"
+
 1. Watch the red **⚠ Legacy superseded** thread; the Now card shows Before → Now.
 2. Click a dot: the video jumps there, a low caution sound plays, and the alert explains the switch.
 3. Press **⇄ Compare** and read the shared foundation, differences and trade-offs.
 
 ### 4. Quiet-room demo: "No waiting"
+
 1. Click **⏭ Next trigger** to step through the four trigger types.
 2. Each one plays its own sound, moves the Now card and map, and takes the alert spot. With the voice muted, each alert waits until you press **Next**. The mic is only used if you press 🎤.
 
 ### 5. Mid-session change of mind
+
 1. Open **Your topics** above the video and flip a topic to ✓ or ★.
 2. Your own Live session receives a context update, so later commentary changes without reconnecting.
 3. Choose 中文, 日本語 or Español in the copilot to hear the alerts in that language.
@@ -168,30 +173,37 @@ Your description and marks are **saved only in your browser** and sent with each
 ## ✨ Features and the Google AI behind each
 
 ### 🎬 Video to concept graph
+
 - **You get:** a map of the talk's ideas and a woven timeline synced to the video. No video is downloaded.
 - **Powered by:** **Gemini 4 Neon** reads the YouTube URL directly. Long talks are split into time windows and read in parallel, so an 81-minute keynote is fully covered.
 
 ### 📚 Lineage: where the ideas came from
+
 - **You get:** the papers, open-source projects and engineering blogs behind each concept, with links.
 - **Powered by:** **Gemini 4 Neon with Google Search grounding**, keeping only sources it found through search.
 
 ### 🔄 Supersedes: what the talk replaces
+
 - **You get:** legacy patterns and tools the talk retires, as badges and caution alerts.
 - **Powered by:** **Gemini 4 Neon**. These are model judgements, not independently verified.
 
 ### 🙋 Tell us about you (typed or spoken)
+
 - **You get:** one sentence about your work and goals, typed or dictated with the 🎤 button, turns into talks picked for you and suggested ✓/★ marks to confirm.
 - **Powered by:** browser speech recognition for the mic; **Gemini 4 Hydrogen** ranks talks from titles and suggests marks from topic summaries (cached by content).
 
 ### 🎯 Personal topic marks
+
 - **You get:** each topic has a ✓ I know this and a ★ I want to learn this button; suggestions are tagged **suggested** until you change them. A mark applies to every talk with that topic.
 - **Stored in:** your browser only (localStorage). Marks are sent with each request, so two people never see each other's picks.
 
 ### 💡 Personal analogies
+
 - **You get:** click a concept and read a short analogy built from something you already know.
 - **Powered by:** **Gemini 4 Hydrogen** writes it; **gemini-embedding-2** picks the closest topic you marked known to anchor on. With nothing marked known, it uses your own description instead.
 
 ### 🔔 Proactive alerts: four triggers
+
 - **You get:** the copilot speaks up at four kinds of moment, each with its own colour and sound, and its own thread on the timeline:
   - ✓ **Familiar ground:** the talk reaches a topic you know
   - ★ **You wanted this:** the talk reaches a topic you want to learn
@@ -200,29 +212,36 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Powered by:** moment detection is rules over the graph; the wording is personalised by **Gemini 4 Hydrogen**.
 
 ### 🗣️ Spoken companion
+
 - **You get:** each alert's one-line headline is spoken aloud, one alert at a time, with the detail on screen; the alert stays in one place so your eyes stay on the video. Changing your marks mid-talk changes later commentary without reconnecting.
 - **Powered by:** **Gemini 4 Live** over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech.
 
 ### 🌏 Alerts in your language
+
 - **You get:** choose a language in the copilot and the alerts are translated and spoken in it straight away.
 - **Powered by:** **Gemini 4 Live Translate**, otherwise Gemini 4 Hydrogen text translation.
 
 ### ⚖️ Compare two ideas
+
 - **You get:** pick two ideas (or **⇄ Compare** from the Now card) for the shared foundation, key differences and trade-offs; related ideas are added to the full map.
 - **Powered by:** **Gemini 4 Neon**, structured JSON output.
 
 ### 🌐 Cross-language compare
+
 - **You get:** an English talk next to a Chinese or Japanese version, with each talk's ideas on its own thread and shared ideas joined across, compared on slide density, case studies and framing. **Click an idea and both videos jump to it**, each to its own moment.
 - **Powered by:** **Gemini 4 Neon** watches both videos; **gemini-embedding-2** aligns the concepts.
 
 ### 🗂️ Conference tab
+
 - **You get:** talks picked for you, a scan of only the talks you choose, and the talks ranked by your ★ topics, each showing the topics it covers so you check your marks once.
 - **Powered by:** the same parsed graphs, merged by concept name. Choosing talks costs nothing; only the talks you select are parsed.
 
 ### 🗺️ Map mode
+
 - **You get:** press **M** to see the whole concept map over the video, Esc to return; the player keeps playing in a corner. YouTube's own keyboard shortcuts are turned off so M never mutes the video.
 
 ### ☁️ Hosting
+
 - **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager**
 
 > Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to saved results instead of failing, so a rate limit never breaks the page. When that happens the header says **Showing saved results (live search unavailable)**.
@@ -243,6 +262,7 @@ Your description and marks are **saved only in your browser** and sent with each
 Gemini is the whole intelligence layer: there is no other model and no agent framework. Model IDs are env vars (see `.env.example`), so a model can be swapped without code changes.
 
 ### `gemini-4-neon`: reasoning and multimodal (the heavy lifting)
+
 - **Jobs:** reads the video and extracts concepts, timestamps and relations; finds lineage and the supersedes list; Concept Diff; cross-language framing and case studies
 - **How:** `generate_content` with the video passed by URL (no download)
   - Long talks are cut into up to 3 time windows (`video_metadata` start/end), read in parallel and merged
@@ -250,27 +270,34 @@ Gemini is the whole intelligence layer: there is no other model and no agent fra
   - Lineage turns on the **Google Search** tool and keeps only sources the search returned
 
 ### `gemini-4-hydrogen`: fast text
+
 - **Jobs:** ranking talks and suggesting topic marks from what you said, personalised analogies, the wording of proactive alerts, text translation
 - **How:** `generate_content` with short prompts; alert wording gets about 6 s before a template is used instead
 
 ### `gemini-4-carbon`: fallback
+
 - **Job:** first fallback when Neon or Hydrogen is rate limited or overloaded (next entry in the `MODEL_FALLBACKS` chain)
 
 ### `gemini-4-live`: the spoken copilot
+
 - **Jobs:** speaks the alerts in a natural voice; takes your ✓/★ marks mid-session so later commentary adapts (one Live session per browser)
 - **How:** Live API over a WebSocket (AI Studio key route, `v1beta`), audio out plus transcription, first audio in about 1 s; `send_client_content` carries the text to say and the context updates
 
 ### `gemini-4-live-translate`: spoken translation
+
 - **Job:** spoken translation of the briefing; falls back to Hydrogen text translation if the live session does not answer
 
 ### `gemini-embedding-2`: embeddings
+
 - **Jobs:** aligns concepts across languages in Lang Compare (shared vs unique to each side); picks the closest known concept as the anchor for an analogy
 - **How:** `embed_content`, 3072 dimensions, cosine similarity
 
 ### `gemini-3.8-flash` and `gemini-3.8-flash-tts`: last resort
+
 - **Jobs:** last-resort text fallback, and speech clips for the HTTP narration path (Vertex AI route)
 
 ### Why this split
+
 - **Neon** is slow and accurate, so it runs once per video and the result is cached for everyone
 - **Hydrogen** is fast, so it runs on every click and every alert
 - **Live** runs only while someone is listening
@@ -299,7 +326,7 @@ flowchart LR
   subgraph Google["Google AI"]
     G1["gemini-4-neon<br/>video extraction + grounded lineage"]
     G2["gemini-4-hydrogen<br/>talk picks, suggested marks,<br/>analogies, alert wording, translate"]
-    G3["gemini-4-live / live-translate<br/>voice + translation"]
+    G3["gemini-4-live<br/>spoken alerts (Live API)"]
     G4["gemini-embedding-2"]
   end
 
@@ -346,7 +373,7 @@ flowchart LR
 | Data | Cloudflare | Google | Fallback |
 |---|---|---|---|
 | Sessions, concepts, diffs, asset records | D1 tables | Firestore collections `sessions`, `concepts`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
-| Cached discovery, diffs, compares, suggestions | Workers KV: `discover:<hash>`, `diff:<c1>:<c2>`, `compare:<a>:<b>`, `suggest:<hash>`, `rank:<hash>`, `analogy:…` | Firestore `kv` collection with an `expires_at` field (7 days) | Same SQLite file |
+| Cached discovery, diffs, compares, suggestions | Workers KV: `discover:<hash>`, `diff:<session>:<a>:<b>`, `compare:<a>:<b>`, `pairs:v2:…`, `suggest:<hash>`, `rank:<hash>`, `analogy:…`, `dur:<video>` (no expiry) | Firestore `kv` collection with an `expires_at` field (7 days) | Same SQLite file |
 | Generated audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | GCS bucket `<project>-clipestry`, same key layout; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
 
 - **Google access:** `google-cloud-firestore` and `google-cloud-storage` with ADC (`gcloud auth application-default login` locally; on Cloud Run the runtime service account needs `roles/datastore.user` and object access on the bucket). Set `GCS_BUCKET` to override the bucket name.

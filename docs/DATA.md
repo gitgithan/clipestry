@@ -1,17 +1,16 @@
 # Data: what Clipestry stores and where
 
-Status (verified 2026-12-05 against project `affable-fabric-516802-v2`): **Firestore and Cloud Storage are working.** When `GOOGLE_CLOUD_PROJECT` is set the app reads and writes Firestore (`/api/health` reports `store: "gcp"`) and keeps a SQLite mirror in `data/clipestry.db`. Without it, SQLite only. Cloudflare D1/KV/R2 are implemented but unused.
+Status (verified 2026-12-06 against project `affable-fabric-516802-v2`): **Firestore and Cloud Storage are working.** When `GOOGLE_CLOUD_PROJECT` is set the app reads and writes Firestore (`/api/health` reports `store: "gcp"`) and keeps a SQLite mirror in `data/clipestry.db`. Without it, SQLite only. Cloudflare D1/KV/R2 are implemented but unused.
 
 ## What is stored
 
 | Collection / table | One document is | Written when | Read when |
 |---|---|---|---|
-| `sessions` | A discovered video's full concept graph (`graph_json`), source (`live`/`fixture`), title. Id = video id | After every discovery | Opening a graph (`GET /api/graph/{id}`) |
+| `sessions` | A discovered video's full concept graph (`graph_json`), source (`live`/`fixture`), title. Id = video id | After every discovery | Opening a graph (`GET /api/graph/{id}`), listing talks (`GET /api/sessions`) |
 | `concepts` | One extracted concept (label, summary, start/end seconds, kind, level), a flattened copy of what is in `graph_json`. Id = `session:concept` | After discovery | Querying and joins; the UI reads the graph from `sessions` |
-| `user_knowledge` | **No longer written.** Older builds kept one shared chip state per concept here; marks now live in each viewer's browser and are sent with each request. Old documents remain and are not read | (never) | (never) |
 | `concept_diffs` | A cached Concept Diff result (JSON) for two concepts in one session. Id = `session:a:b` | After a diff | Repeat diffs |
 | `generated_assets` | A record pointing at an audio object in Cloud Storage (`gcs_key`, public/local `url`, `kind`) | When a narration clip is stored | Replaying narration |
-| `kv` | A cache entry with a 7-day `expires_at`: `discover:<hash>` (graphs), `compare:<a>:<b>` (Lang Compare results), `diff:<c1>:<c2>`, `suggest:<hash>` and `rank:<hash>` (topic marks and talk picks for one description's exact words), `analogy:<session>:<concept>:<anchor>` and `analogy-about:<hash>:<session>:<concept>`. `conference:knowledge` is a leftover from shared marks and is not read. Expiry is checked on read; no TTL policy is configured | After expensive Gemini calls | Before repeating them. This is what makes the keynote load in 0.16 s |
+| `kv` | A cache entry, mostly with a 7-day `expires_at`: `discover:<hash>` (graphs), `compare:<a>:<b>` (Lang Compare results), `pairs:v2:<video>:<langs>` (Lang Compare candidates), `diff:<session>:<a>:<b>`, `suggest:<hash>` and `rank:<hash>` (topic marks and talk picks for one description's exact words), `analogy:<session>:<concept>:<anchor>` and `analogy-about:<hash>:<session>:<concept>`. `dur:<video>` (a video's real length) has no expiry. Expiry is checked on read; no TTL policy is configured | After expensive Gemini calls | Before repeating them. This is what makes the keynote load in 0.16 s |
 
 **Cloud Storage** (`gs://affable-fabric-516802-v2-clipestry`) holds generated audio clips (and visual cards from earlier versions) at `clipestry/<session_id>/<timestamp_ms>_<kind>`. A copy is also written to `public/generated_assets/` so the local `/generated_assets` route can serve it.
 
@@ -65,9 +64,9 @@ erDiagram
   }
   kv {
     string id PK "sanitized key"
-    string k "discover, compare, diff, suggest, rank, analogy"
+    string k "discover, compare, pairs, diff, suggest, rank, analogy, dur"
     string v "JSON string"
-    timestamp expires_at "now + 7 days"
+    timestamp expires_at "now + 7 days; none for dur"
   }
   gcs_object {
     string name PK "clipestry/session/ts_kind"
@@ -77,7 +76,8 @@ erDiagram
 `kv` is a standalone cache with no relationships. Document ids are sanitized (slashes are URL-encoded, ids over 500 bytes are hashed).
 
 ## Known data issues
-- **Test leftovers:** `zz_test*` documents, kv keys `diff:a:b` and `discover:abc`, and one `clipestry/zz_test/…` object come from the Firestore test run. They are harmless and can be deleted.
+
+- **Test leftovers:** deleted on 2026-12-06 (the `zz_test` session with its concept and diff, kv `diff:a:b` and `discover:abc`, and the old `pairs:<video>:<lang>` entries from before `v2`).
 - **A document we did not write:** the `(default)` database also contains `app_state/tracking` (fields `isTracking`, `source`, `tracks`, `updatedAt`). Clipestry never writes `app_state`, so another tool or app is using this database. It is left alone.
-- **Cold cache on a fresh deploy:** graphs cached before Firestore was switched on live only in the SQLite mirror, so a new Cloud Run instance starts without `discover:…` entries and the first Discover takes about 52 s. Prewarm after deploying.
-- **Fixed today:** `concept_diffs` were keyed by the two concept ids alone, so the same ids from different videos would have overwritten each other. They are now keyed by session as well.
+- **Cache expiry:** `discover:` entries expire after 7 days. The talk itself stays in `sessions`, so opening it is still instant, but pressing Parse on that link again runs Gemini again (about a minute).
+- **Fixed 2026-12-05:** `concept_diffs` were keyed by the two concept ids alone, so the same ids from different videos would have overwritten each other. They are now keyed by session as well.
