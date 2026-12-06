@@ -1,0 +1,115 @@
+"""Request bodies for every JSON route. Field limits and validators are the API's input guard (see guard.py)."""
+from typing import Optional
+
+from pydantic import BaseModel, Field, field_validator
+
+from .. import guard
+
+
+# ---- graph / discovery ----
+class DiscoverReq(BaseModel):
+    youtube_channel_url: Optional[str] = None
+    event_url: Optional[str] = None
+    video_id: Optional[str] = None
+    topic: Optional[str] = Field(None, max_length=200)
+
+    _v = field_validator("video_id")(lambda cls, v: guard.check_video_id(v))
+    _c = field_validator("youtube_channel_url")(lambda cls, v: guard.check_youtube_url(v))
+    _e = field_validator("event_url")(lambda cls, v: guard.check_public_url(v))
+
+
+# ---- viewer marks ----
+class KnowledgeItem(BaseModel):
+    concept_id: str = Field(max_length=80)
+    state: str = Field(max_length=16)
+
+
+# ---- analogies / proactive / diff ----
+class AnalogyReq(BaseModel):
+    session_id: str
+    concept_ids: Optional[list[str]] = None
+    knowledge: Optional[dict[str, str]] = None   # this viewer's marks
+    about: Optional[str] = Field(None, max_length=600)   # the viewer's own words, used when nothing is marked known
+
+
+class TickReq(BaseModel):
+    session_id: str
+    t: float
+    simulate: bool = False
+    trigger: Optional[str] = Field(None, max_length=60)   # fire this exact trigger (a clicked timeline dot)
+    knowledge: Optional[dict[str, str]] = None              # this viewer's marks
+    viewer: Optional[str] = Field(None, max_length=40)      # random per-browser id, keeps "already fired" separate per viewer
+
+    _v = field_validator("viewer")(lambda cls, v: guard.check_session_id(v) if v else v)
+
+
+class DiffReq(BaseModel):
+    session_id: str
+    a: str = Field(max_length=200)
+    b: str = Field(max_length=200)
+
+
+# ---- narration / live ----
+class NarrateReq(BaseModel):
+    session_id: str
+    text: str = Field(max_length=800)
+    lang: Optional[str] = Field("en", max_length=8)
+
+
+class LiveCtxReq(BaseModel):
+    session_id: str
+    items: list[KnowledgeItem] = Field(max_length=300)
+
+
+class TranslateReq(BaseModel):
+    text: str = Field(max_length=2000)
+    lang: str = Field(max_length=8)
+
+
+# ---- Lang Compare ----
+class PairsReq(BaseModel):
+    video_id: str
+    languages: Optional[list[str]] = Field(None, max_length=4)
+
+    _v = field_validator("video_id")(lambda cls, v: guard.check_video_id(v))
+
+
+class CompareReq(BaseModel):
+    a_video_id: str
+    b_video_id: str
+    a_lang: Optional[str] = "en"
+    b_lang: Optional[str] = Field(None, max_length=8)
+    window_s: Optional[int] = Field(900, ge=60, le=1800)
+
+    _a = field_validator("a_video_id", "b_video_id")(lambda cls, v: guard.check_video_id(v))
+
+
+# ---- conference ----
+class ConfScanReq(BaseModel):
+    channel: Optional[str] = None
+    event: Optional[str] = None
+    limit: int = Field(6, ge=1, le=10)
+    prefer_short: bool = True
+    max_new: Optional[int] = Field(None, ge=0, le=6)
+    about: Optional[str] = Field(None, max_length=600)   # the viewer's own words, to rank talks for them
+    video_ids: Optional[list[str]] = Field(None, max_length=10)   # exact talks to scan (from /api/conference/candidates)
+
+    @field_validator("video_ids")
+    @classmethod
+    def _ids(cls, v):
+        return [guard.check_video_id(x) for x in v] if v else v
+
+    _c = field_validator("channel")(lambda cls, v: guard.check_youtube_url(v))
+    _e = field_validator("event")(lambda cls, v: guard.check_public_url(v))
+
+
+# ---- profile ----
+class SuggestTopic(BaseModel):
+    key: str = Field(max_length=120)
+    label: str = Field(max_length=160)
+    summary: Optional[str] = Field("", max_length=400)
+
+
+class SuggestReq(BaseModel):
+    about: str = Field(max_length=600)
+    topics: list[SuggestTopic] = Field(max_length=150)
