@@ -5,6 +5,8 @@ import AboutYou from './AboutYou'
 import TopicChip, { MarkLegend } from './TopicChip'
 import type { SuggestTopic } from '../hooks/useProfile'
 import { duration } from '../utils/format'
+import CatalogPicker, { type Star } from './CatalogPicker'
+import { MAX_NEW as CAT_MAX_NEW, type CatalogInfo } from '../utils/catalog'
 
 /** Length, plus how far the ideas reach when a parse covered only the start of a long video. */
 const lenText = (d: number | null, covered?: number | null) => covered ? `${duration(d)}, ideas from the first ${duration(covered)}` : duration(d)
@@ -40,6 +42,8 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
   const [filter, setFilter] = useState('')
   const [loadingC, setLoadingC] = useState(false)
   const [, tick] = useState(0)
+  const [catalogs, setCatalogs] = useState<CatalogInfo[] | null>(null)   // null: still asking; []: none, use the old list
+  const [star, setStarState] = useState<Star>({ on: false, about: '' })
   const doneSeen = useRef(-1)
   const [ranking, setRanking] = useState(false)
   const [suggesting, setSuggesting] = useState(false)
@@ -70,7 +74,12 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
   }, [onUnavailable])
 
   useEffect(() => {
-    void loadCands(about.trim() || undefined)
+    void (async () => {
+      const r = await api<{ conferences?: CatalogInfo[] } | CatalogInfo[]>('/api/catalog')
+      const list = r.ok && r.data ? (Array.isArray(r.data) ? r.data : r.data.conferences ?? []) : []
+      setCatalogs(list)
+      if (!list.length) void loadCands(about.trim() || undefined)   // no catalogs: keep the old candidates list
+    })()
     void refresh(); void loadPool()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -88,9 +97,9 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     if (status && status.done !== doneSeen.current) { doneSeen.current = status.done; void loadPool() }
   }, [status, loadPool])
 
-  const scan = async () => {
+  const scan = async (ids: string[] = [...sel], maxNew = MAX_NEW) => {
     setScanning(true); setErr(null)
-    const r = await api('/api/conference/scan', { video_ids: [...sel], max_new: MAX_NEW })
+    const r = await api('/api/conference/scan', { video_ids: ids, max_new: maxNew })
     setScanning(false)
     if (unavailable(r)) { onUnavailable(); return }
     if (!r.ok) { setErr(`Scan failed (${r.status || 'network'})`); return }
@@ -147,10 +156,19 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
           <span className="label flex items-center gap-2"><Num n={1} />Tell us about you <span className="normal-case tracking-normal font-normal text-slate-300">what you work on and what you want to learn from these talks; type it or speak it</span></span>
           <span className="text-xs text-slate-400">Saved only in this browser</span>
         </div>
-        <AboutYou value={about} onChange={setAbout} onSubmit={() => void loadCands(about.trim())} submitLabel="Find talks for me" busy={ranking} />
+        <AboutYou value={about} onChange={setAbout} onSubmit={() => catalogs?.length ? setStarState({ on: true, about: about.trim() }) : void loadCands(about.trim())} submitLabel="Find talks for me" busy={ranking} />
       </section>
 
       <section className="panel p-3 space-y-3">
+        {catalogs === null && <p className="text-[14px] text-slate-300">Finding the conferences…</p>}
+        {catalogs && catalogs.length > 0 && (<>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="label flex items-center gap-2"><Num n={2} />Choose a conference, then pick talks <span className="normal-case tracking-normal font-normal text-slate-300">nothing is parsed until you press Parse</span></span>
+          </div>
+          <CatalogPicker catalogs={catalogs} about={about} star={star} onStar={on => setStarState({ on, about: about.trim() })}
+            onParse={ids => void scan(ids, CAT_MAX_NEW)} running={!!status?.running} scanning={scanning} refreshKey={status?.done ?? 0} />
+        </>)}
+        {catalogs && catalogs.length === 0 && (<>
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <span className="label flex items-center gap-2"><Num n={2} />Choose which talks to scan <span className="normal-case tracking-normal font-normal text-slate-300">{about.trim() ? 'picked for you from the titles; ' : 'keynotes and already-parsed talks are ticked by default; '}nothing is parsed until you press Scan</span></span>
           <button className="btn" onClick={() => void loadCands(about.trim() || undefined)} disabled={loadingC}>{loadingC ? 'Loading…' : 'Refresh list'}</button>
@@ -189,10 +207,11 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             {fresh.length > MAX_NEW && <span className="text-warn"> · only the first {MAX_NEW} new talks will be parsed, deselect some to choose which</span>}
             {chosen.some(c => (c.duration_s ?? 0) > 3 * 3600) && <span className="text-warn"> · a very long video is selected and will take a long time</span>}
           </p>
-          <button className="btn btn-primary" disabled={scanning || !!status?.running || chosen.length === 0} onClick={scan}>
+          <button className="btn btn-primary" disabled={scanning || !!status?.running || chosen.length === 0} onClick={() => void scan()}>
             {scanning ? 'Starting…' : status?.running ? 'Parsing…' : `Scan ${chosen.length} selected talk${chosen.length === 1 ? '' : 's'}`}
           </button>
         </div>
+        </>)}
         {err && <p className="text-[14px] text-warn">{err}</p>}
         {(status?.videos?.length ?? 0) > 0 && (
         <div className="space-y-1.5 pt-1">

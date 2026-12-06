@@ -1,0 +1,24 @@
+{
+ "conferences": [
+  {
+   "id": "aws-reinvent-2026",
+   "name": "AWS re:Invent 2026",
+   "organizer": "AWS",
+   "year": 2026,
+   "talks": 60,
+   "complete": false,
+   "note": "60 of 2971 announced talks",
+   "explored_at": "2026-12-07"
+  },
+  {
+   "id": "cloud-next-2026-sessions",
+   "name": "Google Cloud Next 2026: sessions",
+   "organizer": "Google",
+   "year": 2026,
+   "talks": 12,
+   "complete": true,
+   "note": "",
+   "explored_at": "2026-12-07"
+  }
+ ]
+}

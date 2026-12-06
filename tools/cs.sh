@@ -12,7 +12,7 @@ CS=$(timeout 30 gh codespace list --json name,displayName -q '.[] | select(.disp
 R=/workspaces/clipestry
 ssh_() { timeout "${CS_TIMEOUT:-1500}" gh codespace ssh -c "$CS" -- "$@"; }
 sync_() {
-  tar czf - --exclude=node_modules --exclude=.venv --exclude=.git --exclude=data --exclude=demo-video --exclude=frontend/dist --exclude=test-results --exclude=.claude \
+  tar czf - --exclude=node_modules --exclude=.venv --exclude=.git --exclude=data --exclude=demo-video --exclude=frontend/dist --exclude=test-results --exclude=.claude --exclude=.env --exclude=".env.*" \
     --exclude=public/generated_assets . | ssh_ "mkdir -p $R && cd $R && tar xzf -"
 }
 case "${1:-}" in

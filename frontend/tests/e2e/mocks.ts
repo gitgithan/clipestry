@@ -29,13 +29,17 @@ export interface Ctl {
   playback: Ev[]
   ticks: { t: number; simulate: boolean; trigger?: string }[]
   narrated: string[]
+  /** Bodies of the catalog calls and scans the page made. */
+  scans: { video_ids: string[]; max_new?: number }[]; requests: string[]; resolves: string[]; ranks: { about: string; talks: { id: string; title: string }[] }[]
 }
-interface Opts { conference?: boolean; compare?: boolean; marks?: Record<string, string>; analogyMs?: number }
+/** The conference catalog API: the list, each conference's detail, what a pasted link resolves to, and the ranking (null = fail). */
+export interface CatalogMock { list: unknown; details: Record<string, unknown>; resolve?: (url: string) => unknown; rank?: (body: { about: string; talks: { id: string; title: string }[] }) => Record<string, string> | null }
+interface Opts { catalog?: CatalogMock; conference?: boolean; compare?: boolean; marks?: Record<string, string>; analogyMs?: number }
 
 const json = (route: Route, data: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
 
 export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
-  const ctl: Ctl = { playback: [], ticks: [], narrated: [] }
+  const ctl: Ctl = { playback: [], ticks: [], narrated: [], scans: [], requests: [], resolves: [], ranks: [] }
   await page.addInitScript(({ marks }) => {
     if (!localStorage.getItem('__seeded')) {
       localStorage.setItem('__seeded', '1'); localStorage.setItem('howto-hidden', '1')
@@ -88,6 +92,16 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     if (url.hostname !== '127.0.0.1') return route.abort()
     if (!url.pathname.startsWith('/api/')) return route.continue()
     const p = url.pathname, body = req.postDataJSON?.() ?? {}
+    if (p === '/api/conference/scan') { ctl.scans.push(body); return json(route, { ok: true }) }
+    if (o.catalog && p.startsWith('/api/catalog')) {
+      const c = o.catalog
+      if (p === '/api/catalog') return json(route, c.list)
+      if (p === '/api/catalog/resolve') { ctl.resolves.push(body.url); return json(route, c.resolve?.(body.url) ?? { kind: 'unknown' }) }
+      if (p === '/api/catalog/request') { ctl.requests.push(body.url); return json(route, { ok: true }) }
+      if (p === '/api/catalog/rank') { ctl.ranks.push(body); const picks = c.rank?.(body); return picks ? json(route, { picks }) : json(route, { detail: 'down' }, 500) }
+      const d = c.details[decodeURIComponent(p.slice('/api/catalog/'.length))]
+      return d ? json(route, d) : json(route, { detail: 'unknown conference' }, 404)
+    }
     if (p === '/api/conference/status') return o.conference ? json(route, conference.status) : json(route, {}, 404)
     if (p === '/api/conference/concepts') return json(route, conference.pool)
     if (p === '/api/conference/candidates') return json(route, conference.candidates)
