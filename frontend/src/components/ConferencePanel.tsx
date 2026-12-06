@@ -3,6 +3,7 @@ import { api, unavailable } from '../api'
 import type { ConfPool, ConfStatus, KState } from '../types'
 import AboutYou from './AboutYou'
 import TopicChip from './TopicChip'
+import type { SuggestTopic } from '../hooks/useProfile'
 
 const dur = (s: number | null | undefined) => s ? (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m` : s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`) : '—'
 /** Length, plus how far the ideas reach when a parse covered only the start of a long video. */
@@ -22,7 +23,6 @@ interface Cand {
 const MAX_NEW = 6
 const Num = ({ n }: { n: number }) => <i className="not-italic w-5 h-5 rounded-full bg-accent text-ink-950 grid place-items-center text-xs font-bold">{n}</i>
 
-export interface SuggestTopic { key: string; label: string; summary?: string }
 interface Props {
   conf: Record<string, KState>; setMark: (key: string, s: KState) => void; why: Record<string, string>
   about: string; setAbout: (s: string) => void; onSuggest: (topics: SuggestTopic[]) => Promise<number>

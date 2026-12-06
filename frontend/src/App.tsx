@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { liveIdle, liveSay, liveTranslate, setMode, stopLive } from './utils/liveVoice'
 import { api, unavailable } from './api'
 import { normKey } from './types'
 import type { AlertItem, Analogy, Concept, DiffResult, Edge, Graph, KState, ProactiveEvent, Source, TrackItem } from './types'
 import DiscoverySeeder from './components/DiscoverySeeder'
 import HowTo from './components/HowTo'
-import { liveKey, loadAbout, loadMarks, loadWhy, saveAbout, saveMarks, saveWhy, viewer } from './utils/profile'
+import { liveKey, viewer } from './utils/profile'
 import VideoTimeline, { type VideoHandle } from './components/VideoTimeline'
 import ConceptGraph2D from './components/ConceptGraph2D'
 import ProactiveCopilot from './components/ProactiveCopilot'
@@ -15,7 +14,8 @@ import LangComparePanel, { probeCompare } from './components/LangComparePanel'
 import ConferencePanel, { probeConference } from './components/ConferencePanel'
 import NowCard from './components/NowCard'
 import MiniMap from './components/MiniMap'
-import { playCue, setMuted } from './utils/soundCues'
+import { useAlertSlot } from './hooks/useAlertSlot'
+import { useProfile } from './hooks/useProfile'
 
 export default function App() {
   const [graph, setGraph] = useState<Graph | null>(null)
@@ -27,49 +27,19 @@ export default function App() {
   const [analogyLoading, setAnalogyLoading] = useState(false)
   const video = useRef<VideoHandle>(null)
   const [playing, setPlaying] = useState(false)
-  const [speakingId, setSpeakingId] = useState<string | null>(null)   // concept of the alert being voiced right now
-  const [speakingUid, setSpeakingUid] = useState<number | null>(null) // the alert card being voiced right now
-  const [alerts, setAlerts] = useState<AlertItem[]>([])
   const [hot, setHot] = useState<{ nodes: Set<string>; edges: Set<string> }>({ nodes: new Set(), edges: new Set() })
   const [extraNodes, setExtraNodes] = useState<Concept[]>([])
   const [extraEdges, setExtraEdges] = useState<Edge[]>([])
-  const [muted, setMutedState] = useState(false)
   const [tickOff, setTickOff] = useState(false)
   const [simulating, setSimulating] = useState(false)
   const tRef = useRef(0); tRef.current = t
   const hotTimer = useRef<number>(0)
-  const uid = useRef(0)
-  const [lang, setLang] = useState('en')
-  const [trans, setTrans] = useState<Record<number, { headline: string; body: string }>>({})
-  const [translating, setTranslating] = useState(false)
-  const [narrOff, setNarrOff] = useState(false)
-  const [transOff, setTransOff] = useState(false)
-  const audioEl = useRef<HTMLAudioElement | null>(null)
   const sid = graph?.video.video_id ?? ''
   const [view, setView] = useState<'single' | 'compare' | 'conference'>('single')
   const [cmpOk, setCmpOk] = useState(false)
   const [confOk, setConfOk] = useState(false)
-  // One profile for everything, kept in this browser: marks by topic name, plus what the viewer told us.
-  const [conf, setConf] = useState<Record<string, KState>>(loadMarks)
-  const [about, setAboutS] = useState(loadAbout)
-  const [why, setWhy] = useState<Record<string, string>>(loadWhy)
-  useEffect(() => saveMarks(conf), [conf])
-  useEffect(() => saveWhy(why), [why])
-  const setAbout = (v: string) => { setAboutS(v); saveAbout(v) }
-  const setMark = (key: string, st: KState) => {
-    setConf(m => { const n = { ...m }; if (st === 'neutral') delete n[key]; else n[key] = st; return n })
-    setWhy(w => { if (!(key in w)) return w; const n = { ...w }; delete n[key]; return n })   // a hand-made choice is no longer "suggested"
-  }
-  /** Ask Gemini which of these topics the viewer knows or wants, from their own words; fills only unmarked topics. */
-  const suggestMarks = async (topics: { key: string; label: string; summary?: string }[]): Promise<number> => {
-    if (!about.trim() || !topics.length) return 0
-    const r = await api<{ suggestions: { key: string; state: KState; why: string }[] }>('/api/profile/suggest', { about: about.trim(), topics: topics.slice(0, 150) })
-    const sug = (r.data?.suggestions ?? []).filter(x => !conf[x.key])
-    if (!sug.length) return 0
-    setConf(m => { const n = { ...m }; for (const x of sug) n[x.key] = x.state; return n })
-    setWhy(w => { const n = { ...w }; for (const x of sug) n[x.key] = x.why; return n })
-    return sug.length
-  }
+  const { marks: conf, why, about, setAbout, setMark, suggestMarks } = useProfile()
+  const copilot = useAlertSlot(sid)
   const [leftTab, setLeftTab] = useState<'sources' | 'diff'>('sources')
   const [diffA, setDiffA] = useState<string | undefined>(undefined)
   const tabsRef = useRef<HTMLElement>(null)
@@ -83,7 +53,7 @@ export default function App() {
     const r = await api<Graph>(`/api/graph/${encodeURIComponent(id)}`)
     setLoading(false)
     if (!r.ok || !r.data?.concepts) { setError(`Could not load ${id} (${r.status || 'network'})`); return false }
-    setGraph(r.data); setAlerts([]); setSlot(null); setQueue([]); stopAudio(); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
+    setGraph(r.data); copilot.reset(); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
     return true
   }
   const openFromConference = async (id: string) => { if (await loadGraph(id)) setView('single') }
@@ -111,10 +81,8 @@ export default function App() {
   }, [graph, t])
   const activeConceptIds = useMemo(() => new Set((graph?.concepts ?? []).filter(c => t >= c.start_s && t < c.end_s).map(c => c.id)), [graph, t])
 
-  // After you jump somewhere, an alert that was already said leaves the slot (it stays in history).
-  const leaveSaid = () => { const s = slotRef.current; if (s?.done) setSlot(null) }
   const selectConcept = async (c: Concept) => {
-    leaveSaid()
+    copilot.leaveSaid()   // after you jump somewhere, an alert that was already said leaves the slot (it stays in history)
     video.current?.seekTo(c.start_s)
     await explain(c)
   }
@@ -139,130 +107,15 @@ export default function App() {
     video.current?.seekTo(i.start_s)  // after selecting, so the marker's own time wins over the concept's start
   }
 
-  // Voice queue: cards speak one after another (never overlapping). Stop/Clear/Mute drop the whole queue;
-  // closing a card skips it (if speaking) or removes it (if waiting).
-  const epoch = useRef(0)  // bumped on every stop/skip; speech work started before it is abandoned
-  const endRes = useRef<(() => void) | null>(null)  // resolves the utterance currently being waited on
-  const q = useRef<{ uid: number | null; text: string; l: string; cid: string | null; slot?: boolean }[]>([])
-  // The alert slot: one alert at a time, in a fixed place. New alerts wait in a queue ("+N next"); the next one takes
-  // the slot when the voice has finished the current one, or (muted) when you press Next or ×. Everything else is history.
-  const [slot, setSlotS] = useState<{ uid: number; done: boolean } | null>(null)
-  const slotRef = useRef(slot)
-  const setSlot = (v: { uid: number; done: boolean } | null) => { slotRef.current = v; setSlotS(v) }
-  const [queue, setQueueS] = useState<number[]>([])
-  const queueRef = useRef<number[]>([])
-  const setQueue = (v: number[]) => { queueRef.current = v; setQueueS(v) }
-  const items = useRef(new Map<number, AlertItem>())
-  const mutedRef = useRef(muted); mutedRef.current = muted
-  const transRef = useRef<Record<number, { headline: string; body: string }>>({})
-  const langRef = useRef('en')
-  const cur = useRef<number | null>(null)
-  const running = useRef(false)
-  const skipCurrent = () => {
-    epoch.current++; window.speechSynthesis?.cancel(); audioEl.current?.pause(); audioEl.current = null; stopLive()
-    const r = endRes.current; endRes.current = null; r?.()
-  }
-  const stopAudio = () => { q.current = []; skipCurrent() }
-
-  const localSpeak = (text: string, l: string) => new Promise<void>(res => {
-    if (!('speechSynthesis' in window)) return res()
-    window.speechSynthesis.cancel()
-    endRes.current = res
-    const u = new SpeechSynthesisUtterance(text); u.lang = l
-    u.onend = () => res(); u.onerror = () => res()
-    window.speechSynthesis.speak(u)
-  })
-  const waitLiveEnd = (my: number) => new Promise<void>(res => {
-    endRes.current = res
-    const poll = () => { if (epoch.current !== my || liveIdle()) return res(); window.setTimeout(poll, 100) }
-    poll()
-  })
-  // Speak one utterance and resolve when it has finished playing (or was stopped).
-  const speakOne = async (text: string, l: string) => {
-    const my = epoch.current
-    if (await liveSay(liveKey(sid), text, l)) { await waitLiveEnd(my); return }
-    if (epoch.current !== my) return  // stopped while waiting
-    setMode(narrOff ? 'browser' : 'tts')
-    if (!narrOff) {
-      const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, lang: l })
-      if (epoch.current !== my) return
-      if (unavailable(r)) setNarrOff(true)
-      else if (r.ok && r.data) {
-        if (r.data.audio_url) {
-          const url = r.data.audio_url, fallback = r.data.text || text
-          await new Promise<void>(res => {
-            endRes.current = res
-            const a = new Audio(url); audioEl.current = a
-            a.onended = () => res(); a.onerror = () => res()
-            a.play().catch(() => { if (epoch.current === my) void localSpeak(fallback, l).then(res); else res() })
-          })
-          return
-        }
-        await localSpeak(r.data.text || text, l); return
-      }
-    }
-    await localSpeak(text, l)
-  }
-  const pump = async () => {
-    if (running.current) return
-    running.current = true
-    try {
-      while (q.current.length) {
-        const it = q.current.shift()!
-        cur.current = it.uid; setSpeakingUid(it.uid); setSpeakingId(it.cid)
-        const my = epoch.current
-        try { await speakOne(it.text, it.l) } catch { /* keep the queue moving */ }
-        if (it.slot && it.uid !== null && epoch.current === my) spoken(it.uid)  // finished on its own, not stopped
-      }
-    } finally { cur.current = null; running.current = false; setSpeakingUid(null); setSpeakingId(null) }
-  }
-  const speak = async (text: string, l = lang, uid: number | null = null, cid: string | null = null) => {
-    if (muted) return
-    q.current.push({ uid, text, l, cid }); void pump()
-  }
-  const say = (a: AlertItem) => {
-    const x = transRef.current[a.uid]
-    q.current.push({ uid: a.uid, text: x ? x.headline : a.headline, l: langRef.current, cid: a.concept_id, slot: true }); void pump()
-  }
-  const show = (a: AlertItem) => { setSlot({ uid: a.uid, done: false }); if (!mutedRef.current) say(a) }
-  // Move the slot on: the next queued alert takes it, or the slot keeps the last alert (marked done) if none waits.
-  const advance = (keepCurrent: boolean) => {
-    const [n, ...rest] = queueRef.current
-    const a = n !== undefined ? items.current.get(n) : undefined
-    if (a) { setQueue(rest); show(a); return }
-    const s = slotRef.current
-    setSlot(keepCurrent && s ? { uid: s.uid, done: true } : null)
-  }
-  const spoken = (uid: number) => { if (slotRef.current?.uid === uid) advance(true) }
-  const nextAlert = () => { skipCurrent(); advance(false) }
-  const translateOne = async (text: string, l: string) => {
-    const lt = await liveTranslate(liveKey(sid), text, l)
-    if (lt) return lt
-    const r = await api<{ text: string }>('/api/translate', { text, lang: l })
-    if (unavailable(r)) setTransOff(true)
-    return r.ok && r.data?.text ? r.data.text : text
-  }
-  const translateAlerts = async (list: AlertItem[], l: string) => {
-    if (l === 'en') { setTrans({}); return }
-    setTranslating(true)
-    const out: Record<number, { headline: string; body: string }> = {}
-    await Promise.all(list.map(async a => { out[a.uid] = { headline: await translateOne(a.headline, l), body: await translateOne(a.body, l) } }))
-    transRef.current = { ...transRef.current, ...out }
-    setTrans(t => ({ ...t, ...out })); setTranslating(false)
-  }
-  const fire = (ev: ProactiveEvent, now = false) => {
-    playCue(ev.class)
-    const item: AlertItem = { ...ev, uid: ++uid.current }
-    items.current.set(item.uid, item)
-    setAlerts(a => [item, ...a].slice(0, 40))
-    const s = slotRef.current
-    if (!s || s.done) show(item)
-    else if (now) { skipCurrent(); show(item) }   // you asked for this one: the current alert goes to history
-    else setQueue([...queueRef.current, item.uid])
-    if (lang !== 'en') void translateAlerts([item], lang)
-    setHot({ nodes: new Set(ev.highlight_nodes ?? []), edges: new Set(ev.highlight_edges ?? []) })
+  // Pulse the map nodes (and edges) an alert is about, for a few seconds.
+  const flash = (nodes: string[], edges: string[]) => {
+    setHot({ nodes: new Set(nodes), edges: new Set(edges) })
     window.clearTimeout(hotTimer.current)
     hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
+  }
+  const fire = (ev: ProactiveEvent, now = false) => {
+    copilot.fire(ev, now)
+    flash(ev.highlight_nodes ?? [], ev.highlight_edges ?? [])
   }
   const tick = async (simulate: boolean, trigger?: string) => {
     if (!sid) return
@@ -276,7 +129,7 @@ export default function App() {
     const h = window.setInterval(() => { void tick(false) }, 2000)
     return () => clearInterval(h)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, sid, tickOff, muted, lang, narrOff])
+  }, [playing, sid, tickOff])
   const simulate = async () => { setSimulating(true); await tick(true); setSimulating(false) }
   const onDelta = (d: DiffResult['graph_delta']) => {
     const known = new Set([...(graph?.concepts ?? []), ...extraNodes].map(c => c.id))
@@ -293,9 +146,7 @@ export default function App() {
     const c = allConcepts.find(x => x.id === a.concept_id)
     if (c) void selectConcept(c)
     if (typeof a.at_s === 'number') video.current?.seekTo(a.at_s)
-    setHot({ nodes: new Set(a.highlight_nodes ?? [a.concept_id]), edges: new Set(a.highlight_edges ?? []) })
-    window.clearTimeout(hotTimer.current)
-    hotTimer.current = window.setTimeout(() => setHot({ nodes: new Set(), edges: new Set() }), 8000)
+    flash(a.highlight_nodes ?? [a.concept_id], a.highlight_edges ?? [])
   }
   // Jump to a time and show the concept it belongs to (Sources panel links).
   const jumpTo = (s: number, cid?: string) => {
@@ -319,6 +170,8 @@ export default function App() {
   // The idea the right rail is about: with Follow on, whatever the video is discussing (never the voice); otherwise the one you picked.
   const centerId = follow ? (nowId ?? selected?.id ?? null) : (selected?.id ?? nowId)
   const center = allConcepts.find(c => c.id === centerId) ?? null
+  // Open a tab under the video and scroll it into view.
+  const showTab = (tab: 'sources' | 'diff') => { setLeftTab(tab); window.setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }
 
   return (
     <div className="h-full flex flex-col">
@@ -351,7 +204,7 @@ export default function App() {
           <HowTo steps={[
             { n: 1, title: 'Pick a talk', hint: 'Choose a talk from the list, or paste a YouTube link.', done: !!graph },
             { n: 2, title: 'Your topics', hint: 'Open “Your topics”: say what you work on and get marks suggested, or press ✓ / ★ on topics yourself.', done: Object.values(knowledge).some(v => v !== 'neutral') },
-            { n: 3, title: 'Press play', hint: 'The copilot speaks at each trigger dot on the timeline. Or press ⏭ Next trigger to jump to one.', done: t > 0 || alerts.length > 0 },
+            { n: 3, title: 'Press play', hint: 'The copilot speaks at each trigger dot on the timeline. Or press ⏭ Next trigger to jump to one.', done: t > 0 || copilot.alerts.length > 0 },
             { n: 4, title: 'Click a concept or moment', hint: 'Click a map node, alert or timeline dot to jump there and get an analogy.', done: !!selected },
           ]} />
           <DiscoverySeeder graph={graph} knowledge={knowledge} error={error} onChip={onChip} onLoad={loadGraph} about={about} setAbout={setAbout} why={why}
@@ -361,7 +214,7 @@ export default function App() {
               onTime={setT} onPlaying={setPlaying} onSeekItem={seekItem} onToggleMap={() => setMapMode(m => !m)}
               overlay={mapMode ? (
                 <ConceptGraph2D concepts={allConcepts} edges={allEdges} supersedes={graph.supersedes} knowledge={knowledge}
-                  nowId={nowId} speakingId={speakingId} followId={speakingId ?? (playing ? nowId : null)}
+                  nowId={nowId} speakingId={copilot.speakingId} followId={copilot.speakingId ?? (playing ? nowId : null)}
                   activeIds={activeConceptIds} hotIds={hot.nodes} hotEdges={hot.edges} newIds={newIds}
                   selected={selected} analogy={analogy} analogyLoading={analogyLoading}
                   onNodeClick={selectConcept} onCloseCard={() => setSelected(null)} />) : undefined}
@@ -383,21 +236,12 @@ export default function App() {
         <aside className="min-h-0 flex flex-col gap-3">
           {graph ? (<>
             <NowCard graph={graph} concept={center} knowledge={knowledge} analogy={analogy} analogyLoading={analogyLoading} onPick={selectConcept} onExplain={c => void explain(c)}
-              onCompare={c => { setDiffA(c.id); setLeftTab('diff'); window.setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }}
-              onSources={() => { setLeftTab('sources'); window.setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }} />
-            <ProactiveCopilot alerts={alerts} slot={slot} queue={queue} muted={muted}
-              onMute={m => { setMutedState(m); setMuted(m); mutedRef.current = m; if (m) skipCurrent(); else { const s = slotRef.current; const a = s && !s.done ? items.current.get(s.uid) : undefined; if (a) say(a) } }}
-              speakingUid={speakingUid} onAlertClick={clickAlert} onReplay={a => { const x = trans[a.uid]; void speak(x ? x.headline : a.headline, lang, a.uid, a.concept_id) }}
-              lang={lang} onLang={l => { setLang(l); langRef.current = l; void translateAlerts(alerts, l) }} translating={translating}
-              onTranslate={() => translateAlerts(alerts, lang)} translations={trans} canTranslate={!transOff}
-              onNext={nextAlert}
-              onDismiss={uid => {
-                setAlerts(a => a.filter(x => x.uid !== uid)); items.current.delete(uid)
-                if (slotRef.current?.uid === uid) { skipCurrent(); advance(false) }
-                else { q.current = q.current.filter(x => x.uid !== uid); setQueue(queueRef.current.filter(x => x !== uid)) }
-              }}
-              onClear={() => { stopAudio(); setAlerts([]); setSlot(null); setQueue([]); items.current.clear() }}
-              onStop={() => { stopAudio(); setQueue([]); const s = slotRef.current; if (s) setSlot({ uid: s.uid, done: true }) }}
+              onCompare={c => { setDiffA(c.id); showTab('diff') }} onSources={() => showTab('sources')} />
+            <ProactiveCopilot alerts={copilot.alerts} slot={copilot.slot} queue={copilot.queue} muted={copilot.muted} onMute={copilot.setMuted}
+              speakingUid={copilot.speakingUid} onAlertClick={clickAlert} onReplay={copilot.replay}
+              lang={copilot.lang} onLang={copilot.setLang} translating={copilot.translating}
+              onTranslate={() => {}} translations={copilot.trans} canTranslate={copilot.canTranslate}
+              onNext={copilot.next} onDismiss={copilot.dismiss} onClear={copilot.clear} onStop={copilot.stop}
               between={<MiniMap concepts={allConcepts} edges={allEdges} knowledge={knowledge} center={center} follow={follow} onFollow={setFollow}
                 onPick={c => { setFollow(false); void selectConcept(c) }} onFull={() => setMapMode(true)} />} />
           </>) : <div className="panel p-6 text-[14px] text-slate-300 leading-relaxed"><b className="text-slate-100">This side follows the talk.</b><br />Once you pick a talk: what is being discussed now, a small map around that idea, and the copilot's spoken alerts.</div>}
