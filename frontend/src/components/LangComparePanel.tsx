@@ -233,11 +233,26 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
 
       {res && (<>
         <section className="panel p-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 max-w-[1100px] mx-auto">
             <Embed vid={res.a.video_id} label={`EN · ${res.a.title}`} color={C_A} handle={h => { vA.current = h }} />
             <Embed vid={res.b.video_id} label={`${res.b.lang.toUpperCase()} · ${res.b.title}`} color={C_B} handle={h => { vB.current = h }} />
           </div>
-          <p className="text-[13px] text-slate-300 mt-2">Click a concept node or case study to seek the videos.</p>
+          <p className="text-[13px] text-slate-300 mt-2 text-center">Click an idea in the map below, or a case study, and both videos jump to it.</p>
+        </section>
+
+        <section className="panel overflow-hidden">
+          <div className="flex items-center gap-4 px-3 pt-3 text-[13px]">
+            <span className="label">Concept coverage</span>
+            <span style={{ color: C_SHARED }}>● shared (aligned, label = similarity)</span>
+            <span style={{ color: C_A }}>● EN only</span>
+            <span style={{ color: C_B }}>● {res.b.lang.toUpperCase()} only</span>
+          </div>
+          <div className="h-[460px]">
+            <ReactFlow key={res.a.video_id + res.b.video_id} nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.12 }}
+              onNodeClick={onNode} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.2}>
+              <Background color="#2d3747" gap={22} /><Controls showInteractive={false} />
+            </ReactFlow>
+          </div>
         </section>
 
         {(res.a.summary_en || res.b.summary_en) && (
@@ -262,21 +277,6 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
               <div><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> <span className="text-slate-300">{res.density.b.visual_style}</span></div>
               {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[10.5px] text-slate-300">{res.density.a.evidence} {res.density.b.evidence}</p>}
             </div>
-          </div>
-        </section>
-
-        <section className="panel overflow-hidden">
-          <div className="flex items-center gap-4 px-3 pt-3 text-[13px]">
-            <span className="label">Concept coverage</span>
-            <span style={{ color: C_SHARED }}>● shared (aligned, label = similarity)</span>
-            <span style={{ color: C_A }}>● EN only</span>
-            <span style={{ color: C_B }}>● {res.b.lang.toUpperCase()} only</span>
-          </div>
-          <div className="h-[460px]">
-            <ReactFlow key={res.a.video_id + res.b.video_id} nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.12 }}
-              onNodeClick={onNode} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.2}>
-              <Background color="#2d3747" gap={22} /><Controls showInteractive={false} />
-            </ReactFlow>
           </div>
         </section>
 
