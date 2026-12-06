@@ -41,7 +41,7 @@ def playlist_items(list_id: str, limit: Optional[int] = None) -> Optional[list[d
             s = it.get("snippet", {})
             vid = (s.get("resourceId") or {}).get("videoId")
             if vid and s.get("title") not in ("Private video", "Deleted video"):
-                out.append({"video_id": vid, "title": s.get("title", ""), "published": (s.get("publishedAt") or "")[:10],
+                out.append({"video_id": vid, "title": s.get("title", ""), "published": (s.get("publishedAt") or "")[:10], "description": (s.get("description") or "")[:1000],
                             "channel": s.get("videoOwnerChannelTitle") or s.get("channelTitle", "")})
         token = d.get("nextPageToken")
         if not token or (limit and len(out) >= limit):
@@ -53,6 +53,13 @@ def playlist_title(list_id: str) -> Optional[str]:
     d = _get("playlists", {"part": "snippet", "id": list_id})
     items = (d or {}).get("items") or []
     return items[0]["snippet"].get("title") if items else None
+
+
+def playlist_info(list_id: str) -> Optional[dict]:
+    """{title, count} for a public playlist (1 quota unit): lets a caller know the size before it starts reading. None when unreadable or no key."""
+    d = _get("playlists", {"part": "snippet,contentDetails", "id": list_id})
+    items = (d or {}).get("items") or []
+    return {"title": items[0]["snippet"].get("title"), "count": items[0]["contentDetails"].get("itemCount", 0)} if items else None
 
 
 def channel_playlists(channel_id: str) -> Optional[list[dict]]:

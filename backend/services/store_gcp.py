@@ -55,6 +55,19 @@ class GcpBackend:
             doc["expires_at"] = datetime.now(timezone.utc) + timedelta(seconds=KV_TTL_S)
         self._col("kv").document(_id(key)).set(doc, timeout=_T)
 
+    def kv_put_many(self, items: dict[str, str], keep: bool = False) -> None:
+        from concurrent.futures import ThreadPoolExecutor
+        exp = None if keep else datetime.now(timezone.utc) + timedelta(seconds=KV_TTL_S)
+        pairs = list(items.items())
+
+        def write(chunk):
+            b = self.db.batch()
+            for k, v in chunk:
+                b.set(self._col("kv").document(_id(k)), {"k": k, "v": v, **({"expires_at": exp} if exp else {})})
+            b.commit(timeout=60)
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            list(ex.map(write, [pairs[i:i + 400] for i in range(0, len(pairs), 400)]))
+
     # ---- shared counters (collection 'limits'): daily budgets, per-visitor allowances, strikes ----
     def counter_add(self, key: str, n: int, limit: int, ttl_s: int) -> tuple[bool, int]:
         """Atomically add n unless that would pass limit. Exact across every instance (a Firestore transaction). The count starts again once the

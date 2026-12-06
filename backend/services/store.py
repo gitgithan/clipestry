@@ -91,6 +91,16 @@ class Store:
         self._both("kv_put", key, json.dumps(val))
         self._gcp_do("kv_put", key, json.dumps(val), keep)
 
+    def kv_put_many(self, items: dict[str, Any], keep: bool = False) -> None:
+        """Store many keys at once (Firestore: batches of 500 written in parallel)."""
+        for k, v in items.items():
+            self.local.kv_put(k, json.dumps(v))
+        if self.gcp:
+            try:
+                self.gcp.kv_put_many({k: json.dumps(v) for k, v in items.items()}, keep)
+            except Exception as e:  # never crash
+                self.gcp_error = f"kv_put_many: {type(e).__name__}: {str(e)[:200]}"
+
     # ---- shared counters: daily budgets, allowances, strikes (exact across instances on Firestore; else per instance) ----
     def counter_add(self, key: str, n: int, limit: int, ttl_s: int) -> tuple[bool, int]:
         """Add n to the counter unless that would pass limit; the count restarts ttl_s after its first add. Returns (added, used)."""

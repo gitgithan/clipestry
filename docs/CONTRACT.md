@@ -74,7 +74,9 @@ GET  /api/conference/status
 GET  /api/conference/concepts                                            -> merged topics across scanned talks, keyed by normalized label
 ```
 
-`scan` accepts a video id from the AWS channel feed, or one that belongs to the catalog named in `catalog` (a shipped id, `playlist:<id>` or `video:<id>`); any other id is ignored. Body: `{video_ids, max_new?, catalog?}`.
+`scan` accepts a video id from the AWS channel feed, or one that belongs to the catalog named in `catalog` (a shipped id, `playlist:<id>` or `video:<id>`); any other id is ignored. Body: `{video_ids (<=10), max_new? (0-10), catalog?}`.
+
+**Limit responses** are 429 with `{detail: {code, message, retry_after_s}}`; `message` is plain words for the visitor and `code` names the limit: `rate`, `new_playlists_per_day`, `loading_budget`, `loading_budget_too_small`, `playlist_too_large`, `pasting_paused`, `parse_budget`. A playlist that cannot be loaded whole today is refused with the size and the reset time before anything is read or any allowance is used.
 
 ## Conference catalogs
 
@@ -86,7 +88,7 @@ POST /api/catalog/request {url, note?: <=300}                           -> {ok: 
 POST /api/catalog/rank {about, talks: [{id, title}] (<=300)}            -> {picks: {talk_id: reason}} ({} without Gemini)
 ```
 
-- **resolve:** an address that is not a public web address is 422 and counts as a strike; enough strikes pause resolve and request for a day (429 with `Retry-After`). A new playlist counts against the visitor's daily allowance and the service's daily YouTube budget (429 with a plain-words `detail`); a stored one is free. See the abuse controls in `docs/DATA.md`. Only YouTube playlists are read (every video through the YouTube Data API when `YOUTUBE_API_KEY` is set, else the public page's first ~100 with `complete: false` and a plain-words `note`); other pages are never crawled, so they stay `unknown`. The catalog-shaped playlist is kept as one record, kv `playlist:<list_id>`, served for ever and refreshed in the background after 7 days; capped at a fixed number of talks (`complete: false` and a note when over it). An unreadable playlist is remembered for a day (`bad-link:`).
+- **resolve:** an address that is not a public web address is 422 and counts as a strike; enough strikes pause resolve and request for a day (429 with `Retry-After`). A new playlist counts against the visitor's daily allowance and the service's daily YouTube budget (429 with a plain-words `detail`); a stored one is free. See the abuse controls in `docs/DATA.md`. Only YouTube playlists are read (every video through the YouTube Data API when `YOUTUBE_API_KEY` is set, else the public page's first ~100 with `complete: false` and a plain-words `note`); other pages are never crawled, so they stay `unknown`. Every video is saved as its own record (`video:<id>`: title, description, published; kept for ever). The playlist is only a cache of its ids and titles (`playlist:<list_id>`, a week, then read again). A playlist larger than the per-playlist ceiling is refused up front with its size, never cut short. An unreadable playlist is remembered for a day (`bad-link:`).
 - **request:** stores only the normalised address, the note, first-seen time and a count in kv `conference-request:<sha1 of address>` (no expiry; nothing about the viewer) and logs a usage line `{event: "conference_request", url}`. There is no endpoint that lists requests; the developer reads them from the store.
 - **feedback:** `POST /api/feedback {kind: conference|feature|improvement|problem|other, text: 5-600 chars, area?, rating?: 1-5, url?}` -> `{ok}`; rate limited per address. Write-only: no route lists it. A `conference` entry with a link also counts as a request.
 - **rank:** from titles only, reuses `profile.rank_talks` (cached by content).

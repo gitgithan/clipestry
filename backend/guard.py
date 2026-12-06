@@ -128,18 +128,46 @@ def _who(ip: str) -> str:
     return hashlib.sha256((os.environ.get("USAGE_SALT", "") + "|" + ip).encode()).hexdigest()[:20]
 
 
+def reset_in_s() -> int:
+    """Seconds until the daily counters start again (00:00 UTC)."""
+    now = time.gmtime()
+    return 86400 - (now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec)
+
+
+def _when(seconds: int) -> str:
+    h = max(1, round(seconds / 3600)) if seconds >= 5400 else None
+    return f"in about {h} hours" if h else f"in about {max(1, round(seconds / 60))} minutes"
+
+
+class LimitHit(HTTPException):
+    """429 whose body says which kind of limit was hit: {code, message, retry_after_s}. The UI shows `message`; `code` names the limit type."""
+
+    def __init__(self, code: str, message: str, retry_after_s: int):
+        super().__init__(429, {"code": code, "message": message, "retry_after_s": retry_after_s}, headers={"Retry-After": str(retry_after_s)})
+
+
+def remaining(kind: str) -> int:
+    """Units left in today's service-wide budget."""
+    used, _ = store.counter_peek(f"budget:{kind}:{_day()}")
+    return max(0, _LIMITS[kind] - used)
+
+
 def spend(kind: str, n: int = 1) -> None:
     """Count n units of an expensive path against today's service-wide budget; 429 once it is gone (cached results never reach this)."""
     ok, _ = store.counter_add(f"budget:{kind}:{_day()}", n, _LIMITS[kind], DAY_S + 3600)
     if not ok:
-        raise HTTPException(429, f"Today's budget for {_WHAT[kind]} is used up. Conferences already listed still work; try again tomorrow.")
+        r = reset_in_s()
+        if kind == "parse":
+            raise LimitHit("parse_budget", f"Today's shared parsing capacity is used up, so no new talks can be parsed until it resets, {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
+        raise LimitHit("loading_budget", f"Today's shared capacity for loading new playlists is used up. It resets {_when(r)} (00:00 UTC). Conferences already listed, and playlists others have loaded, still open.", r)
 
 
 def new_playlist_allowed(ip: str) -> None:
     """429 when this visitor has already added their allowance of new playlists today (a playlist someone already added does not count)."""
     ok, _ = store.counter_add(f"newplaylist:{_who(ip)}:{_day()}", 1, NEW_PLAYLISTS_PER_DAY, DAY_S + 3600)
     if not ok:
-        raise HTTPException(429, "You have added as many new playlists as we allow in a day, to keep this free for everyone. Conferences already listed, and playlists others have added, still work. Try again tomorrow.")
+        r = reset_in_s()
+        raise LimitHit("new_playlists_per_day", f"Your daily allowance of new playlists is used. It resets {_when(r)} (00:00 UTC). Conferences already listed, and playlists others have loaded, still open.", r)
 
 
 def strike(ip: str) -> None:
@@ -152,4 +180,4 @@ def strike(ip: str) -> None:
 def check_not_blocked(ip: str) -> None:
     used, left = store.counter_peek(f"blocked:{_who(ip)}")
     if used and left > 0:
-        raise HTTPException(429, "Too many addresses that could not be used. Pasting links is paused for today; conferences already listed still work.", headers={"Retry-After": str(left)})
+        raise LimitHit("pasting_paused", f"Pasting links is paused for you for today because several of your links were not public web addresses. It resumes {_when(left)}. Conferences already listed still open.", left)

@@ -7,6 +7,7 @@ import type { SuggestTopic } from '../hooks/useProfile'
 import { duration } from '../utils/format'
 import CatalogPicker, { type Star } from './CatalogPicker'
 import { MAX_NEW as CAT_MAX_NEW, type CatalogInfo } from '../utils/catalog'
+import { limitMessage } from '../utils/limits'
 
 /** Length, plus how far the ideas reach when a parse covered only the start of a long video. */
 const lenText = (d: number | null, covered?: number | null) => covered ? `${duration(d)}, ideas from the first ${duration(covered)}` : duration(d)
@@ -102,7 +103,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     const r = await api('/api/conference/scan', { video_ids: ids, max_new: maxNew, ...(catalog ? { catalog } : {}) })
     setScanning(false)
     if (unavailable(r)) { onUnavailable(); return }
-    if (!r.ok) { setErr(`Scan failed (${r.status || 'network'})`); return }
+    if (!r.ok) { setErr(limitMessage(r.data) ?? `Parsing could not start (${r.status || 'no connection'}). Nothing was used. Please try again, and tell us with the Feedback button if it keeps happening.`); return }
     await refresh()
   }
 

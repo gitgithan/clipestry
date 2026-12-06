@@ -85,7 +85,7 @@ class ConfScanReq(BaseModel):
     event: Optional[str] = None
     limit: int = Field(6, ge=1, le=10)
     prefer_short: bool = True
-    max_new: Optional[int] = Field(None, ge=0, le=6)
+    max_new: Optional[int] = Field(None, ge=0, le=10)
     about: Optional[str] = Field(None, max_length=600)   # the viewer's own words, to rank talks for them
     catalog: Optional[str] = Field(None, max_length=80)             # the catalog the chosen talks come from (playlist:<id> for a pasted playlist)
     video_ids: Optional[list[str]] = Field(None, max_length=10)   # exact talks to scan (from /api/conference/candidates)

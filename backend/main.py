@@ -34,7 +34,8 @@ async def rate_limit(request: Request, call_next):
                 break
         wait = wait or guard.hit(ip, "all", _R["all"])
         if wait:
-            return JSONResponse({"detail": "Too many requests, slow down."}, status_code=429, headers={"Retry-After": str(int(wait) + 1)})
+            return JSONResponse({"detail": {"code": "rate", "message": f"Too many requests too quickly. Wait about {int(wait) + 1} seconds and try again.", "retry_after_s": int(wait) + 1}},
+                                status_code=429, headers={"Retry-After": str(int(wait) + 1)})
     return await call_next(request)
 
 

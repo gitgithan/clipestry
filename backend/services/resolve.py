@@ -13,9 +13,9 @@ from . import catalog, discovery, usage, youtube_api
 from .store import store
 
 DAY = 24 * 3600
-MAX_TALKS = limits.number("LIMIT_PLAYLIST_TALKS")
-REFRESH_AFTER = 7 * DAY      # a stored playlist is always served; one older than this is re-read in the background
-YT_UNITS_PER_BUILD = MAX_TALKS // 50 + 1   # worst case: one call per 50 videos, plus the title
+MAX_TALKS = limits.number("LIMIT_PLAYLIST_TALKS")      # the ceiling a single playlist may have; a larger one is refused up front
+LIST_FRESH_S = 7 * DAY       # a playlist's list of ids is only a cache: after this it is read again. Videos themselves are kept for ever
+ABSTRACT_CHARS = 200         # in the list; the full description lives in the video record
 _YT = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
 _LIST = re.compile(r"[A-Za-z0-9_-]{10,50}")
 _VID = re.compile(r"[A-Za-z0-9_-]{11}")
@@ -43,110 +43,95 @@ def _talk(vid: str, title: str) -> dict:
             "url": f"https://www.youtube.com/watch?v={vid}", "video_id": vid, "provenance": "playlist", "attrs": {}}
 
 
-def _build(list_id: str) -> Optional[dict]:
-    items = youtube_api.playlist_items(list_id) if youtube_api.enabled() else None
-    full = items is not None
+def _plain_talk(vid: str, title: str, abstract: str = "") -> dict:
+    return {**_talk(vid, title), "abstract": abstract}
+
+
+def _plan(list_id: str) -> Optional[dict]:
+    """With the YouTube key: read the playlist's size (1 unit) and refuse, before anything is loaded or any allowance is used, when it cannot be
+    loaded whole today. Returns {title, count, pages}, or None when there is no key (the first page is read from the public page instead)."""
+    if not youtube_api.enabled():
+        return None
+    guard.spend("youtube", 1)           # the size lookup
+    info = youtube_api.playlist_info(list_id)
+    if info is None:
+        return None
+    count = int(info.get("count") or 0)
+    if count > MAX_TALKS:
+        raise guard.LimitHit("playlist_too_large", f"This playlist has {count:,} videos, more than we load from one playlist. Paste a smaller playlist, such as one conference's sessions.", 0)
+    pages = count // 50 + 1
+    if pages > guard.remaining("youtube"):
+        r = guard.reset_in_s()
+        raise guard.LimitHit("loading_budget_too_small", f"This playlist has {count:,} videos. Loading it needs more of today's shared loading capacity than is left, so we did not start. Try again {guard._when(r)} (00:00 UTC), or paste a smaller playlist.", r)
+    return {"title": info.get("title"), "count": count, "pages": pages}
+
+
+def _build(list_id: str, plan: Optional[dict]) -> Optional[dict]:
+    """Read a playlist and keep what we learn. Videos are saved one by one (title, description) so every input shares them; the playlist itself
+    is only an id list."""
+    info = plan
+    full = False
+    items = None
+    if plan is not None:
+        guard.spend("youtube", plan["pages"])
+        items = youtube_api.playlist_items(list_id, limit=MAX_TALKS)
+        full = items is not None
     if items is None:
         items = discovery.fetch_playlist(list_id)
     if not items:
         return None
-    capped = len(items) > MAX_TALKS
-    items = items[:MAX_TALKS]
-    complete = full and not capped
-    if complete:
-        note = "Every video of this playlist."
-    elif full:
-        note = f"The first {MAX_TALKS} videos of this playlist."
-    else:
-        note = "Only the first videos of this playlist could be read (about 100), so the list may be incomplete."
-    title = youtube_api.playlist_title(list_id) if full else None
-    return {"id": f"playlist:{list_id}", "name": title or "YouTube playlist", "organizer": None, "year": None, "complete": complete, "note": note,
-            "lane_field": None, "facets": [], "talks": [_talk(i["video_id"], i.get("title", "")) for i in items]}
+    complete = full
+    note = "Every video of this playlist." if complete else "Only the first videos of this playlist could be read (about 100), so the list may be incomplete."
+    store.kv_put_many({f"video:{i['video_id']}": {"title": i.get("title", ""), "description": i.get("description", ""), "published": i.get("published", ""),
+                                                   "channel": i.get("channel", "")} for i in items}, keep=True)
+    return {"id": f"playlist:{list_id}", "name": (info or {}).get("title") or "YouTube playlist", "organizer": None, "year": None, "complete": complete, "note": note,
+            "lane_field": None, "facets": [], "talks": [_plain_talk(i["video_id"], i.get("title", ""), (i.get("description") or "")[:ABSTRACT_CHARS]) for i in items]}
 
 
-_refreshing: set[str] = set()
+_list_locks: dict[str, threading.Lock] = {}
 
 
-def _record(list_id: str) -> Optional[dict]:
+def _fresh_list(list_id: str) -> Optional[dict]:
     r = store.kv_get(f"playlist:{list_id}")
-    return r if isinstance(r, dict) and isinstance(r.get("catalog"), dict) else None
+    return r["catalog"] if isinstance(r, dict) and isinstance(r.get("catalog"), dict) and time.time() - r.get("built", 0) < LIST_FRESH_S else None
 
 
-def _store(list_id: str, cat: dict) -> None:
-    """One record per playlist: its talks as references (video id and title). Facts about a video itself (length, parsed graph) are stored once per video elsewhere."""
-    store.kv_put(f"playlist:{list_id}", {"built": time.time(), "catalog": cat}, keep=True)
-
-
-def _refresh_in_background(list_id: str) -> None:
-    with _lock:
-        if list_id in _refreshing:
-            return
-        _refreshing.add(list_id)
-
-    def run():
-        try:
-            cat = _build(list_id) if _budget_ok() else None
-            if cat:
-                _store(list_id, cat)       # on failure the old record stays
-        finally:
-            with _lock:
-                _refreshing.discard(list_id)
-    threading.Thread(target=run, daemon=True).start()
-
-
-def _budget_ok() -> bool:
-    try:
-        guard.spend("youtube", YT_UNITS_PER_BUILD if youtube_api.enabled() else 0)
-        return True
-    except Exception:
-        return False
+def playlist_catalog(list_id: str, ip: str = "") -> Optional[dict]:
+    """The catalog-shaped object of a playlist: an id list kept for a week, rebuilt when it lapses. A new playlist costs the visitor one of their
+    daily allowance (after the size check, so a refused one costs nothing) and the service some YouTube quota. None when it cannot be read; that
+    is remembered for a day."""
+    cat = _fresh_list(list_id)
+    if not cat:
+        bad = store.kv_get(_bad_key(list_id))
+        if isinstance(bad, dict) and time.time() - bad.get("at", 0) < DAY:
+            return None
+        with _lock:
+            lock = _list_locks.setdefault(list_id, threading.Lock())
+        with lock:                                   # one build per playlist at a time; other playlists are not held up
+            cat = _fresh_list(list_id)
+            if not cat:
+                plan = _plan(list_id)
+                if ip:
+                    guard.new_playlist_allowed(ip)
+                cat = _build(list_id, plan)
+                if not cat:
+                    store.kv_put(_bad_key(list_id), {"at": time.time()})
+                    return None
+                store.kv_put(f"playlist:{list_id}", {"built": time.time(), "catalog": cat})
+    done = catalog.parsed_set([t["video_id"] for t in cat["talks"]])
+    return {**cat, "talks": [{**t, "parsed": t["video_id"] in done} for t in cat["talks"]]}
 
 
 def _bad_key(list_id: str) -> str:
     return f"bad-link:{list_id}"
 
 
-def playlist_catalog(list_id: str, ip: str = "") -> Optional[dict]:
-    """The catalog-shaped object of a playlist. A stored record is always served (people come back after a month or a year); one older than a
-    week is refreshed in the background. A new playlist costs the visitor one of their daily allowance and the service some YouTube quota.
-    None when the playlist cannot be read; that is remembered for a day so pasting it again costs nothing."""
-    rec = _record(list_id)
-    if rec:
-        if time.time() - rec.get("built", 0) > REFRESH_AFTER:
-            _refresh_in_background(list_id)
-        cat = rec["catalog"]
-    else:
-        bad = store.kv_get(_bad_key(list_id))
-        if isinstance(bad, dict) and time.time() - bad.get("at", 0) < DAY:
-            return None
-        if ip:
-            guard.new_playlist_allowed(ip)
-        with _lock:
-            rec = _record(list_id)
-            if rec:
-                cat = rec["catalog"]
-            else:
-                guard.spend("youtube", YT_UNITS_PER_BUILD if youtube_api.enabled() else 0)
-                cat = _build(list_id)
-                if not cat:
-                    store.kv_put(_bad_key(list_id), {"at": time.time()})
-                    return None
-                _store(list_id, cat)
-    done = catalog.parsed_set([t["video_id"] for t in cat["talks"]])
-    return {**cat, "talks": [{**t, "parsed": t["video_id"] in done} for t in cat["talks"]]}
-
-
 def playlist_video_title(vid: str, catalog_id: Optional[str] = None) -> Optional[str]:
-    """The title of a talk in the named playlist catalog (read from that playlist's one record), or None when the video is not in it."""
-    if catalog_id and catalog_id == f"video:{vid}" and _VID.fullmatch(vid):      # a single pasted video: the same video the Single video tab already accepts
+    """The title of a talk that was loaded from some playlist (its video record), or of the single video pasted as its own catalog; else None."""
+    if catalog_id and catalog_id == f"video:{vid}" and _VID.fullmatch(vid):
         return f"YouTube video {vid}"
-    if not catalog_id or not catalog_id.startswith("playlist:"):
-        return None
-    rec = _record(catalog_id.split(":", 1)[1])
-    for t in (rec or {}).get("catalog", {}).get("talks", []):
-        if t["video_id"] == vid:
-            return t.get("title", "")
-    return None
+    rec = store.kv_get(f"video:{vid}")
+    return rec.get("title", "") if isinstance(rec, dict) else None
 
 
 def resolve(url: str, ip: str = "") -> dict:

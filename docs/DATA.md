@@ -89,13 +89,14 @@ Public facts are stored once and shared by everyone; nothing here depends on who
 
 | Record (kv key) | Holds | Kept |
 |---|---|---|
-| `playlist:<list id>` | One record per pasted playlist: name, completeness and its talks as references (video id and title). | For ever. Always served; re-read in the background when older than 7 days, and the old copy stays if that fails. |
+| `video:<video id>` | Facts about a video: title, description, published date, channel. Written for every video of a loaded playlist, shared by every input. | For ever. |
+| `playlist:<list id>` | A cache of a pasted playlist's ids and titles. Not a source of truth. | A week, then read again (videos stay). |
 | `bad-link:<list id>` | That a playlist could not be read (private, deleted). | Honoured for 1 day. |
 | `dur:<video id>`, graph by video id | Facts about the video itself: length and the parsed graph. Written only when learned (a parse, a length lookup), so the same video in several playlists or conferences is stored once. | For ever. |
 | `conference-request:<hash of address>` | Normalised address, first note, first-seen time, count. | For ever. |
 | `feedback:<time>-<random>` | Kind, area, 1-5 rating, text and optional link, as typed. Nothing identifies the sender. | For ever. Read with `python tools/feedback.py`. |
 
-A scan of pasted talks must name the catalog they come from (`catalog`: `playlist:<id>` or `video:<id>`), and each video is checked against that one record.
+A scan accepts a video that has a record (it was loaded from some playlist or conference) or the one video a visitor pasted alone (`catalog: video:<id>`).
 
 ## Abuse controls
 

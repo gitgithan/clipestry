@@ -1,5 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
+import { limitMessage } from '../utils/limits'
 import {
   FACET_MIN, LANE_PAGE, MAX_NEW, MORE_STEP, NO_FILTERS, RANK_CAP,
   estimateSeconds, filterTalks, groupLanes, minutes, normTalks, partialText, rangeIds, usableFacets, videoCatalog,
@@ -171,8 +172,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
     setResolving(false)
     const d = r.data
     if (!r.ok || !d) {
-      const why = (d as { detail?: unknown } | null)?.detail
-      setPasteMsg(r.status === 422 ? 'That is not a public web address. Paste a conference website, a YouTube playlist or a video.' : r.status === 429 && typeof why === 'string' ? why : 'We could not check that link just now. Try again in a moment.')
+      setPasteMsg(limitMessage(d) ?? (r.status === 422 ? 'That is not a public web address. Paste a conference website, a YouTube playlist or a video.' : 'We could not check that link just now. Try again in a moment.'))
       return
     }
     if (d.kind === 'catalog' && d.id) { setCurId(d.id); setPasteMsg(null) }
