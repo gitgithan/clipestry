@@ -13,6 +13,7 @@ import SourcesPanel from './components/SourcesPanel'
 import LangComparePanel, { probeCompare } from './components/LangComparePanel'
 import ConferencePanel, { probeConference } from './components/ConferencePanel'
 import NowCard from './components/NowCard'
+import FeedbackBox from './components/FeedbackBox'
 import MiniMap from './components/MiniMap'
 import { useAlertSlot } from './hooks/useAlertSlot'
 import { useProfile } from './hooks/useProfile'
@@ -179,6 +180,7 @@ export default function App() {
             </nav>)}
         </div>
         <div className="flex items-center gap-3">
+          <FeedbackBox />
           {source === 'fixture' && <span className="text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10" title="Gemini could not be reached, so earlier results are shown">Showing saved results (live search unavailable)</span>}
         </div>
       </header>

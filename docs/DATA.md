@@ -1,6 +1,6 @@
 # Data: what Clipestry stores and where
 
-Status (verified 2026-12-06 against project `affable-fabric-516802-v2`): **Firestore and Cloud Storage are working.** When `GOOGLE_CLOUD_PROJECT` is set the app reads and writes Firestore (`/api/health` reports `store: "gcp"`) and keeps a SQLite mirror in `data/clipestry.db`. Without it, SQLite only. Cloudflare D1/KV/R2 are implemented but unused.
+Status (verified 2026-12-06 against the project in `GOOGLE_CLOUD_PROJECT`): **Firestore and Cloud Storage are working.** When `GOOGLE_CLOUD_PROJECT` is set the app reads and writes Firestore (`/api/health` reports `store: "gcp"`) and keeps a SQLite mirror in `data/clipestry.db`. Without it, SQLite only. Cloudflare D1/KV/R2 are implemented but unused.
 
 ## What is stored
 
@@ -12,7 +12,7 @@ Status (verified 2026-12-06 against project `affable-fabric-516802-v2`): **Fires
 | `generated_assets` | A record pointing at an audio object in Cloud Storage (`gcs_key`, public/local `url`, `kind`) | When a narration clip is stored | Replaying narration |
 | `kv` | A cache entry, mostly with a 7-day `expires_at`: `discover:<hash>` (graphs), `compare:<a>:<b>` (Lang Compare results), `pairs:v2:<video>:<langs>` (Lang Compare candidates), `diff:<session>:<a>:<b>`, `suggest:<hash>` and `rank:<hash>` (topic marks and talk picks for one description's exact words), `analogy:<session>:<concept>:<anchor>` and `analogy-about:<hash>:<session>:<concept>`. `dur:<video>` (a video's real length) has no expiry. Expiry is checked on read; no TTL policy is configured | After expensive Gemini calls | Before repeating them. This is what makes the keynote load in 0.16 s |
 
-**Cloud Storage** (`gs://affable-fabric-516802-v2-clipestry`) holds generated audio clips (and visual cards from earlier versions) at `clipestry/<session_id>/<timestamp_ms>_<kind>`. A copy is also written to `public/generated_assets/` so the local `/generated_assets` route can serve it.
+**Cloud Storage** (`gs://<GOOGLE_CLOUD_PROJECT>-clipestry`) holds generated audio clips (and visual cards from earlier versions) at `clipestry/<session_id>/<timestamp_ms>_<kind>`. A copy is also written to `public/generated_assets/` so the local `/generated_assets` route can serve it.
 
 **Not stored:** video files (never downloaded), and anything about a viewer. Each browser keeps its own description and ✓/★ marks in localStorage (`clipestry-about`, `clipestry-marks`, `clipestry-why`, plus a random `clipestry-viewer` id that only separates Live voice sessions and fired alerts in memory). The `suggest:`/`rank:` cache keys are hashes of a description's text, so the text itself is not stored.
 
@@ -81,3 +81,30 @@ erDiagram
 - **A document we did not write:** the `(default)` database also contains `app_state/tracking` (fields `isTracking`, `source`, `tracks`, `updatedAt`). Clipestry never writes `app_state`, so another tool or app is using this database. It is left alone.
 - **Cache expiry:** `discover:` entries expire after 7 days. The talk itself stays in `sessions`, so opening it is still instant, but pressing Parse on that link again runs Gemini again (about a minute).
 - **Fixed 2026-12-05:** `concept_diffs` were keyed by the two concept ids alone, so the same ids from different videos would have overwritten each other. They are now keyed by session as well.
+
+
+## Shared records for conferences and playlists
+
+Public facts are stored once and shared by everyone; nothing here depends on who asked. Everything personal (marks, the "about me" text, selections) stays in the visitor's browser.
+
+| Record (kv key) | Holds | Kept |
+|---|---|---|
+| `playlist:<list id>` | One record per pasted playlist: name, completeness and its talks as references (video id and title). | For ever. Always served; re-read in the background when older than 7 days, and the old copy stays if that fails. |
+| `bad-link:<list id>` | That a playlist could not be read (private, deleted). | Honoured for 1 day. |
+| `dur:<video id>`, graph by video id | Facts about the video itself: length and the parsed graph. Written only when learned (a parse, a length lookup), so the same video in several playlists or conferences is stored once. | For ever. |
+| `conference-request:<hash of address>` | Normalised address, first note, first-seen time, count. | For ever. |
+| `feedback:<time>-<random>` | Kind, area, 1-5 rating, text and optional link, as typed. Nothing identifies the sender. | For ever. Read with `python tools/feedback.py`. |
+
+A scan of pasted talks must name the catalog they come from (`catalog`: `playlist:<id>` or `video:<id>`), and each video is checked against that one record.
+
+## Abuse limits (all server-side; the values are environment settings, not secrets)
+
+| Limit | Default | Setting |
+|---|---|---|
+| New playlists a visitor can add per day (stored ones are free) | 3 | `NEW_PLAYLISTS_PER_VIEWER_PER_DAY` |
+| Service-wide YouTube units per day for reading new playlists (a build costs up to 11) | 3000 | `YOUTUBE_UNITS_PER_DAY` |
+| Bad pastes (not a public web address) before pasting is blocked for 24 h | 3 | `STRIKES_BEFORE_BLOCK` |
+| Talks read per pasted playlist | 500 | in `resolve.py` |
+| New video parses per day, service-wide | 60 | `MAX_NEW_PARSES_PER_DAY` |
+
+Counters live in each instance's memory (see `guard.py`). A visitor's address is never written to the store.

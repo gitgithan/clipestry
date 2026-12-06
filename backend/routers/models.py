@@ -1,5 +1,5 @@
 """Request bodies for every JSON route. Field limits and validators are the API's input guard (see guard.py)."""
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -87,6 +87,7 @@ class ConfScanReq(BaseModel):
     prefer_short: bool = True
     max_new: Optional[int] = Field(None, ge=0, le=6)
     about: Optional[str] = Field(None, max_length=600)   # the viewer's own words, to rank talks for them
+    catalog: Optional[str] = Field(None, max_length=80)             # the catalog the chosen talks come from (playlist:<id> for a pasted playlist)
     video_ids: Optional[list[str]] = Field(None, max_length=10)   # exact talks to scan (from /api/conference/candidates)
 
     @field_validator("video_ids")
@@ -112,12 +113,7 @@ class SuggestReq(BaseModel):
 
 # ---- conference catalogs ----
 class ResolveReq(BaseModel):
-    url: str = Field(..., min_length=1, max_length=2000)
-
-    @field_validator("url")
-    @classmethod
-    def _url(cls, v):
-        return guard.check_public_url(v.strip())
+    url: str = Field(..., min_length=1, max_length=2000)    # checked in the route (routers/catalog.py), which counts bad pastes toward a block
 
 
 class ConfRequestReq(ResolveReq):
@@ -132,3 +128,16 @@ class RankTalk(BaseModel):
 class RankReq(BaseModel):
     about: str = Field(..., min_length=1, max_length=600)
     talks: list[RankTalk] = Field(..., max_length=300)
+
+
+class FeedbackReq(BaseModel):
+    kind: Literal["conference", "feature", "improvement", "problem", "other"]
+    text: str = Field(..., min_length=5, max_length=600)
+    area: Optional[Literal["conference-picker", "single-video", "lang-compare", "voice", "map", "other"]] = None
+    rating: Optional[int] = Field(None, ge=1, le=5)
+    url: Optional[str] = Field(None, max_length=2000)
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, v):
+        return guard.check_public_url(v.strip()) if v and v.strip() else None

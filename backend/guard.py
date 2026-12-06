@@ -104,17 +104,52 @@ def hit(ip: str, bucket: str, limit: int, window: float = 60.0) -> float:
         return 0.0
 
 
-# ---------- daily budgets for the expensive generations ----------
-_LIMITS = {"parse": int(os.getenv("MAX_NEW_PARSES_PER_DAY", "60"))}
-_spent = {"day": date.today(), "parse": 0}
-_WHAT = {"parse": "new video parses"}
+# ---------- daily budgets for the expensive paths ----------
+# Settings are environment variables so the values can change without a deploy. They are not secret; the limits hold even when read.
+_LIMITS = {"parse": int(os.getenv("MAX_NEW_PARSES_PER_DAY", "60")),
+           "youtube": int(os.getenv("YOUTUBE_UNITS_PER_DAY", "3000"))}      # the project's own quota is 10,000 a day; this keeps most of it free
+_spent = {"day": date.today(), "parse": 0, "youtube": 0}
+_WHAT = {"parse": "new video parses", "youtube": "reading new playlists"}
+NEW_PLAYLISTS_PER_DAY = int(os.getenv("NEW_PLAYLISTS_PER_VIEWER_PER_DAY", "3"))
+STRIKES_BEFORE_BLOCK = int(os.getenv("STRIKES_BEFORE_BLOCK", "3"))
+BLOCK_SECONDS = 24 * 3600
+_strikes: dict = defaultdict(list)       # ip -> times of invalid or internal-address pastes (memory only, never stored)
+_blocked: dict = {}                      # ip -> time the block ends
 
 
-def spend(kind: str) -> None:
-    """Count one expensive generation; 429 once today's budget is gone (cached results never reach this)."""
+def spend(kind: str, n: int = 1) -> None:
+    """Count n units of an expensive path; 429 once today's budget is gone (cached results never reach this)."""
     with _lock:
         if _spent["day"] != date.today():
-            _spent.update(day=date.today(), parse=0)
-        if _spent[kind] >= _LIMITS[kind]:
-            raise HTTPException(429, f"Today's budget for {_WHAT[kind]} is used up. Pre-parsed videos still work; try again tomorrow.")
-        _spent[kind] += 1
+            _spent.update(day=date.today(), **{k: 0 for k in _LIMITS})
+        if _spent[kind] + n > _LIMITS[kind]:
+            raise HTTPException(429, f"Today's budget for {_WHAT[kind]} is used up. Conferences already listed still work; try again tomorrow.")
+        _spent[kind] += n
+
+
+def new_playlist_allowed(ip: str) -> None:
+    """429 when this visitor has already added their allowance of new playlists today (a playlist someone already added does not count)."""
+    wait = hit(ip, "new-playlist", NEW_PLAYLISTS_PER_DAY, window=86400.0)
+    if wait:
+        raise HTTPException(429, f"You can add {NEW_PLAYLISTS_PER_DAY} new playlists a day to keep this free for everyone. Conferences already listed, and playlists others have added, still work. Try again tomorrow.")
+
+
+def strike(ip: str) -> None:
+    """Record a paste that was not a real public web address (malformed, or pointing at an internal host). Enough of them blocks the visitor for a day."""
+    now = time.time()
+    with _lock:
+        recent = [t for t in _strikes[ip] if now - t < BLOCK_SECONDS] + [now]
+        _strikes[ip] = recent
+        if len(recent) >= STRIKES_BEFORE_BLOCK:
+            _blocked[ip] = now + BLOCK_SECONDS
+        if len(_strikes) > 5000:
+            for k in [k for k, v in _strikes.items() if not v or now - v[-1] > BLOCK_SECONDS][:2500]:
+                _strikes.pop(k, None)
+
+
+def check_not_blocked(ip: str) -> None:
+    with _lock:
+        until = _blocked.get(ip, 0)
+        if until and until > time.time():
+            raise HTTPException(429, "Too many addresses that could not be used. Pasting links is paused for today; shipped conferences still work.", headers={"Retry-After": str(int(until - time.time()))})
+        _blocked.pop(ip, None)

@@ -97,9 +97,9 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     if (status && status.done !== doneSeen.current) { doneSeen.current = status.done; void loadPool() }
   }, [status, loadPool])
 
-  const scan = async (ids: string[] = [...sel], maxNew = MAX_NEW) => {
+  const scan = async (ids: string[] = [...sel], maxNew = MAX_NEW, catalog?: string) => {
     setScanning(true); setErr(null)
-    const r = await api('/api/conference/scan', { video_ids: ids, max_new: maxNew })
+    const r = await api('/api/conference/scan', { video_ids: ids, max_new: maxNew, ...(catalog ? { catalog } : {}) })
     setScanning(false)
     if (unavailable(r)) { onUnavailable(); return }
     if (!r.ok) { setErr(`Scan failed (${r.status || 'network'})`); return }
@@ -166,7 +166,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             <span className="label flex items-center gap-2"><Num n={2} />Choose a conference, then pick talks <span className="normal-case tracking-normal font-normal text-slate-300">nothing is parsed until you press Parse</span></span>
           </div>
           <CatalogPicker catalogs={catalogs} about={about} star={star} onStar={on => setStarState({ on, about: about.trim() })}
-            onParse={ids => void scan(ids, CAT_MAX_NEW)} running={!!status?.running} scanning={scanning} refreshKey={status?.done ?? 0} />
+            onParse={(ids, _n, cid) => void scan(ids, CAT_MAX_NEW, cid)} running={!!status?.running} scanning={scanning} refreshKey={status?.done ?? 0} />
         </>)}
         {catalogs && catalogs.length === 0 && (<>
         <div className="flex items-center justify-between gap-3 flex-wrap">

@@ -1,12 +1,24 @@
 """Shipped conference catalogs: list them, open one, and find the one a pasted address belongs to. Read-only; nothing is crawled."""
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
+from .. import guard
 from ..services import catalog, profile, resolve
 from .models import ConfRequestReq, RankReq, ResolveReq
 
 router = APIRouter()
+
+
+def _checked(url: str, request: Request) -> tuple[str, str]:
+    """(address, visitor ip). A paste that is not a public web address is refused with 422 and counts as a strike; enough strikes block pasting for a day."""
+    ip = guard.client_ip(request)
+    guard.check_not_blocked(ip)
+    url = url.strip()
+    if not guard.safe_public_url(url):
+        guard.strike(ip)
+        raise HTTPException(422, "That is not a public web address.")
+    return url, ip
 
 
 @router.get("/api/catalog")
@@ -21,15 +33,17 @@ def catalog_match(url: str):
 
 
 @router.post("/api/catalog/resolve")
-def catalog_resolve(req: ResolveReq):
+def catalog_resolve(req: ResolveReq, request: Request):
     """What a pasted address is: {kind: catalog|playlist|video|unknown, id?, catalog?, video_id?}. Only YouTube playlists are ever read; other pages are not crawled."""
-    return resolve.resolve(req.url)
+    url, ip = _checked(req.url, request)
+    return resolve.resolve(url, ip)
 
 
 @router.post("/api/catalog/request")
-def catalog_request(req: ConfRequestReq):
+def catalog_request(req: ConfRequestReq, request: Request):
     """Ask for a conference to be added. Stores the address, the note and a count only; there is no public list of requests."""
-    return {"ok": True, "count": resolve.request_conference(req.url, req.note)}
+    url, _ = _checked(req.url, request)
+    return {"ok": True, "count": resolve.request_conference(url, req.note)}
 
 
 @router.post("/api/catalog/rank")

@@ -95,6 +95,7 @@ def web(monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", fake_getaddrinfo)
     guard._public_host.cache_clear()
     guard._hits.clear()
+    guard._strikes.clear(); guard._blocked.clear(); guard._spent.update(parse=0, youtube=0)
     for t in _TABLES:
         store.local.sql(f"DELETE FROM {t}")
     monkeypatch.setattr(store, "gcp", None)

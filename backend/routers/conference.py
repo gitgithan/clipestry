@@ -10,7 +10,7 @@ router = APIRouter()
 @router.post("/api/conference/scan")
 def conference_scan(req: ConfScanReq):
     max_new = req.max_new if req.max_new is not None else (6 if req.video_ids else None)
-    vids = conference.scan(req.channel, req.event, req.limit, req.prefer_short, max_new, req.video_ids)
+    vids = conference.scan(req.channel, req.event, req.limit, req.prefer_short, max_new, req.video_ids, req.catalog)
     return {"videos": vids}
 
 

@@ -19,7 +19,7 @@ interface Props {
   about: string
   star: Star; onStar: (on: boolean) => void
   /** Parse these video ids (parsed ones are free); newCount is how many are new. */
-  onParse: (videoIds: string[], newCount: number) => void
+  onParse: (videoIds: string[], newCount: number, catalogId: string) => void
   running: boolean; scanning: boolean
   /** Changes when a scan finishes a talk, so the parsed marks can be refreshed. */
   refreshKey: number
@@ -170,7 +170,11 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
     const r = await api<{ kind: string; id?: string; catalog?: Catalog; video_id?: string }>('/api/catalog/resolve', { url })
     setResolving(false)
     const d = r.data
-    if (!r.ok || !d) { setPasteMsg('We could not check that link just now. Try again in a moment.'); return }
+    if (!r.ok || !d) {
+      const why = (d as { detail?: unknown } | null)?.detail
+      setPasteMsg(r.status === 422 ? 'That is not a public web address. Paste a conference website, a YouTube playlist or a video.' : r.status === 429 && typeof why === 'string' ? why : 'We could not check that link just now. Try again in a moment.')
+      return
+    }
     if (d.kind === 'catalog' && d.id) { setCurId(d.id); setPasteMsg(null) }
     else if (d.kind === 'playlist' && d.catalog) { openCatalog(d.catalog); setPasteMsg(null) }
     else if (d.kind === 'video') {
@@ -193,7 +197,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
   const fresh = picked.filter(t => !t.isParsed)
   const now = fresh.slice(0, MAX_NEW)
   const estMin = minutes(estimateSeconds(now))
-  const parse = () => onParse([...free, ...now].map(t => t.video_id!), now.length)
+  const parse = () => onParse([...free, ...now].map(t => t.video_id!), now.length, curId)
 
   // ---- filters ----
   const setF = (f: Partial<Filters>) => setFilters(p => ({ ...p, ...f }))

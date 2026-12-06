@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config, guard
-from .routers import catalog, conference, graph, langcompare, proactive, profile, voice
+from .routers import catalog, conference, feedback, graph, langcompare, proactive, profile, voice
 from .routers.graph import seed_preparsed
 from .services import usage
 
@@ -16,7 +16,7 @@ app = FastAPI(title="Clipestry")
 _RULES = [("POST", "/api/discover", 6), ("GET", "/api/graph/", 40), ("POST", "/api/narrate", 20),
           ("POST", "/api/translate", 20), ("POST", "/api/compare", 6), ("POST", "/api/pairs/find", 12), ("POST", "/api/conference/scan", 3), ("POST", "/api/conference/candidates", 6),
           ("POST", "/api/concept/diff", 15), ("POST", "/api/analogies", 30), ("POST", "/api/profile/suggest", 10),
-          ("POST", "/api/catalog/resolve", 20), ("POST", "/api/catalog/request", 6), ("POST", "/api/catalog/rank", 10)]
+          ("POST", "/api/catalog/resolve", 20), ("POST", "/api/catalog/request", 6), ("POST", "/api/catalog/rank", 10), ("POST", "/api/feedback", 3)]
 
 
 @app.middleware("http")
@@ -59,7 +59,7 @@ async def usage_log(request: Request, call_next):
 
 seed_preparsed()
 
-for _r in (graph, proactive, voice, langcompare, conference, profile, catalog):
+for _r in (graph, proactive, voice, langcompare, conference, profile, catalog, feedback):
     app.include_router(_r.router)
 
 # ---------------- static ----------------

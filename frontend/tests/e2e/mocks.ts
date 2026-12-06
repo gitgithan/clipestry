@@ -30,7 +30,7 @@ export interface Ctl {
   ticks: { t: number; simulate: boolean; trigger?: string }[]
   narrated: string[]
   /** Bodies of the catalog calls and scans the page made. */
-  scans: { video_ids: string[]; max_new?: number }[]; requests: string[]; resolves: string[]; ranks: { about: string; talks: { id: string; title: string }[] }[]
+  scans: { video_ids: string[]; max_new?: number }[]; requests: string[]; feedback: Record<string, unknown>[]; resolves: string[]; ranks: { about: string; talks: { id: string; title: string }[] }[]
 }
 /** The conference catalog API: the list, each conference's detail, what a pasted link resolves to, and the ranking (null = fail). */
 export interface CatalogMock { list: unknown; details: Record<string, unknown>; resolve?: (url: string) => unknown; rank?: (body: { about: string; talks: { id: string; title: string }[] }) => Record<string, string> | null }
@@ -39,7 +39,7 @@ interface Opts { catalog?: CatalogMock; conference?: boolean; compare?: boolean;
 const json = (route: Route, data: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
 
 export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
-  const ctl: Ctl = { playback: [], ticks: [], narrated: [], scans: [], requests: [], resolves: [], ranks: [] }
+  const ctl: Ctl = { playback: [], ticks: [], narrated: [], scans: [], requests: [], feedback: [], resolves: [], ranks: [] }
   await page.addInitScript(({ marks }) => {
     if (!localStorage.getItem('__seeded')) {
       localStorage.setItem('__seeded', '1'); localStorage.setItem('howto-hidden', '1')
@@ -92,6 +92,7 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     if (url.hostname !== '127.0.0.1') return route.abort()
     if (!url.pathname.startsWith('/api/')) return route.continue()
     const p = url.pathname, body = req.postDataJSON?.() ?? {}
+    if (p === '/api/feedback') { ctl.feedback.push(body); return json(route, { ok: true }) }
     if (p === '/api/conference/scan') { ctl.scans.push(body); return json(route, { ok: true }) }
     if (o.catalog && p.startsWith('/api/catalog')) {
       const c = o.catalog

@@ -88,6 +88,11 @@ def record_request_for_conference(url: str) -> None:
     _emit({"event": "conference_request", "url": url})
 
 
+def record_feedback(kind: str, area, rating) -> None:
+    """A visitor sent feedback (the kind, the area and the rating only; the text stays in the store)."""
+    _emit({"event": "feedback", "kind": kind, "area": area, "rating": rating})
+
+
 def record_page_view() -> None:
     """The app page was opened (one per page load; assets and API calls are not counted)."""
     _emit({"event": "page_view", "viewer": viewer.get()})

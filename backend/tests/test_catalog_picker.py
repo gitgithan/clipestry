@@ -23,7 +23,7 @@ def test_resolve_catalog_video_unknown_and_private(client, web, no_key):
         assert client.post("/api/catalog/resolve", json={"url": u}).json() == {"kind": "video", "video_id": "abcdefghijk"}
     assert client.post("/api/catalog/resolve", json={"url": "https://unknown.example/conf"}).json() == {"kind": "unknown"}
     assert web.calls == []                                    # nothing was crawled
-    for u in ("http://127.0.0.1/x", "http://localhost/", "not a url", "ftp://example.com/x"):
+    for u in ("http://127.0.0.1/x", "http://localhost/", "not a url"):
         assert client.post("/api/catalog/resolve", json={"url": u}).status_code == 422
 
 
@@ -99,7 +99,11 @@ def test_scan_accepts_catalog_and_playlist_videos_but_ignores_others(client, mon
     vid = catalog.get("cloud-next-2026-sessions")["talks"][0]["video_id"]
     monkeypatch.setattr(resolve.discovery, "fetch_playlist", lambda l: [{"video_id": "pppppppppp1", "title": "PL talk", "published": ""}])
     client.post("/api/catalog/resolve", json={"url": PLAYLIST})
-    r = client.post("/api/conference/scan", json={"video_ids": [vid, "pppppppppp1", "randomvid01"]}).json()["videos"]
+    # a playlist talk is accepted only together with the playlist it belongs to; without it, or with another playlist, it is ignored
+    none = client.post("/api/conference/scan", json={"video_ids": ["pppppppppp1"]}).json()["videos"]
+    other = client.post("/api/conference/scan", json={"video_ids": ["pppppppppp1"], "catalog": "playlist:PLsomethingelse1"}).json()["videos"]
+    assert none == [] and other == []
+    r = client.post("/api/conference/scan", json={"video_ids": [vid, "pppppppppp1", "randomvid01"], "catalog": f"playlist:{LIST_ID}"}).json()["videos"]
     assert [v["video_id"] for v in r] == [vid, "pppppppppp1"]
     assert r[1]["title"] == "PL talk" and all(v["status"] == "queued" for v in r)
     assert sorted(no_parse) == sorted([vid, "pppppppppp1"])
@@ -111,3 +115,76 @@ def test_catalog_open_does_few_store_reads(client, monkeypatch):
     monkeypatch.setattr(conference, "_stored", lambda v: reads.append(v) or real(v))
     d = client.get("/api/catalog/cloud-next-2026-sessions").json()
     assert len(d["talks"]) == 47 and reads == []               # nothing stored: no per-talk lookups
+
+
+def test_three_bad_pastes_block_pasting_for_a_day_but_not_the_rest_of_the_app(client, no_key):
+    for u in ("http://127.0.0.1/x", "http://localhost/", "ftp://example.com/x"):
+        assert client.post("/api/catalog/resolve", json={"url": u}).status_code == 422
+    r = client.post("/api/catalog/resolve", json={"url": SHIPPED})
+    assert r.status_code == 429 and int(r.headers["Retry-After"]) > 80000
+    assert client.post("/api/catalog/request", json={"url": "https://example.org/x"}).status_code == 429
+    assert client.get("/api/catalog").status_code == 200
+
+
+def test_an_unmapped_but_real_link_is_not_a_strike(client, no_key):
+    for _ in range(5):
+        assert client.post("/api/catalog/resolve", json={"url": "https://unknown.example/conf"}).json() == {"kind": "unknown"}
+
+
+def test_a_visitor_can_add_three_new_playlists_a_day_and_stored_ones_do_not_count(client, monkeypatch):
+    monkeypatch.setenv("YOUTUBE_API_KEY", "x")
+    monkeypatch.setattr(youtube_api, "playlist_items", lambda l, limit=None: [{"video_id": "aaaaaaaaaaa", "title": "One", "published": "", "channel": "c"}])
+    monkeypatch.setattr(youtube_api, "playlist_title", lambda l: "T")
+    url = lambda i: f"https://www.youtube.com/playlist?list=PLabcdefghij{i}"
+    for i in range(3):
+        assert client.post("/api/catalog/resolve", json={"url": url(i)}).json()["kind"] == "playlist"
+    r = client.post("/api/catalog/resolve", json={"url": url(3)})
+    assert r.status_code == 429 and "3 new playlists" in r.json()["detail"]
+    assert client.post("/api/catalog/resolve", json={"url": url(0)}).json()["kind"] == "playlist"    # already stored: free
+
+
+def test_a_playlist_is_one_record_served_for_ever_and_refreshed_in_the_background(client, monkeypatch):
+    monkeypatch.setenv("YOUTUBE_API_KEY", "x")
+    monkeypatch.setattr(youtube_api, "playlist_title", lambda l: "T")
+    monkeypatch.setattr(youtube_api, "playlist_items", lambda l, limit=None: [{"video_id": "aaaaaaaaaaa", "title": "One", "published": "", "channel": "c"}])
+    client.post("/api/catalog/resolve", json={"url": PLAYLIST})
+    rec = store.kv_get(f"playlist:{LIST_ID}")
+    assert [k for k in store.local.sql("SELECT k FROM kv WHERE k LIKE 'playlist-video:%'")] == []          # no entry per video
+    rec["built"] -= 400 * 24 * 3600                                                                     # a year later
+    store.kv_put(f"playlist:{LIST_ID}", rec, keep=True)
+    monkeypatch.setattr(youtube_api, "playlist_items", lambda l, limit=None: [{"video_id": "aaaaaaaaaaa", "title": "One", "published": "", "channel": "c"},
+                                                                           {"video_id": "bbbbbbbbbbb", "title": "Two", "published": "", "channel": "c"}])
+    first = client.post("/api/catalog/resolve", json={"url": PLAYLIST}).json()["catalog"]
+    assert len(first["talks"]) == 1                                                                     # the stored copy is served at once
+    import time
+    for _ in range(50):
+        if len(store.kv_get(f"playlist:{LIST_ID}")["catalog"]["talks"]) == 2: break
+        time.sleep(0.05)
+    assert len(store.kv_get(f"playlist:{LIST_ID}")["catalog"]["talks"]) == 2
+
+
+def test_the_daily_youtube_budget_stops_new_playlists_but_not_stored_ones(client, monkeypatch):
+    monkeypatch.setenv("YOUTUBE_API_KEY", "x")
+    monkeypatch.setattr(youtube_api, "playlist_items", lambda l, limit=None: [{"video_id": "aaaaaaaaaaa", "title": "One", "published": "", "channel": "c"}])
+    monkeypatch.setattr(youtube_api, "playlist_title", lambda l: "T")
+    client.post("/api/catalog/resolve", json={"url": PLAYLIST})
+    from backend import guard
+    guard._spent["youtube"] = guard._LIMITS["youtube"]
+    assert client.post("/api/catalog/resolve", json={"url": PLAYLIST}).json()["kind"] == "playlist"
+    r = client.post("/api/catalog/resolve", json={"url": "https://www.youtube.com/playlist?list=PLzzzzzzzzzzz"})
+    assert r.status_code == 429 and "budget" in r.json()["detail"]
+
+
+def test_an_unreadable_playlist_is_remembered_for_a_day(client, monkeypatch, no_key):
+    calls = []
+    monkeypatch.setattr(resolve.discovery, "fetch_playlist", lambda l: calls.append(l) or [])
+    for _ in range(3):
+        assert client.post("/api/catalog/resolve", json={"url": PLAYLIST}).json() == {"kind": "unknown"}
+    assert calls == [LIST_ID]
+
+
+def test_scan_accepts_a_single_pasted_video_only_as_its_own_catalog(client, no_key, no_parse):
+    assert client.post("/api/conference/scan", json={"video_ids": ["abcdefghijk"]}).json()["videos"] == []
+    assert client.post("/api/conference/scan", json={"video_ids": ["abcdefghijk"], "catalog": "video:zzzzzzzzzzz"}).json()["videos"] == []
+    r = client.post("/api/conference/scan", json={"video_ids": ["abcdefghijk"], "catalog": "video:abcdefghijk"}).json()["videos"]
+    assert [v["video_id"] for v in r] == ["abcdefghijk"]
