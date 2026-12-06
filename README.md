@@ -414,6 +414,59 @@ uvicorn backend.main:app --port 8080
 
 For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies to 8080). Playtest instructions are in `docs/PLAYTEST.md`. The API contract is in `docs/CONTRACT.md`. Screenshots: `cd tools && npm i && npx playwright install chromium && node screenshots.mjs` (set `CLIPESTRY_URL`; it only uses already-parsed talks).
 
+### Code layout
+
+Backend: `main.py` only builds the app; routes live in `backend/routers/` by area, and all storage goes through `services/store.py`.
+
+```mermaid
+flowchart TD
+  FE[React frontend] -->|/api/*, /ws/live| MAIN[main.py<br/>rate limits, shipped talks, static files]
+  MAIN --> RG[routers/graph<br/>discover, sessions, graph, health]
+  MAIN --> RP[routers/proactive<br/>analogies, tick, concept diff]
+  MAIN --> RL[routers/live<br/>narrate, translate, live context, ws]
+  MAIN --> RC[routers/conference<br/>candidates, scan, status, concepts]
+  MAIN --> RLC[routers/langcompare<br/>pairs, compare]
+  MAIN --> RPF[routers/profile<br/>suggest]
+  RG --> DISC[services/discovery<br/>RSS, oEmbed, windowed parse, lineage]
+  RP --> GDA[agents/graph_diff_agent<br/>analogies, triggers, diff, translate]
+  RL --> GDA
+  RL --> LIVE[services/live_session<br/>Gemini Live]
+  RC --> CONF[services/conference] --> DISC
+  RPF --> PROF[services/profile]
+  RLC --> LC[services/langcompare<br/>pairs, duration gate, compare]
+  DISC -->|one fetch helper: SSRF guard, consent cookie| YT[(YouTube and event pages)]
+  LC --> DISC
+  DISC & LC & GDA & PROF --> GM[services/gemini_media<br/>generate, JSON, embed, speech] --> GEM[(Gemini)]
+  LIVE --> GEM
+  DISC & CONF & LC & GDA & PROF --> STORE[services/store<br/>Store and cached]
+  STORE --> SL[store_local: SQLite]
+  STORE --> SG[store_gcp: Firestore and Cloud Storage]
+  STORE -.unused.-> SC[store_cloudflare]
+```
+
+Frontend: `App.tsx` composes; the alert slot, voice queue and marks are hooks, with one pure reducer for the slot.
+
+```mermaid
+flowchart TD
+  App[App.tsx: playhead, ticks, seeks, layout] --> useProfile[hooks/useProfile: marks and about, in localStorage]
+  App --> useAlertSlot[hooks/useAlertSlot: alerts, mute, language]
+  useAlertSlot --> reducer[hooks/alertSlot: pure slotReducer]
+  useAlertSlot --> useVoiceQueue[hooks/useVoiceQueue: one utterance at a time]
+  useVoiceQueue --> liveVoice[utils/liveVoice: Gemini Live]
+  App --> Conf[ConferencePanel]
+  App --> Lang[LangComparePanel] --> Warps[LangWarps]
+  App --> VT[VideoTimeline: player, woven timeline] --> Map[ConceptGraph2D: map mode]
+  App --> Now[NowCard]
+  App --> Copilot[ProactiveCopilot: alert slot, earlier alerts] --> Mini[MiniMap]
+  App --> api[api.ts] --> backend[(FastAPI)]
+  VT & Copilot & Now & Lang & Conf -.-> shared[utils/format, utils/langs, utils/triggers, theme.ts]
+```
+
+### Tests
+
+- Backend: `pip install -r requirements-dev.txt && pytest` (95 tests through the HTTP API; Gemini, YouTube and Firestore are faked).
+- Frontend: in `frontend/`, `npm test` (Vitest) and `npm run test:e2e` (Playwright at 1440x900 with the API and YouTube mocked).
+
 ### Developer docs
 
 - [`docs/CONTRACT.md`](docs/CONTRACT.md): the API contract
