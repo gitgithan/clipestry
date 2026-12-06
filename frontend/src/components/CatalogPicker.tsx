@@ -49,6 +49,7 @@ const Card = memo(function Card({ t, selected, open, reason, onBody, onCheck }: 
             {t.isParsed && <span className="text-known" title="Already parsed (free)">✓ parsed</span>}
             {t.isParsed && !t.hasVideo ? ' · ' : ''}
             {!t.hasVideo && <span title="No video yet, so it cannot be parsed. You can still read it.">no video yet</span>}
+            {t.runs && t.runs.length > 1 && <span title={`The conference schedules this talk ${t.runs.length} times (same title, description and type). Shown once.`}>{t.isParsed || !t.hasVideo ? ' · ' : ''}runs {t.runs.length}×</span>}
           </span>
         </span>
       </div>
@@ -305,6 +306,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
           <section className="min-w-0 space-y-3" aria-label="Talks">
             <div className="flex items-center gap-3 flex-wrap text-[13px]">
               <span className="font-semibold text-slate-100" data-testid="count" title="Talks that match the filters, out of all talks in this conference">{nShown} of {nTalks} talks</span>
+              {detail?.dedup && detail.dedup.merged > 0 && <span className="text-slate-400 text-xs" data-testid="dedup" title="Repeat runs of one talk (same title, description and type) are shown once">{detail.dedup.records.toLocaleString()} schedule entries → {detail.dedup.talks.toLocaleString()} distinct talks ({detail.dedup.merged.toLocaleString()} repeats merged, {detail.dedup.repeated_talks.toLocaleString()} talks run more than once)</span>}
               <label className="flex items-center gap-1.5 text-slate-300">Group by
                 <select className="input !w-auto !py-0.5 !text-[13px]" value={laneField} onChange={e => { setGroupBy(e.target.value); setMore({}) }} aria-label="Group by">
                   <option value="">None</option>

@@ -267,3 +267,12 @@ describe('CatalogPicker when today\'s parsing capacity is used up', () => {
     expect(screen.queryByTestId('budget-note')).toBeNull()
   })
 })
+
+describe('CatalogPicker repeat runs', () => {
+  it('shows how many schedule entries were folded into distinct talks, and marks a repeated talk', async () => {
+    render(<Harness />)
+    await ready()
+    expect(await screen.findByTestId('dedup')).toHaveTextContent('65 schedule entries → 60 distinct talks (5 repeats merged, 3 talks run more than once)')
+    expect(document.body.textContent).toContain('runs 2×')
+  })
+})

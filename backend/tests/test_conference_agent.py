@@ -237,3 +237,16 @@ def test_sessions_that_share_a_title_are_not_merged_when_the_site_gives_each_an_
     assert len(talks) == 30 and len({t["source_id"] for t in talks}) == 30
     again, _ = ca.map_catalog_json([("https://x.example/api/sessions", {"total": 30, "items": recs}), ("https://x.example/api/sessions?p=2", {"total": 30, "items": recs[:10]})])
     assert len(again) == 30                                     # the same record on two pages is still one talk
+
+
+def test_repeat_runs_of_one_talk_merge_but_different_talks_with_the_same_title_do_not():
+    from backend.services.conference_agent import group_repeats
+    mk = lambda sid, title, ab, typ, sp, day: {"title": title, "abstract": ab, "level": "300", "track": "NET", "speakers": sp, "video_id": None, "source_id": sid, "attrs": {"Type": [typ], "Day": [day]}}
+    talks = [mk("1", "Hybrid Networking!", "How to connect.", "Workshop", [], "Mon"), mk("2", "Hybrid networking", "How to connect.", "Workshop", ["Ann"], "Tue"),
+             mk("3", "Graviton5", "Chips for data.", "Breakout session", ["Bo"], "Mon"), mk("4", "Graviton5", "Meet the team.", "Meetup", [], "Mon"),
+             mk("5", "Lunch", "", "Event service", [], "Mon"), mk("6", "Lunch", "", "Event service", [], "Tue")]
+    out, st = group_repeats(talks)
+    assert st == {"records": 6, "talks": 4, "merged": 2, "repeated_talks": 2}
+    hyb = out[0]
+    assert hyb["runs"] == ["1", "2"] and hyb["speakers"] == ["Ann"] and hyb["attrs"]["Day"] == ["Mon", "Tue"]
+    assert [t["title"] for t in out].count("Graviton5") == 2          # different abstract and type: two talks

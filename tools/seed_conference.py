@@ -19,7 +19,11 @@ if dest.exists():   # a retry never shrinks the list: keep every talk seen befor
         facets, lane = old.get("facets", facets), old.get("lane_field", lane)
     print(f"merged with the earlier file: {len(old['talks'])} before, {len(talks)} this run, {len(merged)} now")
     talks = list(merged.values())
-out = {"id": a.id, "name": a.name, "organizer": a.organizer, "year": a.year, "source_url": a.source_url, "match": a.match,
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from backend.services.conference_agent import group_repeats
+talks, dedup = group_repeats(talks)
+print(f"repeat runs merged: {dedup['records']} records -> {dedup['talks']} talks ({dedup['merged']} repeats folded into {dedup['repeated_talks']} talks)")
+out = {"id": a.id, "dedup": dedup, "name": a.name, "organizer": a.organizer, "year": a.year, "source_url": a.source_url, "match": a.match,
        "explored_at": time.strftime("%Y-%m-%d"), "found_via": d.get("source"), "complete": d["coverage"]["complete"], "note": d["coverage"]["note"],
        "lane_field": lane, "facets": facets, "talks": talks}
 dest.parent.mkdir(parents=True, exist_ok=True)

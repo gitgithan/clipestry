@@ -231,10 +231,13 @@ Your description and marks are **saved only in your browser** and sent with each
 - **You get:** an English talk next to a Chinese or Japanese version, with each talk's ideas on its own thread and shared ideas joined across, compared on slide density, case studies and framing. **Click an idea and both videos jump to it**, each to its own moment.
 - **Powered by:** **Gemini 4 Hydrogen** watches both videos; **gemini-embedding-2** aligns the concepts.
 
-### 🗂️ Conference tab
+### 🗂️ Conference tab and catalogs
 
-- **You get:** talks picked for you, a scan of only the talks you choose, and the talks ranked by your ★ topics, each showing the topics it covers so you check your marks once.
-- **Powered by:** the same parsed graphs, merged by concept name. Choosing talks costs nothing; only the talks you select are parsed.
+- **You get:** a catalog per conference edition (every talk, filterable and groupable by the conference's own fields), talks picked for you, ranking by your ★ topics, and **Parse** for only the talks you tick. Paste a YouTube playlist, a single video or a conference address and it opens as a catalog; a talk parsed from any of them counts as parsed everywhere.
+- **Loading is complete and cheap; parsing is manual and bounded.** Nothing is parsed until you press Parse, and talks already parsed are free. When a limit is reached the message names which one (rate, new playlists today, loading capacity, shared parsing capacity, your own allowance) and when it resets.
+- **Repeats are shown once.** A schedule that lists one talk at several times is folded into one talk ("runs 3×"), and the picker shows the numbers (for example "2,999 schedule entries → 2,055 distinct talks").
+- **Feedback box** in the header (conference wishes, features, problems); it is write-only for visitors.
+- **Powered by:** the same parsed graphs, merged by concept name; shipped catalogs built by the developer with the explorer, never crawled by visitors. Design: [`docs/DESIGN-DECISIONS.md`](docs/DESIGN-DECISIONS.md).
 
 ### 🗺️ Map mode
 
@@ -242,7 +245,7 @@ Your description and marks are **saved only in your browser** and sent with each
 
 ### ☁️ Hosting
 
-- **Cloud Run**, **Vertex AI** (Gemini text, video, embeddings, speech), **Firestore**, **Cloud Storage**
+- **Cloud Run**, **Vertex AI** (Gemini text, video, embeddings, speech), **Firestore** (data and the shared limit counters), **Cloud Storage**, **Secret Manager** (the YouTube key and the developer token), **BigQuery** (usage and cost views from the logs)
 
 > Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to saved results instead of failing, so a rate limit never breaks the page. When that happens the header says **Showing saved results (live search unavailable)**.
 
@@ -256,6 +259,9 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Voice input needs a browser with speech recognition** (Chrome, Edge, Safari); elsewhere the 🎤 button is hidden and you type.
 - **Suggestions are guesses:** talk picks use titles only, and suggested marks are tagged **suggested** until you change them.
 - **Desktop only:** the layout is designed for a laptop or desktop screen.
+- **Shared daily capacity:** parsing and YouTube reads have daily budgets shared by all visitors, plus a per-viewer parse allowance and a small daily allowance of new playlists. When one runs out, new talks wait until 00:00 UTC; parsed talks always open free.
+- **A playlist over the per-playlist ceiling is refused up front** with its size, never cut short.
+- **Some conferences list talks with no video yet** (AWS re:Invent 2026 had only keynotes on YouTube at the time of seeding); they can be read and ranked but not parsed.
 
 ## 🧠 How Clipestry uses Gemini
 
@@ -397,7 +403,7 @@ flowchart LR
 ### Run locally
 
 ```bash
-cp .env.example .env            # set GOOGLE_CLOUD_PROJECT and STORE_BACKEND=sqlite; everything else is optional
+cp .env.example .env            # set GOOGLE_CLOUD_PROJECT, STORE_BACKEND=sqlite and every LIMIT_* value (the app refuses to start without them; there are no defaults in code)
 uv venv && uv pip install -r requirements.txt
 (cd frontend && npm install && npm run build)
 uvicorn backend.main:app --port 8080
@@ -416,6 +422,10 @@ flowchart TD
   MAIN --> RP[routers/proactive<br/>analogies, tick, concept diff]
   MAIN --> RL[routers/voice<br/>narrate, translate]
   MAIN --> RC[routers/conference<br/>candidates, scan, status, concepts]
+  MAIN --> RCT[routers/catalog<br/>catalogs, resolve, request, rank, budget, hello]
+  MAIN --> RFB[routers/feedback<br/>write-only feedback]
+  RCT --> GUARD[guard + limits<br/>shared Firestore counters, abuse controls]
+  RC --> GUARD
   MAIN --> RLC[routers/langcompare<br/>pairs, compare]
   MAIN --> RPF[routers/profile<br/>suggest]
   RG --> DISC[services/discovery<br/>RSS, oEmbed, windowed parse, lineage]
@@ -453,8 +463,9 @@ flowchart TD
 
 ### Tests
 
-- Backend: `pip install -r requirements-dev.txt && pytest` (94 tests through the HTTP API; Gemini, YouTube and Firestore are faked).
-- Frontend: in `frontend/`, `npm test` (Vitest, 47 unit tests) and `npm run test:e2e` (17 Playwright tests at 1440x900 with the API and YouTube mocked).
+- Backend: `pip install -r requirements-dev.txt && pytest` (about 150 tests through the HTTP API; Gemini, YouTube and Firestore are faked; test-only limits are set in `backend/tests/conftest.py`).
+- Frontend: in `frontend/`, `npm test` (Vitest, 113 unit tests) and `npm run test:e2e` (32 Playwright tests at 1440x900 with the API and YouTube mocked).
+- Live: `tools/live_check.py` exercises the deployed service's shared counters and record paths with marked test records that it removes. Heavy runs (the explorer, e2e) go through the Codespace with `tools/cs.sh`, which never copies `.env`.
 
 ### Developer docs
 
@@ -464,6 +475,8 @@ flowchart TD
 - [`docs/DATA.md`](docs/DATA.md) and [`docs/PAIRS.md`](docs/PAIRS.md): data and the language pairs
 - [`docs/CONFERENCES.md`](docs/CONFERENCES.md): where each conference's talks and videos come from
 - [`docs/BUGS.md`](docs/BUGS.md): bugs we hit, how we found them, and how we prevent them
+- [`docs/DESIGN-DECISIONS.md`](docs/DESIGN-DECISIONS.md): why the system is shaped this way (loading vs parsing, per-video data, limits, cost tracking, repeats)
 - [`docs/LESSONS.md`](docs/LESSONS.md): lessons learned
+- [`tools/README.md`](tools/README.md): the developer tools (explorer, seeding, descriptions, feedback reader, live check, developer link)
 - [`docs/UX-BACKLOG.md`](docs/UX-BACKLOG.md): UX review findings and their fixes
 - [`PRODUCT.md`](PRODUCT.md): the product and design brief

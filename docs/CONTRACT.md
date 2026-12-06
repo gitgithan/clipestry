@@ -78,14 +78,18 @@ GET  /api/conference/concepts                                            -> merg
 
 **Every error body** is `{detail: {code, message}}`: `message` is plain words for the visitor (what was refused, why, what to do, and whether anything was used), `code` names the kind (`invalid_request` names the field; `server_error` never leaks internals; `unknown_talk`, `unknown_conference`, `not_a_web_address`, `too_many_marks`). The UI builds its text with `explain()` (`frontend/src/utils/limits.ts`), so no screen shows a bare status code.
 
-**Limit responses** are 429 with `{detail: {code, message, retry_after_s}}`; `message` is plain words for the visitor and `code` names the limit: `rate`, `new_playlists_per_day`, `loading_budget`, `loading_budget_too_small`, `playlist_too_large`, `pasting_paused`, `parse_budget`. A playlist that cannot be loaded whole today is refused with the size and the reset time before anything is read or any allowance is used.
+**Limit responses** are 429 with `{detail: {code, message, retry_after_s}}`; `message` is plain words for the visitor and `code` names the limit: `rate`, `new_playlists_per_day`, `loading_budget`, `loading_budget_too_small`, `playlist_too_large`, `pasting_paused`, `parse_budget` (the shared daily capacity is used up), `your_parse_allowance` (this viewer's own daily allowance is used up). A scan is checked before anything is queued, so a refusal never leaves half-started jobs. A playlist that cannot be loaded whole today is refused with the size and the reset time before anything is read or any allowance is used.
+
+**Identity headers** (sent by the app on every call): `X-Client-Id` (a random id the browser made for itself; only a salted hash is logged) and `X-Dev-Token` (only on the developer's browser). See `docs/DESIGN-DECISIONS.md`.
 
 ## Conference catalogs
 
 ```text
-GET  /api/catalog, /api/catalog/match?url=, /api/catalog/{id}           -> shipped editions (parsed flags come from one cached session listing)
+GET  /api/catalog, /api/catalog/match?url=, /api/catalog/{id}           -> shipped editions (parsed flags come from one cached session listing); the listing carries `dedup: {records, talks, merged, repeated_talks}` and a talk that runs more than once carries `runs: [session ids]`
 POST /api/catalog/resolve {url}
      -> {kind: "catalog", id} | {kind: "playlist", id: "playlist:<list_id>", catalog} | {kind: "video", video_id} | {kind: "unknown"}
+GET  /api/budget -> {parse: {available: bool, resets_in_s}}               // whether today's shared parsing capacity is left
+POST /api/hello  -> {ok}                                                 // one per page load: logs a visit under the browser's pseudonym
 POST /api/catalog/request {url, note?: <=300}                           -> {ok: true, count}
 POST /api/catalog/rank {about, talks: [{id, title}] (<=300)}            -> {picks: {talk_id: reason}} ({} without Gemini)
 ```

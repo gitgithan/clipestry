@@ -1,15 +1,16 @@
 /** Conference catalogs: types and the pure functions behind the lanes view (grouping, filtering, estimates). */
 import { LOOM } from '../theme'
 
-export interface CatalogInfo { id: string; name: string; organizer?: string | null; year?: number | null; talks: number; complete: boolean; note?: string | null; explored_at?: string | null }
+export interface CatalogInfo { id: string; name: string; organizer?: string | null; year?: number | null; talks: number; complete: boolean; note?: string | null; explored_at?: string | null; dedup?: Dedup | null }
+export interface Dedup { records: number; talks: number; merged: number; repeated_talks: number }
 export interface FacetValue { value: string; count: number }
 export interface Facet { field: string; label: string; distinct_values: FacetValue[]; coverage?: number }
 export interface CatalogTalk {
   id?: string; title: string; track?: string | null; level?: string | null; speakers?: string[]; abstract?: string; url?: string | null
-  video_id?: string | null; duration_s?: number | null; provenance?: string; attrs?: Record<string, string[] | string>; parsed?: boolean
+  video_id?: string | null; duration_s?: number | null; provenance?: string; attrs?: Record<string, string[] | string>; parsed?: boolean; runs?: string[]
 }
 export interface Catalog {
-  id: string; name: string; organizer?: string | null; year?: number | null; complete: boolean; note?: string | null
+  id: string; name: string; organizer?: string | null; year?: number | null; complete: boolean; note?: string | null; dedup?: Dedup | null
   lane_field?: string | null; facets: Facet[]; talks: CatalogTalk[]
 }
 /** A talk with a guaranteed id and the fields the view reads. */

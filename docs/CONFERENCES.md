@@ -17,7 +17,7 @@ The app ships a **catalog** per conference edition (`fixtures/conferences/*.json
 
 | Catalog | Talks | Source |
 |---|---|---|
-| AWS re:Invent 2026 | 2,046 of 2,971 with metadata; 4 with video so far | Event catalog (browser) joined to the AWS Events channel by title. AWS had posted only the keynotes by 2026-12-07 |
+| AWS re:Invent 2026 | All 2,971 sessions (2,999 entries), folded into 2,055 distinct talks; 4 keynotes have video so far | Event catalog (browser) joined to the AWS Events channel by title. AWS had posted only the keynotes by 2026-12-07. An earlier run showed 2,046 because of our own title-based dedupe (`docs/BUGS.md`) |
 | Google I/O 2026 | 68 | Official 'All sessions' and 'Keynotes' playlists; tracks from the topic playlists (AI, Android, Chrome, Cloud, ...) |
 | Google Cloud Next 2026 | 47 | 'Sessions Google Cloud Next 2026' playlist |
 | Microsoft Build 2026 | 222 | 'Microsoft Build 2026' playlist (224 listed, private ones skipped); tracks from its 6 topic playlists |

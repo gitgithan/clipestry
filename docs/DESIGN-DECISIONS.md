@@ -1,0 +1,46 @@
+# Design decisions
+
+Why the system is shaped the way it is. Each entry says what we decided, why, and what we gave up. The exact limit numbers are deliberately not here; they live in the git-ignored `.env` and in the service settings.
+
+## Loading and parsing are separate
+
+- **Loading** a conference or playlist (reading titles, descriptions, lengths) is cheap and must be complete. **Parsing** (a Gemini read of the video) is the expensive step and is always a manual selection by the visitor. We never parse a whole channel or conference automatically.
+- Each has its own limit, and the message names which one was hit. A playlist that cannot be loaded whole today is refused up front with its size and the reset time, before anything is read; we never cut it short silently.
+- Topic grouping must work without parsing, from titles and descriptions. Detail: `docs/LOADING-VS-PARSING.md`.
+
+## Data is stored per video, not per playlist
+
+- Every video is its own record (`video:<id>`) and so is its parsed graph, so a talk parsed from a conference, a playlist or a single pasted link is recognised as parsed everywhere. A playlist is only a seven-day cache of ids and titles; nothing durable is kept about a playlist. Detail: `docs/DATA.md`.
+- Bad links are remembered for a day so a malicious or broken address is not retried, and repeated bad pastes pause pasting for a day.
+
+## Limits live in settings, counters in Firestore
+
+- Every limit comes from environment settings (`LIMIT_*`); the app refuses to start without them, so a missing value can never mean "unlimited". Values stay out of the repository and out of the docs, because the code is public and exact numbers help an abuser.
+- Counters are shared in Firestore (transactional), not in each Cloud Run instance's memory, otherwise autoscaling multiplies every limit. Per-minute rate limits stay in memory: they only slow bursts, and the daily counters are the real guard.
+- Budgets: a shared daily parsing budget, a shared daily YouTube-units budget, a per-viewer daily parse allowance (the browser pseudonym and the address hash both count, so clearing browser storage does not reset it), and a small daily allowance of new playlists per visitor.
+- **Trade-off:** if Firestore is unreachable the counters fall back to per-instance. That is a safety net, and it hid a real bug once (see `docs/BUGS.md`), so the live check tests the shared path.
+
+## Errors are typed and written for the visitor
+
+- Every error body is `{detail: {code, message, retry_after_s?}}`. The message says what was refused, why, what to do, and whether anything was used. The UI builds its text with `explain()`; no screen shows a bare status code.
+
+## Who caused the cost
+
+- **Developer token:** a secret (`DEV_TOKEN`, Secret Manager `dev-token`). A browser opened once with `/#dev=<token>` sends it; the server tags the requests `developer`. A wrong or missing token is a visitor. Developer parses are still logged and priced, but do not use visitors' shared capacity.
+- **Viewer pseudonym:** the browser makes a random id for itself and sends it; the server logs only a salted hash. It stays the same across days, so heavy users and returning visitors can be found by filtering on date. We chose this over a hash that changes daily because nothing in the data identifies a person (no address, no account), and the daily hash made weekly and repeat-user questions impossible. Clearing browser storage starts a new one, which is why allowances also count the address.
+- Views in BigQuery: `daily_parsing` (by actor), `heavy_viewers`, `weekly_visitors`.
+
+## Repeats in a schedule are one talk
+
+- Conference schedules list the same talk several times (AWS: 2,999 entries, 2,055 distinct talks). We measured them before deciding: of the repeats with the same code root, 98% have identical abstracts and every one has the same session type; their speakers can differ only because a later run has not listed anyone yet.
+- **Rule** (`group_repeats`): same title, same abstract and same type means one talk. Without an abstract, level and track must also match. Different abstracts or types are separate talks even when the title matches (a breakout and a meetup that share a title stay two). A talk with a video is never merged away.
+- The merged talk keeps every run (the site's session ids), the union of speakers and of attributes such as day and time. The picker shows the stats ("2,999 schedule entries → 2,055 distinct talks") and marks a repeated talk "runs N×", so the numbers are never hidden.
+- **Trade-off:** a repeat in another language or format with the same text would merge; the type and the abstract make that rare, and the original entries stay in the explorer output.
+
+## Catalogs are built by the developer, never by visitors
+
+- Visitors never trigger a crawl. The explorer (a developer tool) reads a site, the seed tools write `fixtures/conferences/<id>.json`, and the app only reads those. A seeding run never shrinks a catalog, and a talk's identity is the video id, then the site's session id, never the title.
+
+## Secrets
+
+- The YouTube key and the developer token are Secret Manager secrets attached to the service; each secret is readable only by the service's runtime account. Nothing secret is printed, committed or copied to the Codespace (`tools/cs.sh` excludes `.env`).

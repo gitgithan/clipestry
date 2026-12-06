@@ -26,7 +26,7 @@ def _all() -> dict[str, dict]:
 
 def listing() -> list[dict]:
     return [{"id": d["id"], "name": d["name"], "organizer": d.get("organizer"), "year": d.get("year"), "talks": len(d["talks"]),
-             "complete": d.get("complete", False), "note": d.get("note", ""), "explored_at": d.get("explored_at")} for d in _all().values()]
+             "complete": d.get("complete", False), "note": d.get("note", ""), "explored_at": d.get("explored_at"), "dedup": d.get("dedup")} for d in _all().values()]
 
 
 def parsed_set(vids) -> set[str]:

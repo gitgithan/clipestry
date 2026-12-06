@@ -228,23 +228,23 @@
    "coverage": 0.93,
    "distinct_values": [
     {
-     "value": "300 \u2013 Advanced",
+     "value": "300 – Advanced",
      "count": 25
     },
     {
-     "value": "400 \u2013 Expert",
+     "value": "400 – Expert",
      "count": 13
     },
     {
-     "value": "200 \u2013 Intermediate",
+     "value": "200 – Intermediate",
      "count": 11
     },
     {
-     "value": "100 \u2013 Foundational",
+     "value": "100 – Foundational",
      "count": 5
     },
     {
-     "value": "500 \u2013 Distinguished",
+     "value": "500 – Distinguished",
      "count": 1
     }
    ]
@@ -254,7 +254,7 @@
   {
    "title": "Build a Research Co-Scientist Using AWS Quick",
    "track": "Artificial Intelligence, Industry Solutions",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Lisa McFerrin",
     "Ariella Sasson",
@@ -284,19 +284,23 @@
      "Industry Solutions"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-000",
-   "parsed": true
+   "parsed": true,
+   "runs": [
+    "a",
+    "b"
+   ]
   },
   {
    "title": "The new AWS Amplify: from first deploy to production backend",
    "track": "Developer Tools, Serverless",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "David Castro",
-    "Brice Pell\u00e9"
+    "Brice Pellé"
    ],
    "abstract": "AWS Amplify now gives your AI coding agent a complete deployment and backend workflow: deploy a frontend from your repo, add a PostgreSQL database and auth with one prompt, and scale from solo developer to enterprise team with everything you need in one place. Bring your questions about the new Ampl",
    "url": "https://www.youtube.com/watch?v=AWS00000001",
@@ -320,7 +324,7 @@
      "Serverless"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-001",
@@ -329,7 +333,7 @@
   {
    "title": "TP ICAP: Driving revenue through faster decisions with agentic AI",
    "track": "Artificial Intelligence, Industry Solutions",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Animesh Kundu",
     "Shahen Bokhari",
@@ -357,7 +361,7 @@
      "Industry Solutions"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-002",
@@ -366,7 +370,7 @@
   {
    "title": "Hands-on: Harden your AI agents with Nitro Confidential Computing",
    "track": "Artificial Intelligence, Compute",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Sudhir Reddy Maddulapally",
     "Arvind Raghu"
@@ -393,7 +397,7 @@
      "Compute"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-003",
@@ -402,7 +406,7 @@
   {
    "title": "How to use AI to develop and deploy controls from your internal policies",
    "track": "Security & Identity",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Pujah Goviel"
    ],
@@ -427,7 +431,7 @@
      "Security & Identity"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-004",
@@ -436,7 +440,7 @@
   {
    "title": "AWS Backup for on-premises workloads: architecture deep dive",
    "track": "Storage",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Steve Devos",
     "Vivek Mishra",
@@ -464,7 +468,7 @@
      "Storage"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-005",
@@ -473,7 +477,7 @@
   {
    "title": "Agentic cars: Build agents that compete",
    "track": "Artificial Intelligence, Business Agents, Developer Tools",
-   "level": "100 \u2013 Foundational",
+   "level": "100 – Foundational",
    "speakers": [
     "Shinyoung Lee",
     "Chanmi Eun"
@@ -498,7 +502,7 @@
      "Developer Tools"
     ],
     "Level": [
-     "100 \u2013 Foundational"
+     "100 – Foundational"
     ]
    },
    "id": "aws-006",
@@ -507,7 +511,7 @@
   {
    "title": "Accelerate database protection and testing with EBS Snapshots and clones",
    "track": "Architecture, Storage",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Shibin Michaelraj",
     "Santhosh Arunuri"
@@ -534,7 +538,7 @@
      "Storage"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-007",
@@ -543,9 +547,9 @@
   {
    "title": "Beating RL with Reflection: GEPA and Optimize Anything (featuring rising stars in AI)",
    "track": null,
-   "level": "500 \u2013 Distinguished",
+   "level": "500 – Distinguished",
    "speakers": [],
-   "abstract": "Teaching AI a new task usually means fine-tuning or reinforcement learning, which needs data and compute most teams don\u2019t have, yet every agent run already produces rich feedback (reasoning traces, tool errors, eval results) that a single reward score throws away. This session shows how GEPA, the op",
+   "abstract": "Teaching AI a new task usually means fine-tuning or reinforcement learning, which needs data and compute most teams don’t have, yet every agent run already produces rich feedback (reasoning traces, tool errors, eval results) that a single reward score throws away. This session shows how GEPA, the op",
    "url": "https://www.youtube.com/watch?v=AWS00000008",
    "video_id": "AWS00000008",
    "provenance": "catalog",
@@ -563,7 +567,7 @@
      "Monday, Nov 30"
     ],
     "Level": [
-     "500 \u2013 Distinguished"
+     "500 – Distinguished"
     ]
    },
    "id": "aws-008",
@@ -572,12 +576,12 @@
   {
    "title": "The co-build playbook: Turn AWS partner programs into deployable industrial solutions (sponsored by Belden)",
    "track": "Analytics, Industry Solutions",
-   "level": "100 \u2013 Foundational",
+   "level": "100 – Foundational",
    "speakers": [
     "David Ricks",
     "Fred Holahan"
    ],
-   "abstract": "Manufacturers know their machines generate valuable data \u2014 yet most digital initiatives stall before they scale, trapped between legacy OT protocols and cloud analytics that were never designed for the plant floor. This session shows how a connected partner ecosystem closes that gap. Learn how Belde",
+   "abstract": "Manufacturers know their machines generate valuable data — yet most digital initiatives stall before they scale, trapped between legacy OT protocols and cloud analytics that were never designed for the plant floor. This session shows how a connected partner ecosystem closes that gap. Learn how Belde",
    "url": "https://www.youtube.com/watch?v=AWS00000009",
    "video_id": "AWS00000009",
    "provenance": "catalog",
@@ -600,7 +604,7 @@
      "Industry Solutions"
     ],
     "Level": [
-     "100 \u2013 Foundational"
+     "100 – Foundational"
     ]
    },
    "id": "aws-009",
@@ -609,7 +613,7 @@
   {
    "title": "Protect EKS and ECS workloads without chasing pod IPs",
    "track": "Security & Identity",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Bongkyoon Choi",
     "Amish Shah"
@@ -635,7 +639,7 @@
      "Security & Identity"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-010",
@@ -644,7 +648,7 @@
   {
    "title": "Agentic CX Peer Meetup: AI Agents and Human Agents",
    "track": "Business Agents",
-   "level": "100 \u2013 Foundational",
+   "level": "100 – Foundational",
    "speakers": [
     "Hannah Bloking",
     "Nick Coult",
@@ -671,7 +675,7 @@
      "Business Agents"
     ],
     "Level": [
-     "100 \u2013 Foundational"
+     "100 – Foundational"
     ]
    },
    "id": "aws-011",
@@ -680,7 +684,7 @@
   {
    "title": "Build agents that take orders like your best sales reps, with PepsiCo",
    "track": "Artificial Intelligence",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Bharathi Srinivasan",
     "Ganapathi Krishnamoorthi",
@@ -707,7 +711,7 @@
      "Artificial Intelligence"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-012",
@@ -716,12 +720,12 @@
   {
    "title": "Autonomous Remediation with OpenTelemetry and DevOps Agent",
    "track": "Architecture, Open Source",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Jones Zachariah Noel",
     "Julia Furst Morgado"
    ],
-   "abstract": "You instrumented everything. You have metrics, logs, and traces. And when production breaks a human still has to piece it together, tab by tab, signal by signal, under pressure. That is not an observability problem, it\u2019s an automation problem. We'll show you an architecture on AWS that closes it. Op",
+   "abstract": "You instrumented everything. You have metrics, logs, and traces. And when production breaks a human still has to piece it together, tab by tab, signal by signal, under pressure. That is not an observability problem, it’s an automation problem. We'll show you an architecture on AWS that closes it. Op",
    "url": "https://www.youtube.com/watch?v=AWS00000013",
    "video_id": "AWS00000013",
    "provenance": "catalog",
@@ -744,7 +748,7 @@
      "Open Source"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-013",
@@ -753,12 +757,12 @@
   {
    "title": "Orchestrating AI agents for continuous code security hardening",
    "track": "Security & Identity",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Trevor Schiavone",
     "Owen Hawkins"
    ],
-   "abstract": "Agentic AI is increasing the rate at which organizations discover and fix security vulnerabilities \u2014 and the rate at which findings arrive faster than anyone can act on them. In this workshop, you'll build an agentic security hardening pipeline using Amazon Bedrock and AgentCore: deterministic scann",
+   "abstract": "Agentic AI is increasing the rate at which organizations discover and fix security vulnerabilities — and the rate at which findings arrive faster than anyone can act on them. In this workshop, you'll build an agentic security hardening pipeline using Amazon Bedrock and AgentCore: deterministic scann",
    "url": "https://www.youtube.com/watch?v=AWS00000014",
    "video_id": "AWS00000014",
    "provenance": "catalog",
@@ -779,18 +783,18 @@
      "Security & Identity"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-014",
    "parsed": false
   },
   {
-   "title": "4 foundations for building the agentic enterprise on AWS\u200b (sponsored by IBM)",
+   "title": "4 foundations for building the agentic enterprise on AWS​ (sponsored by IBM)",
    "track": "Artificial Intelligence",
    "level": null,
    "speakers": [],
-   "abstract": "Agentic AI is moving fast, but isolated agents and one-off experiments won\u2019t transform the enterprise. Creating value at scale requires the intelligence to build and modernize, orchestration across systems and workflows, governed execution, and control over the infrastructure, performance and cost b",
+   "abstract": "Agentic AI is moving fast, but isolated agents and one-off experiments won’t transform the enterprise. Creating value at scale requires the intelligence to build and modernize, orchestration across systems and workflows, governed execution, and control over the infrastructure, performance and cost b",
    "url": "https://www.youtube.com/watch?v=AWS00000015",
    "video_id": "AWS00000015",
    "provenance": "catalog",
@@ -819,7 +823,7 @@
   {
    "title": "Architecting anti-piracy defenses for video streaming with Amazon CloudFront",
    "track": "Networking & Content Delivery, Security & Identity",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Matt Carter",
     "Christer Christer"
@@ -846,7 +850,7 @@
      "Security & Identity"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-016",
@@ -855,7 +859,7 @@
   {
    "title": "Troubleshoot Workloads End to End with AWS Ops Agent",
    "track": "Cloud Operations",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Matheus Arrais"
    ],
@@ -880,7 +884,7 @@
      "Cloud Operations"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-017",
@@ -889,7 +893,7 @@
   {
    "title": "Reduce LLM inference cost with Amazon ElastiCache for Valkey",
    "track": "Artificial Intelligence, Databases",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Larry Im",
     "Madelyn Olson",
@@ -917,7 +921,7 @@
      "Databases"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-018",
@@ -926,12 +930,12 @@
   {
    "title": "Cleared for Takeoff Hybrid Observability at the Busiest Airport (sponsored by SolarWinds)",
    "track": "Artificial Intelligence, Hybrid Cloud & Multicloud, Migration & Modernization",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Gregory Fetterhoff",
     "Cedric Reed"
    ],
-   "abstract": "Managing over a thousand network nodes across terminals, baggage systems, and cloud infrastructure requires more than reactive troubleshooting. Join Cedric Reed, Network Administrator at Hartsfield-Jackson Atlanta International Airport, and SolarWinds to discover how the world\u2019s busiest airport repl",
+   "abstract": "Managing over a thousand network nodes across terminals, baggage systems, and cloud infrastructure requires more than reactive troubleshooting. Join Cedric Reed, Network Administrator at Hartsfield-Jackson Atlanta International Airport, and SolarWinds to discover how the world’s busiest airport repl",
    "url": "https://www.youtube.com/watch?v=AWS00000019",
    "video_id": "AWS00000019",
    "provenance": "catalog",
@@ -955,7 +959,7 @@
      "Migration & Modernization"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-019",
@@ -977,7 +981,7 @@
   {
    "title": "Latest trends: Network/EBS intensive workloads on Amazon EC2 instances",
    "track": "Databases, Networking & Content Delivery",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Anti Gyori",
     "Aaron Chen"
@@ -1004,7 +1008,7 @@
      "Networking & Content Delivery"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-021",
@@ -1013,7 +1017,7 @@
   {
    "title": "5 Amazon ECS features that prevent common production incidents",
    "track": "Architecture, Containers",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "David Ugarte"
    ],
@@ -1039,7 +1043,7 @@
      "Containers"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-022",
@@ -1050,7 +1054,7 @@
    "track": "Artificial Intelligence",
    "level": null,
    "speakers": [],
-   "abstract": "As AI workloads scale, the question shifts from \"what does this cost?\" to \"is this delivering real value?\" The answer depends on your workload, architecture, and adoption maturity. We present progressive architecture patterns using agentic software development \u2014 from vibe-coding to cloud agents to s",
+   "abstract": "As AI workloads scale, the question shifts from \"what does this cost?\" to \"is this delivering real value?\" The answer depends on your workload, architecture, and adoption maturity. We present progressive architecture patterns using agentic software development — from vibe-coding to cloud agents to s",
    "url": "https://www.youtube.com/watch?v=AWS00000023",
    "video_id": "AWS00000023",
    "provenance": "catalog",
@@ -1077,7 +1081,7 @@
   {
    "title": "Orchestrating agentic applications with Lambda durable functions",
    "track": "Serverless",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Abbi Gorelik",
     "Rohan Mehta"
@@ -1103,7 +1107,7 @@
      "Serverless"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-024",
@@ -1112,7 +1116,7 @@
   {
    "title": "Triomics speeds cancer trial matching with Amazon Bedrock",
    "track": "Artificial Intelligence, Industry Solutions",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Hrituraj Singh"
    ],
@@ -1138,7 +1142,7 @@
      "Industry Solutions"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-025",
@@ -1147,7 +1151,7 @@
   {
    "title": "Accelerate lakehouse analytics with Apache Iceberg materialized views",
    "track": "Analytics",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Saunak Chandra",
     "Ajithesh Srinivasa Raghavan",
@@ -1155,7 +1159,7 @@
     "Vova Nevski",
     "Santiago Abarca"
    ],
-   "abstract": "Apache Iceberg Materialized Views on AWS store pre-computed query results as Iceberg tables on Amazon S3 or Amazon S3 Tables. These views are not only open, as in compute once and consume from any Iceberg-compatible engine \u2013 they accelerate your lakehouse analytics while reducing costs. Join this ha",
+   "abstract": "Apache Iceberg Materialized Views on AWS store pre-computed query results as Iceberg tables on Amazon S3 or Amazon S3 Tables. These views are not only open, as in compute once and consume from any Iceberg-compatible engine – they accelerate your lakehouse analytics while reducing costs. Join this ha",
    "url": "https://www.youtube.com/watch?v=AWS00000026",
    "video_id": "AWS00000026",
    "provenance": "catalog",
@@ -1176,7 +1180,7 @@
      "Analytics"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-026",
@@ -1185,7 +1189,7 @@
   {
    "title": "Cost optimization for Amazon DynamoDB",
    "track": "Databases",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "John Terhune",
     "Lee Hannigan"
@@ -1211,7 +1215,7 @@
      "Databases"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-027",
@@ -1220,7 +1224,7 @@
   {
    "title": "Beyond Evals: Setting up your agents and your enterprise for success (sponsored by LangChain)",
    "track": "Artificial Intelligence, Business Agents, Developer Tools",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Joel Johnson"
    ],
@@ -1248,7 +1252,7 @@
      "Developer Tools"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-028",
@@ -1257,7 +1261,7 @@
   {
    "title": "Inside Amazon EKS: the resilient foundation for critical workloads",
    "track": "Containers",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Sri Saran Balaji Vellore Rajakumar",
     "Shane Corbett",
@@ -1284,7 +1288,7 @@
      "Containers"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-029",
@@ -1293,7 +1297,7 @@
   {
    "title": "Master the Cloud: Strategic Upskilling for Organizations",
    "track": null,
-   "level": "100 \u2013 Foundational",
+   "level": "100 – Foundational",
    "speakers": [
     "Jasmine Zhao"
    ],
@@ -1315,7 +1319,7 @@
      "Thursday, Dec 03"
     ],
     "Level": [
-     "100 \u2013 Foundational"
+     "100 – Foundational"
     ]
    },
    "id": "aws-030",
@@ -1324,7 +1328,7 @@
   {
    "title": "Red team CTF: when auth and guardrails aren't enough",
    "track": "Security & Identity",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "JaQuan Thompson",
     "Mac Stevens"
@@ -1350,7 +1354,7 @@
      "Security & Identity"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-031",
@@ -1359,7 +1363,7 @@
   {
    "title": "Beyond Batch: Modernize with Event-Driven Architecture & Serverless",
    "track": "Application Integration",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Ray Chang",
     "Sundar Shanmugam",
@@ -1388,7 +1392,7 @@
      "Application Integration"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-032",
@@ -1397,12 +1401,12 @@
   {
    "title": "Maximize GPU utilization across training and inference on HyperPod",
    "track": "Artificial Intelligence",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Rama Thamman",
     "Giuseppe Angelo Porcelli"
    ],
-   "abstract": "Join this chalk talk to explore how SageMaker HyperPod serves as a unified GPU pool for data processing, training, post-training, and inference \u2014 no re-platforming required. Through live whiteboarding and demos, we cover how customers like HUMAIN maximize GPU utilization across workloads and multipl",
+   "abstract": "Join this chalk talk to explore how SageMaker HyperPod serves as a unified GPU pool for data processing, training, post-training, and inference — no re-platforming required. Through live whiteboarding and demos, we cover how customers like HUMAIN maximize GPU utilization across workloads and multipl",
    "url": null,
    "video_id": null,
    "provenance": "catalog",
@@ -1423,16 +1427,16 @@
      "Artificial Intelligence"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-033",
    "parsed": false
   },
   {
-   "title": "Instant Play Demos on Twitch \u2013 Increasing Player Engagement",
+   "title": "Instant Play Demos on Twitch – Increasing Player Engagement",
    "track": "Application Integration, Networking & Content Delivery, Industry Solutions",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Henry Goffin",
     "Frank Zhu",
@@ -1461,7 +1465,7 @@
      "Industry Solutions"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-034",
@@ -1470,7 +1474,7 @@
   {
    "title": "Data protection and the post-quantum shift",
    "track": "Security & Identity",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [],
    "abstract": "Encryption, key and secrets management, and data sovereignty all face new pressure as post-quantum timelines compress. Bring your plans for post-quantum migration, secrets rotation at scale, and protecting sensitive data in regulated and sovereign environments. Compare timelines and approaches with ",
    "url": null,
@@ -1493,7 +1497,7 @@
      "Security & Identity"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-035",
@@ -1502,7 +1506,7 @@
   {
    "title": "Operating Serverless at scale: What changes at 1000+ functions",
    "track": "Serverless",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Ben Freiberg",
     "Biswanath Mukherjee"
@@ -1528,7 +1532,7 @@
      "Serverless"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-036",
@@ -1566,9 +1570,9 @@
    "parsed": false
   },
   {
-   "title": "Stop Moving AWS Data. Turn It into Action with Splunk\u200b (sponsored by Splunk by Cisco)",
+   "title": "Stop Moving AWS Data. Turn It into Action with Splunk​ (sponsored by Splunk by Cisco)",
    "track": "Analytics, Artificial Intelligence, Hybrid Cloud & Multicloud",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Stephen Galla",
     "Adrian Acuna"
@@ -1597,7 +1601,7 @@
      "Hybrid Cloud & Multicloud"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-038",
@@ -1606,7 +1610,7 @@
   {
    "title": "Build AI agents with Web Search",
    "track": "Artificial Intelligence",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Simon Reavely",
     "Mahesh K",
@@ -1633,7 +1637,7 @@
      "Artificial Intelligence"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-039",
@@ -1642,7 +1646,7 @@
   {
    "title": "When Telemetry Steers the Robot: Observability for Physical AI (sponsored by groundcover)",
    "track": "Architecture, Artificial Intelligence, Developer Tools",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Matthew Randle",
     "Noam Levy"
@@ -1671,7 +1675,7 @@
      "Developer Tools"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-040",
@@ -1680,11 +1684,11 @@
   {
    "title": "Give Your Best Engineers Back to the Roadmap, Not the Pager (sponsored by NeuBird)",
    "track": "Architecture, Artificial Intelligence, Cloud Operations",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Ara Zarifian"
    ],
-   "abstract": "Forty percent of engineering time goes to firefighting instead of the roadmap you funded. The problem isn\u2019t a lack of dashboards or headcount, it\u2019s that these engineers are forced to act as the glue across these fragmented tools. Between incidents, an autonomous Production Ops Agent keeps working. I",
+   "abstract": "Forty percent of engineering time goes to firefighting instead of the roadmap you funded. The problem isn’t a lack of dashboards or headcount, it’s that these engineers are forced to act as the glue across these fragmented tools. Between incidents, an autonomous Production Ops Agent keeps working. I",
    "url": null,
    "video_id": null,
    "provenance": "catalog",
@@ -1708,7 +1712,7 @@
      "Cloud Operations"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-041",
@@ -1717,7 +1721,7 @@
   {
    "title": "Productionize, secure, and scale agentic applications on Amazon ECS",
    "track": "Artificial Intelligence, Containers",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Raj Bagwe",
     "Sathya Balakrishnan",
@@ -1747,7 +1751,7 @@
      "Containers"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-042",
@@ -1756,7 +1760,7 @@
   {
    "title": "Migrating petabytes of data: Real-world strategies with AWS DataSync",
    "track": "Storage",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Ameen Khan S",
     "Wali Akbari"
@@ -1782,7 +1786,7 @@
      "Storage"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-043",
@@ -1791,7 +1795,7 @@
   {
    "title": "See how agent swarms built AI-native sheets and slides in AWS Quick",
    "track": "Artificial Intelligence, Business Agents",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Steve Ash",
     "Pedram Rezaei"
@@ -1818,7 +1822,7 @@
      "Business Agents"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-044",
@@ -1827,11 +1831,11 @@
   {
    "title": "Mapping and Securing the Enterprise AI Attack Surface (sponsored by Zscaler)",
    "track": "Artificial Intelligence",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Mark Ryan"
    ],
-   "abstract": "AI is racing across the enterprise\u2014showing up in endpoints, apps, workflows, agents, and data paths faster than most security teams can track. But securing AI takes more than knowing where it exists; it requires understanding how data flows, where it comes from, where it goes, and which users, devic",
+   "abstract": "AI is racing across the enterprise—showing up in endpoints, apps, workflows, agents, and data paths faster than most security teams can track. But securing AI takes more than knowing where it exists; it requires understanding how data flows, where it comes from, where it goes, and which users, devic",
    "url": null,
    "video_id": null,
    "provenance": "catalog",
@@ -1853,7 +1857,7 @@
      "Artificial Intelligence"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-045",
@@ -1862,7 +1866,7 @@
   {
    "title": "The multi-account AWS Backup playbook: centralized data protection",
    "track": "Security & Identity, Storage",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Stuart Lupton",
     "Mark Choi"
@@ -1889,7 +1893,7 @@
      "Storage"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-046",
@@ -1898,7 +1902,7 @@
   {
    "title": "Building resilient Amazon ECS applications: a multi-layer approach",
    "track": "Architecture, Containers",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Nitheesha Myneni",
     "Sai Kumar Samala"
@@ -1925,7 +1929,7 @@
      "Containers"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-047",
@@ -1934,7 +1938,7 @@
   {
    "title": "Ship agents, not chaos: a 90-day pattern for production on AWS. (sponsored by Mission Cloud, a CDW Company)",
    "track": "Artificial Intelligence",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Asim Iqbal"
    ],
@@ -1960,7 +1964,7 @@
      "Artificial Intelligence"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-048",
@@ -1969,11 +1973,11 @@
   {
    "title": "Go Hack Yourself. With AI. (sponsored by Horizon3.ai)",
    "track": "Artificial Intelligence, Security & Identity",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Ajit Vakharia"
    ],
-   "abstract": "Defenders often drown in noise while attackers move at machine speed. To truly secure your environment, you must adopt an attacker\u2019s perspective. Ajit Vakharia shares insights from 250,000+ autonomous pentests across 6,000+ environments, demonstrating how AI hackers find exploitable paths that scann",
+   "abstract": "Defenders often drown in noise while attackers move at machine speed. To truly secure your environment, you must adopt an attacker’s perspective. Ajit Vakharia shares insights from 250,000+ autonomous pentests across 6,000+ environments, demonstrating how AI hackers find exploitable paths that scann",
    "url": null,
    "video_id": null,
    "provenance": "catalog",
@@ -1996,7 +2000,7 @@
      "Security & Identity"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-049",
@@ -2005,7 +2009,7 @@
   {
    "title": "Build a production multi-Agent Systems with Strands",
    "track": "Artificial Intelligence",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Nicholas Clegg",
     "Elizabeth Fuentes Leone",
@@ -2034,7 +2038,7 @@
      "Artificial Intelligence"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-050",
@@ -2043,7 +2047,7 @@
   {
    "title": "AWS Partner: Agentic AI workflows for business users on AWS Quick",
    "track": "Artificial Intelligence, Business Agents",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Gaby Chaib",
     "Diana Diaz"
@@ -2070,7 +2074,7 @@
      "Business Agents"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-051",
@@ -2079,7 +2083,7 @@
   {
    "title": "Inside the up to $50B SI and HPC investment in AWS Government Regions",
    "track": "Artificial Intelligence",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "David Schatzman",
     "Shawn Asfeld"
@@ -2102,7 +2106,7 @@
      "Artificial Intelligence"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-052",
@@ -2111,7 +2115,7 @@
   {
    "title": "Armis from ServiceNow: See Everything, Know What Matters: Powered by AWS (sponsored by ServiceNow)",
    "track": "Artificial Intelligence, Security & Identity",
-   "level": "100 \u2013 Foundational",
+   "level": "100 – Foundational",
    "speakers": [
     "Josh Linder",
     "Charles Poirier",
@@ -2140,7 +2144,7 @@
      "Security & Identity"
     ],
     "Level": [
-     "100 \u2013 Foundational"
+     "100 – Foundational"
     ]
    },
    "id": "aws-053",
@@ -2149,7 +2153,7 @@
   {
    "title": "Accelerate analytics with GPUs at lower cost: Spark, DuckDB, and more",
    "track": "Analytics, Artificial Intelligence, Compute",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Karthik Prabhakar",
     "Vidish Mehta"
@@ -2174,7 +2178,7 @@
      "Compute"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-054",
@@ -2183,7 +2187,7 @@
   {
    "title": "Advanced security patterns on Amazon S3",
    "track": "Security & Identity, Storage",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Kavitha Viswanathan",
     "Mourya Gudladona"
@@ -2210,7 +2214,7 @@
      "Storage"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-055",
@@ -2219,12 +2223,12 @@
   {
    "title": "Learn how to build a Genomics PCS pipeline on AWS",
    "track": "Compute, Industry Solutions",
-   "level": "400 \u2013 Expert",
+   "level": "400 – Expert",
    "speakers": [
     "Shubhendu Dubey",
     "Kumar Shubham"
    ],
-   "abstract": "Build and run a real genomics variant-calling Slurm pipeline on AWS PCS using a mixed Graviton + GPU fleet. This session will cover PCS queue design, Slurm partition strategy, FSx for Lustre, and result aggregation to Amazon S3. By the end, you\u2019ll create a reproducible, production-grade HPC workflow",
+   "abstract": "Build and run a real genomics variant-calling Slurm pipeline on AWS PCS using a mixed Graviton + GPU fleet. This session will cover PCS queue design, Slurm partition strategy, FSx for Lustre, and result aggregation to Amazon S3. By the end, you’ll create a reproducible, production-grade HPC workflow",
    "url": null,
    "video_id": null,
    "provenance": "catalog",
@@ -2246,7 +2250,7 @@
      "Industry Solutions"
     ],
     "Level": [
-     "400 \u2013 Expert"
+     "400 – Expert"
     ]
    },
    "id": "aws-056",
@@ -2255,7 +2259,7 @@
   {
    "title": "AWS Escape Room: Exam Prep for AWS Certified Cloud Practitioner",
    "track": "Architecture",
-   "level": "200 \u2013 Intermediate",
+   "level": "200 – Intermediate",
    "speakers": [
     "Rajeev Kapoor"
    ],
@@ -2280,7 +2284,7 @@
      "Architecture"
     ],
     "Level": [
-     "200 \u2013 Intermediate"
+     "200 – Intermediate"
     ]
    },
    "id": "aws-057",
@@ -2319,7 +2323,7 @@
   {
    "title": "Conquer Suricata: simplify rule writing on AWS Network Firewall",
    "track": "Security & Identity",
-   "level": "300 \u2013 Advanced",
+   "level": "300 – Advanced",
    "speakers": [
     "Joe Wagner",
     "Jesse Lepich"
@@ -2345,11 +2349,17 @@
      "Security & Identity"
     ],
     "Level": [
-     "300 \u2013 Advanced"
+     "300 – Advanced"
     ]
    },
    "id": "aws-059",
    "parsed": false
   }
- ]
+ ],
+ "dedup": {
+  "records": 65,
+  "talks": 60,
+  "merged": 5,
+  "repeated_talks": 3
+ }
 }

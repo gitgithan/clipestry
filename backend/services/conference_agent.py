@@ -179,6 +179,42 @@ def _dedupe(talks: list[dict]) -> list[dict]:
     return out
 
 
+def _norm(s: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).split())
+
+
+def group_repeats(talks: list[dict]) -> tuple[list[dict], dict]:
+    """Merge repeat runs of one talk into a single entry. Two records are the same talk when the title, the abstract and the session type all
+    match (the abstract is what tells a repeated talk from two different talks that share a title; without an abstract the level and track must match).
+    The merged talk keeps every run (`runs`, the sessions' own ids), the union of speakers and of attributes such as day and time, and the first
+    record's text. Records with a video, or with different abstracts, are never merged. Returns (talks, stats)."""
+    def kind(t):
+        return "|".join(_norm(x) for x in (t.get("attrs", {}).get("Type") or t.get("attrs", {}).get("type") or [""]))
+    groups: dict[tuple, dict] = {}
+    out: list[dict] = []
+    for t in talks:
+        ab = _norm(t.get("abstract") or "")[:400]
+        k = (_norm(t["title"]), ab or f"{t.get('level')}|{t.get('track')}", kind(t)) if not t.get("video_id") else None
+        g = groups.get(k) if k else None
+        if g is None:
+            t = {**t, "runs": [t["source_id"]] if t.get("source_id") else []}
+            out.append(t)
+            if k:
+                groups[k] = t
+            continue
+        if t.get("source_id"):
+            g["runs"].append(t["source_id"])
+        g["speakers"] = list(dict.fromkeys([*(g.get("speakers") or []), *(t.get("speakers") or [])]))
+        for lab, vals in (t.get("attrs") or {}).items():
+            have = g["attrs"].setdefault(lab, [])
+            have += [v for v in vals if v not in have]
+    for t in out:
+        if len(t["runs"]) < 2:
+            t.pop("runs")
+    stats = {"records": len(talks), "talks": len(out), "merged": len(talks) - len(out), "repeated_talks": sum(1 for t in out if t.get("runs"))}
+    return out, stats
+
+
 def _readable(talks: list[dict]) -> float:
     """Share of titles a person can read (words with spaces, not opaque ids such as 1787856726055001epp1)."""
     ok = sum(1 for t in talks if " " in t["title"] and sum(c.isdigit() for c in t["title"]) < 0.3 * len(t["title"]))

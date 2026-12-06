@@ -74,3 +74,7 @@ Parsing is not needed to see what a conference is about.
 2. YouTube descriptions loaded with each video.
 3. Topic (auto) grouping.
 4. Budget and reset time in the tray.
+
+## Update
+
+Implemented: separate loading and parsing budgets, up-front refusal of playlists that cannot load whole, the tray message with the reset time when parsing capacity is gone, a per-viewer parse allowance, and a scan check before anything is queued. Still to build: automatic topic grouping without parsing (embeddings of titles and descriptions, then named clusters). See `docs/DESIGN-DECISIONS.md`.
