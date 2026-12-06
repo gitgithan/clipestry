@@ -1,4 +1,5 @@
 import { explain as explainFailure } from './utils/limits'
+import { isDeveloper } from './api'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, unavailable } from './api'
 import { normKey } from './types'
@@ -181,6 +182,7 @@ export default function App() {
             </nav>)}
         </div>
         <div className="flex items-center gap-3">
+          {isDeveloper() && <span className="text-xs px-2 py-1 rounded-full border border-accent/50 text-accent" title="This browser is marked as the developer: your parses are logged separately and do not use visitors' limits">developer</span>}
           <FeedbackBox />
           {source === 'fixture' && <span className="text-xs px-2 py-1 rounded-full border border-want/50 text-want bg-want/10" title="Gemini could not be reached, so earlier results are shown">Showing saved results (live search unavailable)</span>}
         </div>

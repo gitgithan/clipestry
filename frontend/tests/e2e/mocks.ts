@@ -92,6 +92,7 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     if (url.hostname !== '127.0.0.1') return route.abort()
     if (!url.pathname.startsWith('/api/')) return route.continue()
     const p = url.pathname, body = req.postDataJSON?.() ?? {}
+    if (p === '/api/hello') return json(route, { ok: true })
     if (p === '/api/feedback') { ctl.feedback.push(body); return json(route, { ok: true }) }
     if (p === '/api/conference/scan') { ctl.scans.push(body); return json(route, { ok: true }) }
     if (o.catalog && p.startsWith('/api/catalog')) {

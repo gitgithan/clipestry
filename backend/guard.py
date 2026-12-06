@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 from fastapi import HTTPException
 
 from . import limits
+from .services import usage
 from .services.store import store
 
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
@@ -112,6 +113,7 @@ def hit(ip: str, bucket: str, limit: int, window: float = 60.0) -> float:
 _LIMITS = {"parse": limits.number("LIMIT_PARSES_PER_DAY"), "youtube": limits.number("LIMIT_YOUTUBE_UNITS_PER_DAY")}
 _WHAT = {"parse": "new video parses", "youtube": "reading new playlists"}
 NEW_PLAYLISTS_PER_DAY = limits.number("LIMIT_NEW_PLAYLISTS_PER_DAY")
+PARSES_PER_VIEWER = limits.number("LIMIT_PARSES_PER_VIEWER_PER_DAY")
 STRIKES_BEFORE_BLOCK = limits.number("LIMIT_STRIKES")
 DAY_S = 24 * 3600
 _NO_LIMIT = 10 ** 9
@@ -152,8 +154,34 @@ def remaining(kind: str) -> int:
     return max(0, _LIMITS[kind] - used)
 
 
+def _viewer_keys() -> list[str]:
+    """Who a parse is charged to: the browser's pseudonym and the address hash, so clearing browser storage does not reset the allowance."""
+    return [f"viewerparse:{w}:{_day()}" for w in {usage.viewer.get(), usage.ip_hash.get()} if w]
+
+
+def check_parse(n: int) -> None:
+    """Refuse a scan that would start n new parses when today's shared capacity or this viewer's own allowance cannot cover it. Developers are exempt."""
+    if usage.actor.get() == "developer":
+        return
+    r = reset_in_s()
+    if remaining("parse") < n:
+        raise LimitHit("parse_budget", f"Today's shared parsing capacity is used up, so new talks cannot be parsed until it resets, {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
+    for k in _viewer_keys():
+        if store.counter_peek(k)[0] + n > PARSES_PER_VIEWER:
+            raise LimitHit("your_parse_allowance", f"You have reached your own parsing allowance for today, which keeps the shared capacity fair for everyone. It resets {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
+
+
 def spend(kind: str, n: int = 1) -> None:
-    """Count n units of an expensive path against today's service-wide budget; 429 once it is gone (cached results never reach this)."""
+    """Count n units of an expensive path against today's service-wide budget; 429 once it is gone (cached results never reach this).
+    Parses by the developer are not counted against the visitors' budget or allowance (they are still logged, tagged developer)."""
+    if kind == "parse":
+        if usage.actor.get() == "developer":
+            return
+        for k in _viewer_keys():
+            ok, _ = store.counter_add(k, n, PARSES_PER_VIEWER, DAY_S + 3600)
+            if not ok:
+                r = reset_in_s()
+                raise LimitHit("your_parse_allowance", f"You have reached your own parsing allowance for today, which keeps the shared capacity fair for everyone. It resets {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
     ok, _ = store.counter_add(f"budget:{kind}:{_day()}", n, _LIMITS[kind], DAY_S + 3600)
     if not ok:
         r = reset_in_s()

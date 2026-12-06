@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
 
 from .. import guard
-from ..services import catalog, profile, resolve
+from ..services import catalog, profile, resolve, usage
 from .models import ConfRequestReq, RankReq, ResolveReq
 
 router = APIRouter()
@@ -24,6 +24,13 @@ def _checked(url: str, request: Request) -> tuple[str, str]:
 @router.get("/api/catalog")
 def catalog_list():
     return {"conferences": catalog.listing()}
+
+
+@router.post("/api/hello")
+def hello():
+    """Sent once when the app opens in a browser: logs a visit under that browser's pseudonym (see services/usage.py)."""
+    usage.record_visit()
+    return {"ok": True}
 
 
 @router.get("/api/budget")

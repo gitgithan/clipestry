@@ -1,6 +1,7 @@
 """Conference mode: pick the best event videos from the channel RSS, parse them in the background, merge concepts."""
 import re
 import threading
+import contextvars
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
@@ -191,6 +192,10 @@ def scan(channel: Optional[str] = None, event: Optional[str] = None, limit: int 
             chosen = [by[v] for v in dict.fromkeys(video_ids) if v in by][:10]
         else:
             chosen = pick(channel, event, max(1, min(limit, 12)), prefer_short)
+        from .. import guard
+        need = sum(1 for r in chosen if not _stored(r["video_id"]) and (_jobs.get(r["video_id"]) or {}).get("status") not in ("queued", "parsing"))
+        if need:
+            guard.check_parse(min(need, max_new) if max_new is not None else need)      # refuse here, in the request, with a message the visitor sees; nothing is queued
         new = 0
         out = []
         with _lock:
@@ -211,7 +216,7 @@ def scan(channel: Optional[str] = None, event: Optional[str] = None, limit: int 
                 else:
                     new += 1
                     _jobs[vid] = row
-                    _pool.submit(_run, vid)
+                    _pool.submit(contextvars.copy_context().run, _run, vid)      # the job keeps who asked (visitor or developer) for its cost record
                 _jobs[vid] = row
                 out.append({"video_id": vid, "title": row["title"], "duration_s": row["duration_s"], "published": row["published"],
                             "status": "parsed" if row["status"] == "done" else "queued"})

@@ -16,6 +16,8 @@ from typing import Any, Optional
 
 feature: contextvars.ContextVar[str] = contextvars.ContextVar("usage_feature", default="")
 viewer: contextvars.ContextVar[str] = contextvars.ContextVar("usage_viewer", default="")
+actor: contextvars.ContextVar[str] = contextvars.ContextVar("usage_actor", default="")        # "developer" only with the secret token; everyone else is a visitor
+ip_hash: contextvars.ContextVar[str] = contextvars.ContextVar("usage_ip_hash", default="")    # salted hash of the address, used for allowances; never logged with text
 
 
 def origin() -> str:
@@ -27,11 +29,11 @@ def labels() -> dict:
     """Vertex request labels: they appear in the billing export, so cost can be split by origin (our own use against app users) and by feature."""
     import re
     f = re.sub(r"[^a-z0-9_-]", "_", (feature.get() or "none").lower().strip("/"))[:60] or "none"
-    return {"app_origin": origin(), "feature": f}
+    return {"app_origin": origin(), "feature": f, "actor": actor.get() or "visitor"}
 
 
 def _emit(rec: dict) -> None:
-    rec = {"severity": "INFO", "log": "clipestry.usage", "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), **rec}
+    rec = {"severity": "INFO", "log": "clipestry.usage", "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), "actor": actor.get() or "visitor", **rec}
     print(json.dumps(rec, ensure_ascii=False, separators=(",", ":")), flush=True)
 
 
@@ -42,6 +44,32 @@ def viewer_hash(ip: str, agent: str) -> str:
         return "anon"
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return hashlib.sha256(f"{salt}|{day}|{ip}|{agent}".encode()).hexdigest()[:12]
+
+
+_CLIENT_ID = __import__("re").compile(r"^[A-Za-z0-9-]{16,64}$")
+
+
+def client_viewer(client_id: str) -> Optional[str]:
+    """A stable pseudonym for a browser: a salted hash of the random id the browser made for itself (never derived from the address or the agent).
+    The same browser keeps the same pseudonym across days, so analysis can follow one heavy user over time or count weekly visitors; clearing the
+    browser's storage starts a new one. None when the header is missing or malformed, or no salt is configured."""
+    salt = os.environ.get("USAGE_SALT", "")
+    if not salt or not client_id or not _CLIENT_ID.match(client_id):
+        return None
+    return "c" + hashlib.sha256(f"{salt}|client|{client_id}".encode()).hexdigest()[:12]
+
+
+def actor_of(headers) -> str:
+    """"developer" when the request carries the secret developer token, else "visitor". The token is compared in constant time and never logged."""
+    import hmac
+    want = os.environ.get("DEV_TOKEN", "")
+    got = headers.get("x-dev-token", "")
+    return "developer" if want and got and hmac.compare_digest(want.encode(), got.encode()) else "visitor"
+
+
+def record_visit() -> None:
+    """The app was opened in a browser that identifies itself (one per page load): the basis of returning-visitor counts."""
+    _emit({"event": "visit"})
 
 
 def _num(o: Any, name: str) -> int:
