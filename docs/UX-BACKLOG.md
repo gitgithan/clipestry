@@ -92,6 +92,7 @@ Detector on the live site before: conference 1, single 1, map 3, sources 1, lang
 - [ ] Review (open): map legend overlaps nodes, node icons are small, and edge kinds lean on colour (dashes differ); needs a map layout pass
 - [ ] Review (open): single-video timeline does not mark the analysed range when only the first minutes were analysed
 - [x] "Stop voice" was shown while idle; now disabled unless something is speaking or waiting (28aed90)
-- [ ] Review (open): Lang Compare shows no cached pairs before Find; "Explain this" has no loading state
+- [x] Review: Lang Compare now shows pairs already found, with "Compared before" on saved comparisons (read-only `GET /api/pairs/known`)
+- [ ] Review (open): "Explain this" has no loading state
 - [ ] Review (not verified): confidence bar, green "in both", dashed marks need a real pair and a matching suggest result; the e2e and unit tests cover them
 - [x] Test coverage added (28aed90): SourcesPanel (links, empty, jump), Compare two ideas (loading, error, result, unavailable), Lang Compare density bars (中文 / 日本語 labels), framing, takeaways, Narrate (server audio, browser voice, idle), Conference very-long-video warning, Stop voice idle/active, Lang Compare with a player that never loads (e2e)

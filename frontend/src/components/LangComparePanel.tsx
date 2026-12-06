@@ -143,6 +143,15 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
     return () => clearInterval(h)
   }, [comparing])
 
+  // Show what is already done for this talk and language (saved results only; no search, no Gemini)
+  useEffect(() => {
+    let live = true
+    api<{ pairs: LangPair[] }>(`/api/pairs/known?video_id=${encodeURIComponent(enId)}&lang=${lang}`).then(r => {
+      if (live && r.ok && r.data?.pairs?.length) setPairs(cur => cur ?? r.data!.pairs)
+    })
+    return () => { live = false }
+  }, [enId, lang])
+
   const find = async () => {
     const id = ++reqId.current
     setFinding(true); setErr(''); setPairs(null); setRes(null); setComparing(null)
@@ -151,7 +160,10 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
     setFinding(false)
     if (unavailable(r)) { onUnavailable(); return }
     if (!r.ok || !r.data) { setErr(`Pair search failed (${r.status || 'network'})`); return }
-    setPairs((r.data.pairs ?? []).filter(p => p.lang === lang || !p.lang)); setPairSource(r.data.source ?? ''); setPairNotes(r.data.notes ?? [])
+    const k = await api<{ pairs: LangPair[] }>(`/api/pairs/known?video_id=${encodeURIComponent(enId)}&lang=${lang}`)
+    if (!alive.current || id !== reqId.current) return
+    const done = new Set((k.data?.pairs ?? []).filter(p => p.compared).map(p => p.video_id))
+    setPairs((r.data.pairs ?? []).filter(p => p.lang === lang || !p.lang).map(p => ({ ...p, compared: done.has(p.video_id) }))); setPairSource(r.data.source ?? ''); setPairNotes(r.data.notes ?? [])
   }
   const compare = async (p: LangPair) => {
     const id = ++reqId.current
@@ -238,7 +250,8 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
               </div>
               <div className="text-[13px] font-semibold leading-snug">{p.title}</div>
               <div className="text-[13px] text-slate-300">Channel: {p.channel}</div>
-              <button className="btn btn-primary" disabled={busy} onClick={() => compare(p)}>{comparing === p.video_id ? 'Comparing…' : '⇄ Compare with the English talk'}</button>
+              <button className="btn btn-primary" disabled={busy} onClick={() => compare(p)}>{comparing === p.video_id ? 'Comparing…' : p.compared ? '✓ Open the saved comparison' : '⇄ Compare with the English talk'}</button>
+              {p.compared && <div className="text-xs text-known">Compared before: opens at once</div>}
             </div>))}
         </section>)}
 

@@ -5,16 +5,18 @@ import LangComparePanel from '../../src/components/LangComparePanel'
 import cmp from '../fixtures/compare.json'
 
 const json = (data: unknown, status = 200) => ({ ok: status < 400, status, json: async () => data }) as Response
+let knownPairs: any[] = []
 let narrated: any[]
 let narrateReply: () => Response
 const result = (lang: string) => ({ ...cmp.result, b: { ...cmp.result.b, lang } })
 
 beforeEach(() => {
-  narrated = []
+  narrated = []; knownPairs = []
   narrateReply = () => json({ audio_url: null, text: '', lang: 'en-US' })
   globalThis.fetch = vi.fn(async (u: RequestInfo | URL, init?: RequestInit) => {
     const p = String(u), body = init?.body ? JSON.parse(String(init.body)) : {}
     if (p.endsWith('/api/pairs/find')) return json({ ...cmp.pairs, pairs: [{ ...cmp.pairs.pairs[0], lang: body.languages[0] }] })
+    if (p.includes('/api/pairs/known')) return json({ pairs: knownPairs })
     if (p.endsWith('/api/compare')) return json(result(body.b_lang))
     if (p.endsWith('/api/narrate')) { narrated.push(body); return narrateReply() }
     throw new Error(`unmocked ${p}`)
@@ -107,4 +109,11 @@ describe('Narrate takeaways', () => {
     expect(await screen.findByRole('button', { name: 'Narrate takeaways' })).toBeInTheDocument()
     expect(narrated).toHaveLength(1)
   })
+})
+
+it('shows pairs that are already done before Find, with the saved comparison marked', async () => {
+  knownPairs = [{ ...cmp.pairs.pairs[0], lang: 'zh', compared: true }]
+  render(<LangComparePanel onUnavailable={() => {}} />)
+  expect(await screen.findByText('✓ Open the saved comparison')).toBeTruthy()
+  expect(screen.getByText('Compared before: opens at once')).toBeTruthy()
 })

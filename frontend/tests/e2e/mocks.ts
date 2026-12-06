@@ -92,6 +92,7 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     if (p === '/api/conference/concepts') return json(route, conference.pool)
     if (p === '/api/conference/candidates') return json(route, conference.candidates)
     if (p === '/api/pairs/find') return !o.compare ? json(route, {}, 404) : body.video_id ? json(route, compare.pairs) : json(route, { detail: 'missing' }, 422)
+    if (p === '/api/pairs/known') return json(route, { pairs: [] })
     if (p === '/api/compare') return json(route, compare.result)
     if (p === '/api/sessions') return json(route, { sessions: [{ video_id: graph.video.video_id, title: graph.video.title, source: 'live', concepts: graph.concepts.length, preparsed: true }] })
     if (p.startsWith('/api/graph/')) return json(route, graph)

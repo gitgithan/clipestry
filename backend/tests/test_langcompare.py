@@ -110,3 +110,12 @@ def test_compare_offline_is_a_placeholder(client):
     assert j["source"] == "fixture"
     assert j["b"]["lang"] == "zh"   # inferred from the seed list
     assert j["aligned"]
+
+
+def test_known_pairs_lists_saved_work_and_marks_compared_without_network(web):
+    # no web routes are registered: any network call would fail the test
+    first = langcompare.known_pairs(EN, "zh")
+    assert [(p["video_id"], p["compared"]) for p in first] == [("EppbuUW2aNY", False)]
+    store.kv_put(f"compare:{EN}:EppbuUW2aNY", {"a": {"video_id": EN}, "b": {}})
+    assert langcompare.known_pairs(EN, "zh")[0]["compared"] is True
+    assert langcompare.known_pairs("not_a_talk", "zh") == []

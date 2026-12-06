@@ -84,6 +84,7 @@ Find the same event in another language (zh first, ja fallback), have Gemini wat
 ```text
 POST /api/pairs/find {video_id, languages?: ["zh","ja"]}
      -> {pairs: [{lang, video_id, title, channel, duration_s|null, relation, confidence, reasons: [str], seed?: true}], source, notes: [str]}
+GET  /api/pairs/known?video_id=&lang=  -> {pairs: [... as above, + compared: bool]}   // saved results only; never calls Gemini or YouTube
 POST /api/compare {a_video_id, b_video_id, a_lang?: "en", b_lang?, window_s?: 900}
      -> {a: Profile, b: Profile,
          aligned: [{a_id, b_id, similarity}], only_a: [Concept], only_b: [Concept],

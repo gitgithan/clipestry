@@ -330,3 +330,21 @@ def compare(a_id: str, b_id: str, a_lang: str = "en", b_lang: Optional[str] = No
     else:
         notes.append("Vertex AI not configured; fixture mode")
     return _fixture(a_id, b_id, a_lang, b_lang, notes)
+
+
+def known_pairs(video_id: str, lang: str) -> list[dict]:
+    """Read-only: pairs already found for this English talk (hand-checked seeds, then saved searches), each marked
+    `compared` when its comparison is saved. Never calls Gemini or YouTube."""
+    out: dict[str, dict] = {}
+    for s in SEEDS.get(lang, []):
+        if s["en"] == video_id:
+            out[s["video_id"]] = _seed_pairs(video_id, lang, "")[0]
+    hit = store.kv_get(f"pairs:v2:{video_id or 'default'}:{lang}")
+    for p in (hit or {}).get("pairs", []):
+        if p.get("video_id") and (p.get("lang") or lang) == lang:
+            out.setdefault(p["video_id"], p)
+    res = []
+    for b, p in out.items():
+        c = store.kv_get(f"compare:{video_id}:{b}")
+        res.append({**p, "compared": bool(c and c.get("a"))})
+    return sorted(res, key=lambda p: (not p["compared"], -p.get("confidence", 0)))
