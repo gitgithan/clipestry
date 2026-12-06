@@ -1,6 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
-import { limitMessage } from '../utils/limits'
+import { explain } from '../utils/limits'
 import {
   FACET_MIN, LANE_PAGE, MAX_NEW, MORE_STEP, NO_FILTERS, RANK_CAP,
   estimateSeconds, filterTalks, groupLanes, minutes, normTalks, partialText, rangeIds, usableFacets, videoCatalog,
@@ -84,6 +84,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
   const [pasteMsg, setPasteMsg] = useState<string | null>(null)
   const [unknown, setUnknown] = useState<string | null>(null)
   const [reqState, setReqState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+  const [reqMsg, setReqMsg] = useState('')
 
   const cur = temps.find(t => t.id === curId)
   // Load the chosen conference (a temporary one from a pasted link is already in hand).
@@ -96,7 +97,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
     void api<Catalog>(`/api/catalog/${encodeURIComponent(curId)}`).then(r => {
       if (!live) return
       setLoading(false)
-      if (r.ok && r.data?.talks) setDetail(r.data); else setLoadErr(`Could not load this conference (${r.status || 'network'})`)
+      if (r.ok && r.data?.talks) setDetail(r.data); else setLoadErr(explain(r, 'This conference could not be opened.'))
     })
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,7 +173,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
     setResolving(false)
     const d = r.data
     if (!r.ok || !d) {
-      setPasteMsg(limitMessage(d) ?? (r.status === 422 ? 'That is not a public web address. Paste a conference website, a YouTube playlist or a video.' : 'We could not check that link just now. Try again in a moment.'))
+      setPasteMsg(explain(r, 'That link could not be checked.'))
       return
     }
     if (d.kind === 'catalog' && d.id) { setCurId(d.id); setPasteMsg(null) }
@@ -188,6 +189,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
     if (!unknown) return
     setReqState('sending')
     const r = await api('/api/catalog/request', { url: unknown })
+    setReqMsg(r.ok ? '' : explain(r, 'Your request was not sent.'))
     setReqState(r.ok ? 'sent' : 'failed')
   }
 
@@ -253,7 +255,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
             <span>We have not mapped this conference yet.</span>
             {reqState === 'sent' ? <span className="text-known">Thanks, we will look at it.</span>
               : <button className="btn !py-1" disabled={reqState === 'sending'} onClick={() => void request()} title="Tell us to add this conference">{reqState === 'sending' ? 'Sending…' : 'Request this conference'}</button>}
-            {reqState === 'failed' && <span className="text-warn">Could not send that, try again.</span>}
+            {reqState === 'failed' && <span className="text-warn">{reqMsg}</span>}
           </div>)}
       </div>
 

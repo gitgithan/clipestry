@@ -17,7 +17,7 @@ def _checked(url: str, request: Request) -> tuple[str, str]:
     url = url.strip()
     if not guard.safe_public_url(url):
         guard.strike(ip)
-        raise HTTPException(422, "That is not a public web address.")
+        raise HTTPException(422, {"code": "not_a_web_address", "message": "That is not a public web address. It must start with http:// or https:// and point to a public site. Paste a conference website, a YouTube playlist or a video."})
     return url, ip
 
 
@@ -56,5 +56,5 @@ def catalog_rank(req: RankReq):
 def catalog_get(cid: str):
     d = catalog.get(cid)
     if not d:
-        raise HTTPException(404, "unknown conference")
+        raise HTTPException(404, {"code": "unknown_conference", "message": "That conference is not in our list (it may have been renamed). Choose one from the list above, or paste its link."})
     return d

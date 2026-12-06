@@ -7,7 +7,7 @@ import type { SuggestTopic } from '../hooks/useProfile'
 import { duration } from '../utils/format'
 import CatalogPicker, { type Star } from './CatalogPicker'
 import { MAX_NEW as CAT_MAX_NEW, type CatalogInfo } from '../utils/catalog'
-import { limitMessage } from '../utils/limits'
+import { explain, parseFailReason } from '../utils/limits'
 
 /** Length, plus how far the ideas reach when a parse covered only the start of a long video. */
 const lenText = (d: number | null, covered?: number | null) => covered ? `${duration(d)}, ideas from the first ${duration(covered)}` : duration(d)
@@ -71,7 +71,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     setLoadingC(false); setRanking(false)
     if (unavailable(r)) { onUnavailable(); return }
     if (r.ok && r.data) { setCands(r.data.videos); setSearched(r.data.searched ?? 0); setSel(new Set(r.data.videos.filter(v => v.recommended).map(v => v.video_id))) }
-    else setErr(`Could not list talks (${r.status || 'network'})`)
+    else setErr(explain(r, 'The talk list could not be loaded.'))
   }, [onUnavailable])
 
   useEffect(() => {
@@ -103,7 +103,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
     const r = await api('/api/conference/scan', { video_ids: ids, max_new: maxNew, ...(catalog ? { catalog } : {}) })
     setScanning(false)
     if (unavailable(r)) { onUnavailable(); return }
-    if (!r.ok) { setErr(limitMessage(r.data) ?? `Parsing could not start (${r.status || 'no connection'}). Nothing was used. Please try again, and tell us with the Feedback button if it keeps happening.`); return }
+    if (!r.ok) { setErr(explain(r, 'Parsing did not start.', { unused: true })); return }
     await refresh()
   }
 
@@ -229,6 +229,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
                 <span className={`font-mono text-right ${v.status === 'failed' ? 'text-warn' : v.status === 'done' ? 'text-known' : 'text-slate-300'}`} title={v.error ?? ''}>
                   {v.status === 'done' ? `${v.concepts} ideas` : v.status === 'parsing' ? `parsing ${Math.round(v.elapsed_s)}s` : v.status}
                 </span>
+                {v.status === 'failed' && <p className="col-span-4 text-[12px] text-warn" data-testid="fail-reason">{parseFailReason(v.error)}</p>}
               </div>)
           })}
         </div>)}

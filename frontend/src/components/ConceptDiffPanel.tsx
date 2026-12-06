@@ -1,3 +1,4 @@
+import { explain } from '../utils/limits'
 import { useEffect, useRef, useState } from 'react'
 import { api, unavailable } from '../api'
 import type { Concept, DiffResult } from '../types'
@@ -20,7 +21,7 @@ export default function ConceptDiffPanel({ sessionId, concepts, onDelta, initial
     const r = await api<DiffResult>('/api/concept/diff', { session_id: sessionId, a: resolve(a), b: resolve(b) })
     setBusy(false)
     if (unavailable(r)) { setHidden(true); return }
-    if (!r.ok || !r.data) { setErr('Diff failed — try again'); return }
+    if (!r.ok || !r.data) { setErr(explain(r, 'The comparison did not run.')); return }
     setRes(r.data)
     window.setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)   // the result opens below the fold
     if (r.data.graph_delta) onDelta(r.data.graph_delta)

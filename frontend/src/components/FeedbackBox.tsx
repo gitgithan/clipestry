@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { explain } from '../utils/limits'
 
 const KINDS: [string, string, string][] = [
   ['conference', 'A conference to add', 'Tell us which event you want, with its link if you have one'],
@@ -18,13 +19,14 @@ export default function FeedbackBox() {
   const [rating, setRating] = useState(0)
   const [text, setText] = useState('')
   const [url, setUrl] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed' | 'limit'>('idle')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+  const [problem, setProblem] = useState('')
   const ok = text.trim().length >= 5
 
   const send = async () => {
     setState('sending')
     const r = await api('/api/feedback', { kind, text: text.trim(), area: area || null, rating: rating || null, url: kind === 'conference' && url.trim() ? url.trim() : null })
-    if (r.ok) { setState('sent'); setText(''); setUrl(''); setRating(0) } else setState(r.status === 429 ? 'limit' : 'failed')
+    if (r.ok) { setState('sent'); setText(''); setUrl(''); setRating(0) } else { setProblem(explain(r, 'Your feedback was not sent.')); setState('failed') }
   }
 
   return (
@@ -68,8 +70,7 @@ export default function FeedbackBox() {
               <button className="btn btn-primary" disabled={!ok || state === 'sending'} onClick={() => void send()}>{state === 'sending' ? 'Sending…' : 'Send'}</button>
               <span className="text-xs text-slate-400">Anonymous: we store only what you type here.</span>
             </div>
-            {state === 'failed' && <p className="text-want text-[13px]">That did not send. Please try again in a moment.</p>}
-            {state === 'limit' && <p className="text-want text-[13px]">You have sent a few notes just now. Please try again in a minute.</p>}
+            {state === 'failed' && <p className="text-want text-[13px]">{problem}</p>}
           </>)}
         </div>)}
     </div>

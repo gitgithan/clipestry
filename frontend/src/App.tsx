@@ -1,3 +1,4 @@
+import { explain as explainFailure } from './utils/limits'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, unavailable } from './api'
 import { normKey } from './types'
@@ -52,7 +53,7 @@ export default function App() {
   const loadGraph = async (id: string): Promise<boolean> => {
     setError(null)
     const r = await api<Graph>(`/api/graph/${encodeURIComponent(id)}`)
-    if (!r.ok || !r.data?.concepts) { setError(`Could not load ${id} (${r.status || 'network'})`); return false }
+    if (!r.ok || !r.data?.concepts) { setError(explainFailure(r, 'That talk could not be opened.')); return false }
     setGraph(r.data); copilot.reset(); setExtraNodes([]); setExtraEdges([]); setSelected(null); setAnalogy(null)
     return true
   }

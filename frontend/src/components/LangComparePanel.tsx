@@ -1,3 +1,4 @@
+import { explain } from '../utils/limits'
 import { useEffect, useRef, useState } from 'react'
 import { api, unavailable } from '../api'
 import type { CmpDensity, CompareResult, LangPair } from '../types'
@@ -159,7 +160,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
     if (!alive.current || id !== reqId.current) return
     setFinding(false)
     if (unavailable(r)) { onUnavailable(); return }
-    if (!r.ok || !r.data) { setErr(`Pair search failed (${r.status || 'network'})`); return }
+    if (!r.ok || !r.data) { setErr(explain(r, 'The search for the other-language talk failed.')); return }
     const k = await api<{ pairs: LangPair[] }>(`/api/pairs/known?video_id=${encodeURIComponent(enId)}&lang=${lang}`)
     if (!alive.current || id !== reqId.current) return
     const done = new Set((k.data?.pairs ?? []).filter(p => p.compared).map(p => p.video_id))
@@ -172,7 +173,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
     if (!alive.current || id !== reqId.current) return
     setComparing(null)
     if (unavailable(r)) { onUnavailable(); return }
-    if (!r.ok || !r.data) { setErr(`Compare failed (${r.status || 'network'}). Try again.`); return }
+    if (!r.ok || !r.data) { setErr(explain(r, 'The comparison did not finish.')); return }
     setRes(r.data); playCue('WANT_TO_LEARN_HIT')
   }
   const cancel = () => { reqId.current++; setComparing(null); setFinding(false) }

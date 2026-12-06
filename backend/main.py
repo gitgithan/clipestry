@@ -1,9 +1,13 @@
 """Builds the Clipestry app: per-IP rate limits, the API routers, generated assets and the built frontend."""
 import time
 
+import logging
+
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import config, guard, limits
 from .routers import catalog, conference, feedback, graph, langcompare, proactive, profile, voice
@@ -20,6 +24,36 @@ _RULES = [("POST", "/api/discover", _R["discover"]), ("GET", "/api/graph/", _R["
           ("POST", "/api/concept/diff", _R["diff"]), ("POST", "/api/analogies", _R["analogies"]), ("POST", "/api/profile/suggest", _R["suggest"]),
           ("POST", "/api/catalog/resolve", _R["resolve"]), ("POST", "/api/catalog/request", _R["request"]), ("POST", "/api/catalog/rank", _R["rank"]),
           ("POST", "/api/feedback", _R["feedback"])]
+
+
+# ---- every error body is {detail: {code, message}}: `message` is plain words for the visitor, `code` names the kind ----
+_log = logging.getLogger("clipestry")
+_STATUS_TEXT = {400: "The request was not understood.", 401: "You need to be signed in for that.", 403: "That is not allowed.",
+                404: "We could not find that.", 405: "That action is not available here.", 413: "That was too large to accept.", 502: "A service we depend on did not answer.", 503: "This feature is not available right now."}
+
+
+@app.exception_handler(RequestValidationError)
+async def _invalid(request: Request, exc: RequestValidationError):
+    parts = []
+    for e in exc.errors()[:3]:
+        where = ".".join(str(x) for x in e.get("loc", ()) if x not in ("body", "query", "path")) or "the request"
+        parts.append(f"{where}: {str(e.get('msg', 'not valid')).removeprefix('Value error, ')}")
+    return JSONResponse({"detail": {"code": "invalid_request", "message": "The request was refused as not valid, so nothing was used. " + "; ".join(parts) + "."}}, status_code=422)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _http(request: Request, exc: StarletteHTTPException):
+    d = exc.detail
+    if not isinstance(d, dict):
+        d = {"code": f"http_{exc.status_code}", "message": f"{d} " if isinstance(d, str) and d and d != _STATUS_TEXT.get(exc.status_code) else ""}
+        d["message"] = (d["message"] + _STATUS_TEXT.get(exc.status_code, "Something went wrong with that request.")).strip()
+    return JSONResponse({"detail": d}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
+
+
+@app.exception_handler(Exception)
+async def _crash(request: Request, exc: Exception):
+    _log.exception("unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse({"detail": {"code": "server_error", "message": "Something went wrong on our side, not with your request. Please try again in a moment; if it keeps happening, tell us with the Feedback button and say what you were doing."}}, status_code=500)
 
 
 @app.middleware("http")

@@ -68,7 +68,7 @@ describe('ConceptDiffPanel', () => {
     render_()
     await pick(u, 'c1', 'c2')
     await u.click(screen.getByRole('button', { name: 'Compare' }))
-    expect(await screen.findByText('Diff failed — try again')).toBeInTheDocument()
+    expect(await screen.findByText(/The comparison did not run\. Something went wrong on our side/)).toBeInTheDocument()
     expect(screen.queryByText('Shared foundation')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Compare' })).toBeEnabled()
   })

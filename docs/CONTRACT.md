@@ -76,6 +76,8 @@ GET  /api/conference/concepts                                            -> merg
 
 `scan` accepts a video id from the AWS channel feed, or one that belongs to the catalog named in `catalog` (a shipped id, `playlist:<id>` or `video:<id>`); any other id is ignored. Body: `{video_ids (<=10), max_new? (0-10), catalog?}`.
 
+**Every error body** is `{detail: {code, message}}`: `message` is plain words for the visitor (what was refused, why, what to do, and whether anything was used), `code` names the kind (`invalid_request` names the field; `server_error` never leaks internals; `unknown_talk`, `unknown_conference`, `not_a_web_address`, `too_many_marks`). The UI builds its text with `explain()` (`frontend/src/utils/limits.ts`), so no screen shows a bare status code.
+
 **Limit responses** are 429 with `{detail: {code, message, retry_after_s}}`; `message` is plain words for the visitor and `code` names the limit: `rate`, `new_playlists_per_day`, `loading_budget`, `loading_budget_too_small`, `playlist_too_large`, `pasting_paused`, `parse_budget`. A playlist that cannot be loaded whole today is refused with the size and the reset time before anything is read or any allowance is used.
 
 ## Conference catalogs

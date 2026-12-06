@@ -13,7 +13,7 @@ def load_graph(session_id: str) -> dict:
     g = store.get_graph(session_id)
     if not g:
         if not guard.VIDEO_ID_RE.match(session_id):
-            raise HTTPException(404, "unknown session")
+            raise HTTPException(404, {"code": "unknown_talk", "message": "That talk has not been parsed yet, and its id is not a valid YouTube video id, so it cannot be opened. Pick it from a conference or paste its YouTube link."})
         g = discovery_agent.run({"video_id": session_id})
     return g
 
@@ -23,5 +23,5 @@ def clean_marks(v: Optional[dict]) -> dict:
     if not v:
         return {}
     if len(v) > 300:
-        raise HTTPException(422, "too many marks")
+        raise HTTPException(422, {"code": "too_many_marks", "message": "Too many topic marks were sent at once. Clear some of your marks and try again."})
     return {str(k)[:80]: s for k, s in v.items() if s in ("known", "want")}

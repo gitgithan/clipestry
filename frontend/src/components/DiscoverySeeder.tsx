@@ -1,3 +1,4 @@
+import { explain } from '../utils/limits'
 import { useEffect, useRef, useState } from 'react'
 import { api, unavailable } from '../api'
 import type { Concept, Graph, KState, SessionRow } from '../types'
@@ -41,7 +42,7 @@ export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoa
     timer.current = window.setInterval(() => setSecs(s => s + 1), 1000)
     const r = await api<Graph>('/api/discover', { video_id: m[1] })
     window.clearInterval(timer.current); setParsing(false)
-    if (!r.ok || !r.data?.concepts?.length) { setPerr(`Parse failed (${r.status || 'network'}). Check the id and try again.`); return }
+    if (!r.ok || !r.data?.concepts?.length) { setPerr(explain(r, 'That video was not parsed.') + ' Check that it is a public YouTube video.'); return }
     await refreshSessions()
     if (onLoad) await onLoad(m[1])
     setPicked(m[1]); setPaste('')
