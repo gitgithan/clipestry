@@ -3,7 +3,7 @@ import pytest
 from conftest import make_graph, rss_xml, watch_page
 
 from backend.services import conference
-from backend.services.cloudflare_store import store
+from backend.services.store import store
 
 RSS = [
     ("KEYNOTE0001", "AWS re:Invent 2026 - CEO Keynote", "2026-12-02"),
@@ -99,8 +99,8 @@ def test_real_duration_unknown_is_not_cached(web):
 
 
 def test_real_duration_stored_without_expiry_in_firestore(youtube, monkeypatch, fake_firestore):
-    from backend.services.gcp_store import _Gcp
-    gcp = _Gcp.__new__(_Gcp)
+    from backend.services.store_gcp import GcpBackend
+    gcp = GcpBackend.__new__(GcpBackend)
     gcp.db = fake_firestore
     monkeypatch.setattr(store, "gcp", gcp)
     assert conference.real_duration("SHORTTALK01") == 900

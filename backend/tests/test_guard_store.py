@@ -2,7 +2,7 @@
 import pytest
 
 from backend.services import discovery
-from backend.services.cloudflare_store import store
+from backend.services.store import store
 
 
 # ---- discovery._get ----
@@ -71,8 +71,8 @@ def test_channel_must_be_youtube(client):
 
 # ---- store adapter: Firestore kv expiry ----
 def _gcp(fake_firestore):
-    from backend.services.gcp_store import _Gcp
-    g = _Gcp.__new__(_Gcp)
+    from backend.services.store_gcp import GcpBackend
+    g = GcpBackend.__new__(GcpBackend)
     g.db = fake_firestore
     return g
 

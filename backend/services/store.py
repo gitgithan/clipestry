@@ -1,101 +1,36 @@
-"""One interface, three backends: Cloudflare (D1/KV/R2), Google (Firestore + GCS) or local SQLite + files.
+"""The store adapter: one interface over three backends.
+
+- store_local.LocalBackend: SQLite + files in DATA_DIR (always present; every write lands here too)
+- store_gcp.GcpBackend: Firestore (tables + kv cache) and Cloud Storage (assets); the deployed backend
+- store_cloudflare.CloudflareBackend: D1/KV/R2 (unused in production, kept for completeness)
+
 Selection: Cloudflare > Google > SQLite; init failures fall through with a recorded reason.
 Every public method swallows backend errors and falls back to local; it never raises."""
 import json
-import sqlite3
-import threading
 import time
 from typing import Any, Optional
 
-import httpx
-
 from .. import config
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS sessions(session_id TEXT PRIMARY KEY, title TEXT, source TEXT, graph_json TEXT, created_at INTEGER);
-CREATE TABLE IF NOT EXISTS concepts(session_id TEXT, id TEXT, label TEXT, summary TEXT, start_s REAL, end_s REAL, kind TEXT, level INTEGER, PRIMARY KEY(session_id,id));
-CREATE TABLE IF NOT EXISTS user_knowledge(session_id TEXT, concept_id TEXT, state TEXT, updated_at INTEGER, PRIMARY KEY(session_id,concept_id));
-CREATE TABLE IF NOT EXISTS concept_diffs(key TEXT PRIMARY KEY, session_id TEXT, a TEXT, b TEXT, json TEXT, created_at INTEGER);
-CREATE TABLE IF NOT EXISTS generated_assets(r2_key TEXT PRIMARY KEY, session_id TEXT, kind TEXT, url TEXT, created_at INTEGER);
-CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT);
-"""
-
-
-class _Local:
-    name = "sqlite"
-
-    def __init__(self):
-        self.path = config.DATA_DIR / "clipestry.db"
-        self.lock = threading.Lock()
-        with self._conn() as c:
-            c.executescript(SCHEMA)
-
-    def _conn(self):
-        return sqlite3.connect(self.path, timeout=10)
-
-    def sql(self, sql: str, params: list = ()) -> list[dict]:
-        with self.lock, self._conn() as c:
-            c.row_factory = sqlite3.Row
-            cur = c.execute(sql, list(params))
-            rows = [dict(r) for r in cur.fetchall()] if cur.description else []
-            c.commit()
-            return rows
-
-    def kv_get(self, key: str) -> Optional[str]:
-        r = self.sql("SELECT v FROM kv WHERE k=?", [key])
-        return r[0]["v"] if r else None
-
-    def kv_put(self, key: str, val: str) -> None:
-        self.sql("INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)", [key, val])
-
-
-class _Cloudflare:
-    name = "cloudflare"
-
-    def __init__(self):
-        self.base = f"https://api.cloudflare.com/client/v4/accounts/{config.CF_ACCOUNT}"
-        self.h = {"Authorization": f"Bearer {config.CF_TOKEN}"}
-        self.sql("SELECT 1")  # raises if unusable
-        for stmt in SCHEMA.split(";"):
-            if stmt.strip() and "kv(" not in stmt:
-                self.sql(stmt)
-
-    def sql(self, sql: str, params: list = ()) -> list[dict]:
-        r = httpx.post(f"{self.base}/d1/database/{config.CF_D1}/query", headers=self.h,
-                       json={"sql": sql, "params": list(params)}, timeout=10)
-        r.raise_for_status()
-        j = r.json()
-        return (j.get("result") or [{}])[0].get("results", [])
-
-    def kv_get(self, key: str) -> Optional[str]:
-        r = httpx.get(f"{self.base}/storage/kv/namespaces/{config.CF_KV}/values/{key}", headers=self.h, timeout=8)
-        return r.text if r.status_code == 200 else None
-
-    def kv_put(self, key: str, val: str) -> None:
-        httpx.put(f"{self.base}/storage/kv/namespaces/{config.CF_KV}/values/{key}", headers=self.h,
-                  content=val.encode(), timeout=8).raise_for_status()
-
-    def r2_put(self, key: str, data: bytes, content_type: str) -> None:
-        httpx.put(f"{self.base}/r2/buckets/{config.R2_BUCKET}/objects/{key}",
-                  headers={**self.h, "Content-Type": content_type}, content=data, timeout=20).raise_for_status()
+from .store_cloudflare import CloudflareBackend
+from .store_local import LocalBackend
 
 
 class Store:
     def __init__(self):
-        self.local = _Local()
-        self.cf: Optional[_Cloudflare] = None
+        self.local = LocalBackend()
+        self.cf: Optional[CloudflareBackend] = None
         self.gcp = None
         self._cf_error: Optional[str] = None
         self.gcp_error: Optional[str] = None
         if config.CLOUDFLARE_ENABLED:
             try:
-                self.cf = _Cloudflare()
+                self.cf = CloudflareBackend()
             except Exception as e:  # never crash
                 self._cf_error = f"{type(e).__name__}: {e}"
         if not self.cf and config.GCP_REQUESTED:
             try:
-                from .gcp_store import _Gcp
-                self.gcp = _Gcp()
+                from .store_gcp import GcpBackend
+                self.gcp = GcpBackend()
             except BaseException as e:  # never crash (missing deps, no ADC, API disabled, no bucket)
                 if isinstance(e, (KeyboardInterrupt, SystemExit)):
                     raise

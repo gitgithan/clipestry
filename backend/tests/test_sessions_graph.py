@@ -4,7 +4,7 @@ import json
 from conftest import make_graph
 
 from backend import config
-from backend.services.cloudflare_store import store
+from backend.services.store import store
 
 PRE_IDS = sorted(f.stem for f in (config.FIXTURES_DIR / "preparsed").glob("*.json"))
 

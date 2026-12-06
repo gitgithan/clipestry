@@ -80,7 +80,7 @@ class FakeWeb:
 from backend import guard, main  # noqa: E402
 from backend.agents import graph_diff_agent  # noqa: E402
 from backend.services import conference  # noqa: E402
-from backend.services.cloudflare_store import store  # noqa: E402
+from backend.services.store import store  # noqa: E402
 
 _TABLES = ("sessions", "concepts", "user_knowledge", "concept_diffs", "generated_assets", "kv")
 

@@ -3,7 +3,7 @@ import re
 
 from .. import config
 from ..services import gemini_media
-from ..services.cloudflare_store import store
+from ..services.store import store
 
 STOP = {"the", "and", "for", "with", "that", "that", "from", "into", "are", "its", "this", "can", "over", "than", "without", "alone", "using", "they"}
 

@@ -13,7 +13,7 @@ from typing import Optional
 
 from .. import config
 from . import gemini_media
-from .cloudflare_store import store
+from .store import store
 
 log = logging.getLogger("clipestry.profile")
 

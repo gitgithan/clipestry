@@ -19,7 +19,7 @@ def _id(*parts: str) -> str:
     return s if len(s.encode()) <= 500 else hashlib.sha256(s.encode()).hexdigest()
 
 
-class _Gcp:
+class GcpBackend:
     name = "gcp"
 
     def __init__(self):

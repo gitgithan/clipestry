@@ -2,7 +2,7 @@
 import pytest
 from conftest import make_graph
 
-from backend.services.cloudflare_store import store
+from backend.services.store import store
 
 SID = "tickTalk001"
 KN = {"c1": "known", "c2": "want"}

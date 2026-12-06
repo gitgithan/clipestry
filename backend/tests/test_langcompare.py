@@ -4,7 +4,7 @@ import json
 from conftest import watch_page
 
 from backend.services import langcompare
-from backend.services.cloudflare_store import store
+from backend.services.store import store
 
 EN = "Q4zmoZfJdEs"   # has hand-checked zh and ja seeds
 

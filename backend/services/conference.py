@@ -7,7 +7,7 @@ from typing import Optional
 
 from .. import config
 from . import discovery, gemini_media
-from .cloudflare_store import store
+from .store import store
 
 MEGA_S = 3 * 3600
 PRE = {f.stem for f in (config.FIXTURES_DIR / "preparsed").glob("*.json")}

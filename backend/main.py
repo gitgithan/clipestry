@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 from . import config, guard
 from .agents import discovery_agent, graph_diff_agent
 from .services import conference, gemini_media, langcompare, live_session, profile
-from .services.cloudflare_store import store
+from .services.store import store
 
 app = FastAPI(title="Clipestry")
 
