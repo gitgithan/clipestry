@@ -73,9 +73,12 @@ def channel_playlists(channel_id: str) -> Optional[list[dict]]:
 def video_durations(video_ids: list[str]) -> dict[str, int]:
     """{video_id: seconds} (50 ids per call)."""
     import re
+    from concurrent.futures import ThreadPoolExecutor
     out: dict[str, int] = {}
-    for i in range(0, len(video_ids), 50):
-        d = _get("videos", {"part": "contentDetails", "id": ",".join(video_ids[i:i + 50])})
+    chunks = [video_ids[i:i + 50] for i in range(0, len(video_ids), 50)]
+    with ThreadPoolExecutor(max_workers=6) as ex:             # independent calls, so they run together
+        results = list(ex.map(lambda c: _get("videos", {"part": "contentDetails", "id": ",".join(c)}), chunks))
+    for d in results:
         for it in (d or {}).get("items", []):
             m = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", it["contentDetails"]["duration"])
             if m:

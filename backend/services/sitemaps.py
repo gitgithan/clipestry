@@ -10,6 +10,7 @@ A hit must really parse as a sitemap: many conference sites answer 200 with thei
 sometimes names a file that does not exist; both are recorded in `tried`, never trusted.
 """
 import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
@@ -43,6 +44,14 @@ def _fetch(url: str) -> tuple[Optional[int], str]:
     if r is None:
         return None, ""
     return r.status_code, (r.text if r.status_code == 200 else "")
+
+
+def _fetch_all(urls: list[str], workers: int = 8) -> list[tuple[Optional[int], str]]:
+    """Fetch many addresses at once; results keep the order of `urls`."""
+    if len(urls) < 2:
+        return [_fetch(u) for u in urls]
+    with ThreadPoolExecutor(max_workers=min(workers, len(urls))) as ex:
+        return list(ex.map(_fetch, urls))
 
 
 def _candidates(url: str) -> list[str]:
@@ -91,8 +100,8 @@ def find_sitemap(url: str) -> dict:
     tried: list[dict] = []
     notes: list[str] = []
 
-    def attempt(u: str, via: str) -> Optional[dict]:
-        st, text = _fetch(u)
+    def attempt(u: str, via: str, fetched: Optional[tuple] = None) -> Optional[dict]:
+        st, text = fetched or _fetch(u)
         kind, locs = parse_sitemap(text) if st == 200 else (None, [])
         tried.append({"url": u, "result": f"sitemap ({len(locs)} entries)" if kind else ("not a sitemap" if st == 200 else f"http {st}" if st else "unreachable")})
         if not kind:
@@ -100,15 +109,15 @@ def find_sitemap(url: str) -> dict:
         pages: list[str] = []
         children: list[str] = []
         if kind == "index":
-            for child in locs[:MAX_CHILDREN]:
-                st2, t2 = _fetch(child)
+            first = locs[:MAX_CHILDREN]
+            for child, (st2, t2) in zip(first, _fetch_all(first)):      # all child sitemaps at once
                 k2, l2 = parse_sitemap(t2) if st2 == 200 else (None, [])
                 if k2 == "urlset":
                     children.append(child)
                     pages += l2
                 elif k2 == "index":                       # one more level at most
-                    for c2 in l2[:MAX_CHILDREN]:
-                        st3, t3 = _fetch(c2)
+                    second = l2[:MAX_CHILDREN]
+                    for c2, (st3, t3) in zip(second, _fetch_all(second)):
                         k3, l3 = parse_sitemap(t3) if st3 == 200 else (None, [])
                         if k3 == "urlset":
                             children.append(c2)
@@ -127,8 +136,9 @@ def find_sitemap(url: str) -> dict:
         if hit:
             return {**hit, "tried": tried, "notes": notes}
         notes.append(f"robots.txt names {s}, which is not a working sitemap")
-    for c in _candidates(url):
-        hit = attempt(c, "guessed path")
+    cands = _candidates(url)
+    for c, got in zip(cands, _fetch_all(cands)):     # guesses are fetched together, then judged in order, deepest folder first
+        hit = attempt(c, "guessed path", got)
         if hit:
             return {**hit, "tried": tried, "notes": notes}
     notes.append("no sitemap found: use the YouTube channel or playlist, or the event's own schedule page")

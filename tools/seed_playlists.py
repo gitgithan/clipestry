@@ -3,6 +3,7 @@
 --all gives the talk list; each --track playlist labels its videos with a track (a video in several gets all of them, joined by ', ').
 Facets and the lane field come from the tracks. Existing files are merged: a retry never shrinks a catalog."""
 import argparse, json, sys, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from dotenv import load_dotenv
@@ -16,14 +17,16 @@ ap.add_argument("--all", required=True, action="append"); ap.add_argument("--tra
 a = ap.parse_args()
 if not yt.enabled(): sys.exit("YOUTUBE_API_KEY is not set")
 vids: dict[str, dict] = {}
-for pl in a.all:
-    got = yt.playlist_items(pl)
+specs = [s.rsplit("=", 1) for s in a.track]
+with ThreadPoolExecutor(max_workers=8) as ex:          # pages of one playlist are a chain, but different playlists are independent
+    all_got = list(ex.map(yt.playlist_items, a.all))
+    track_got = list(ex.map(yt.playlist_items, [pl for _, pl in specs]))
+for pl, got in zip(a.all, all_got):
     if got is None: sys.exit(f"could not read playlist {pl}")
     for v in got: vids.setdefault(v["video_id"], v)
 tracks: dict[str, list[str]] = {}
-for spec in a.track:
-    label, pl = spec.rsplit("=", 1)
-    for v in yt.playlist_items(pl) or []:
+for (label, pl), got in zip(specs, track_got):
+    for v in got or []:
         tracks.setdefault(v["video_id"], [])
         if label not in tracks[v["video_id"]]: tracks[v["video_id"]].append(label)
 talks = [{"title": v["title"], "track": ", ".join(tracks.get(i, [])) or None, "level": None, "speakers": [], "abstract": "", "url": f"https://www.youtube.com/watch?v={i}",

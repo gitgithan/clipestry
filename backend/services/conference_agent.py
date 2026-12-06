@@ -528,14 +528,14 @@ def follow_links(start: str, max_pages: int, steps: Steps, llm: bool = True) -> 
 
 
 # ------------------------------------------------------------------ headless browser
-def _render(url: str, workdir: str, more_secs: int = 300) -> dict:
+def _render(url: str, workdir: str, more_secs: int = 0) -> dict:
     """Run tools/render_catalog.mjs. {available, error, responses[{url, file, bytes}], links, title} -- never raises."""
     node = shutil.which("node")
     if not node or not HELPER.exists() or not (HELPER.parent / "node_modules" / "playwright").exists():
         return {"available": False, "error": "headless browser helper unavailable here (node, tools/render_catalog.mjs or Playwright missing)", "responses": []}
     try:
-        r = subprocess.run([node, str(HELPER), url, "--out", workdir, "--more-secs", str(more_secs), "--timeout", str((more_secs + 60) * 1000)],
-                           capture_output=True, text=True, timeout=more_secs + 90, stdin=subprocess.DEVNULL, cwd=str(HELPER.parent))
+        r = subprocess.run([node, str(HELPER), url, "--out", workdir, "--more-secs", str(more_secs), "--timeout", str((more_secs + 60) * 1000 if more_secs else 0)],
+                           capture_output=True, text=True, timeout=(more_secs + 90) if more_secs else None, stdin=subprocess.DEVNULL, cwd=str(HELPER.parent))
         d = json.loads(r.stdout.strip().splitlines()[-1])
         d["available"] = True
         return d
@@ -543,7 +543,7 @@ def _render(url: str, workdir: str, more_secs: int = 300) -> dict:
         return {"available": False, "error": f"headless browser failed: {type(e).__name__}: {str(e)[:150]}", "responses": []}
 
 
-def catalog_from_render(url: str, steps: Steps, more_secs: int = 300) -> tuple[list[dict], Optional[int], dict]:
+def catalog_from_render(url: str, steps: Steps, more_secs: int = 0) -> tuple[list[dict], Optional[int], dict]:
     if not guard.safe_public_url(url):
         steps.add("catalog", f"render {url}", "refused: not a public address")
         return [], None, {}
@@ -616,7 +616,7 @@ def _group_hit(u: str, groups: list[dict]) -> bool:
 
 
 # ------------------------------------------------------------------ the agent
-def explore(url: str, max_pages: int = 30, more_secs: int = 300) -> dict:
+def explore(url: str, max_pages: int = 30, more_secs: int = 0) -> dict:
     t0 = time.time()
     steps = Steps()
     url = (url or "").strip()
@@ -729,7 +729,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("url")
     ap.add_argument("--out", help="also write the JSON to this file")
     ap.add_argument("--max-pages", type=int, default=30)
-    ap.add_argument("--more-secs", type=int, default=300, help="seconds to keep pressing 'Show more' on a JavaScript catalog")
+    ap.add_argument("--more-secs", type=int, default=0, help="optional time limit in seconds for pressing 'Show more' (0 = none: stop when the button is gone)")
     a = ap.parse_args(argv)
     text = json.dumps(explore(a.url, a.max_pages, a.more_secs), ensure_ascii=False, indent=1)
     if a.out:
