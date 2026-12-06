@@ -26,13 +26,13 @@ Each item is ticked with the commit that fixed it. Phases: 0 = fixes in the curr
 - [x] U: "How this talk was chosen · match 90%" toggle easy to miss (minor) (fbf5a8c)
 
 ## Phase 1: timeline, trigger lanes, alert slot
-- [ ] C F1/F2/F12: fixed alert slot below the Now card, "+N next" queue, time-ordered history; shows what is being spoken
-- [ ] C F3/U: timeline topic chips truncated to "C..", "P.."
-- [ ] U: "Where it came from" and "what it replaces" sit far below the video
-- [ ] Mini map shrinks to a row to make room
+- [x] C F1/F2/F12: fixed alert slot below the Now card, "+N next" queue, time-ordered history; shows what is being spoken (1924ca3: muted alerts wait for Next)
+- [x] C F3/U: timeline topic chips truncated to "C..", "P.." (1924ca3: one topic thread, full name above it; woven look chosen on the canvas, T3)
+- [x] U: "Where it came from" and "what it replaces" sit far below the video (1924ca3: Before → Now and a From line in the Now card)
+- [x] Mini map shrinks to a row to make room (1924ca3)
 
 ## Phase 1b: marks on each talk
-- [ ] C F5/U: 75-chip wall; AI marks hard to find; show "Covers N things you want" on each ranked talk, all topics behind "See all topics"
+- [x] C F5/U: 75-chip wall; AI marks hard to find; show "Covers N things you want" on each ranked talk, all topics behind "See all topics" (phase 1b commit)
 
 ## Phase 2: Lang Compare as two warps
 - [ ] C F8/D: coverage map as two aligned columns, text ≥ 11 px, threads for shared ideas

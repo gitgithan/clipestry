@@ -20,9 +20,9 @@ Clipestry takes a conference's YouTube talks (default: AWS re:Invent 2026) and u
 ## 🚀 How to use it
 
 1. **Conference tab, ① Tell us about you:** type a sentence or press the 🎤 mic and say it (for example: "I'm a backend engineer running Kubernetes and Kafka. I want to learn how AWS builds AI chips"). Press **Find talks for me**.
-2. **② Choose talks:** the talks picked for you are ticked and marked ★ for you. Nothing is parsed until you press **Scan**; already-parsed talks are free.
-3. **③ Check your topics:** Gemini marks the topics it thinks you know (✓) or want to learn (★), tagged **AI**. Each chip has its own ✓ and ★ button; click to change, click again to clear.
-4. **④ Open a talk** in Single video and press play. The copilot speaks at the moments that match your marks; **⏭ Next trigger** jumps to the next one.
+2. **② Choose talks:** the talks picked for you are ticked and tagged **for you**. Nothing is parsed until you press **Scan**; already-parsed talks are free.
+3. **③ Talks ranked for you:** Gemini marks the topics it thinks you know (✓) or want to learn (★), tagged **suggested**. Each talk shows what it covers ("Covers 3 things you want") with those topics as chips; fix a mark only where it's wrong, and the change applies to every talk with that topic. **See all topics** opens the full list.
+4. **Open a talk** in Single video and press play. The copilot speaks at the moments that match your marks; **⏭ Next trigger** jumps to the next one.
 5. **Explore:** **Explain this in terms I know**, press **M** for the full map over the video (Esc to go back), open the sources, or **⇄ Compare with another idea**.
 
 Your description and marks are **saved only in your browser** and sent with each request; there are no accounts and nothing about you is stored on the server.
@@ -37,9 +37,8 @@ Your description and marks are **saved only in your browser** and sent with each
 <img src="docs/screenshots/conference.png" alt="Conference: about-you box with mic, talks picked for you, AI-suggested topic marks and talks ranked for you" width="100%">
 
 - **① Tell us about you:** type, or press 🎤 and say it
-- **② Choose talks:** Gemini 4 Hydrogen picks up to 6 from the titles (★ for you); parsed talks are free, and a cost line shows before Scan
-- **③ Check your topics:** AI-suggested marks tagged **AI**; each chip has ✓ I know this and ★ I want to learn this
-- **④ Talks ranked for you** by how many ★ topics they cover
+- **② Choose talks:** Gemini 4 Hydrogen picks up to 6 from the titles (tagged for you); parsed talks are free, and a cost line shows before Scan
+- **③ Talks ranked for you** by how many ★ topics they cover; each card shows its marked topics (tagged **suggested** when Gemini picked them), each chip with ✓ I know this and ★ I want to learn this
 
 </td>
 <td width="50%" valign="top">

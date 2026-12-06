@@ -127,15 +127,17 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
   const ranked = useMemo(() => {
     if (!pool) return []
     return pool.videos.map(v => {
-      let want = 0, known = 0
-      const wantNames: string[] = [], knownNames: string[] = []
-      for (const c of pool.concepts) if (c.videos.some(x => x.video_id === v.video_id)) {
-        if (conf[c.key] === 'want') { want++; wantNames.push(c.label) } else if (conf[c.key] === 'known') { known++; knownNames.push(c.label) }
-      }
-      return { ...v, want, known, wantNames, knownNames, score: want * 2 + known }
+      const mine = pool.concepts.filter(c => c.videos.some(x => x.video_id === v.video_id))
+      const wantC = mine.filter(c => conf[c.key] === 'want'), knownC = mine.filter(c => conf[c.key] === 'known')
+      const rest = mine.filter(c => !conf[c.key])
+      return { ...v, want: wantC.length, known: knownC.length, wantC, knownC, rest, score: wantC.length * 2 + knownC.length }
     }).sort((a, b) => b.score - a.score || b.concepts - a.concepts)
   }, [pool, conf])
-  const maxScore = Math.max(1, ...ranked.map(r => r.score))
+  const [showAll, setShowAll] = useState(false)
+  const [open, setOpen] = useState<Set<string>>(new Set())  // talks whose unmarked topics are shown
+  const chip = (c: ConfPool['concepts'][number]) => (
+    <TopicChip key={c.key} label={c.label} state={conf[c.key] ?? 'neutral'} onSet={st => setMark(c.key, st)} why={why[c.key]}
+      title={`${c.summary}\nin ${c.videos.length} talk(s)`} extra={c.videos.length > 1 ? `×${c.videos.length}` : undefined} />)
 
   return (
     <div className="h-full overflow-y-auto p-3 space-y-3">
@@ -211,46 +213,48 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
       </section>
 
       {pool && pool.concepts.length > 0 && (
-        <section ref={topicsRef} className="panel p-3 space-y-2 scroll-mt-3">
+        <section ref={topicsRef} className="panel p-3 space-y-2.5 scroll-mt-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="label flex items-center gap-2"><Num n={3} />Check your topics, once for all {pool.videos.length} scanned talks <span className="normal-case tracking-normal font-normal text-slate-300">✓ I know this · ★ I want to learn this · {pool.concepts.length} topics</span></span>
+            <span className="label flex items-center gap-2"><Num n={3} />Talks ranked for you <span className="normal-case tracking-normal font-normal text-slate-300">check the marks on each talk; a change applies to every talk with that topic</span></span>
             <span className="flex items-center gap-2">
-              <input className="input !w-48 !py-1" placeholder="Filter topics, e.g. chip" value={tfilter} onChange={e => setTfilter(e.target.value)} />
               <button className="btn !py-1" disabled={suggesting || !about.trim()} onClick={() => void suggest()} title={about.trim() ? 'Mark topics from what you told us in step 1' : 'Tell us about you in step 1 first'}>{suggesting ? 'Suggesting…' : '✦ Suggest from what I said'}</button>
+              <button className="btn !py-1" aria-expanded={showAll} onClick={() => setShowAll(x => !x)}>{showAll ? 'Hide all topics' : `See all ${pool.concepts.length} topics`}</button>
             </span>
           </div>
           {sugMsg && <p className="text-[13px] text-cyan2">{sugMsg}</p>}
-          <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto">
-            {[...pool.concepts].filter(c => !tfilter || c.label.toLowerCase().includes(tfilter.toLowerCase())).map(c => (
-              <TopicChip key={c.key} label={c.label} state={conf[c.key] ?? 'neutral'} onSet={st => setMark(c.key, st)} why={why[c.key]}
-                title={`${c.summary}\nin ${c.videos.length} talk(s)`} extra={c.videos.length > 1 ? `×${c.videos.length}` : undefined} />))}
-          </div>
-        </section>)}
-
-      {ranked.length > 0 && (
-        <section className="panel p-3 space-y-2">
-          <span className="label flex items-center gap-2"><Num n={4} />Talks ranked for you <span className="normal-case tracking-normal font-normal text-slate-300">then open one in Single video; your marks come with you</span></span>
-          <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5">
-            {ranked.map((v, i) => (
+          {showAll && (
+            <div className="rounded-lg border border-white/10 p-2.5 space-y-2">
+              <div className="flex items-center gap-3"><span className="text-[13px] text-slate-300">Every topic in the {pool.videos.length} scanned talks: ✓ I know this · ★ I want to learn this</span>
+                <input className="input !w-48 !py-1 ml-auto" placeholder="Filter topics, e.g. chip" value={tfilter} onChange={e => setTfilter(e.target.value)} /></div>
+              <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto">
+                {pool.concepts.filter(c => !tfilter || c.label.toLowerCase().includes(tfilter.toLowerCase())).map(chip)}
+              </div>
+            </div>)}
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5 items-start">
+            {ranked.map((v, i) => {
+              const more = open.has(v.video_id)
+              return (
               <div key={v.video_id} className="rounded-lg border border-white/10 bg-ink-800/60 p-3 space-y-2 flex flex-col">
                 <div className="flex items-start gap-2">
                   <span className="font-mono text-xs text-slate-300 mt-0.5">#{i + 1}</span>
                   <span className="text-[14px] font-semibold text-slate-100 leading-snug line-clamp-2" title={v.title}>{v.title}</span>
                 </div>
-                <div className="h-1.5 rounded bg-ink-900/80 overflow-hidden" title="How many of your topics it covers"><div className="h-full bg-want" style={{ width: `${(v.score / maxScore) * 100}%` }} /></div>
-                <p className="text-[13px] text-slate-300 flex-1">
-                  {v.want + v.known === 0 ? <span className="text-slate-400">None of your topics</span>
-                    : <><b className="text-want">{v.want}</b> you want to learn{v.known > 0 && <>, <b className="text-known">{v.known}</b> you know</>}</>}
+                <p className="text-[13px] text-slate-300">
+                  {v.want + v.known === 0 ? <span className="text-slate-400">None of your topics yet</span>
+                    : <>Covers <b className="text-want">{v.want}</b> thing{v.want === 1 ? '' : 's'} you want{v.known > 0 && <>, <b className="text-known">{v.known}</b> you know</>}</>}
                   <span className="text-slate-400"> · {v.concepts} ideas · <span className="whitespace-nowrap">{lenText(v.duration_s, v.covered_s)}</span></span>
                 </p>
-                {(v.wantNames.length > 0 || v.knownNames.length > 0) && (
-                  <p className="text-[13px] leading-snug text-slate-300">
-                    {v.wantNames.length > 0 && <span><span className="text-want">★ </span>{v.wantNames.join(', ')}</span>}
-                    {v.wantNames.length > 0 && v.knownNames.length > 0 && <br />}
-                    {v.knownNames.length > 0 && <span><span className="text-known">✓ </span>{v.knownNames.join(', ')}</span>}
-                  </p>)}
+                {(v.wantC.length > 0 || v.knownC.length > 0) && <div className="flex flex-wrap gap-1.5">{v.wantC.map(chip)}{v.knownC.map(chip)}</div>}
+                {v.rest.length > 0 && (<>
+                  <button className="self-start text-[13px] text-slate-300 hover:text-slate-50 underline underline-offset-2" aria-expanded={more}
+                    onClick={() => setOpen(o => { const n = new Set(o); if (more) n.delete(v.video_id); else n.add(v.video_id); return n })}>
+                    {more ? 'Hide the other topics' : `+${v.rest.length} other topic${v.rest.length === 1 ? '' : 's'} in this talk`}</button>
+                  {more && <div className="flex flex-wrap gap-1.5">{v.rest.map(chip)}</div>}
+                </>)}
+                <span className="flex-1" />
                 <button className="btn self-start" onClick={() => onOpen(v.video_id)}>Open in Single video →</button>
-              </div>))}
+              </div>)
+            })}
           </div>
         </section>)}
     </div>
