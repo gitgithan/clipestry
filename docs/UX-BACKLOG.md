@@ -73,3 +73,7 @@ Decided: show meaning with colour plus a second cue (icon, shape or strike-throu
 - [ ] Lang Compare candidates: "90% likely the same event" as a short confidence bar; reasons on hover
 - [ ] Lang Compare case studies: the word "SHARED" becomes the green "in both" colour
 - [ ] Timeline legend: the grey description under each trigger name moves to hover
+
+## After the refactor merge
+
+- [ ] Lang Compare: `langcompare._length_of` and `yt_search` fetch YouTube without the consent cookie and SSRF check, so the English length is likely missing on Cloud Run and recaps are not labelled by length; use `discovery._get`
