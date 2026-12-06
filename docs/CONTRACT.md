@@ -61,9 +61,7 @@ POST /api/proactive/tick {session_id, t: seconds, simulate?: bool, trigger?: id,
 
 ```text
 POST /api/narrate      {session_id, text, lang?}                         -> {audio_url|null, text, lang}   (null: the browser speaks it)
-POST /api/live/context {session_id: "<viewer>.<video_id>", items: Knowledge[]} -> {ok, live}           (context update to this viewer's own Live session; not stored)
 POST /api/translate    {text, lang}                                      -> {text, lang, source}
-WS   /ws/live?session_id=<viewer>.<video_id>                             Gemini Live voice; same-origin only, a few sessions per IP
 ```
 
 ## Conference

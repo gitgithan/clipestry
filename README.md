@@ -6,7 +6,7 @@
 
 ## 🎯 What it does
 
-Clipestry takes a conference's YouTube talks (default: AWS re:Invent 2026) and uses Gemini 4 to:
+Clipestry takes a conference's YouTube talks (default: AWS re:Invent 2026) and uses Gemini (all on Vertex AI) to:
 
 - **Listen to you:** type or say what you work on and what you want from the conference
 - **Pick talks for you** from their titles, before anything is parsed
@@ -86,7 +86,7 @@ Your description and marks are **saved only in your browser** and sent with each
 <img src="docs/screenshots/sources.png" alt="Sources tab: papers, blogs and code behind each idea, and what the talk replaces" width="100%">
 
 - Each idea's paper, blog or code, with a jump-to-moment link, and every "what this talk replaces" item
-- Found by Gemini 4 Neon with Google Search grounding; model output, not independently verified
+- Found by Gemini 4 Hydrogen with Google Search grounding; model output, not independently verified
 
 </td>
 <td width="50%" valign="top">
@@ -120,7 +120,7 @@ Your description and marks are **saved only in your browser** and sent with each
 <img src="docs/screenshots/lang-details.png" alt="Lang Compare: slide density, case studies, framing differences and takeaways" width="100%">
 
 - Slide density, case studies each talk cites, how each frames the same news, and takeaways (**Narrate takeaways** reads them aloud)
-- Gemini 4 Neon reads both videos; `gemini-embedding-2` aligns the ideas across languages
+- Gemini 4 Hydrogen reads both videos; `gemini-embedding-2` aligns the ideas across languages
 
 </td>
 </tr></table>
@@ -154,7 +154,7 @@ Your description and marks are **saved only in your browser** and sent with each
 ### 5. Mid-session change of mind
 
 1. Open **Your topics** above the video and flip a topic to ✓ or ★.
-2. Your own Live session receives a context update, so later commentary changes without reconnecting.
+2. The next alert request carries your new marks, so later commentary changes at once.
 3. Choose 中文, 日本語 or Español in the copilot to hear the alerts in that language.
 
 ## 😩 Pain points
@@ -175,17 +175,17 @@ Your description and marks are **saved only in your browser** and sent with each
 ### 🎬 Video to concept graph
 
 - **You get:** a map of the talk's ideas and a woven timeline synced to the video. No video is downloaded.
-- **Powered by:** **Gemini 4 Neon** reads the YouTube URL directly. Long talks are split into time windows and read in parallel, so an 81-minute keynote is fully covered.
+- **Powered by:** **Gemini 4 Hydrogen** reads the YouTube URL directly. Long talks are split into time windows and read in parallel, so an 81-minute keynote is fully covered.
 
 ### 📚 Lineage: where the ideas came from
 
 - **You get:** the papers, open-source projects and engineering blogs behind each concept, with links.
-- **Powered by:** **Gemini 4 Neon with Google Search grounding**, keeping only sources it found through search.
+- **Powered by:** **Gemini 4 Hydrogen with Google Search grounding**, keeping only sources it found through search.
 
 ### 🔄 Supersedes: what the talk replaces
 
 - **You get:** legacy patterns and tools the talk retires, as badges and caution alerts.
-- **Powered by:** **Gemini 4 Neon**. These are model judgements, not independently verified.
+- **Powered by:** **Gemini 4 Hydrogen**. These are model judgements, not independently verified.
 
 ### 🙋 Tell us about you (typed or spoken)
 
@@ -213,23 +213,23 @@ Your description and marks are **saved only in your browser** and sent with each
 
 ### 🗣️ Spoken companion
 
-- **You get:** each alert's one-line headline is spoken aloud, one alert at a time, with the detail on screen; the alert stays in one place so your eyes stay on the video. Changing your marks mid-talk changes later commentary without reconnecting.
-- **Powered by:** **Gemini 4 Live** over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech.
+- **You get:** each alert's one-line headline is spoken aloud, one alert at a time, with the detail on screen; the alert stays in one place so your eyes stay on the video. Changing your marks mid-talk changes later commentary, because every alert request carries your marks.
+- **Powered by:** server speech from **gemini-3.8-flash-tts** (`/api/narrate`), then the browser's own `speechSynthesis` if that is unavailable. No live voice session.
 
 ### 🌏 Alerts in your language
 
 - **You get:** choose a language in the copilot and the alerts are translated and spoken in it straight away.
-- **Powered by:** **Gemini 4 Live Translate**, otherwise Gemini 4 Hydrogen text translation.
+- **Powered by:** **Gemini 4 Hydrogen** text translation, then spoken by the server voice.
 
 ### ⚖️ Compare two ideas
 
 - **You get:** pick two ideas (or **⇄ Compare** from the Now card) for the shared foundation, key differences and trade-offs; related ideas are added to the full map.
-- **Powered by:** **Gemini 4 Neon**, structured JSON output.
+- **Powered by:** **Gemini 4 Hydrogen**, structured JSON output.
 
 ### 🌐 Cross-language compare
 
 - **You get:** an English talk next to a Chinese or Japanese version, with each talk's ideas on its own thread and shared ideas joined across, compared on slide density, case studies and framing. **Click an idea and both videos jump to it**, each to its own moment.
-- **Powered by:** **Gemini 4 Neon** watches both videos; **gemini-embedding-2** aligns the concepts.
+- **Powered by:** **Gemini 4 Hydrogen** watches both videos; **gemini-embedding-2** aligns the concepts.
 
 ### 🗂️ Conference tab
 
@@ -242,7 +242,7 @@ Your description and marks are **saved only in your browser** and sent with each
 
 ### ☁️ Hosting
 
-- **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager**
+- **Cloud Run**, **Vertex AI** (Gemini text, video, embeddings, speech), **Firestore**, **Cloud Storage**
 
 > Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to saved results instead of failing, so a rate limit never breaks the page. When that happens the header says **Showing saved results (live search unavailable)**.
 
@@ -261,46 +261,37 @@ Your description and marks are **saved only in your browser** and sent with each
 
 Gemini is the whole intelligence layer: there is no other model and no agent framework. Model IDs are env vars (see `.env.example`), so a model can be swapped without code changes.
 
-### `gemini-4-neon`: reasoning and multimodal (the heavy lifting)
+### `gemini-4-hydrogen`: reading talks and fast text
 
-- **Jobs:** reads the video and extracts concepts, timestamps and relations; finds lineage and the supersedes list; Concept Diff; cross-language framing and case studies
+- **Jobs:** reads the video and extracts concepts, timestamps and relations; finds lineage (Google Search grounding) and the supersedes list; Concept Diff; cross-language framing and case studies; ranking talks and suggesting topic marks; personalised analogies; the wording of proactive alerts; text translation
 - **How:** `generate_content` with the video passed by URL (no download)
   - Long talks are cut into up to 3 time windows (`video_metadata` start/end), read in parallel and merged
   - Structured JSON output, `thinking_level="low"`, and low `media_resolution` keep long videos affordable
   - Lineage turns on the **Google Search** tool and keeps only sources the search returned
+  - Alert wording gets about 6 s before a template is used instead
 
-### `gemini-4-hydrogen`: fast text
+### `gemini-3.8-flash`: backup
 
-- **Jobs:** ranking talks and suggesting topic marks from what you said, personalised analogies, the wording of proactive alerts, text translation
-- **How:** `generate_content` with short prompts; alert wording gets about 6 s before a template is used instead
-
-### `gemini-4-carbon`: fallback
-
-- **Job:** first fallback when Neon or Hydrogen is rate limited or overloaded (next entry in the `MODEL_FALLBACKS` chain)
-
-### `gemini-4-live`: the spoken copilot
-
-- **Jobs:** speaks the alerts in a natural voice; takes your ✓/★ marks mid-session so later commentary adapts (one Live session per browser)
-- **How:** Live API over a WebSocket (AI Studio key route, `v1beta`), audio out plus transcription, first audio in about 1 s; `send_client_content` carries the text to say and the context updates
-
-### `gemini-4-live-translate`: spoken translation
-
-- **Job:** spoken translation of the briefing; falls back to Hydrogen text translation if the live session does not answer
+- **Job:** the one fallback in the `MODEL_FALLBACKS` chain, tried when Hydrogen is rate limited, overloaded or unavailable
 
 ### `gemini-embedding-2`: embeddings
 
 - **Jobs:** aligns concepts across languages in Lang Compare (shared vs unique to each side); picks the closest known concept as the anchor for an analogy
 - **How:** `embed_content`, 3072 dimensions, cosine similarity
 
-### `gemini-3.8-flash` and `gemini-3.8-flash-tts`: last resort
+### `gemini-3.8-flash-tts`: spoken alerts
 
-- **Jobs:** last-resort text fallback, and speech clips for the HTTP narration path (Vertex AI route)
+- **Job:** server speech for alerts and takeaways (`/api/narrate`, voice "Kore"); the browser's `speechSynthesis` is the fallback
+
+### Models: what runs where
+
+Clipestry runs entirely on Vertex AI, billed to Google Cloud credits: gemini-4-hydrogen for reading talks, concept diffs, topic suggestions, analogies and alert wording; gemini-3.8-flash as backup; gemini-embedding-2 for matching ideas across languages; gemini-3.8-flash-tts for spoken alerts. The first version was built on gemini-4-neon and the Gemini Live voice, available only through the AI Studio API on a paid or prepaid account, not on Vertex. When that prepaid balance ran out we moved to the models above. Talks parsed before 6 December 2026 were read by gemini-4-neon; talks parsed since are read by gemini-4-hydrogen. Spoken alerts now use server speech instead of a live voice session.
 
 ### Why this split
 
-- **Neon** is slow and accurate, so it runs once per video and the result is cached for everyone
-- **Hydrogen** is fast, so it runs on every click and every alert
-- **Live** runs only while someone is listening
+- **Video reading** is slow, so it runs once per video and the result is cached for everyone
+- **Hydrogen** is also fast enough to run on every click and every alert
+- **Speech** is generated only when someone is listening, one alert at a time
 - **Embeddings** are cheap and make cross-language matching a vector comparison, not another prompt
 
 **Resilience:** every text call walks `MODEL_FALLBACKS`, and any failure ends in a badged fixture.
@@ -323,10 +314,10 @@ flowchart LR
     STORE["Store adapter"]
   end
 
-  subgraph Google["Google AI"]
-    G1["gemini-4-neon<br/>video extraction + grounded lineage"]
-    G2["gemini-4-hydrogen<br/>talk picks, suggested marks,<br/>analogies, alert wording, translate"]
-    G3["gemini-4-live<br/>spoken alerts (Live API)"]
+  subgraph Google["Vertex AI"]
+    G1["gemini-4-hydrogen<br/>video extraction, grounded lineage, diffs,<br/>talk picks, suggested marks,<br/>analogies, alert wording, translate"]
+    G2["gemini-3.8-flash<br/>backup"]
+    G3["gemini-3.8-flash-tts<br/>spoken alerts"]
     G4["gemini-embedding-2"]
   end
 
@@ -360,14 +351,14 @@ flowchart LR
 ### ☁️ Where Cloud Run fits
 
 - **One container** (`Dockerfile`, port `8080`) builds the Vite frontend and serves it from FastAPI, so the app is a single Cloud Run service and the browser sees one origin
-- **Stateless compute only:** it runs the API and calls Gemini
-- **Deploy:** `./deploy.sh`, which runs `gcloud run deploy clipestry --source .`
-- **Secrets** such as `GEMINI_API_KEY` come from Secret Manager, not the image
+- **Stateless compute only:** it runs the API and calls Gemini on Vertex AI with the service account's credentials
+- **Deploy:** `./deploy.sh` (build, then `gcloud run deploy clipestry`)
+- **No Gemini secret:** there is no API key; the service account needs `roles/aiplatform.user`
 
 ### 💾 How data persistence works
 
 - **One store adapter** handles all reads and writes. This deployment uses **Firestore and Cloud Storage**; the Cloudflare backend is implemented but has never been run against a real account.
-- **Backend order:** Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite
+- **Backend order:** Cloudflare (all `CLOUDFLARE_*` set), then Google (`STORE_BACKEND=gcp` or `GOOGLE_CLOUD_PROJECT` set, and Application Default Credentials work), then local SQLite; `STORE_BACKEND=sqlite` forces SQLite even with `GOOGLE_CLOUD_PROJECT` set
 - **Failures fall through** to the next backend, and the reason shows in `/api/health` (`store`, `cloudflare_error`); the app never crashes on a bad backend
 
 | Data | Cloudflare | Google | Fallback |
@@ -377,7 +368,7 @@ flowchart LR
 | Generated audio | R2: `clipestry/<session_id>/<timestamp_ms>_<kind>` | GCS bucket `<project>-clipestry`, same key layout; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |
 
 - **Google access:** `google-cloud-firestore` and `google-cloud-storage` with ADC (`gcloud auth application-default login` locally; on Cloud Run the runtime service account needs `roles/datastore.user` and object access on the bucket). Set `GCS_BUCKET` to override the bucket name.
-- **Caveat:** Cloud Run's local disk is ephemeral. Without `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp` and reads `GEMINI_API_KEY` from Secret Manager.
+- **Caveat:** Cloud Run's local disk is ephemeral. Without `STORE_BACKEND=gcp` the SQLite fallback loses data when the instance restarts. `deploy.sh` sets `STORE_BACKEND=gcp`.
 - **Caching is shared, people are not:** caches are keyed by content (video, concept pair, the words of a description), so the first visitor pays for a parse and everyone after gets it free. Your description and marks live only in your browser. There are no accounts.
 
 ## 🧰 Tech stack
@@ -387,26 +378,26 @@ flowchart LR
 | Frontend | Vite, React, TypeScript, Tailwind CSS |
 | Graph | `@xyflow/react` for the full map; SVG for the woven timeline and Lang Compare threads |
 | Video | YouTube IFrame Player API (`seekTo`, playback polling) |
-| Audio | Web Audio API chimes, browser `speechSynthesis` fallback, browser `SpeechRecognition` for the 🎤 input |
+| Audio | Web Audio API chimes, server speech (`/api/narrate`) with browser `speechSynthesis` fallback, browser `SpeechRecognition` for the 🎤 input |
 | Backend | Python 3.11+, FastAPI, httpx |
-| AI | `google-genai` SDK only: `generate_content` (video by URL, Google Search grounding, structured JSON, `thinking_level`), the Live API (WebSocket audio), and `embed_content`. Gemini 4 first, with Gemini 3.x on Vertex AI as fallback. See the model table above |
+| AI | `google-genai` SDK on Vertex AI only: `generate_content` (video by URL, Google Search grounding, structured JSON, `thinking_level`), speech output (`gemini-3.8-flash-tts`), and `embed_content`. Gemini 4 Hydrogen first, Gemini 3.8 Flash as backup. See the model section above |
 | Persistence | Firestore + Cloud Storage (used on Cloud Run); SQLite and local files locally. A Cloudflare D1/KV/R2 backend is implemented but untested and unused |
-| Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
+| Hosting | Google Cloud Run (Docker, port 8080) |
 
 ## 🛠️ For developers
 
-### Gemini route: API key or Vertex AI
+### Gemini route: Vertex AI only
 
-- **Vertex AI:** set `GEMINI_BACKEND=vertex` and `GOOGLE_CLOUD_PROJECT=<project>`. No API key; usage bills to the project's linked billing account.
+- Set `GOOGLE_CLOUD_PROJECT=<project>` (and optionally `GEMINI_LOCATION`, default `global`). There is no API key; usage bills to the project's linked billing account or credits.
   - Run `gcloud auth application-default login` once locally.
-  - On Cloud Run the service account's credentials are used (grant it `roles/aiplatform.user`), so no secret is needed.
-- **AI Studio:** leave it unset and use `GEMINI_API_KEY`.
-- **Same code on both routes.** Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately; both are handled in `backend/services/gemini_media.py`.
+  - On Cloud Run the service account's credentials are used (grant it `roles/aiplatform.user`).
+- With `GOOGLE_CLOUD_PROJECT` set, data also goes to Firestore and Cloud Storage; add `STORE_BACKEND=sqlite` to keep data local while still using Vertex for Gemini.
+- Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately; both are handled in `backend/services/gemini_media.py`.
 
 ### Run locally
 
 ```bash
-cp .env.example .env            # add GEMINI_API_KEY; everything else is optional
+cp .env.example .env            # set GOOGLE_CLOUD_PROJECT and STORE_BACKEND=sqlite; everything else is optional
 uv venv && uv pip install -r requirements.txt
 (cd frontend && npm install && npm run build)
 uvicorn backend.main:app --port 8080
@@ -420,24 +411,23 @@ Backend: `main.py` only builds the app; routes live in `backend/routers/` by are
 
 ```mermaid
 flowchart TD
-  FE[React frontend] -->|/api/*, /ws/live| MAIN[main.py<br/>rate limits, shipped talks, static files]
+  FE[React frontend] -->|/api/*| MAIN[main.py<br/>rate limits, shipped talks, static files]
   MAIN --> RG[routers/graph<br/>discover, sessions, graph, health]
   MAIN --> RP[routers/proactive<br/>analogies, tick, concept diff]
-  MAIN --> RL[routers/live<br/>narrate, translate, live context, ws]
+  MAIN --> RL[routers/voice<br/>narrate, translate]
   MAIN --> RC[routers/conference<br/>candidates, scan, status, concepts]
   MAIN --> RLC[routers/langcompare<br/>pairs, compare]
   MAIN --> RPF[routers/profile<br/>suggest]
   RG --> DISC[services/discovery<br/>RSS, oEmbed, windowed parse, lineage]
   RP --> GDA[agents/graph_diff_agent<br/>analogies, triggers, diff, translate]
   RL --> GDA
-  RL --> LIVE[services/live_session<br/>Gemini Live]
+  RL --> GM
   RC --> CONF[services/conference] --> DISC
   RPF --> PROF[services/profile]
   RLC --> LC[services/langcompare<br/>pairs, duration gate, compare]
   DISC -->|one fetch helper: SSRF guard, consent cookie| YT[(YouTube and event pages)]
   LC --> DISC
   DISC & LC & GDA & PROF --> GM[services/gemini_media<br/>generate, JSON, embed, speech] --> GEM[(Gemini)]
-  LIVE --> GEM
   DISC & CONF & LC & GDA & PROF --> STORE[services/store<br/>Store and cached]
   STORE --> SL[store_local: SQLite]
   STORE --> SG[store_gcp: Firestore and Cloud Storage]
@@ -452,7 +442,6 @@ flowchart TD
   App --> useAlertSlot[hooks/useAlertSlot: alerts, mute, language]
   useAlertSlot --> reducer[hooks/alertSlot: pure slotReducer]
   useAlertSlot --> useVoiceQueue[hooks/useVoiceQueue: one utterance at a time]
-  useVoiceQueue --> liveVoice[utils/liveVoice: Gemini Live]
   App --> Conf[ConferencePanel]
   App --> Lang[LangComparePanel] --> Warps[LangWarps]
   App --> VT[VideoTimeline: player, woven timeline] --> Map[ConceptGraph2D: map mode]
@@ -464,8 +453,8 @@ flowchart TD
 
 ### Tests
 
-- Backend: `pip install -r requirements-dev.txt && pytest` (95 tests through the HTTP API; Gemini, YouTube and Firestore are faked).
-- Frontend: in `frontend/`, `npm test` (Vitest) and `npm run test:e2e` (Playwright at 1440x900 with the API and YouTube mocked).
+- Backend: `pip install -r requirements-dev.txt && pytest` (94 tests through the HTTP API; Gemini, YouTube and Firestore are faked).
+- Frontend: in `frontend/`, `npm test` (Vitest, 47 unit tests) and `npm run test:e2e` (17 Playwright tests at 1440x900 with the API and YouTube mocked).
 
 ### Developer docs
 

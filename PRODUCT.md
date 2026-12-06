@@ -6,7 +6,7 @@ Web app, desktop only (1440-1600 px wide). No mobile layout.
 
 ## Stack
 
-React + Vite + TypeScript + Tailwind; FastAPI on Cloud Run; Firestore; Gemini 4 (Neon, Hydrogen, Live), gemini-embedding-2.
+React + Vite + TypeScript + Tailwind; FastAPI on Cloud Run; Firestore; Gemini on Vertex AI (gemini-4-hydrogen, gemini-3.8-flash, gemini-3.8-flash-tts), gemini-embedding-2.
 
 ## Users
 
