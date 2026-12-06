@@ -61,3 +61,15 @@ Still open. Found in this review after d111c67; they wait for the frontend refac
 - [ ] First ⏭ Next trigger right after loading sometimes does nothing (not yet reproduced; likely the player not ready when the jump is sent)
 - [ ] ‹ › in the Now card move the video (expected: browse only); `NowCard.tsx` calls `onPick`, which seeks
 - [ ] No spinner while "Finding a bridge from what you know…" (Now card and map analogy card show text only)
+
+## Colour instead of words (2026-12-06)
+
+Decided: show meaning with colour plus a second cue (icon, shape or strike-through) and a legend, with the full words on hover, so the page carries less text and still works for colour-blind viewers. To do after the frontend refactor (`refactor-frontend`) merges, because it rewrites these components.
+
+- [ ] Conference ranked cards: "Covers 7 things you want, 3 you know" becomes coloured counts "★ 7 · ✓ 3"; suggested marks get a dashed outline instead of the word "suggested", explained in a legend
+- [ ] Now card: Before → Now as one line, ~~old name~~ in the superseded red → new name, instead of two boxed labels
+- [ ] Alert slot: drop the written trigger name ("⚠ LEGACY SUPERSEDED"); keep the icon, time and status, full name on hover; the timeline is the legend
+- [ ] Map: drop the CONCEPT / TECHNIQUE / SERVICE words on nodes (the icon stays, explained in the map legend); supersedes badges become a red struck-through name
+- [ ] Lang Compare candidates: "90% likely the same event" as a short confidence bar; reasons on hover
+- [ ] Lang Compare case studies: the word "SHARED" becomes the green "in both" colour
+- [ ] Timeline legend: the grey description under each trigger name moves to hover
