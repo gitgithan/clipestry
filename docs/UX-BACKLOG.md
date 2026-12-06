@@ -32,13 +32,24 @@ Each item is ticked with the commit that fixed it. Phases: 0 = fixes in the curr
 - [x] Mini map shrinks to a row to make room (1924ca3)
 
 ## Phase 1b: marks on each talk
-- [x] C F5/U: 75-chip wall; AI marks hard to find; show "Covers N things you want" on each ranked talk, all topics behind "See all topics" (phase 1b commit)
+- [x] C F5/U: 75-chip wall; AI marks hard to find; show "Covers N things you want" on each ranked talk, all topics behind "See all topics" (f9a3261)
 
 ## Phase 2: Lang Compare as two warps
-- [ ] C F8/D: coverage map as two aligned columns, text ≥ 11 px, threads for shared ideas
-- [ ] U: Chinese ideas have no English gloss
-- [ ] U: clicking an idea scrolls the players half off screen; keep players in view
+- [x] C F8/D: coverage map as two aligned columns, text ≥ 11 px, threads for shared ideas (b56d57b, 2861bb2)
+- [x] U: Chinese ideas have no English gloss (b56d57b)
+- [x] U: clicking an idea scrolls the players half off screen; keep players in view (b56d57b: players stick to the top)
 
 ## Phase 3: overall look
-- [ ] C F9/U/D: map mode node text ~8 px, legend overlaps nodes and the mini player (text-occlusion)
-- [ ] D/C F10: Inter for 92-99% of text, glowing shadows (8), nested cards (8), blue/purple background gradients
+- [x] C F9/U/D: map mode node text ~8 px, legend overlaps nodes and the mini player (text-occlusion) (361fcdf, 7c62c92)
+- [x] D/C F10: Inter for 92-99% of text, glowing shadows (8), nested cards (8), blue/purple background gradients (34ee257, 7c62c92: loom look from canvas T3; map nodes stay boxes)
+
+## Phase 1 review (fresh user, 2026-12-06)
+- [x] "Now discussing" followed the voice, not the video (d111c67)
+- [x] Old alert stayed in the slot after a jump; two "Next" buttons disagreed (d111c67)
+- [x] "Clear all (N)" counted waiting alerts (d111c67)
+- [x] Video and timeline did not fit at 1440x900 (d111c67)
+- [x] Clipped text with no way to read it (d111c67: full text on hover)
+- [x] Builds on / Leads to read backwards (d111c67: by talk order)
+- [ ] First ⏭ Next trigger right after loading sometimes does nothing
+- [ ] ‹ › in the Now card move the video (expected: browse only)
+- [ ] No spinner while "Finding a bridge from what you know…"

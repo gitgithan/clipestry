@@ -1,9 +1,8 @@
 # Clipestry
 
-**Turn any conference talk into a concept graph that knows what *you* already know, and talks back while you watch.**
+**Turn any conference talk into a map of ideas that knows what *you* already know, and speaks up while you watch.**
 
-> **Status:** built for the JustBuildLah Gemini 4 Hackathon in stop-anytime slices (P0 to P5), still developed.
-> Screenshots are in `docs/screenshots/`. Dev lessons are in `docs/LESSONS.md`.
+**Try it:** https://clipestry-324539552127.asia-southeast1.run.app (desktop browser)
 
 ## 🎯 What it does
 
@@ -22,8 +21,9 @@ Clipestry takes a conference's YouTube talks (default: AWS re:Invent 2026) and u
 1. **Conference tab, ① Tell us about you:** type a sentence or press the 🎤 mic and say it (for example: "I'm a backend engineer running Kubernetes and Kafka. I want to learn how AWS builds AI chips"). Press **Find talks for me**.
 2. **② Choose talks:** the talks picked for you are ticked and tagged **for you**. Nothing is parsed until you press **Scan**; already-parsed talks are free.
 3. **③ Talks ranked for you:** Gemini marks the topics it thinks you know (✓) or want to learn (★), tagged **suggested**. Each talk shows what it covers ("Covers 3 things you want") with those topics as chips; fix a mark only where it's wrong, and the change applies to every talk with that topic. **See all topics** opens the full list.
-4. **Open a talk** in Single video and press play. The copilot speaks at the moments that match your marks; **⏭ Next trigger** jumps to the next one.
-5. **Explore:** **Explain this in terms I know**, press **M** for the full map over the video (Esc to go back), open the sources, or **⇄ Compare with another idea**.
+4. **Open a talk** in Single video and press play. The timeline under the video is woven from threads: the talk's topics run along the top, coloured by your marks, and each moment the copilot speaks up is a thread rising to its topic. The copilot speaks one alert at a time; **⏭ Next trigger** jumps to the next moment.
+5. **Explore:** **Explain this in terms I know**, press **M** for the full map over the video (Esc to go back), open the sources, or **⇄ Compare** two ideas.
+6. **Lang Compare:** put the English talk next to a Chinese or Japanese version, and click any idea to jump both videos to it.
 
 Your description and marks are **saved only in your browser** and sent with each request; there are no accounts and nothing about you is stored on the server.
 
@@ -34,18 +34,18 @@ Your description and marks are **saved only in your browser** and sent with each
 
 **Conference: tell us about you, get talks picked**
 
-<img src="docs/screenshots/conference.png" alt="Conference: about-you box with mic, talks picked for you, AI-suggested topic marks and talks ranked for you" width="100%">
+<img src="docs/screenshots/conference.png" alt="Conference: about-you box with mic, talks picked for you, and talks ranked for you with their suggested topic marks" width="100%">
 
 - **① Tell us about you:** type, or press 🎤 and say it
 - **② Choose talks:** Gemini 4 Hydrogen picks up to 6 from the titles (tagged for you); parsed talks are free, and a cost line shows before Scan
-- **③ Talks ranked for you** by how many ★ topics they cover; each card shows its marked topics (tagged **suggested** when Gemini picked them), each chip with ✓ I know this and ★ I want to learn this
+- **③ Talks ranked for you:** "Covers 7 things you want", with those topics as chips (tagged **suggested** when Gemini picked them); fix a mark on any card and every talk updates. **See all topics** opens the full list
 
 </td>
 <td width="50%" valign="top">
 
 **Your topics, above the video**
 
-<img src="docs/screenshots/your-topics.png" alt="Your topics panel: about-you box with mic and AI-suggested topic marks" width="100%">
+<img src="docs/screenshots/your-topics.png" alt="Your topics panel: about-you box with mic and suggested topic marks" width="100%">
 
 - The same about-you box (type or 🎤) with **✦ Suggest marks**, and the two-button chips
 - Marks are shared between the Conference and Single video tabs, and saved only in your browser
@@ -58,12 +58,12 @@ Your description and marks are **saved only in your browser** and sent with each
 
 **Single video: the talk plays while Clipestry follows it**
 
-<img src="docs/screenshots/single-video.png" alt="Single video: keynote playing, trigger lanes, Now discussing with an analogy in your terms, map around this idea and copilot alerts" width="100%">
+<img src="docs/screenshots/single-video.png" alt="Single video: keynote playing, the woven timeline, Now discussing with an analogy in your terms, the copilot's alert and earlier alerts" width="100%">
 
-- **Timeline:** a topic lane plus one lane per trigger type; click any dot to jump there and hear that alert; ▶ by a lane plays its sound
-- **Now discussing:** the idea on screen, Before → Now when it replaces something, and **In your terms** (an analogy from your own words)
-- **Map around this idea:** what it builds on and leads to; **Follow** keeps it in step
-- **Copilot:** speaks each alert's headline; **×** closes an alert (and stops it speaking), **🔊 Voice / 🔇 Muted**, **■ Stop**, **Clear**, **▶ replay**; choose a language to translate
+- **Woven timeline:** the topic thread is coloured by your marks (green know, orange want); each moment is a thread in its trigger colour rising to its topic. Hover for the name, click to jump there and hear that alert; ▶ plays a trigger's sound
+- **Now discussing:** the topic the video is on, Before → Now when it replaces something, where it came from, and **In your terms** (an analogy from your own words)
+- **Copilot:** one alert at a time in a fixed place, its headline spoken; more wait behind it (**Next › +2 waiting**). **🔊 Mute voice** keeps alerts on screen and each waits for you; **×** removes one; **■ Stop voice**; **▶** replays; choose a language to translate
+- **Earlier alerts**, in talk order, and **Around this idea**: what it builds on and leads to
 
 </td>
 <td width="50%" valign="top">
@@ -73,7 +73,7 @@ Your description and marks are **saved only in your browser** and sent with each
 <img src="docs/screenshots/map-mode.png" alt="Map mode: full concept map over the video, player in the corner" width="100%">
 
 - **M** lays the full concept map over the video and shrinks the player to a corner, without reloading it; **Esc** goes back
-- Red badges mark what each announcement replaces
+- Red badges mark what each announcement replaces; **Follow the talk** keeps the current idea in view
 
 </td>
 </tr></table>
@@ -95,7 +95,7 @@ Your description and marks are **saved only in your browser** and sent with each
 
 <img src="docs/screenshots/compare-ideas.png" alt="Compare two concepts: shared foundation, key differences and trade-offs" width="100%">
 
-- Choose two ideas, or press **⇄ Compare with another idea** on the Now card
+- Choose two ideas, or press **⇄ Compare** on the Now card
 - Shared foundation, key differences and trade-offs
 
 </td>
@@ -106,11 +106,11 @@ Your description and marks are **saved only in your browser** and sent with each
 
 **Lang Compare: click one idea, both videos jump**
 
-<img src="docs/screenshots/lang-seek.png" alt="Lang Compare: the English keynote and a Chinese recap side by side; clicking a shared idea in the coverage map jumps both videos to it" width="100%">
+<img src="docs/screenshots/lang-seek.png" alt="Lang Compare: the English keynote and a Chinese recap side by side; each talk's ideas run down its own thread and shared ideas are joined by curved lines" width="100%">
 
 - **English talk ⇄ a version in 中文 or 日本語:** Clipestry finds the other-language version and labels it honestly (here a recap, not a dub)
-- **Simultaneous seek:** click a shared idea in the map and **both videos jump** to where each talk covers it (here EN 11:13 and ZH 3:26); a one-language idea jumps its own video
-- **Coverage map:** green lines join the same idea in both languages, labelled with how similar they are; blue is EN only, orange ZH only
+- **Simultaneous seek:** click a shared idea or the line between them and **both videos jump** to where each talk covers it (here 11:13 in English and 3:26 in Chinese); an idea in one talk only jumps its own video. The players stay in view while you scroll
+- **Two threads:** each talk's ideas run down its own thread in talk order, with an English gloss under each Chinese or Japanese idea; curved lines join the same idea in both, labelled with how similar they are (1 = the same); hollow dots are ideas in one talk only
 
 </td>
 <td width="50%" valign="top">
@@ -125,11 +125,38 @@ Your description and marks are **saved only in your browser** and sent with each
 </td>
 </tr></table>
 
+## 🚶 User journeys
+
+### 1. First-time viewer: "Get me to the part I care about"
+1. On **Conference**, press 🎤 and say what you do and what you want, then **Find talks for me**.
+2. Keep the talks picked for you (or **Already parsed (free)**) and press **Scan**.
+3. On each ranked talk, glance over the suggested ✓/★ marks and fix any that are wrong.
+4. Open the top-ranked talk and press play: the threads on the timeline show where your topics appear, and the copilot speaks at each one.
+
+### 2. Learner: "Explain it in terms I already understand"
+1. Your description already says you run Kubernetes; or mark a topic you know with ✓.
+2. When a new idea comes up, the Now card shows **In your terms:** an analogy from your own work.
+3. Press **M** to see where it sits in the whole talk, Esc to return.
+
+### 3. Practitioner: "What does this replace?"
+1. Watch the red **⚠ Legacy superseded** thread; the Now card shows Before → Now.
+2. Click a dot: the video jumps there, a low caution sound plays, and the alert explains the switch.
+3. Press **⇄ Compare** and read the shared foundation, differences and trade-offs.
+
+### 4. Quiet-room demo: "No waiting"
+1. Click **⏭ Next trigger** to step through the four trigger types.
+2. Each one plays its own sound, moves the Now card and map, and takes the alert spot. With the voice muted, each alert waits until you press **Next**. The mic is only used if you press 🎤.
+
+### 5. Mid-session change of mind
+1. Open **Your topics** above the video and flip a topic to ✓ or ★.
+2. Your own Live session receives a context update, so later commentary changes without reconnecting.
+3. Choose 中文, 日本語 or Español in the copilot to hear the alerts in that language.
+
 ## 😩 Pain points
 
 | Pain | What Clipestry does |
 |---|---|
-| Hour-long keynotes where you only need 5 relevant minutes | Trigger lanes on the timeline, and alerts that fire when a topic you care about appears |
+| Hour-long keynotes where you only need 5 relevant minutes | Coloured threads on the timeline for your moments, and alerts that fire when a topic you care about appears |
 | Talks assume prior knowledge you may not have | Analogies built from your own description, or from topics you marked as known |
 | New announcements hide what they replace | Explicit `SUPERSEDES` edges and legacy badges |
 | Hard to see where an idea came from | Lineage: the papers, open-source projects and engineering blogs that came before the talk |
@@ -141,7 +168,7 @@ Your description and marks are **saved only in your browser** and sent with each
 ## ✨ Features and the Google AI behind each
 
 ### 🎬 Video to concept graph
-- **You get:** an interactive 2D graph of the talk's concepts, with a timeline synced to the video. No video is downloaded.
+- **You get:** a map of the talk's ideas and a woven timeline synced to the video. No video is downloaded.
 - **Powered by:** **Gemini 4 Neon** reads the YouTube URL directly. Long talks are split into time windows and read in parallel, so an 81-minute keynote is fully covered.
 
 ### 📚 Lineage: where the ideas came from
@@ -157,7 +184,7 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Powered by:** browser speech recognition for the mic; **Gemini 4 Hydrogen** ranks talks from titles and suggests marks from topic summaries (cached by content).
 
 ### 🎯 Personal topic marks
-- **You get:** each topic has a ✓ I know this and a ★ I want to learn this button; AI suggestions are tagged until you change them.
+- **You get:** each topic has a ✓ I know this and a ★ I want to learn this button; suggestions are tagged **suggested** until you change them. A mark applies to every talk with that topic.
 - **Stored in:** your browser only (localStorage). Marks are sent with each request, so two people never see each other's picks.
 
 ### 💡 Personal analogies
@@ -165,7 +192,7 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Powered by:** **Gemini 4 Hydrogen** writes it; **gemini-embedding-2** picks the closest topic you marked known to anchor on. With nothing marked known, it uses your own description instead.
 
 ### 🔔 Proactive alerts: four triggers
-- **You get:** the copilot speaks up at four kinds of moment, each with its own colour and sound, on its own timeline lane:
+- **You get:** the copilot speaks up at four kinds of moment, each with its own colour and sound, and its own thread on the timeline:
   - ✓ **Familiar ground:** the talk reaches a topic you know
   - ★ **You wanted this:** the talk reaches a topic you want to learn
   - 📚 **Where it came from:** a paper, blog or project behind an idea is mentioned
@@ -173,7 +200,7 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Powered by:** moment detection is rules over the graph; the wording is personalised by **Gemini 4 Hydrogen**.
 
 ### 🗣️ Spoken companion
-- **You get:** each alert's one-line headline is spoken aloud, with the detail on the card; changing your picks mid-session changes later commentary without reconnecting.
+- **You get:** each alert's one-line headline is spoken aloud, one alert at a time, with the detail on screen; the alert stays in one place so your eyes stay on the video. Changing your marks mid-talk changes later commentary without reconnecting.
 - **Powered by:** **Gemini 4 Live** over a WebSocket (`send_context_update` carries your changes). Falls back to Gemini TTS, then browser speech.
 
 ### 🌏 Alerts in your language
@@ -181,15 +208,15 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Powered by:** **Gemini 4 Live Translate**, otherwise Gemini 4 Hydrogen text translation.
 
 ### ⚖️ Compare two ideas
-- **You get:** pick two ideas (or **⇄ Compare with another idea** from the Now card) for the shared foundation, key differences and trade-offs; related ideas are added to the full map.
+- **You get:** pick two ideas (or **⇄ Compare** from the Now card) for the shared foundation, key differences and trade-offs; related ideas are added to the full map.
 - **Powered by:** **Gemini 4 Neon**, structured JSON output.
 
 ### 🌐 Cross-language compare
-- **You get:** an English talk next to a Chinese or Japanese version, compared on slide density, concepts, case studies and framing. **Click an idea and both videos jump to it**, each to its own moment.
+- **You get:** an English talk next to a Chinese or Japanese version, with each talk's ideas on its own thread and shared ideas joined across, compared on slide density, case studies and framing. **Click an idea and both videos jump to it**, each to its own moment.
 - **Powered by:** **Gemini 4 Neon** watches both videos; **gemini-embedding-2** aligns the concepts.
 
 ### 🗂️ Conference tab
-- **You get:** talks picked for you, a scan of only the talks you choose, one merged topic list with suggested marks, and the talks ranked by your ★ topics.
+- **You get:** talks picked for you, a scan of only the talks you choose, and the talks ranked by your ★ topics, each showing the topics it covers so you check your marks once.
 - **Powered by:** the same parsed graphs, merged by concept name. Choosing talks costs nothing; only the talks you select are parsed.
 
 ### 🗺️ Map mode
@@ -198,7 +225,18 @@ Your description and marks are **saved only in your browser** and sent with each
 ### ☁️ Hosting
 - **Cloud Run**, **Vertex AI** (Gemini 3.x text, embeddings, speech), **Firestore**, **Cloud Storage**, **Secret Manager**
 
-> Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to saved results instead of failing, so a rate limit never breaks the UI. When that happens the header says **Offline: showing saved results**.
+> Every Gemini call has a fallback chain (`MODEL_FALLBACKS`) and falls back to saved results instead of failing, so a rate limit never breaks the page. When that happens the header says **Showing saved results (live search unavailable)**.
+
+## ⚠️ Known limitations
+
+- **Lineage and supersedes are model output.** Links are not independently checked, and supersedes carry no source quote yet.
+- **Video coverage is per window.** Long videos are split into up to 3 windows (~2400 s each) analysed in parallel. If a window fails, the graph notes a "coverage gap" and the partial result is not cached.
+- **Quota (429)** can hit individual windows. Failed windows are retried briefly, then skipped, or the app falls back to the placeholder fixture.
+- **First parse is slow:** about 1 minute when quota is healthy, up to ~10 minutes under load or retries. Later requests come from cache.
+- **No sync across devices:** your description and marks live in one browser; another browser or device starts fresh.
+- **Voice input needs a browser with speech recognition** (Chrome, Edge, Safari); elsewhere the 🎤 button is hidden and you type.
+- **Suggestions are guesses:** talk picks use titles only, and suggested marks are tagged **suggested** until you change them.
+- **Desktop only:** the layout is designed for a laptop or desktop screen.
 
 ## 🧠 How Clipestry uses Gemini
 
@@ -219,7 +257,7 @@ Gemini is the whole intelligence layer: there is no other model and no agent fra
 - **Job:** first fallback when Neon or Hydrogen is rate limited or overloaded (next entry in the `MODEL_FALLBACKS` chain)
 
 ### `gemini-4-live`: the spoken copilot
-- **Jobs:** speaks the alerts in a natural voice; takes your ✓/★ marks mid-session so later commentary adapts (one Live session per browser); also the single narrator of the demo video
+- **Jobs:** speaks the alerts in a natural voice; takes your ✓/★ marks mid-session so later commentary adapts (one Live session per browser)
 - **How:** Live API over a WebSocket (AI Studio key route, `v1beta`), audio out plus transcription, first audio in about 1 s; `send_client_content` carries the text to say and the context updates
 
 ### `gemini-4-live-translate`: spoken translation
@@ -320,43 +358,17 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | Frontend | Vite, React, TypeScript, Tailwind CSS |
-| Graph | `@xyflow/react` (2D interactive graph) |
+| Graph | `@xyflow/react` for the full map; SVG for the woven timeline and Lang Compare threads |
 | Video | YouTube IFrame Player API (`seekTo`, playback polling) |
 | Audio | Web Audio API chimes, browser `speechSynthesis` fallback, browser `SpeechRecognition` for the 🎤 input |
 | Backend | Python 3.11+, FastAPI, httpx |
 | AI | `google-genai` SDK only: `generate_content` (video by URL, Google Search grounding, structured JSON, `thinking_level`), the Live API (WebSocket audio), and `embed_content`. Gemini 4 first, with Gemini 3.x on Vertex AI as fallback. See the model table above |
 | Persistence | Firestore + Cloud Storage (used on Cloud Run); SQLite and local files locally. A Cloudflare D1/KV/R2 backend is implemented but untested and unused |
 | Hosting | Google Cloud Run (Docker, port 8080), Secret Manager for keys |
-| Demo tooling | Playwright screenshots, Codespaces devcontainer |
 
-## 🚶 User journeys
+## 🛠️ For developers
 
-### 1. First-time viewer: "Get me to the part I care about"
-1. On **Conference**, press 🎤 and say what you do and what you want, then **Find talks for me**.
-2. Keep the talks picked for you (or **Already parsed (free)**) and press **Scan**.
-3. Glance over the suggested ✓/★ marks and fix any that are wrong.
-4. Open the top-ranked talk and press play: the trigger lanes show where your topics appear, and the copilot speaks at each one.
-
-### 2. Learner: "Explain it in terms I already understand"
-1. Your description already says you run Kubernetes; or mark a topic you know with ✓.
-2. When a new idea comes up, the Now card shows **In your terms:** an analogy from your own work.
-3. Press **M** to see where it sits in the whole talk, Esc to return.
-
-### 3. Practitioner: "What does this replace?"
-1. Watch the **⚠ Legacy superseded** lane; the Now card shows Before → Now.
-2. Click a dot: the video jumps there, a low caution sound plays, and the alert explains the switch.
-3. Press **⇄ Compare with another idea** and read the shared foundation, differences and trade-offs.
-
-### 4. Quiet-room demo: "No waiting"
-1. Click **⏭ Next trigger** to step through the four trigger types.
-2. Each one plays its own sound, moves the Now card and map, and shows an alert card. The mic is only used if you press 🎤.
-
-### 5. Mid-session change of mind
-1. Open **Your topics** above the video and flip a topic to ✓ or ★.
-2. Your own Live session receives a context update, so later commentary changes without reconnecting.
-3. Choose 中文, 日本語 or Español in the copilot to hear the alerts in that language.
-
-## 🔑 Gemini route: API key or Vertex AI
+### Gemini route: API key or Vertex AI
 
 - **Vertex AI:** set `GEMINI_BACKEND=vertex` and `GOOGLE_CLOUD_PROJECT=<project>`. No API key; usage bills to the project's linked billing account.
   - Run `gcloud auth application-default login` once locally.
@@ -364,7 +376,7 @@ flowchart LR
 - **AI Studio:** leave it unset and use `GEMINI_API_KEY`.
 - **Same code on both routes.** Vertex needs an explicit video mime type and returns one embedding per list unless items are sent separately; both are handled in `backend/services/gemini_media.py`.
 
-## ▶️ Run locally
+### Run locally
 
 ```bash
 cp .env.example .env            # add GEMINI_API_KEY; everything else is optional
@@ -375,24 +387,12 @@ uvicorn backend.main:app --port 8080
 
 For frontend development, run `npm run dev` in `frontend/` (port 5173, proxies to 8080). Playtest instructions are in `docs/PLAYTEST.md`. The API contract is in `docs/CONTRACT.md`. Screenshots: `cd tools && npm i && npx playwright install chromium && node screenshots.mjs` (set `CLIPESTRY_URL`; it only uses already-parsed talks).
 
-## 🧱 Build slices
+### Developer docs
 
-| Slice | Scope |
-|---|---|
-| P0 | Discovery, knowledge picker, analogies, YouTube embed, 4-track timeline, 2D graph |
-| P1 | Proactive alerts with chimes, Concept Diff |
-| P2 | Live voice, `send_context_update`, translation |
-| P3 | Embedding anchors for analogies |
-| P4 | Lang Compare, Conference tab |
-| P5 | Tell us about you (typed or spoken), picked talks, suggested marks, per-browser profile, map mode |
-
-## ⚠️ Known limitations
-
-- **No agent framework.** Discovery, graph, diff and proactive logic are plain Python functions behind a REST API. An earlier build had A2A-style endpoints and a Google ADK agent; nothing used them, so they were removed.
-- **Lineage and supersedes are model output.** Links are not independently checked, and supersedes carry no source quote yet.
-- **Video coverage is per window.** Long videos are split into up to 3 windows (~2400 s each) analysed in parallel. If a window fails, the graph notes a "coverage gap" and the partial result is not cached.
-- **Quota (429)** can hit individual windows. Failed windows are retried briefly, then skipped, or the app falls back to the placeholder fixture.
-- **First parse is slow:** about 1 minute when quota is healthy, up to ~10 minutes under load or retries. Later requests come from cache.
-- **No sync across devices:** your description and marks live in one browser; another browser or device starts fresh.
-- **Voice input needs a browser with speech recognition** (Chrome, Edge, Safari); elsewhere the 🎤 button is hidden and you type.
-- **Suggestions are guesses:** talk picks use titles only, and suggested marks are tagged AI until you change them.
+- [`docs/CONTRACT.md`](docs/CONTRACT.md): the API contract
+- [`docs/PLAYTEST.md`](docs/PLAYTEST.md): how to playtest
+- [`docs/DATA.md`](docs/DATA.md) and [`docs/PAIRS.md`](docs/PAIRS.md): data and the language pairs
+- [`docs/BUGS.md`](docs/BUGS.md): bugs we hit, how we found them, and how we prevent them
+- [`docs/LESSONS.md`](docs/LESSONS.md): lessons learned
+- [`docs/UX-BACKLOG.md`](docs/UX-BACKLOG.md): UX review findings and their fixes
+- [`PRODUCT.md`](PRODUCT.md): the product and design brief
