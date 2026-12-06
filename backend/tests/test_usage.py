@@ -42,3 +42,11 @@ def test_api_requests_are_logged_without_the_address_or_the_body(client, capsys)
     rec = [l for l in lines(capsys) if l["event"] == "request"]
     assert [r["path"] for r in rec] == ["/api/sessions"] and rec[0]["status"] == 200
     assert set(rec[0]) == {"severity", "log", "ts", "event", "path", "method", "status", "ms", "feature", "viewer"}
+
+
+def test_opening_the_app_is_one_page_view_and_assets_are_not(client, capsys):
+    client.get("/")
+    client.get("/some/deep/link")
+    client.get("/assets/missing.js")
+    ev = [l for l in lines(capsys) if l["event"] == "page_view"]
+    assert len(ev) == 2 and set(ev[0]) == {"severity", "log", "ts", "event", "viewer"}

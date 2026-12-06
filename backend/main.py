@@ -38,6 +38,10 @@ async def rate_limit(request: Request, call_next):
 async def usage_log(request: Request, call_next):
     """One usage line per API request (see services/usage.py). Gemini calls made while serving it are tagged with the same feature and viewer."""
     path = request.url.path
+    if request.method == "GET" and not path.startswith(("/api/", "/assets/", "/generated_assets/")) and "." not in path.rsplit("/", 1)[-1]:
+        usage.viewer.set(usage.viewer_hash(guard.client_ip(request), request.headers.get("user-agent", "")))
+        usage.record_page_view()   # opening the app (the page itself), the basis of "visits"
+        return await call_next(request)
     if not path.startswith("/api/") or path == "/api/health":
         return await call_next(request)
     usage.feature.set("/".join(path.split("/")[:3]))   # /api/graph/abc -> /api/graph

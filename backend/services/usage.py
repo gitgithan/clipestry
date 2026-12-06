@@ -62,3 +62,8 @@ def record_call(kind: str, model: str, resp: Any = None, *, items: int = 0, char
 def record_request(path: str, method: str, status: int, started: float) -> None:
     _emit({"event": "request", "path": path, "method": method, "status": status, "ms": int((time.time() - started) * 1000),
            "feature": feature.get(), "viewer": viewer.get()})
+
+
+def record_page_view() -> None:
+    """The app page was opened (one per page load; assets and API calls are not counted)."""
+    _emit({"event": "page_view", "viewer": viewer.get()})
