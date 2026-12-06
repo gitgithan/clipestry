@@ -208,7 +208,7 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
           </div>
         </div>
       </div>
-      <p className="text-[13px] text-slate-300 leading-snug max-w-[80ch]">
+      <p className="text-[13px] text-slate-300 leading-snug max-w-[62ch]">
         <b className="text-slate-100">Triggers</b> are the dots on the coloured threads: the moments the copilot speaks up, with a matching sound. Click any dot to jump there and hear that alert, or press <b className="text-slate-100">⏭ Next trigger</b>. The ✓ and ★ dots appear after you mark topics in step 2; 📚 and ⚠ are always on.
       </p>
     </div>

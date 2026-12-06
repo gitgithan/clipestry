@@ -40,7 +40,7 @@ export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, o
   const speaking = !!a && speakingUid === a.uid
   const status = !a ? '' : speaking ? '🔊 speaking' : muted && !slot?.done ? 'muted' : slot?.done ? 'said' : 'next up'
   return (<>
-    <section className="panel p-3 shrink-0" aria-label="Copilot alert">
+    <section className="shrink-0 px-1" aria-label="Copilot alert">
       <div className="flex items-center justify-between gap-2 mb-2 h-7">
         <span className="label">Copilot</span>
         <div className="flex items-center gap-1.5">

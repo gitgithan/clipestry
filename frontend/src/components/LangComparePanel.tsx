@@ -210,7 +210,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         {(res.a.summary_en || res.b.summary_en) && (
           <section className="panel p-3">
             <div className="label mb-2">What each talk is about</div>
-            <div className="grid grid-cols-2 gap-6 text-[13px] leading-snug [&>p]:max-w-[75ch]">
+            <div className="grid grid-cols-2 gap-6 text-[13px] leading-snug [&>p]:max-w-[62ch]">
               <p className="text-slate-300"><b style={{ color: C_A }}>EN</b> {res.a.summary_en}</p>
               <p className="text-slate-300"><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> {res.b.summary_en}</p>
             </div>
@@ -227,7 +227,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
             <div className="space-y-2 text-[13px]">
               <div><b style={{ color: C_A }}>EN</b> <span className="text-slate-300">{res.density.a.visual_style}</span></div>
               <div><b style={{ color: C_B }}>{res.b.lang.toUpperCase()}</b> <span className="text-slate-300">{res.density.b.visual_style}</span></div>
-              {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[13px] text-slate-300 max-w-[75ch]">{res.density.a.evidence} {res.density.b.evidence}</p>}
+              {(res.density.a.evidence || res.density.b.evidence) && <p className="text-[13px] text-slate-300 max-w-[62ch]">{res.density.a.evidence} {res.density.b.evidence}</p>}
             </div>
           </div>
         </section>
@@ -261,7 +261,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
           <div className="panel p-3">
             <div className="flex items-center mb-2"><span className="label">Takeaways</span>
               <button className="btn ml-auto" onClick={narrate}>{narrating ? 'Narrating…' : 'Narrate takeaways'}</button></div>
-            <ul className="list-disc ml-4 text-[14px] text-slate-300 space-y-1 max-w-[80ch]">{res.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
+            <ul className="list-disc ml-4 text-[14px] text-slate-300 space-y-1 max-w-[64ch]">{res.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
           </div>
         </section>
       </>)}

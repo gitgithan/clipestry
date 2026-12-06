@@ -234,7 +234,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             {ranked.map((v, i) => {
               const more = open.has(v.video_id)
               return (
-              <div key={v.video_id} className="rounded-lg border border-white/10 bg-ink-800/60 p-3 space-y-2 flex flex-col">
+              <div key={v.video_id} className="border-t border-ink-500 pt-3 pb-1 space-y-2 flex flex-col">
                 <div className="flex items-start gap-2">
                   <span className="font-mono text-xs text-slate-300 mt-0.5">#{i + 1}</span>
                   <span className="text-[14px] font-semibold text-slate-100 leading-snug line-clamp-2" title={v.title}>{v.title}</span>
