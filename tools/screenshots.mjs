@@ -14,6 +14,8 @@ const mk = async (w, h) => { const c = await b.newContext({ viewport: { width: w
     const res = await r.fetch({ postData: JSON.stringify(q) })
     try { const j = await res.json(); if (j.event && typeof j.event.at_s === 'number') last = j.event.at_s } catch {}
     await r.fulfill({ response: res }) })
+  p.setDefaultTimeout(60000); p.on('crash', () => console.log('page crashed'));
+  await p.routeWebSocket(/\/ws\/live/, ws => ws.close())   // no live voice in screenshots (audio playback is not needed and has crashed the page)
   await p.goto(BASE, { waitUntil: 'domcontentloaded' }); return p }
 
 if (process.env.ONLY !== 'lang') {   // ONLY=lang retakes just the Lang Compare shots
@@ -30,7 +32,7 @@ if (!safe) throw new Error('would parse new talks')
 await c0.getByRole('button', { name: /^Scan \d+ selected/ }).click()
 await c0.waitForSelector('text=/Marked \\d+ topic/', { timeout: 90000 })
 // a couple of hand marks so ✓ shows too
-for (const t of ['Agentic AI', 'Amazon Bedrock']) { const chip = c0.locator('span.inline-flex', { hasText: t }).first(); await chip.getByRole('button', { name: 'I know this' }).click().catch(() => {}); await c0.waitForTimeout(250) }
+for (const t of ['Agentic AI', 'Amazon Bedrock']) { const chip = c0.locator('span.inline-flex', { hasText: t }).first(); await chip.locator('button[title="I know this"]').click().catch(() => {}); await c0.waitForTimeout(250) }
 await c0.waitForTimeout(1500)
 await c0.screenshot({ path: `${OUT}/conference.png` })
 const marks = await c0.evaluate(() => localStorage.getItem('clipestry-marks'))
@@ -39,20 +41,26 @@ await c0.close()
 
 // Single video at laptop size, same profile
 const p = await mk(1440, 900)
+await p.waitForSelector('textarea', { timeout: 60000 })   // let the app load first, or its first save overwrites the seeded marks
 await p.evaluate(([m, w, a]) => { localStorage.setItem('clipestry-marks', m); localStorage.setItem('clipestry-why', w); localStorage.setItem('clipestry-about', a); localStorage.setItem('howto-hidden', '1') }, [marks, why, ABOUT])
 await p.reload({ waitUntil: 'domcontentloaded' })
 await p.getByRole('button', { name: /Single video/ }).click(); await p.waitForSelector('select')
 await p.locator('select').first().selectOption('0wajYQ2eZGA'); await p.waitForSelector('text=Now discussing', { timeout: 60000 }); await p.waitForTimeout(2000)
 // "Your topics" panel open
-await p.getByRole('button', { name: /Your topics/ }).click(); await p.waitForTimeout(800)
+if ((await p.getByRole('button', { name: /Your topics/ }).getAttribute('aria-expanded')) !== 'true') await p.getByRole('button', { name: /Your topics/ }).click()
+await p.waitForTimeout(800)
 { await p.waitForTimeout(1500); const bb = await p.locator('section.panel:visible', { hasText: 'Your topics' }).first().boundingBox(); await p.screenshot({ path: `${OUT}/your-topics.png`, clip: { x: 0, y: 56, width: 1440, height: Math.min(844, bb.y + bb.height + 12 - 56) } }) }
 await p.getByRole('button', { name: /Your topics/ }).click(); await p.waitForTimeout(400)
+if (/0 ✓ 0 ★/.test(await p.getByRole('button', { name: /Your topics/ }).innerText())) throw new Error('marks did not carry over')
+console.log('next triggers')
 for (let i = 0; i < 3; i++) { await p.getByRole('button', { name: /Next trigger/ }).click(); await p.waitForTimeout(3000) }
-const lum = async () => { const f = `${OUT}/../_p.png`; await p.locator('iframe').first().screenshot({ path: f }); return execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-vf', 'crop=iw*0.8:ih*0.6:iw*0.1:ih*0.1,scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-']).readUInt8(0) }
-for (let k = 0; k < 8 && (await lum()) < 35; k++) await p.waitForTimeout(2500)
+console.log('wait video')
+const lum = async () => { const f = `${OUT}/../_p.png`; const bb = await p.locator('iframe').first().boundingBox(); await p.screenshot({ path: f, clip: bb, timeout: 15000 }); return execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-vf', 'crop=iw*0.8:ih*0.6:iw*0.1:ih*0.1,scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-']).readUInt8(0) }
+for (let k = 0; k < 16 && (await lum()) < 35; k++) { await p.waitForTimeout(2500); if (k % 4 === 3) { const yf = p.frames().find(f => /youtube/.test(f.url())); await yf?.evaluate(() => document.querySelector('video')?.play()).catch(() => {}) } }
+console.log('video lum', await lum())
 await p.getByRole('button', { name: /Explain this in terms/ }).click().catch(() => {}); await p.waitForTimeout(6000)
 await p.mouse.move(700, 880); await p.waitForTimeout(400)
-await p.screenshot({ path: `${OUT}/single-video.png` })
+await p.screenshot({ path: `${OUT}/single-video.png` }); console.log('single-video')
 await p.keyboard.press('m'); await p.waitForTimeout(2500)
 await p.locator('button.react-flow__controls-fitview').first().click().catch(() => {}); await p.waitForTimeout(1200)
 await p.screenshot({ path: `${OUT}/map-mode.png` })
@@ -71,22 +79,24 @@ await p.screenshot({ path: `${OUT}/compare-ideas.png` })
 }
 
 // Lang Compare (pairs and comparison are cached for the CEO keynote)
-const q = await mk(1600, 1300)
-await q.locator('nav button', { hasText: 'Lang Compare' }).click(); await q.waitForTimeout(800)
-await q.getByRole('button', { name: '中文', exact: true }).click(); await q.getByRole('button', { name: /Find .* versions/ }).click()
-await q.getByRole('button', { name: /Compare with the English talk/ }).first().waitFor({ timeout: 90000 })
-await q.getByRole('button', { name: /Compare with the English talk/ }).first().click()
-await q.waitForSelector('text=Slide density', { timeout: 150000 }); await q.waitForTimeout(4000)
-// simultaneous seek: click a shared idea, both videos jump to where each talk covers it.
-// Start each player on its own first: two YouTube players starting at once in automated Chromium can leave one stuck.
+// Simultaneous seek: click a shared idea, both videos jump to where each talk covers it. In automated Chromium a
+// YouTube player sometimes stays stuck at readyState 0 for good (random, not timing); then reload and try again.
+let q = await mk(1600, 1300)
 const yt = () => q.frames().filter(f => /youtube/.test(f.url()))
 const vstate = () => Promise.all(yt().map(f => f.evaluate(() => { const v = document.querySelector('video'); return v ? [v.readyState, v.currentTime] : [0, 0] }).catch(() => [0, 0])))
-for (const id of ['b:c1', 'a:c1']) { await q.locator(`.react-flow__node[data-id="${id}"]`).click(); for (let k = 0; k < 12; k++) { await q.waitForTimeout(1000); if ((await vstate()).filter(v => v[0] >= 3).length >= (id === 'b:c1' ? 1 : 2)) break } }
-for (const f of yt()) await f.evaluate(() => document.querySelector('video')?.pause()).catch(() => {})
-await q.locator('.react-flow__node[data-id="a:c8"]').click()
-for (let k = 0; k < 20; k++) { await q.waitForTimeout(1000); const v = await vstate(); if (v.length === 2 && v.every(x => x[0] >= 3 && x[1] > 60)) break }
+let ok = false
+for (let tryN = 1; tryN <= 5 && !ok; tryN++) {
+  if (tryN > 1) { await q.context().close(); q = await mk(1600, 1300) }   // a reload in the same context kept failing
+  await q.locator('nav button', { hasText: 'Lang Compare' }).click(); await q.waitForTimeout(800)
+  await q.getByRole('button', { name: '中文', exact: true }).click(); await q.getByRole('button', { name: /Find .* versions/ }).click()
+  await q.getByRole('button', { name: /Compare with the English talk/ }).first().click()
+  await q.waitForSelector('text=Slide density', { timeout: 150000 }); await q.waitForTimeout(3000)
+  await q.locator('.react-flow__node[data-id="a:c8"]').click()
+  for (let k = 0; k < 10 && !ok; k++) { await q.waitForTimeout(1000); const v = await vstate(); ok = v.length === 2 && v.every(x => x[0] >= 3 && x[1] > 60) }
+  console.log('lang seek try', tryN, ok ? 'both jumped' : 'a player stuck', JSON.stringify(await vstate()))
+}
+if (!ok) throw new Error('a Lang Compare player never played')
 await q.waitForTimeout(2500)
-console.log('seek', JSON.stringify(await vstate()))
 await q.locator('.react-flow__node[data-id="a:c8"]').hover()
 await q.evaluate(() => document.querySelector('.overflow-y-auto')?.scrollTo(0, 0)); await q.waitForTimeout(500)
 await q.screenshot({ path: `${OUT}/lang-seek.png` })
