@@ -234,7 +234,7 @@ export default function App() {
         </div>
         <aside className="min-h-0 flex flex-col gap-3">
           {graph ? (<>
-            <NowCard graph={graph} concept={center} knowledge={knowledge} analogy={analogy} analogyLoading={analogyLoading} onPick={selectConcept} onExplain={c => void explain(c)}
+            <NowCard graph={graph} concept={center} knowledge={knowledge} analogy={analogy} analogyLoading={analogyLoading} onBrowse={c => { setFollow(false); void explain(c) }} onExplain={c => void explain(c)}
               onCompare={c => { setDiffA(c.id); showTab('diff') }} onSources={() => showTab('sources')} />
             <ProactiveCopilot alerts={copilot.alerts} slot={copilot.slot} queue={copilot.queue} muted={copilot.muted} onMute={copilot.setMuted}
               speakingUid={copilot.speakingUid} onAlertClick={clickAlert} onReplay={copilot.replay}

@@ -132,7 +132,7 @@ export default function ConceptGraph2D(p: Props) {
           </div>
           {p.selected.summary && <p className="text-[13px] text-slate-400 mt-1.5">{p.selected.summary}</p>}
           <div className="mt-2 rounded-lg bg-ink-900/80 border border-white/5 p-2">
-            {p.analogyLoading ? <span className="text-[13px] text-slate-300">Finding a bridge from what you know…</span>
+            {p.analogyLoading ? <span className="text-[13px] text-slate-300" role="status"><span aria-hidden="true" className="inline-block w-3 h-3 mr-1.5 align-[-2px] rounded-full border-2 border-accent border-t-transparent animate-spin motion-reduce:animate-none" />Finding a bridge from what you know…</span>
               : p.analogy ? (<>
                 {p.analogy.anchor_label && <div className="text-xs text-known mb-1">≈ like {p.analogy.anchor_label}</div>}
                 <p className="text-[14px] leading-snug text-slate-200">{p.analogy.text}</p></>)

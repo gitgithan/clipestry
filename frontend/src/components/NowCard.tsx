@@ -7,13 +7,13 @@ import { TRIGGERS } from '../utils/triggers'
 interface Props {
   graph: Graph; concept: Concept | null; knowledge: Record<string, KState>
   analogy: Analogy | null; analogyLoading: boolean
-  onPick: (c: Concept) => void; onExplain: (c: Concept) => void; onCompare?: (c: Concept) => void; onSources?: () => void
+  onBrowse: (c: Concept) => void; onExplain: (c: Concept) => void; onCompare?: (c: Concept) => void; onSources?: () => void
 }
 
 /** What the talk is discussing right now: type, summary, what it replaces, and an analogy in the user's terms. */
 // Fixed height, so the alert slot under it never moves; a long explanation scrolls inside the card.
 const BOX = 'panel p-4 border-t-[3px] !border-t-accent shrink-0 h-[318px] flex flex-col'
-export default function NowCard({ graph, concept: c, knowledge, analogy, analogyLoading, onPick, onExplain, onCompare, onSources }: Props) {
+export default function NowCard({ graph, concept: c, knowledge, analogy, analogyLoading, onBrowse, onExplain, onCompare, onSources }: Props) {
   if (!c) return (
     <section className={BOX}>
       <div className="label">Now discussing</div>
@@ -29,9 +29,9 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
   return (
     <section className={BOX}>
       <div className="flex items-center gap-2 text-xs text-slate-300 min-w-0">
-        {prev && <button className="truncate max-w-[30%] hover:text-slate-100" title={`Previous: ${prev.label}`} onClick={() => onPick(prev)}>‹ {prev.label}</button>}
+        {prev && <button className="truncate max-w-[30%] hover:text-slate-100" title={`Previous topic: ${prev.label} (the video keeps playing)`} onClick={() => onBrowse(prev)}>‹ {prev.label}</button>}
         <b className="text-accent tracking-[0.08em] shrink-0">NOW DISCUSSING</b>
-        {next && <button className="truncate max-w-[30%] hover:text-slate-100 ml-auto" title={`Next: ${next.label}`} onClick={() => onPick(next)}>{next.label} ›</button>}
+        {next && <button className="truncate max-w-[30%] hover:text-slate-100 ml-auto" title={`Next topic: ${next.label} (the video keeps playing)`} onClick={() => onBrowse(next)}>{next.label} ›</button>}
       </div>
       <div className="flex gap-3 items-center mt-2">
         <div className="w-[72px] h-[50px] shrink-0 rounded-lg bg-accent/10 border border-accent/20 grid place-items-center text-accent"><KindIcon kind={c.kind} size={24} stroke={1.8} /></div>
@@ -51,7 +51,7 @@ export default function NowCard({ graph, concept: c, knowledge, analogy, analogy
       <div className="mt-2.5 rounded-lg bg-ink-950/50 border border-white/5 px-3 py-2 text-[13px] leading-snug flex-1 min-h-0 overflow-y-auto">
         {mine && !mine.anchor_label ? <span className="text-slate-300">Tell us about you in “Your topics”, or mark a topic you know (✓), to get this explained in your terms.</span>
           : mine ? <><b className="text-known">In your terms{mine.anchor_label && mine.anchor_label !== 'your work' ? `, like ${mine.anchor_label}` : ''}:</b> {mine.text}</>
-          : analogyLoading ? <span className="text-slate-300">Finding a bridge from what you know…</span>
+          : analogyLoading ? <span className="text-slate-300" role="status"><span aria-hidden="true" className="inline-block w-3 h-3 mr-1.5 align-[-2px] rounded-full border-2 border-accent border-t-transparent animate-spin motion-reduce:animate-none" />Finding a bridge from what you know…</span>
           : <button className="text-accent font-semibold hover:underline" onClick={() => onExplain(c)}>Explain this in terms I know →</button>}
       </div>
       <div className="mt-1.5 flex items-center gap-3 text-[13px] min-w-0">

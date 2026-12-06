@@ -8,7 +8,7 @@ import type { Graph } from '../../src/types'
 
 const graph = graphJson as unknown as Graph
 const byId = (id: string) => graph.concepts.find(c => c.id === id)!
-const nowProps = { graph, knowledge: {}, analogy: null, analogyLoading: false, onPick: vi.fn(), onExplain: vi.fn() }
+const nowProps = { graph, knowledge: {}, analogy: null, analogyLoading: false, onBrowse: vi.fn(), onExplain: vi.fn() }
 
 describe('NowCard', () => {
   it('asks you to press play when nothing is being discussed', () => {
@@ -36,16 +36,16 @@ describe('NowCard', () => {
   })
 
   it('shows your mark, previous/next ideas and the analogy', async () => {
-    const onPick = vi.fn()
-    render(<NowCard {...nowProps} onPick={onPick} concept={byId('c3')} knowledge={{ c3: 'want' }}
+    const onBrowse = vi.fn()
+    render(<NowCard {...nowProps} onBrowse={onBrowse} concept={byId('c3')} knowledge={{ c3: 'want' }}
       analogy={{ concept_id: 'c3', anchor_concept_id: 'c2', anchor_label: 'Kafka', text: 'Like a managed broker.' }} />)
     expect(screen.getByText('★ YOU WANTED')).toBeInTheDocument()
     expect(screen.getByText(/In your terms, like Kafka:/)).toBeInTheDocument()
     expect(screen.getByText(/Like a managed broker\./)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Agent Guardrails ›/ }))
-    expect(onPick).toHaveBeenCalledWith(byId('c4'))
+    expect(onBrowse).toHaveBeenCalledWith(byId('c4'))
     await userEvent.click(screen.getByRole('button', { name: /‹ Event Sourcing/ }))
-    expect(onPick).toHaveBeenCalledWith(byId('c2'))
+    expect(onBrowse).toHaveBeenCalledWith(byId('c2'))
   })
 
   it('offers to explain when no analogy is loaded', async () => {

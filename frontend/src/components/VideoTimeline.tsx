@@ -79,12 +79,21 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
   // After a jump the player can report its old position until it catches up; trust the target until it gets there (at most 15 s: a cold player can take a while to load),
   // or the clock, the Now card and the next "Next trigger" would use a stale time.
   const pending = useRef<{ s: number; until: number } | null>(null)
-  const seek = (s: number) => { pending.current = { s, until: Date.now() + 15000 }; try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } setT(s); cb.current.onTime(s) }
+  // A jump sent before the player is ready (e.g. the first "Next trigger" right after loading) is kept and sent from onReady,
+  // because YouTube drops seekTo/playVideo calls made before then.
+  const readyRef = useRef(false)
+  const queued = useRef<number | null>(null)
+  const sendSeek = (s: number) => { try { player.current?.seekTo(s, true); player.current?.playVideo?.() } catch { /* ignore */ } }
+  const seek = (s: number) => {
+    pending.current = { s, until: Date.now() + 15000 }
+    if (readyRef.current) sendSeek(s); else queued.current = s
+    setT(s); cb.current.onTime(s)
+  }
   useImperativeHandle(ref, () => ({ seekTo: seek }))
 
   useEffect(() => {
     let dead = false; let timer: number
-    setReady(false)
+    setReady(false); readyRef.current = false; queued.current = null
     loadYT().then(YT => {
       if (dead || !host.current) return
       host.current.innerHTML = '<div id="yt-target"></div>'
@@ -92,7 +101,12 @@ const VideoTimeline = forwardRef<VideoHandle, Props>(function VideoTimeline(
         videoId: graph.video.video_id, width: '100%', height: '100%',
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1 },  // YouTube's own keys (M = mute) would clash with ours
         events: {
-          onReady: () => { setReady(true); const d = player.current?.getDuration?.(); if (d && d > 0) setDur(d) },
+          onReady: () => {
+            readyRef.current = true; setReady(true)
+            const q = queued.current; queued.current = null
+            if (q !== null) { pending.current = { s: q, until: Date.now() + 15000 }; sendSeek(q) }
+            const d = player.current?.getDuration?.(); if (d && d > 0) setDur(d)
+          },
           onStateChange: e => cb.current.onPlaying(e.data === 1),
         },
       })

@@ -44,9 +44,10 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     // YouTube IFrame API: a player whose clock the test sets (window.__player.t); __lag makes seekTo report the old time.
     const w = window as any
     w.YT = { Player: class {
-      o: any; t = 0; seeks: number[] = []
-      constructor(id: string, o: any) { this.o = o; w.__player = this; const el = document.getElementById(id); if (el) el.textContent = 'fake player'; setTimeout(() => o.events.onReady({ target: this }), 10) }
-      seekTo(s: number) { this.seeks.push(s); if (!w.__lag) this.t = s }
+      // Like YouTube, calls made before onReady are dropped; __readyDelay (ms) holds onReady back.
+      o: any; t = 0; seeks: number[] = []; ready = false
+      constructor(id: string, o: any) { this.o = o; w.__player = this; const el = document.getElementById(id); if (el) el.textContent = 'fake player'; setTimeout(() => { this.ready = true; o.events.onReady({ target: this }) }, w.__readyDelay ?? 10) }
+      seekTo(s: number) { if (!this.ready) return; this.seeks.push(s); if (!w.__lag) this.t = s }
       getCurrentTime() { return this.t }
       getDuration() { return 600 }
       playVideo() { this.o.events.onStateChange({ data: 1 }) }
@@ -102,8 +103,9 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
 }
 
 /** Open the app and load the test talk in Single video. */
-export async function openTalk(page: Page) {
+export async function openTalk(page: Page, o: { readyDelay?: number } = {}) {
   await page.goto('/')
+  if (o.readyDelay) await page.evaluate(ms => { (window as any).__readyDelay = ms }, o.readyDelay)
   await page.getByLabel('Talk').selectOption(graph.video.video_id)
   await expect(page.getByRole('button', { name: /Full map/ }).first()).toBeVisible()
   await page.waitForFunction(() => !!(window as any).__player)

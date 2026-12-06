@@ -179,6 +179,31 @@ test.describe('Now card and Around this idea', () => {
     await setTime(page, 300)
     await expect(clock(page)).toHaveText('5:00 / 10:00')
   })
+
+  test('the first Next trigger before the player is ready still lands once it is', async ({ page }) => {
+    await setup(page)
+    await openTalk(page, { readyDelay: 1500 })
+    await page.getByRole('button', { name: /Next trigger/ }).click()
+    await expect(slot(page)).toContainText('You know Event Sourcing')
+    expect(await seeks(page)).toEqual([])   // the player is not ready yet: nothing sent
+    await expect.poll(() => seeks(page)).toEqual([60])
+    await page.waitForTimeout(600)
+    await expect(clock(page)).toHaveText('1:00 / 10:00')
+  })
+
+  test('‹ › in the Now card browse topics without moving the video', async ({ page }) => {
+    await setup(page)
+    await openTalk(page)
+    await setTime(page, 100)
+    await expect(nowHeading(page)).toHaveText('Event Sourcing')
+    const before = (await seeks(page)).length
+    await page.getByRole('button', { name: /^Amazon Bedrock ›/ }).click()
+    await expect(nowHeading(page)).toHaveText('Amazon Bedrock')
+    await page.waitForTimeout(600)
+    await expect(nowHeading(page)).toHaveText('Amazon Bedrock')   // stays on the browsed topic while the video plays on
+    expect((await seeks(page)).length).toBe(before)
+    await expect(clock(page)).toHaveText('1:40 / 10:00')
+  })
 })
 
 test.describe('map mode keys', () => {
