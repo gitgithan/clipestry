@@ -12,7 +12,7 @@ import json
 import os
 import time
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Optional
 
 feature: contextvars.ContextVar[str] = contextvars.ContextVar("usage_feature", default="")
 viewer: contextvars.ContextVar[str] = contextvars.ContextVar("usage_viewer", default="")
@@ -49,11 +49,18 @@ def _num(o: Any, name: str) -> int:
     return int(v) if isinstance(v, (int, float)) else 0
 
 
-def record_call(kind: str, model: str, resp: Any = None, *, items: int = 0, chars: int = 0) -> None:
+def talk_of(video_url: Optional[str]) -> str:
+    """The YouTube video id inside a watch address (empty when there is none)."""
+    import re
+    m = re.search(r"[?&]v=([\w-]{6,20})|youtu\.be/([\w-]{6,20})", video_url or "")
+    return (m.group(1) or m.group(2)) if m else ""
+
+
+def record_call(kind: str, model: str, resp: Any = None, *, items: int = 0, chars: int = 0, talk: str = "") -> None:
     """One Gemini call. Reads the token counts the API returned (none for embeddings: those record items and characters)."""
     try:
         u = getattr(resp, "usage_metadata", None)
-        rec: dict = {"event": "gemini_call", "kind": kind, "model": model, "feature": feature.get(), "viewer": viewer.get(), "origin": origin(),
+        rec: dict = {"event": "gemini_call", "kind": kind, "model": model, "feature": feature.get(), "viewer": viewer.get(), "origin": origin(), "talk": talk,
                      "in_tokens": _num(u, "prompt_token_count"), "out_tokens": _num(u, "candidates_token_count"),
                      "thought_tokens": _num(u, "thoughts_token_count"), "total_tokens": _num(u, "total_token_count")}
         by_mod: dict[str, int] = {}

@@ -79,7 +79,7 @@ def generate_json(model: str, prompt: str, video_url: Optional[str] = None) -> O
         for m in model_chain(model):
             try:
                 r = client_for(m).models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=_cfg(media_resolution="MEDIA_RESOLUTION_LOW"))
-                usage.record_call("generate_json", m, r)
+                usage.record_call("generate_json", m, r, talk=usage.talk_of(video_url))
                 if m != model:
                     log.warning("generate_json: %s unavailable, used fallback %s", model, m)
                 return json.loads(r.text)
@@ -129,7 +129,7 @@ def generate(model: str, parts_text: str, video_url: Optional[str] = None, windo
             for attempt in range(2):  # brief retry on the same model, then move to the next model
                 try:
                     r = client_for(m).models.generate_content(model=m, contents=[types.Content(role="user", parts=parts)], config=cfg)
-                    usage.record_call("generate_media", m, r)
+                    usage.record_call("generate_media", m, r, talk=usage.talk_of(video_url))
                     return extract_json(r.text)
                 except Exception as e:
                     last = e

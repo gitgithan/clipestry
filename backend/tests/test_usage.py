@@ -50,3 +50,10 @@ def test_opening_the_app_is_one_page_view_and_assets_are_not(client, capsys):
     client.get("/assets/missing.js")
     ev = [l for l in lines(capsys) if l["event"] == "page_view"]
     assert len(ev) == 2 and set(ev[0]) == {"severity", "log", "ts", "event", "viewer"}
+
+
+def test_the_talk_is_read_from_the_video_address(capsys):
+    assert usage.talk_of("https://www.youtube.com/watch?v=Q4zmoZfJdEs") == "Q4zmoZfJdEs"
+    assert usage.talk_of("https://youtu.be/abc_DEF-123") == "abc_DEF-123" and usage.talk_of(None) == ""
+    usage.record_call("generate_media", "m", None, talk="Q4zmoZfJdEs")
+    assert lines(capsys)[0]["talk"] == "Q4zmoZfJdEs"
