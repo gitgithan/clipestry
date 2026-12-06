@@ -49,7 +49,7 @@ export default function ProactiveCopilot({ alerts, slot, queue, muted, onMute, o
             </select>
             {translating && <span className="text-[11px] text-slate-300">translating…</span>}
           </>)}
-          <button className="btn !py-0.5 !px-2 !text-xs whitespace-nowrap" title="Stop the copilot's voice now and drop the waiting alerts (the video keeps playing)" onClick={onStop}>■ Stop voice</button>
+          <button className="btn !py-0.5 !px-2 !text-xs whitespace-nowrap disabled:opacity-40 disabled:cursor-default" disabled={speakingUid == null && queued === 0} title="Stop the copilot's voice now and drop the waiting alerts (the video keeps playing)" onClick={onStop}>■ Stop voice</button>
           <button className={`btn !py-0.5 !px-2 !text-xs whitespace-nowrap ${muted ? '!text-warn' : ''}`} title={muted ? 'Alerts are silent and wait for you; click to hear them again' : 'Keep the alerts on screen but silent; each waits until you press Next'} onClick={() => onMute(!muted)}>{muted ? '🔇 Unmute voice' : '🔊 Mute voice'}</button>
         </div>
       </div>

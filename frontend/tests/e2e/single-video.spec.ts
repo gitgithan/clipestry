@@ -47,9 +47,11 @@ test.describe('alert slot and queue', () => {
   test('alerts arriving during playback queue; when the voice finishes the next takes the slot; Stop voice drops the waiting ones', async ({ page }) => {
     const ctl = await setup(page)
     await openTalk(page)
+    await expect(page.getByRole('button', { name: /Stop voice/ })).toBeDisabled()   // idle: nothing speaking, nothing queued
     ctl.playback.push(PLAY_EVENTS.early, PLAY_EVENTS.mid, PLAY_EVENTS.late)
     await play(page)
     await expect(slot(page)).toContainText('Serverless has a history')
+    await expect(page.getByRole('button', { name: /Stop voice/ })).toBeEnabled()
     await expect(slot(page)).toContainText('🔊 speaking')
     await expect(slot(page).getByRole('button', { name: /Next ›\s*\+2 waiting/ })).toBeVisible()
     await expect(history(page)).not.toContainText('Old hosting is gone')

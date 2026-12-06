@@ -57,7 +57,7 @@ describe('ProactiveCopilot alert slot', () => {
   it('Next, ×, Clear all and Stop voice call their handlers', async () => {
     const u = userEvent.setup()
     const alerts = [alert(2, 20, 'Two'), alert(1, 10, 'One')]
-    const p = setup({ alerts, slot: { uid: 1, done: false }, queue: [2] })
+    const p = setup({ alerts, slot: { uid: 1, done: false }, queue: [2] })   // one waiting, so Stop voice is active
     await u.click(screen.getByRole('button', { name: /Next ›/ }))
     expect(p.onNext).toHaveBeenCalledTimes(1)
     expect(p.onAlertClick).not.toHaveBeenCalled()
@@ -77,5 +77,28 @@ describe('ProactiveCopilot alert slot', () => {
     const p = setup({ alerts, slot: { uid: 1, done: false } })
     await u.click(within(slotBox()).getByText('One'))
     expect(p.onAlertClick).toHaveBeenCalledWith(alerts[0])
+  })
+
+  describe('Stop voice', () => {
+    const stop = () => screen.getByRole('button', { name: /Stop voice/ })
+    it('is disabled while nothing is speaking and nothing waits', () => {
+      setup({ alerts: [alert(1, 10, 'One')], slot: { uid: 1, done: true }, speakingUid: null, queue: [] })
+      expect(stop()).toBeDisabled()
+    })
+    it('is disabled with no alerts at all', () => { setup(); expect(stop()).toBeDisabled() })
+    it('is active while the slot alert is speaking', async () => {
+      const p = setup({ alerts: [alert(1, 10, 'One')], slot: { uid: 1, done: false }, speakingUid: 1 })
+      expect(stop()).toBeEnabled()
+      await userEvent.click(stop())
+      expect(p.onStop).toHaveBeenCalledTimes(1)
+    })
+    it('is active while alerts are queued even if nothing is speaking', () => {
+      setup({ alerts: [alert(1, 10, 'One'), alert(2, 20, 'Two')], slot: { uid: 1, done: true }, speakingUid: null, queue: [2] })
+      expect(stop()).toBeEnabled()
+    })
+    it('is active while a replay from history is speaking', () => {
+      setup({ alerts: [alert(1, 10, 'One'), alert(2, 20, 'Two')], slot: { uid: 1, done: true }, speakingUid: 2 })
+      expect(stop()).toBeEnabled()
+    })
   })
 })

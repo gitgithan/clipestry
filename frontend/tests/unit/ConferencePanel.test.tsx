@@ -83,4 +83,34 @@ describe('ConferencePanel', () => {
     expect(screen.getByRole('button', { name: 'Scan 2 selected talks' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /leave out the/ })).not.toBeInTheDocument()
   })
+
+  describe('very long videos', () => {
+    const withDuration = (d: number) => {
+      const cands = { videos: conf.candidates.videos.map(v => v.video_id === 'v3' ? { ...v, duration_s: d } : v) }
+      const prev = globalThis.fetch
+      globalThis.fetch = vi.fn(async (u: RequestInfo | URL, ...r: any[]) => String(u).endsWith('/api/conference/candidates') ? json(cands) : (prev as any)(u, ...r)) as typeof fetch
+    }
+    const warning = /a very long video is selected and will take a long time/
+
+    it('warns when a talk over 3 hours is selected', async () => {
+      withDuration(4 * 3600)
+      render(<Harness />)
+      expect(await screen.findByText(warning)).toBeInTheDocument()
+    })
+
+    it('does not warn at exactly 3 hours or for ordinary talks', async () => {
+      withDuration(3 * 3600)
+      render(<Harness />)
+      await screen.findByRole('button', { name: 'Scan 3 selected talks' })
+      expect(screen.queryByText(warning)).not.toBeInTheDocument()
+    })
+
+    it('the warning goes away when the long talk is deselected', async () => {
+      withDuration(4 * 3600)
+      render(<Harness />)
+      await screen.findByText(warning)
+      await userEvent.click(screen.getByRole('checkbox', { name: /New Talk on Chips/ }))
+      expect(screen.queryByText(warning)).not.toBeInTheDocument()
+    })
+  })
 })
