@@ -12,13 +12,15 @@ const json = (data: unknown, status = 200) => ({ ok: status < 400, status, json:
 let calls: { path: string; body: any }[] = []
 let resolveTo: unknown = { kind: 'unknown' }
 let rankPicks: Record<string, string> | null = {}
+let parseAvailable = true
 const details: Record<string, unknown> = { [aws.id]: aws, [next.id]: next, big: bigCatalog(2000) }
 
 beforeEach(() => {
-  calls = []; resolveTo = { kind: 'unknown' }; rankPicks = {}
+  calls = []; resolveTo = { kind: 'unknown' }; rankPicks = {}; parseAvailable = true
   globalThis.fetch = vi.fn(async (u: RequestInfo | URL, init?: RequestInit) => {
     const path = String(u), body = init?.body ? JSON.parse(String(init.body)) : undefined
     calls.push({ path, body })
+    if (path === '/api/budget') return json({ parse: { available: parseAvailable, resets_in_s: 5 * 3600 } })
     if (path === '/api/catalog/resolve') return json(resolveTo)
     if (path === '/api/catalog/request') return json({ ok: true })
     if (path === '/api/catalog/rank') return rankPicks ? json({ picks: rankPicks }) : json({}, 500)
@@ -238,5 +240,30 @@ describe('CatalogPicker', () => {
     const lane = screen.getAllByTestId('lane')[0]
     await userEvent.click(within(lane).getByRole('button', { name: /^\+ \d+ more$/ }))
     expect(within(lane).getAllByTestId('talk').length).toBeGreaterThan(25)
+  })
+})
+
+
+describe('CatalogPicker when today\'s parsing capacity is used up', () => {
+  it('says so with the reset time, keeps the selection, and lets only already-parsed talks open', async () => {
+    parseAvailable = false
+    const onParse = vi.fn()
+    render(<Harness onParse={onParse} />)
+    await ready()
+    const free = (aws.talks as any[]).find(t => t.parsed && t.video_id)
+    const fresh = (aws.talks as any[]).find(t => !t.parsed && t.video_id)
+    ctrlClick(talk(fresh.id ?? fresh.video_id))
+    expect(await screen.findByTestId('budget-note')).toHaveTextContent(/used up.*resets in about 5 hours \(00:00 UTC\).*selection is kept/s)
+    expect(screen.getByRole('button', { name: /^Parse/ })).toBeDisabled()             // nothing free to open yet
+    ctrlClick(talk(free.id ?? free.video_id))
+    expect(screen.getByRole('button', { name: /^Parse/ })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: /^Parse/ }))
+    const [ids, newCount] = onParse.mock.calls[0]
+    expect(ids).toEqual([free.video_id]) ; expect(newCount).toBe(0)                    // the new talk is not sent, so nothing is refused and nothing lost
+  })
+  it('shows no note while capacity is available', async () => {
+    render(<Harness />)
+    await ready()
+    expect(screen.queryByTestId('budget-note')).toBeNull()
   })
 })

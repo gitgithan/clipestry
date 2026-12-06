@@ -26,6 +26,12 @@ def catalog_list():
     return {"conferences": catalog.listing()}
 
 
+@router.get("/api/budget")
+def budget():
+    """Whether new parses are possible today, and when that resets. Never the amount left: only whether it is gone."""
+    return {"parse": {"available": guard.remaining("parse") > 0, "resets_in_s": guard.reset_in_s()}}
+
+
 @router.get("/api/catalog/match")
 def catalog_match(url: str):
     """The catalog a pasted address belongs to: {id|null}. Unmatched links are not crawled (the UI offers a request instead)."""

@@ -20,517 +20,564 @@
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "The future of the web isn’t just interactive – it’s adaptive. Break the “chat wall” with agents that customize UIs for any context. Join the core teams behind A2UI, a native-first standard that treats UI as declarative data for ultimate security and performance, establishing your design system as the “trust catalog.” This session also features CopilotKit’s CEO discussing AG-UI, which connects all frontends and agent backends, and one of MCP Apps’ co-creators promoting agent UI standardization everywhere. Learn when to choose which approach for brand-consistent, agent-driven, and agent-generated design. Discover how this powers Gemini Enterprise, Google Search, and the future of the agentic web.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Alan Blount, Atai Barkai, Ido Salomon, Ni",
    "url": "https://www.youtube.com/watch?v=UsMDkEsR-ok",
    "video_id": "UsMDkEsR-ok",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2456
   },
   {
    "title": "Startups shipping at scale with Google DeepMind",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "In the AI world, your only real moat is iteration speed. Logan Kilpatrick and founders from the front lines will share their recipe for moving fast without breaking the model. We’ll look at real workflows using Google DeepMind’s models, the technical trade-offs of multimodality, and how to stay ahead of the next model release.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Logan Kilpatrick, Michele Catasta, Bianca Rangecroft, Jay Wu\n\nBRK2-157\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=RA_fQvXQ4aw",
    "video_id": "RA_fQvXQ4aw",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2085
   },
   {
    "title": "What's new with data agents",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover the latest in data analytics agents. In this session, we’ll explore enhanced built-in capabilities designed to streamline workflows across data engineering, data science, and conversational analytics. Learn to build custom agents grounded in your enterprise data using new developer tools, including the Agent Development Kit (ADK) and Model Context Protocol (MCP) integrations. Find out how to access these powerful features seamlessly via the Gemini CLI, Claude Code, Codex, and IDEs like VSCode to supercharge your productivity.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Manikandan Srinivasan, Ganesh Kumar Gella, Mauro Flores\n\nBRK2-037\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=Z-AfOcWO_kk",
    "video_id": "Z-AfOcWO_kk",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2755
   },
   {
    "title": "What's new in Google Cloud's agent platform",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore the next evolution of Google Cloud’s agent platform, designed to empower developers and enterprises to build, scale, and govern sophisticated AI agents. Discover our new, unified Gemini Enterprise Agent Platform Agent Builder, featuring a streamlined UX and a no-code/low-code Agent Designer to simplify the creation of complex, multi-agent workflows. Find out how our new Agent Registry, coupled with the agent marketplace, enables organizations to securely curate and distribute reusable components. Learn how we’re delivering enterprise-grade governance and quality at scale with a unified governance layer, new agent management capabilities, advanced observability with time-travel debugging, an integrated evaluation suite, and a managed simulation platform to ensure your agents are secure, reliable, and continuously improving. From a richer Agent Development Kit (ADK) with expanded l",
    "url": "https://www.youtube.com/watch?v=FxnjRYo3fpU",
    "video_id": "FxnjRYo3fpU",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2310
   },
   {
    "title": "What's new with Gemini from Google DeepMind",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join Google DeepMind for an exclusive look at what’s new with Gemini and the research breakthroughs defining the next generation of multimodal intelligence. We’ll showcase new workflows and demos designed to empower and inspire developers to build and scale agentic applications with Gemini. Discover what Gemini 3’s upgraded model reasoning, expanded context window processing, and enhanced multimodal tool use can enable in Vertex AI. And learn more about the research advancements for Gemini that are driving agent design.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: David Thacker, Michael Gerstenhaber, Michele Catasta\n\nBRK2-084\n#GoogleCloudNext\"",
    "url": "https://www.youtube.com/watch?v=92LvgAcR6fI",
    "video_id": "92LvgAcR6fI",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2177
   },
   {
    "title": "Power intelligent agents with AI-native databases",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "AI-native databases are essential for powering agents with enterprise data. Learn how they enable highly relevant context, automate operations, and manage risk. In this session, we’ll examine AI-powered search, natural language interfaces, multimodal queries, and graph retrieval-augmented generation (RAG). These move beyond simple retrieval, providing agents with high-fidelity, interconnected context. Discover how open standards like Model Context Protocol (MCP) and agentic IDEs streamline workflows for rapid, reliable deployment of agents.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Amit Ganesh, Yannis Papakonstantinou, David Soria Parra\n\nBRK2-021\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=7awKinJhGPo",
    "video_id": "7awKinJhGPo",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2975
   },
   {
    "title": "From prototype to production: 45 minutes to a reliable Gemini Enterprise Agent Platform agent",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Simple agents are easy. Reliable agents are hard. Join us for a high-velocity master class on the production-first approach to Gemini Enterprise Agent Platform. We’re breaking down the complex transition from a basic prompt to a hardened enterprise tool. First, connect your agent by using Model Context Protocol (MCP) servers for secure data context. Next, protect it by implementing enterprise-grade security guardrails. Then, inspect it by setting up observability to monitor agent behavior in real time. And finally, perfect it by running automated evaluations to ensure accuracy at scale. In this session, expect no fluff – just the architecture you need to ship with confidence.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Alibek Datbayev, Manasa Kandula, Naz Bayrak, Maria-Irène Căl",
    "url": "https://www.youtube.com/watch?v=fkCTifAqVGg",
    "video_id": "fkCTifAqVGg",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2691
   },
   {
    "title": "Building an AI app: A low-code guide for small teams",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Build intelligent experiences without a team of AI experts. By leveraging corporate data and Google Cloud databases – such as Cloud SQL and AlloyDB for PostgreSQL – you can easily implement advanced capabilities like natural language interfaces and hybrid search. We’ll demonstrate how to spin up a smart app in minutes with auto-generated code that uses Gemini for queries, image search, and recommendations. Join us to learn how to bring your data to life with AI through simple, low-code development.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Yoav Eilat, Rahul Deshmukh, Diego Gamboa\n\nBRK2-144\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=hOQ_pIFSvh0",
    "video_id": "hOQ_pIFSvh0",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2667
   },
   {
    "title": "Agent context engineering for production",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Homegrown sessions and state management can get you started, and local development environments can rely on filesystems and Git. But for scalable, maintainable deployed agents, you need more. Every LLM turn is a compiled view across the current state, ongoing session context, memory, various artifacts, tool responses, examples, and instructions. Join this session to discover how to go from “it works” to “it works great at scale” with context engineering best practices, architectures, and services.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: George Lee, Kimberly Milam, Jeff Dixon, Preethi Prabhakar\n\nBRK2-098\n#googlecloudnext",
    "url": "https://www.youtube.com/watch?v=YKLkHvzjFDk",
    "video_id": "YKLkHvzjFDk",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2538
   },
   {
    "title": "Engineering the future of Kubernetes for AI at scale",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "As the primary workloads of the enterprise shift to AI agents, inference, and large-scale batch processing, architecting hardware-aware platforms with high elasticity becomes essential. Join this session to explore the cutting-edge landscape of Kubernetes. Learn how Google, as the top open source contributor to Kubernetes for 11 consecutive years, is steering the industry’s direction by improving infrastructure fluidity, securing agentic workflows, and intelligently optimizing resources.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Kaslin Fields, Jago Macleod, Boaz Rant\n\nBRK2-127\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=yVvLjWDmb0Y",
    "video_id": "yVvLjWDmb0Y",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2418
   },
   {
    "title": "What's new in Looker: Empowering business users in the governed agentic era",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Trusted data defines the agentic era. Learn how Looker and Gemini redefine business intelligence by grounding AI in a governed semantic layer. In this session, we’ll unveil the latest Looker advancements, including dashboard agents that automate workflows and insights. Find out how to scale expertise and ensure consistency with shared pre-trained agents. Join us for an exclusive preview of Conversational Analytics, semantic model evolutions, and the next generation of embedded analytics. Discover how Looker is pushing the boundaries of data for the AI-first enterprise.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Karthik Ramakrishnan, Sean Zinsmeister, Thomas Seyller\n\nBRK1-038\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=u72ZSc8jLg4",
    "video_id": "u72ZSc8jLg4",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2440
   },
   {
    "title": "What's new in Cloud Run",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore new Cloud Run capabilities that simplify application deployment for AI agents and inference. This deep dive demonstrates how to power your most demanding workloads with unparalleled efficiency and flexibility. Join this session to learn how to use the latest serverless features to scale your applications seamlessly while reducing operational overhead. And discover how Cloud Run is evolving to meet the needs of the next generation of AI-driven development.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Steren Giannini, Belinda Runkle, Mimi Chen, Scott Kennedy\n\nBRK2-057\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=AoisAy_LGpI",
    "video_id": "AoisAy_LGpI",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2197
   },
   {
    "title": "The agent-quality flywheel: Using Gemini Enterprise Agent Platform evaluations to optimize agents",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Treating agent quality as a rigorous engineering discipline is the only way to scale. Stop guessing and start measuring. Join this session for a deep dive into the state-of-the-art techniques Google uses to build our own agents, and learn how to make them a part of your process. We’ll demonstrate how you can adopt the “Quality Flywheel” methodology, which includes bootstrapping effective offline evaluation with synthetic test generation, using LLM-as-a-judge autoraters and trajectory evaluations, performing user and environment simulation, identifying systemic failures in production with multi-turn autoraters and loss-pattern clustering, aligning test coverage with actual usage, and using automated optimization capabilities to scientifically refine performance. Ramp up with confidence.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Clou",
    "url": "https://www.youtube.com/watch?v=eLQAJqydXqY",
    "video_id": "eLQAJqydXqY",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2363
   },
   {
    "title": "Unifying vibe coding and production with Agent Studio on Gemini Enterprise Agent Platform",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "This session maps a complete critical user journey that unites the vibe coding of early ideation with the rigor of production engineering. We’ll demonstrate how to use Gemini Enterprise Agent Platform and Model Context Protocol (MCP) to create a workflow where different stakeholders can contribute to an app’s life cycle without friction. Follow the journey of a Gemini Enterprise Agent Platform-powered application from its initial prototype through development, deployment, and ongoing post-launch management of updates. And learn how MCP allows you to inject changes, tune models, and manage versions directly from your preferred environment – whether that’s a design tool or an IDE like VS Code – ensuring continuous improvement for your production agents.\n\nWatch more: 100+ sessions from Google Cloud Next 26 → https://www.googlecloudevents.com/next-vegas/\nSubscribe to Google Cloud Tech → http",
    "url": "https://www.youtube.com/watch?v=kIormMwOl64",
    "video_id": "kIormMwOl64",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1426
   },
   {
    "title": "Beyond the prompt: Build production-ready agents with Google's MCP servers",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join this session to explore Google’s fully managed remote Model Context Protocol (MCP) servers for services like Google Maps, Google Drive, Gmail, BigQuery, Cloud Run, Google Kubernetes Engine (GKE), and more. These MCP servers enable you to build robust, enterprise-grade AI agents that seamlessly connect your existing infrastructure. You’ll leave with a blueprint for building interoperable AI tools that work across any LLM or platform without the need to rewrite a single line of integration code.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Vidya Nagarajan, Tarun Gumar, Keren He, Levi Chen\n\nBRK2-223\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=df7ZdrBxlsE",
    "video_id": "df7ZdrBxlsE",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1843
   },
   {
    "title": "Scale AI agents in production",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Take agents from prototype to scaled production with Google’s modular, generally available agent platform services. Join this session to learn how to scale agents using our newly revamped runtime, which now offers fast cold starts and provisioning, personalization with memory bank and sessions services, and secure sandboxes to safely execute complex tasks like code execution and computer use. We’ll cover best practices like production observability and how to choose the deployment option that best fits your needs. Learn from customers who have crossed the generative AI divide and are running agents in production.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Elia Secchi, Ryan Ismert, Tejul Pandit, Praveen Dhas\n\nBRK3-021\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=LHcjN11nNPU",
    "video_id": "LHcjN11nNPU",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2104
   },
   {
    "title": "Agent development and AgentOps with BigQuery, ADK, and MCP",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join this session to learn about Agent Development Kit (ADK) and Model Context Protocol (MCP) integration methods that standardize how agents connect to your data while removing the need to build custom database connectors from scratch. Discover how to build agents with the ADK that accesses BigQuery for analysis, Google Maps for geospatial insights, and AlloyDB for transactions – all in a single workflow. Learn how to implement agent operations (AgentOps) for deep observability into both agent performance and cost with a single line of code.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Sandeep Karmarkar, Jiaxun Wu, Guillaume Blaquiere\n\nBRK2-048\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=tQGalTBL1Ek",
    "video_id": "tQGalTBL1Ek",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2327
   },
   {
    "title": "Accelerate R&D with Gemini-based agents Co-Scientist and AlphaEvolve",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Gemini-based agents like Co-Scientist and AlphaEvolve enable research and development organizations to accelerate knowledge discovery and scientific innovation. In this session, learn how customers have been using Co-Scientist and AlphaEvolve to accelerate the R&D process while staying fully integrated in their secure Google Cloud environment.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Tom Beyer, Mateusz Klimowicz, Rex Lin, Ercan Sükür\n\nBRK2-099\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=nhoLefVqv6I",
    "video_id": "nhoLefVqv6I",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2332
   },
   {
    "title": "Build AI agents on Cloud Run",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Move beyond the prototype and scale your AI agents into production with a robust serverless infrastructure. In this session, discover why Cloud Run is an ideal platform for running agents. And learn how to use Cloud Run for running distributed multi-agent systems with Model Context Protocol (MCP) tools, without managing servers.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Ryan Pei, Taylor Money, Edward Wright\n\nBRK2-059\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=zthWHEU3Y7M",
    "video_id": "zthWHEU3Y7M",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1759
   },
   {
    "title": "Accelerate CI/CD with coding agents",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn how generative AI transforms platform engineering through a zero-to-hero workflow. In this session, we’ll demonstrate how to use natural language to scaffold continuous integration and deployment (CI/CD) pipelines, manage Artifact Registry repositories, and streamline Identity and Access Management (IAM) authentication – all from the developer tools you already know and love. Discover how to automate containerization with Cloud Build and how to define promotion strategies in Cloud Deploy. Join us to learn how to trigger vulnerability scanning with simple prompts, and explore the architecture for translating prompts into Terraform.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Haroon Chaudhry, Yeshwanth Gunasekaran\n\nBRK3-020\n#googlecloudnext",
    "url": "https://www.youtube.com/watch?v=lRcMin582KI",
    "video_id": "lRcMin582KI",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1671
   },
   {
    "title": "Build AI agents at scale with Google Cloud",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "\"This spotlight session focuses on the \"\"how\"\" of scaling: building AI agents that can handle millions of interactions while maintaining peak performance. We will showcase how Google Cloud’s AI agent platform allows businesses to move from prototype to global production faster than ever. You will also learn how to leverage our AI agent platform to manage the entire lifecycle of your agents, while ensuring they grow alongside your business.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Brian Delahunty, Michael Gerstenhaber, Addy Osmani, Andrew McNamara, Sara Liao-Troth\n\nSPTL007\n#GoogleCloudNext\"",
    "url": "https://www.youtube.com/watch?v=ZRs1PHngOIA",
    "video_id": "ZRs1PHngOIA",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2802
   },
   {
    "title": "Build connected AI: Orchestrate tools and agents with registries and ADK",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Move beyond simple prototypes and build agents that can access your organization’s most critical data – whether it lives in third-party SaaS or legacy on-premises systems. In this session, learn how to use the Agent Development Kit (ADK) with Agent Registry to securely connect your agent to other agents and tools. We’ll cover the full builder’s journey – from discovering and integrating with existing Google and partner Model Context Protocol (MCP) servers to building custom MCP servers from scratch using the specification boost add-on to instantly transform any API into agent-ready tools.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Michael Vakoc, Mak Ahmad, Min Zu\n\nBRK2-096\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=C5zYVlBsHLQ",
    "video_id": "C5zYVlBsHLQ",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1773
   },
   {
    "title": "What's new in Google Cloud databases for the agentic era",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "The agentic era demands a unified, real-time architecture for delivering relevant, accurate experiences at scale with your enterprise data. Join this session to explore the latest Google Cloud database innovations designed to modernize your estate. Learn how these advancements enable you to quickly build AI apps and agents with multimodal data, while unifying operational and analytical workloads for real-time insights. Elevate the developer experience for frictionless development and simplified database management with AI.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Sailesh Krishnamurthy, Raj Pai, Samuel Moses, Wenzhe Cao\n\nBRK1-034\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=mSCxP1tzGsw",
    "video_id": "mSCxP1tzGsw",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2504
   },
   {
    "title": "What's new in AlloyDB: Scale PostgreSQL for agentic AI and hybrid clouds",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Demanding transactional, analytical, and AI workloads require more than standard PostgreSQL. In this session, learn how AlloyDB, a 100% PostgreSQL-compatible database, can empower your applications with agentic AI through its latest capabilities, including vector indexing, vector search, and natural language interfaces. Join us to find out what’s new in AlloyDB Omni, the downloadable edition for hybrid and multicloud environments, and gain insights into how to scale your workloads while achieving superior price-performance.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Sujatha Mandava, Ravi Murthy, Bhaven Avalani, Riaan Postma\n\nBRK2-022\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=vw1AzTNUiE4",
    "video_id": "vw1AzTNUiE4",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2741
   },
   {
    "title": "Boost AI context with hybrid search in Spanner",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Go beyond keyword search to get the most out of your operational data. In this session, learn to build sophisticated, AI-powered experiences with Spanner. Discover how to combine full-text and vector search into powerful multi-model queries that deeply understand user intent. We’ll unveil new AI innovations that simplify contextual search and retrieval-augmented generation (RAG) applications. Explore seamless integrations with Gemini Enterprise Agent Platform to create the next generation of contextual, intelligent, multi-model search.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Jeff Sosa, Girish Baliga, Alexander Christie\n\nBRK3-054\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=ZaR4aInpm6A",
    "video_id": "ZaR4aInpm6A",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2497
   },
   {
    "title": "Navigate the agentic shift in software development with Google",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "The future of software development is AI native. At Google, we integrate AI deeply into every stage of the software development life cycle (SDLC), moving beyond code assistance to create a collaborative environment between developers and intelligent agents. This session will explore how Google built an AI-native SDLC, showcasing how sophisticated agents transform code generation, testing, and refactoring. Discover how Google, acting as Customer Zero, drives innovation feedback loops, reshaping workflows and setting new standards for efficiency.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech",
    "url": "https://www.youtube.com/watch?v=Z9Zz75pmOeg",
    "video_id": "Z9Zz75pmOeg",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1950
   },
   {
    "title": "NoSQL for modern apps and AI: The future of Memorystore, Firestore, and Bigtable",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore the latest non-relational database advancements across Memorystore, Firestore, and Bigtable. In this essential session for developers, architects, and data engineers, we’ll detail the latest product releases, architectural innovations, customer stories, and product roadmaps designed to meet the most demanding AI and modern workloads. Join us for insight into the current state and future direction of Google Cloud’s high-performance, flexible, and scalable NoSQL service offerings for agentic and AI app experiences.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Vaibhav Govil, Phaneendhar Vemuru, Chethana Savalgi\n\nBRK1-035\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=Y7HwVL3LdNo",
    "video_id": "Y7HwVL3LdNo",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2747
   },
   {
    "title": "Beyond the hype: Orchestrating end-to-end developer workflows with agents",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "The latest DORA report tells us that while 80% of developers feel AI is enhancing their individual productivity, at the organizational level, more AI means more instability. This session shows you how to flip that script, replacing rigid workflows with agent-first development. Through a series of live demos, we'll dive into how Gemini CLI and Antigravity allow you to orchestrate agents that reason, plan, and act, while ensuring the core tenants of development such as reproducible builds, extensible integrations, and enterprise-grade trust.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Ricky Robinett, Aaron Wanjala, Azim Shaik, Doug McKenzie\n\nSPTL008\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=t6jH_GPFqgs",
    "video_id": "t6jH_GPFqgs",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2643
   },
   {
    "title": "What's new in Cloud SQL: Drive performance, high availability, and security",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore the latest innovations in Cloud SQL for MySQL, PostgreSQL, and SQL Server. In this session, we’ll discuss how we’re revolutionizing developer productivity and supporting mission-critical apps with uncompromised availability, performance, and security. And we’ll introduce new AI-driven capabilities for automated health management and fleet-wide insights. Join us to learn how Database Migration Service facilitates low-risk moves to the cloud, and gain the essential knowledge you need to optimize your database strategy today.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Bala Narasimhan, Itay Maoz, Abhishek Kumar\n\nBRK2-023\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=zKXbKmpqWB0",
    "video_id": "zKXbKmpqWB0",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2682
   },
   {
    "title": "Cross-cloud infrastructure for the agentic enterprise",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "To lead in AI, organizations must evolve their infrastructure and applications for the agentic era - where the foundation is adaptive and resilient. Agentic infrastructure requires service consistency at scale, performance, and security, while optimizing for TCO, sovereignty, and multi-cloud needs. That’s the power of Google’s agentic cross-cloud Infrastructure.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Muninder Sambi, Drew Bradstock, James Duncan, Fiona Tan\n\nSPTL002\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=gY95kEL-JGI",
    "video_id": "gY95kEL-JGI",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 3153
   },
   {
    "title": "Agent development and AgentOps with BigQuery, ADK, and MCP",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join this session to learn about Agent Development Kit (ADK) and Model Context Protocol (MCP) integration methods that standardize how agents connect to your data while removing the need to build custom database connectors from scratch. Discover how to build agents with the ADK that accesses BigQuery for analysis, Google Maps for geospatial insights, and AlloyDB for transactions – all in a single workflow. Learn how to implement agent operations (AgentOps) for deep observability into both agent performance and cost with a single line of code.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Sandeep Karmarkar, Jiaxun Wu, Guillaume Blaquiere\n\nBRK2-048\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=AKGV5wPQdd8",
    "video_id": "AKGV5wPQdd8",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2336
   },
   {
    "title": "From prompts to production: Startup multi-agent workflows",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Autonomous multi-agent systems are speeding up how startups build and scale. In this session, founders will share how they use frameworks like Agent Development Kit, Agent2Agent, and Model Context Protocol to orchestrate complex workflows, prototype faster, and deliver reliable next-gen AI solutions.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Jamie de Guerre, Akash Sharma, George Kichukov, Maxim Fateev\n\nBRK2-164\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=7FjVoGD3K-Y",
    "video_id": "7FjVoGD3K-Y",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2156
   },
   {
    "title": "Vibed into reality: Bring your ideas to life with Firebase and Google AI",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "As we enter the era of agent-native development, Firebase provides deep integrations with Google AI Studio to transform your vibed prototypes into feature-rich, production-ready apps. Join this session to learn how Firebase empowers coding agents to handle the toughest parts of building a robust backend, including provisioning databases, implementing user authentication, managing security, and even deploying apps – all without the need for manual configuration.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Kara Yu, Sam Phillips\n\nBRK2-081\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=vPmkEtAgJ_w",
    "video_id": "vPmkEtAgJ_w",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1187
   },
   {
    "title": "What's new for AI on GKE: Training, serving, and agents",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "The requirements for AI infrastructure are shifting rapidly, moving from frontier model serving to complex reinforcement learning and agentic workflows. Google Kubernetes Engine (GKE) has evolved to meet the moment. Join us for a high-speed tour of most critical GKE innovations released in the past year for AI training, serving, reinforcement learning, and agentic workloads. Explore new capabilities designed to make your AI workloads more reliable, scalable, and cost-effective. And take a peek at how Thinking Machines Lab and Baseten are using GKE for their AI workloads.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Nathan Beach, Colin McGrath, Myle Ott\n\nBRK2-118\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=XI726xo0a98",
    "video_id": "XI726xo0a98",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2252
   },
   {
    "title": "Building enterprise-grade AI agents: How enterprises scale business with Agentic AI on Google Cloud",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how leading enterprises are leveraging Agentic AI on Google Cloud to scale their business operations and drive innovation. This session features real-life stories from enterprise customers, highlighting practical approaches, challenges, and results in deploying Agentic AI solutions. Learn actionable strategies for building robust, enterprise-grade AI agents, and gain insights into accelerating transformation, optimizing processes, and enhancing customer experiences with the power of Google Cloud’s advanced AI technologies.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Piyush Saxena, Gina Fratarcangeli, Brandon Weilbacher, Josh Siebert, Kristina Rogers\n\nSPTL024\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=3vf9eL-LKUY",
    "video_id": "3vf9eL-LKUY",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2596
   },
   {
    "title": "Implementing DeepMind innovation: Deep research API",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "In this session, learn how Google DeepMind develops agents powered by Gemini that help improve performance and complete comprehensive research tasks. And discover how you can use Google Cloud to implement these techniques in your applications.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Advait Bopardikar, Philipp Schmid, Patrick Starling\n\nBRK2-090\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=05043f3GseE",
    "video_id": "05043f3GseE",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2347
   },
   {
    "title": "Enable autonomous data agents with BigQuery and Cloud Run",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Enterprise data is often trapped behind fragmented APIs and complex models, hindering AI agents from extracting insights. In this session, learn to build a production-grade Autonomous Data agent that bridges the gap between LLM reasoning and enterprise data. We’ll showcase an agent on Cloud Run using the new BigQuery Model Context Protocol (MCP) server to interact with data as a native tool.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Vlad Kolesnikov\n\nBRK3-019\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=nfCTJN42LyE",
    "video_id": "nfCTJN42LyE",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1597
   },
   {
    "title": "Under the hood for startups: How Google DeepMind makes modeling decisions",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "What actually happens between a research breakthrough and an API release? Google DeepMind product managers will pull back the curtain on the trade-offs made while building models such as Gemini, Gemma, and Nano Banana. Find out how we prioritize reasoning vs. latency and long context vs. cost, so you can align your startup’s roadmap with the next generation of frontier intelligence.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Olivier Lacombe, Rohan Doshi, Kate Olszewska, Andrew Carr, Naina Raisinghani\n\nBRK2-158\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=A4nNQfGqZIs",
    "video_id": "A4nNQfGqZIs",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2631
   },
   {
    "title": "Building next-gen audio-first experiences: Lessons from PlayStation",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Speech is the next frontier of multimodal interaction, transforming how users engage with technology. Move beyond basic voice commands and discover what it takes to deploy low-latency, audio-first agents at global scale. In this session, we’ll break down how PlayStation partnered with Google Cloud to redefine their player experience, evolving from standard voice tech to an intelligent system that achieved a massive reduction in operational costs while significantly increasing caption accuracy. We’ll dive deep into the technical architecture behind these results, demonstrating how Gemini Audio on Gemini Enterprise Agent Platform enables real-time multilingual speech-to-text (STT) support and hyper-natural text-to-speech (TTS) cues that improve accessibility for everyone. Whether you’re solving for immersive gaming or enterprise support, join us to get the production-ready blueprint for bu",
    "url": "https://www.youtube.com/watch?v=mJR1g4UJcLI",
    "video_id": "mJR1g4UJcLI",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1291
   },
   {
    "title": "Boost AI context with hybrid search in Spanner",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Go beyond keyword search to get the most out of your operational data. In this session, learn to build sophisticated, AI-powered experiences with Spanner. Discover how to combine full-text and vector search into powerful multi-model queries that deeply understand user intent. We’ll unveil new AI innovations that simplify contextual search and retrieval-augmented generation (RAG) applications. Explore seamless integrations with Gemini Enterprise Agent Platform to create the next generation of contextual, intelligent, multi-model search.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Jeff Sosa, Girish Baliga, Alexander Christie\n\nBRK3-054\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=fAf4Zh-CC08",
    "video_id": "fAf4Zh-CC08",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2664
   },
   {
    "title": "Beyond the hype: Orchestrating end-to-end developer workflows with agents",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "The latest DORA report tells us that while 80% of developers feel AI is enhancing their individual productivity, at the organizational level, more AI means more instability. This session shows you how to flip that script, replacing rigid workflows with agent-first development. Through a series of live demos, we'll dive into how Gemini CLI and Antigravity allow you to orchestrate agents that reason, plan, and act, while ensuring the core tenants of development such as reproducible builds, extensible integrations, and enterprise-grade trust.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Ricky Robinett, Aaron Wanjala, Azim Shaik, Doug McKenzie\n\nSPTL008\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=lxj4KfLhVHA",
    "video_id": "lxj4KfLhVHA",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 112
   },
   {
    "title": "Power intelligent agents with AI-native databases",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "AI-native databases are essential for powering agents with enterprise data. Learn how they enable highly relevant context, automate operations, and manage risk. In this session, we’ll examine AI-powered search, natural language interfaces, multimodal queries, and graph retrieval-augmented generation (RAG). These move beyond simple retrieval, providing agents with high-fidelity, interconnected context. Discover how open standards like Model Context Protocol (MCP) and agentic IDEs streamline workflows for rapid, reliable deployment of agents.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Amit Ganesh, Yannis Papakonstantinou, David Soria Parra\n\nBRK2-021\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=quzn4hOXQmI",
    "video_id": "quzn4hOXQmI",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2974
   },
   {
    "title": "From pilot to production: Scaling Gemini with proven practices",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Stop experimenting and start shipping. Leverage the successful patterns and lessons from leading enterprises and our internal teams who have landed dozens of impactful deployments. Join this session to learn how to build the methodological evaluation frameworks required to ensure performance at scale.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Arka Dhar, Donna Schut, Nick Frolov, Naren Koneru\n\nBRK2-085\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=dBRPi41nrJw",
    "video_id": "dBRPi41nrJw",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2619
   },
   {
    "title": "What's new in Google Cloud databases for the agentic era",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "The agentic era demands a unified, real-time architecture for delivering relevant, accurate experiences at scale with your enterprise data. Join this session to explore the latest Google Cloud database innovations designed to modernize your estate. Learn how these advancements enable you to quickly build AI apps and agents with multimodal data, while unifying operational and analytical workloads for real-time insights. Elevate the developer experience for frictionless development and simplified database management with AI.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Sailesh Krishnamurthy, Raj Pai, Samuel Moses, Wenzhe Cao\n\nBRK1-034\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=MNr7scIro9Y",
    "video_id": "MNr7scIro9Y",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2504
   },
   {
    "title": "The Gemini 3 playbook: Optimizing for quality, cost, and scale",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join this session for insights and best practices to optimize Gemini 3 applications for quality, cost, and scalability, gathered from our collaboration with top Google Cloud enterprise customers. We’ll deconstruct real-world implementation questions – ranging from complex agentic setups to high-volume data processing – and share the practical lessons learned. Learn how to adapt your prompting strategy to get the most from Gemini 3’s capabilities. Get concrete steps to reduce latency and manage token costs. Discover how to design prompts that are robust against production data distributions. Dive deep into advanced use cases for agents, long-context retrieval, and autoraters. And explore methods for updating existing prompts to align with Gemini 3’s standards.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/Go",
    "url": "https://www.youtube.com/watch?v=lbUkqPj63eQ",
    "video_id": "lbUkqPj63eQ",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2192
   },
   {
    "title": "Build connected AI: Orchestrate tools and agents with registries and ADK",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Move beyond simple prototypes and build agents that can access your organization’s most critical data – whether it lives in third-party SaaS or legacy on-premises systems. In this session, learn how to use the Agent Development Kit (ADK) with Agent Registry to securely connect your agent to other agents and tools. We’ll cover the full builder’s journey – from discovering and integrating with existing Google and partner Model Context Protocol (MCP) servers to building custom MCP servers from scratch using the specification boost add-on to instantly transform any API into agent-ready tools.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\nSpeakers: Michael Vakoc, Mak Ahmad, Min Zu\n\nBRK2-096\n#GoogleCloudNext",
    "url": "https://www.youtube.com/watch?v=bjaXpSz4ao0",
    "video_id": "bjaXpSz4ao0",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 1767
   },
   {
    "title": "Boost AI context with hybrid search in Spanner",
    "track": null,
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Go beyond keyword search to get the most out of your operational data. In this session, learn to build sophisticated, AI-powered experiences with Spanner. Discover how to combine full-text and vector search into powerful multi-model queries that deeply understand user intent. We’ll unveil new AI innovations that simplify contextual search and retrieval-augmented generation (RAG) applications. Explore seamless integrations with Gemini Enterprise Agent Platform to create the next generation of contextual, intelligent, multi-model search.\n\nWatch more Google Cloud Next 2026 Sessions → https://goo.gle/gcloud-next-2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech",
    "url": "https://www.youtube.com/watch?v=gV5NEo8-LFI",
    "video_id": "gV5NEo8-LFI",
    "provenance": "playlist PLIivdWyY5sqLZY4WH03ns4Pt2B8VzE1fq",
-   "attrs": {}
+   "attrs": {},
+   "duration_s": 2497
   }
  ]
 }

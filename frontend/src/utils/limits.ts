@@ -19,6 +19,11 @@ export function explain(r: { status: number; data: unknown }, failed: string, op
   return `${failed} The request was refused (error ${r.status}). Try again, and tell us with the Feedback button if it keeps happening.${unused}`
 }
 
+/** "in about 5 hours" / "in about 40 minutes": when a daily limit starts again. */
+export function resetPhrase(seconds: number): string {
+  return seconds >= 5400 ? `in about ${Math.round(seconds / 3600)} hours` : `in about ${Math.max(1, Math.round(seconds / 60))} minutes`
+}
+
 /** A failed talk's reason in plain words (the job error text is technical). */
 export function parseFailReason(error: string | null | undefined): string {
   const e = (error ?? '').toLowerCase()

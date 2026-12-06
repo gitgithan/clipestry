@@ -30118,7 +30118,8 @@
     "waitlistLimit": [
      "0"
     ]
-   }
+   },
+   "duration_s": 8889
   },
   {
    "title": "Champagne AI on a beer budget: Cost-optimized AI architectures live",
@@ -125425,7 +125426,8 @@
     "waitlistLimit": [
      "0"
     ]
-   }
+   },
+   "duration_s": 4846
   },
   {
    "title": "Techniques for Cost-Optimized Video Understanding on AWS",
@@ -133777,7 +133779,8 @@
     "waitlistLimit": [
      "0"
     ]
-   }
+   },
+   "duration_s": 3822
   },
   {
    "title": "Patch'd",
@@ -135764,7 +135767,8 @@
     "waitlistLimit": [
      "0"
     ]
-   }
+   },
+   "duration_s": 5953
   },
   {
    "title": "Improving your database agility with Amazon FSx",

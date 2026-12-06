@@ -19,7 +19,7 @@ case "${1:-}" in
   setup)
     sync_
     ssh_ "cd $R && (test -d .venv || python3 -m venv .venv) && .venv/bin/pip install -q -r requirements.txt -r requirements-dev.txt && cd frontend && npm install --silent && npx playwright install --with-deps chromium >/dev/null 2>&1; cd $R/tools && npm install --silent >/dev/null 2>&1; echo setup-done" </dev/null;;
-  run) sync_ && ssh_ "cd $R && $2" </dev/null;;
+  run) sync_ && ssh_ "cd $R && export CLIPESTRY_TOOL=1 && $2" </dev/null;;
   get) ssh_ "cat $2" </dev/null > "$3";;
   *) sed -n 2,9p "$0"; exit 1;;
 esac

@@ -13,6 +13,8 @@ RATE_NAMES = ("discover", "graph", "narrate", "translate", "compare", "pairs", "
 
 def number(name: str) -> int:
     v = os.environ.get(name, "").strip()
+    if not v.isdigit() and os.environ.get("CLIPESTRY_TOOL") == "1":
+        return 0            # a developer tool importing app code (it serves no visitors): 0 means "nothing allowed", never "unlimited"
     if not v.isdigit():
         raise RuntimeError(f"{name} is not set. Put it in .env (see .env.example) or in the service settings; the limits are never defaulted in code.")
     return int(v)

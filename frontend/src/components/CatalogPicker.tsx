@@ -1,6 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
-import { explain } from '../utils/limits'
+import { explain, resetPhrase } from '../utils/limits'
 import {
   FACET_MIN, LANE_PAGE, MAX_NEW, MORE_STEP, NO_FILTERS, RANK_CAP,
   estimateSeconds, filterTalks, groupLanes, minutes, normTalks, partialText, rangeIds, usableFacets, videoCatalog,
@@ -85,6 +85,8 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
   const [unknown, setUnknown] = useState<string | null>(null)
   const [reqState, setReqState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
   const [reqMsg, setReqMsg] = useState('')
+  const [budget, setBudget] = useState<{ available: boolean; resets_in_s: number } | null>(null)
+  useEffect(() => { void api<{ parse: { available: boolean; resets_in_s: number } }>('/api/budget').then(r => { if (r.ok && r.data?.parse) setBudget(r.data.parse) }) }, [refreshKey])
 
   const cur = temps.find(t => t.id === curId)
   // Load the chosen conference (a temporary one from a pasted link is already in hand).
@@ -199,7 +201,8 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
   const fresh = picked.filter(t => !t.isParsed)
   const now = fresh.slice(0, MAX_NEW)
   const estMin = minutes(estimateSeconds(now))
-  const parse = () => onParse([...free, ...now].map(t => t.video_id!), now.length, curId)
+  const noParses = budget !== null && !budget.available       // today's shared parsing capacity is gone: only talks already parsed can be opened
+  const parse = () => onParse((noParses ? free : [...free, ...now]).map(t => t.video_id!), noParses ? 0 : now.length, curId)
 
   // ---- filters ----
   const setF = (f: Partial<Filters>) => setFilters(p => ({ ...p, ...f }))
@@ -348,12 +351,18 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
         <div className="sticky bottom-0 -mx-3 px-3 py-2 bg-ink-900 border-t border-accent/50 flex items-center gap-3 flex-wrap z-10" role="region" aria-label="Selection">
           <p className="text-[14px] text-slate-100" data-testid="tray">
             <b>{picked.length}</b> selected · about {estMin} min to parse · <span className="text-known">{free.length} already parsed</span>
-            {fresh.length > MAX_NEW && <span className="text-warn"> · Parse the first {MAX_NEW} now, the rest next</span>}
+            {fresh.length > MAX_NEW && !noParses && <span className="text-warn"> · Parse the first {MAX_NEW} now, the rest next</span>}
           </p>
+          {noParses && (
+            <p className="basis-full text-[13px] text-warn" data-testid="budget-note">
+              Today's shared parsing capacity is used up, so new talks can't be parsed until it resets {resetPhrase(budget!.resets_in_s)} (00:00 UTC).
+              {fresh.length > 0 && ` The ${fresh.length} new talk${fresh.length === 1 ? '' : 's'} you picked will wait; your selection is kept.`}
+              {free.length > 0 ? ` The ${free.length} already parsed will open free.` : ' Talks already parsed still open free.'}
+            </p>)}
           <span className="flex-1" />
           <button className="btn !py-1" disabled={!matchingIds.length} onClick={() => toggleIds(matchingIds, true)} title="Pick every talk with a video that matches the filters">Select all matching ({matchingIds.length})</button>
           <button className="btn !py-1" disabled={!picked.length} onClick={() => setSel(new Set())}>Clear</button>
-          <button className="btn btn-primary" disabled={scanning || running || (!now.length && !free.length)} onClick={parse}
+          <button className="btn btn-primary" disabled={scanning || running || (noParses ? !free.length : (!now.length && !free.length))} onClick={parse}
             title={fresh.length > MAX_NEW ? `Parses ${MAX_NEW} new talks now; press again for the next ones` : 'Parse the selected talks'}>
             {scanning ? 'Starting…' : running ? 'Parsing…' : fresh.length > MAX_NEW ? `Parse first ${MAX_NEW}` : `Parse ${picked.length || ''}`.trim()}
           </button>

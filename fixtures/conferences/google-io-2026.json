@@ -55,7 +55,7 @@
    "track": "Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "It's time to I/O! Tune in to learn the latest news, announcements, and AI updates from Google. \n\n00:00 Opening\n17:10 Gemini Omni\n24:43 Google Antigravity\n35:13 Gemini Spark\n43:32 Search\n01:07:52 Gemini\n01:23:26 Generative Media \n01:32:47 Intelligent Eyewear \n01:44:28 Closing\n\nTo watch this keynote interpreted in American Sign Language (ASL), please click here: https://youtube.com/watch?v=vw73r_xaeX0\n\n#GoogleIO \n\nSubscribe to our Channel: https://www.youtube.com/google\nFind us on X: https://twitter.com/google\nWatch us on TikTok: https://tiktok.com/@google\nFollow us on Instagram: https://www.instagram.com/google\nJoin us on Facebook: https://www.facebook.com/Google",
    "url": "https://www.youtube.com/watch?v=wYSncx9zLIU",
    "video_id": "wYSncx9zLIU",
    "provenance": "playlist",
@@ -63,14 +63,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 6676
   },
   {
    "title": "Developer Keynote (Google I/O '26)",
    "track": "Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn about the latest updates to our developer products and platforms.\n\n00:00:00 Introduction\n00:02:18 Building Agents\n00:14:52 Antigravity\n00:26:08 Android\n00:41:52 Chrome \n00:56:41 Closing\n\nTo watch this keynote interpreted in American Sign Language (ASL), please click here: \nhttps://youtube.com/watch?v=KPYtmPz5pbU\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n\n#GoogleIO \n\n\nEvent: Google I/O 2026",
    "url": "https://www.youtube.com/watch?v=aqmpZocmR8o",
    "video_id": "aqmpZocmR8o",
    "provenance": "playlist",
@@ -78,14 +79,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 3528
   },
   {
    "title": "What's new in Android",
    "track": "Android, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore what’s new in Android development. Explore new UI breakthroughs with Jetpack Compose, improvements in developer productivity, and how to unlock additional form factors for your app. Learn about Android 17, including performance improvements, new capabilities for media and camera apps, new functionality for desktop and large screened apps, and how we're using agentic automation to empower users to get more done faster.\n\nResources: \nLearn more → https://goo.gle/compose-first\nLearn more → https://goo.gle/r8-analyzer \nUnified call history → https://goo.gle/4fp7YQz \nAndroid X → https://goo.gle/3PJrNrm \nWear → https://goo.gle/4dJTEAS \nAndroid XR SDK  → https://goo.gle/4nxB7uP \nAndroid for Cars overview → https://goo.gle/42WWYmh \nAndroid for Cars Early Access Programs - New Categories Self Nomination → https://goo.gle/CAL-EAP\nAI opn Android → https://goo.gle/42Dx2vC\n\nSpeakers: Nick Butc",
    "url": "https://www.youtube.com/watch?v=8PxuWdjESfg",
    "video_id": "8PxuWdjESfg",
    "provenance": "playlist",
@@ -93,14 +95,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2532
   },
   {
    "title": "Android accessibility updates",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn about the latest Android accessibility features and APIs. Explore updates to features like TalkBack and Voice Access, expanded dark theme, and new product offerings. Discover best practices for developing more accessible app experiences, and understand the accessibility API changes introduced in Android 17.\n\nResources: \nAndroid Accessibility → https://goo.gle/4d8ANhB\nDark theme → https://goo.gle/4tRLcFg\nDeep links → https://goo.gle/42OAlA3\n\nDeveloper Resources:\nBuild accessible apps → https://goo.gle/42cGplT\nScalable content → https://goo.gle/4u4Mehe\nAccessibility Scanner → https://goo.gle/3QPTL54\nGetting started with scanner → https://goo.gle/3QQgMVr\n\nSpeakers: Yvonne Ellefson, Isaac Chai\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n #GoogleIO #Featured #Accessibility #AndroidDe",
    "url": "https://www.youtube.com/watch?v=EDqgZS8q2rA",
    "video_id": "EDqgZS8q2rA",
    "provenance": "playlist",
@@ -108,14 +111,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1194
   },
   {
    "title": "Build adaptive widgets for cars, phones, watches, and more",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn how to build glanceable experiences that scale across multiple screens—from the dashboard to the wrist. Discover new widget capabilities, including how to get your modern mobile widget onto Android Auto, with little to no extra code, and how to easily build Wear widgets with Jetpack Glance and RemoteCompose.\n\n\nSpeakers: André Labonté, François Deschênes, John Zoeller\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n#GoogleIO  #Featured  #AndroidDevelopers\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android, Wear OS",
    "url": "https://www.youtube.com/watch?v=VnjgKzAa0ws",
    "video_id": "VnjgKzAa0ws",
    "provenance": "playlist",
@@ -123,14 +127,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1064
   },
   {
    "title": "Extend your mobile app for AI glasses",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover the workflow for building experiences for AI Glasses. Explore core architectural strategies for expanding existing apps and designing logic for glasses, with and without displays. Learn what’s new in Jetpack Compose Glimmer to build beautiful user interfaces and the latest in Android Studio's inner loop, covering tooling setup and how to validate your app without physical hardware.\n\nResources: \nPublic documentation and guidance for Android XR AI Glasses → https://goo.gle/4w7LbPn  \nPrototype AI Glasses Sample - This sample demonstrates how to use the Gemini Live API for real-time → https://goo.gle/4wdj7tO\nBuild your first AI glasses app with Glimmer & Projected → https://goo.gle/4d2iFFT\nHow to use AI for augmented glasses experiences → https://goo.gle/4dcCMl3\n\nSpeakers: Kathleen Bryan, Louis Pullen-Freilich, Adhithya Ramakumar\n\nWatch the Android sessions from Google I/O 2026 → ht",
    "url": "https://www.youtube.com/watch?v=83CF7AhozJ8",
    "video_id": "83CF7AhozJ8",
    "provenance": "playlist",
@@ -138,14 +143,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 886
   },
   {
    "title": "Build a modern note-taking app on Android",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Build a modern, desktop-class note-taking app as users increasingly leverage their Android large screen devices as premium digital notebooks. Explore the Jetpack Ink API and Brush Designer for low latency, expressive drawing, and other Android integrations including the Notes Role, Desktop Windowing, and Multi-instance support, to unlock true user productivity.\n\nResources: \nInk API documentation → https://goo.gle/48GyUap\nSample code GitHub → https://goo.gle/4dffw5Y\nCreate a note-taking app → https://goo.gle/3PnDL9W\nHow to support connected displays → https://goo.gle/4d2MkyH\n\nSpeakers: Joyce Toh, Chris Assigbe\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android, ChromeOS",
    "url": "https://www.youtube.com/watch?v=ZyFb2geQ-GQ",
    "video_id": "ZyFb2geQ-GQ",
    "provenance": "playlist",
@@ -153,14 +159,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1761
   },
   {
    "title": "Design and build desktop-class Android experiences",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "The ecosystem of Android devices is rapidly growing. Explore the essential quality and design guidelines to ensure your applications deliver a polished, productive experience on connected displays, Chromebooks and other desktop setups. Discover the latest tools, APIs, and best practices to build desktop-class experiences with optimized layouts, enhanced input support, and powerful window management capabilities.\n\nSpeakers: Francesco Romano, Josh Hale, Jason Yan\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android, ChromeOS, Design",
    "url": "https://www.youtube.com/watch?v=V8WPpDx8PWg",
    "video_id": "V8WPpDx8PWg",
    "provenance": "playlist",
@@ -168,14 +175,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 796
   },
   {
    "title": "Build native Android experiences for web apps using WebView",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Leverage your existing web investment to deliver a first-class experience that feels native on every Android device. Whether you are adding dynamic web components to a mobile app or scaling a complex web application to foldables, tablets, and Chromebooks, the Android WebView component is a powerful bridge. Learn best practices for using it to integrate with Android's native features, including two-way communication, native file handling, seamless UI integration, and a flexible offline strategy.\n\nResources: \nwebview for web apps - GitHub → https://goo.gle/4tdp47r\n\nSpeakers: Scott Myers, Sasha Lukin\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android, ChromeOS, Web",
    "url": "https://www.youtube.com/watch?v=4_Sw2jfzOuc",
    "video_id": "4_Sw2jfzOuc",
    "provenance": "playlist",
@@ -183,14 +191,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 800
   },
   {
    "title": "Make Material your own",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how to build your own beautiful and premium design language on top of the Material Design system's foundation of usability and functionality.\n\nResources: \nMaterial Design 3  → https://goo.gle/3RJjwnP\nStyles in Compose → https://goo.gle/4eQbfZ4\n\nSpeakers: Bradley Patrie, Liam Spradlin\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Design",
    "url": "https://www.youtube.com/watch?v=HbAFGivZ158",
    "video_id": "HbAFGivZ158",
    "provenance": "playlist",
@@ -198,14 +207,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 439
   },
   {
    "title": "The latest from Google Pay and Google Wallet",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover the evolution of Google Pay and Wallet in the age of agentic AI. Learn about new tools and capabilities that offer greater flexibility and ROI, while providing a frictionless user experience. Discover API updates, expanded Digital ID global coverage, and new digital receipt support.\n\nResources: \nGoogle Wallet developer documentation → https://goo.gle/io-26-wallet\nJetpack Credential Manager → https://goo.gle/io-26-jetpack\nW3C Digital Credentials API → https://goo.gle/io-26-w3c-dc-api\nGoogle Pay & Wallet Developer MCP Server → https://goo.gle/3R3RRxG\nLife cycle notifications for Merchant Initiated Transactions → https://goo.gle/pay-mit-lcm\nCross device transaction confirmation → https://goo.gle/pay-x-device\n\nSpeakers: Edson Yanaga, Kushagra Patel, Gokmen Goksel\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → h",
    "url": "https://www.youtube.com/watch?v=prVc7FamKsU",
    "video_id": "prVc7FamKsU",
    "provenance": "playlist",
@@ -213,14 +223,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1124
   },
   {
    "title": "Engineering memory-performant Android apps",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn about critical tools like R8 for code shrinking and best practices for bitmap optimization to slash native memory usage. We’ll also explore how to use the new ProfilingManager triggers for identifying OOMs and memory anomalies in the wild.\n\nResources: \nEnable App optimization → https://goo.gle/4f4sZQl\nHow to add keep rules → https://goo.gle/4nclKIh\nBest practices on keep rules → https://goo.gle/3PplkBI\nOptimization for library authors → https://goo.gle/4nhrcK2\nR8 Configuration analyzer → https://goo.gle/4nbIEiI\nAgent skills → https://goo.gle/4tlJvPA\nProfilingManager → https://goo.gle/3Rfh6NR \nProfilingManager Triggers → https://goo.gle/4nKAsXa \nOverview on how to optimize memory on Android → https://goo.gle/3PBe2ec \nOverview of memory management → https://goo.gle/4nIe0xG \nAndroid 17 App Memory Limits → https://goo.gle/43jvveu\n\nSpeakers: Alice Yuan, Ajesh Pai, Fung Lam\n\nWatch the An",
    "url": "https://www.youtube.com/watch?v=fOXJR5qLq54",
    "video_id": "fOXJR5qLq54",
    "provenance": "playlist",
@@ -228,14 +239,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1403
   },
   {
    "title": "What's new in Chrome",
    "track": "Chrome, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover the cutting edge of web development and learn where Chrome is taking the browser in 2026. Explore new capabilities that make the web more capable, reliable, and intelligent.\n\nResources: \n15 updates from Google I/O 2026: Blog Post → https://goo.gle/4dXodTO \nWebMCP → https://goo.gle/4uqYauc \nModern Web Guidance → https://goo.gle/4dWeOf8 \nChrome DevTools for agents → https://goo.gle/4fABEdz \nHTML-in-Canvas → https://goo.gle/3RnDLYj \nPrompt API → https://goo.gle/49b24ii \nBaseline → https://goo.gle/3ReWwgz\n\nSpeakers: Paul Kinlan\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome",
    "url": "https://www.youtube.com/watch?v=YuMdsHIXatY",
    "video_id": "YuMdsHIXatY",
    "provenance": "playlist",
@@ -243,14 +255,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2523
   },
   {
    "title": "Vibe design to build incredible web UI",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn how to ship web UIs faster by collapsing design and build into one Vibe Design workflow. Vibe Design is all about leading with aesthetic instead of syntax. Learn how to use Stitch and Chrome DevTools MCP servers to translate ideas directly into code with agentic workflows.\n\nResources: \nStitch Beta - Design at the speed of AI → https://goo.gle/4nbHNyw\nDesign.md Google Labs code samples → https://goo.gle/4d8Xwdk\n\nSpeakers: Dion Almaer, David East\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome, Design",
    "url": "https://www.youtube.com/watch?v=nC7TrzUYvig",
    "video_id": "nC7TrzUYvig",
    "provenance": "playlist",
@@ -258,14 +271,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1003
   },
   {
    "title": "Modernize authentication with passkeys, digital credentials, and more",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Eliminate password risks and reduce drop-off by implementing phishing-resistant authentication. Learn to build a modern identity flow that balances high security with a seamless user experience using Passkeys, Digital Credentials, Identity Federation, and other modern identity solutions.\n\nResources: \nRecap the session and explore more best practices for modern user authentication → https://goo.gle/io26-web-identity\n\nSpeakers: Natalia Markoborodova, Nina Satragno\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome, Android",
    "url": "https://www.youtube.com/watch?v=xzMx2khmGJ4",
    "video_id": "xzMx2khmGJ4",
    "provenance": "playlist",
@@ -273,14 +287,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1289
   },
   {
    "title": "Build next-generation UIs with the HTML-in-Canvas API",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn how the HTML-in-Canvas API lets you draw HTML elements directly into a canvas while maintaining semantic information like accessibility and interactivity. then explore how to manipulate textures to create dynamic effects that still feel like interactive websites. We will cover the extensive capabilities of this API, review demonstrations of potential use cases, and understand the initial setup process.\n\nResources: \nhttps://goo.gle/HIC-how-to \nhttps://goo.gle/HIC-threejs \nhttps://goo.gle/HIC-threejs-example \nhttps://goo.gle/HIC-playcanvas \nhttps://goo.gle/HIC-playcanvas-example \nhttps://goo.gle/HIC-playcanvas-shoe \nhttps://goo.gle/HIC-explainer \nhttps://goo.gle/HIC-MWG \nhttps://goo.gle/HIC-samples \nhttps://goo.gle/awesome-HIC \nhttps://goo.gle/hic-central\n\nSpeakers: Thomas Nattestad\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrom",
    "url": "https://www.youtube.com/watch?v=TUtKGTeFWjQ",
    "video_id": "TUtKGTeFWjQ",
    "provenance": "playlist",
@@ -288,14 +303,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 980
   },
   {
    "title": "Software engineering at the tipping point",
    "track": "Professional development",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn to use systems thinking to understand how developer ecosystems guide the evolution of your software systems. Improve your intuition for the systemic impacts of AI-driven software development and understand how you can better prepare for the exciting changes coming to our industry.\n\nSpeakers: Adam Bender\n\nWatch the Professional Development sessions from Google I/O 2026 → https://goo.gle/professional-developement-IO26 \n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Cloud",
    "url": "https://www.youtube.com/watch?v=2n41YjR5QfU",
    "video_id": "2n41YjR5QfU",
    "provenance": "playlist",
@@ -303,14 +319,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2379
   },
   {
    "title": "Build core skills to thrive as an AI-era developer",
    "track": "Professional development",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore the essential skill domains—including core engineering principles and business context—needed to harness the full potential of AI, and unlock massive productivity gains in your daily workflow. Discover how AI is a powerful collaborator that can change and accelerate how you build software. \n\nSpeakers: Nicole Forsgren, Andrew Macvean\n\nWatch the Professional Development sessions from Google I/O 2026 → https://goo.gle/professional-developement-IO26 \n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=q_Jq4IgYImk",
    "video_id": "q_Jq4IgYImk",
    "provenance": "playlist",
@@ -318,14 +335,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2659
   },
   {
    "title": "A fireside chat on the evolution of the developer craft",
    "track": "Professional development",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join leaders from Google developer and AI teams for a candid chat about the human experience of building software today. Move beyond the hype of code generation to discuss how daily creative flows shift when you spend less time on syntax and more time on system architecture. Explore the evolution of the craft, what debugging looks like when your partner is an AI, and discover what the future of your work entails.\n\nSpeakers: Addy Osmani, Richard Seroter, Aja Hammerly, Ciera Jaspan\n\nWatch the Professional Development sessions from Google I/O 2026 → https://goo.gle/professional-developement-IO26 \n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Cloud, Web",
    "url": "https://www.youtube.com/watch?v=VTYx7Ex-0bA",
    "video_id": "VTYx7Ex-0bA",
    "provenance": "playlist",
@@ -333,14 +351,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2710
   },
   {
    "title": "Match what your AI does with what users want to do",
    "track": "Professional development",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Get ready to align your AI capabilities and interactions with your user’s expectations and mental models. Explore concepts from Google’s People + AI Guidebook that can help you translate user intent into tasks for your AI, create explanations that are useful and build trust, and turn errors into opportunities for user control. We’ll deep dive into common challenges and provide recommendations so you can start implementing people-first solutions right away.\n\nResources: \nPeople + AI Guidebook → https://goo.gle/49wODZU\n\nSpeakers: Jani Cortesini\n\nWatch the Professional Development sessions from Google I/O 2026 → https://goo.gle/professional-developement-IO26 \n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Design",
    "url": "https://www.youtube.com/watch?v=7UBmLXP_LKw",
    "video_id": "7UBmLXP_LKw",
    "provenance": "playlist",
@@ -348,14 +367,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2154
   },
   {
    "title": "Grow your smart home business with Gemini for Home",
    "track": "AI, Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Create intelligent smart home security experiences using Gemini for Home. Learn how to integrate new AI-driven features in the Home APIs, available to service providers integrating the Google Home Premium subscription into their bundles. Plus, explore how our expanded hardware program helps you build devices with Gemini built in that work seamlessly with Gemini for Home features.\n\nResources: \nDeveloper Interest Form → https://goo.gle/4d5rajp\n\nSpeakers: Ryan Weekes, Liz Lee, Mihai Antonescu\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Smart Home",
    "url": "https://www.youtube.com/watch?v=1ucAu7lTsmM",
    "video_id": "1ucAu7lTsmM",
    "provenance": "playlist",
@@ -363,14 +383,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 674
   },
   {
    "title": "Building agents with real-world reasoning",
    "track": "AI",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Production agents for travel, logistics, and consumer apps demand rigorous real-world reasoning. Learn how to build grounded, production-ready agents using Gemini 3, Maps Grounding Lite, and Google Maps Platform. Explore how to connect LLMs to physical-world logic and understand real-world use cases to turn agentic concepts into scalable production solutions.\n\nResources: \nGoogle Maps Platform Overview → https://goo.gle/4dMxrCb\nGoogle Maps Samples on GitHub → https://goo.gle/4eM6f7L\nMaps Grounding Lite → https://goo.gle/3Rp3LCr\nGoogle GenAI Python SDK (GitHub) → https://goo.gle/3PFu3jr\nGeocoding API Documentation → https://goo.gle/4uxVjzL\nMaps JavaScript API - Map3D Documentation → https://goo.gle/497aZRD\nVis.gl React Google Maps Library → https://goo.gle/4nQMVc5\n\nSpeakers: Caio Moreira, Ken Nevarez\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Goo",
    "url": "https://www.youtube.com/watch?v=e7gFaim6vLs",
    "video_id": "e7gFaim6vLs",
    "provenance": "playlist",
@@ -378,14 +399,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 652
   },
   {
    "title": "Create advanced data driven Gemini API apps",
    "track": "AI",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore the latest file handling, data integration, and tooling capabilities within the Gemini API. Build a documentation AI system using the new File Search hosted-RAG system, and discover features for batch processing and automated data extraction. \n\nResources: \nBuild and prototype RAG systems with the Gemini File Search API!\nInstall the Gemini API dev skill → https://goo.gle/4tfq7n2 \nRead the File Search docs → https://goo.gle/4w7WBTb\n\nSpeakers: Mark McDonald\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=_Op9QfXDBuM",
    "video_id": "_Op9QfXDBuM",
    "provenance": "playlist",
@@ -393,14 +415,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 814
   },
   {
    "title": "Power the future of robotics with Gemini",
    "track": "AI",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how Google’s multimodal AI bridges the cloud and physical worlds. Explore how the latest Gemini models utilize advanced spatial awareness to help robots perceive complex environments. Learn about the Live API's capabilities for natural, low-latency human-robot interaction, and explore the essential ecosystem for simulation, safety, and action models.\n\nResources: \nGemini Robotics code samples → https://goo.gle/3PnFTOX\nGemini Robotics overview docs → https://goo.gle/4tmD52H\nGemini Live API overview → https://goo.gle/4tjVLjz\nMuJoCo website → https://goo.gle/42ghv4U \nAI Studio Bundled Robotics → https://goo.gle/4tfdR68 \n\nSpeakers: Paul Ruiz\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=kCXQce1dtNE",
    "video_id": "kCXQce1dtNE",
    "provenance": "playlist",
@@ -408,14 +431,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1085
   },
   {
    "title": "Beyond the keynote with Sundar Pichai",
    "track": "Dialogues, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Sundar Pichai sits down with Matt Berman, exploring Google’s latest AI innovations and the long-term vision behind today’s I/O announcements.\n\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026",
    "url": "https://www.youtube.com/watch?v=9C20esBUf-Q",
    "video_id": "9C20esBUf-Q",
    "provenance": "playlist",
@@ -423,14 +447,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1902
   },
   {
    "title": "What's new in Google AI",
    "track": "AI, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore Google's end-to-end AI stack. Learn about the latest model capabilities across multimodal, media generation, and robotics, and how to leverage them using Google’s infrastructure. Whether you are building intelligent agents, utilizing new vibe-coding tools, or tuning and serving open-source models, gain a clear understanding of the tools needed to build next-generation AI apps.\n\nSpeakers: Paige Bailey, Ammaar Reshi, Josh Gordon\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=SSe1VmVrtw0",
    "video_id": "SSe1VmVrtw0",
    "provenance": "playlist",
@@ -438,14 +463,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1824
   },
   {
    "title": "What’s new in Google Play",
    "track": "Android, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn about the latest tools and updates on Google Play, all designed to help you grow your business.\n\nChapters:\n00:00 Intro\n01:17 Evolving business model with more choice\n05:55 Expanding your reach on & off the store \n17:26 Scaling your business with less complexity\n\nResources: \nRead the blog → https://goo.gle/play-io26\nFeatures to power your growth on Google Play → https://goo.gle/google-play-console\nPlay Console updates to scale your business → https://goo.gle/grow-your-business-io26\n\nSpeakers: Diego Dayan, Kelly Jorrie, Paul Feng\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Google Play",
    "url": "https://www.youtube.com/watch?v=fwLiTPtPHjw",
    "video_id": "fwLiTPtPHjw",
    "provenance": "playlist",
@@ -453,14 +479,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1577
   },
   {
    "title": "Unlock modern web capabilities in your AI coding workflows",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how Chrome is bridging the knowledge gap for AI tools, ensuring your coding agents have up-to-date guidance on what features are available and how to use them properly. Equip them to understand the user and browser support requirements of your project, so you can go beyond one-size-fits-all answers to bespoke solutions tailored to your specific needs.\n\nResources: \nModern Web Guidance → https://goo.gle/4uaZsJt \n\nSpeakers: Philip Walton\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome, AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=bo3i0FzDUYo",
    "video_id": "bo3i0FzDUYo",
    "provenance": "playlist",
@@ -468,14 +495,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2096
   },
   {
    "title": "How to write really good Flutter code",
    "track": "Cloud",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore the principles of writing high-quality, maintainable Flutter code, and how tooling like Widget Previews, DevTools, MCP server and Skills make it easier than ever to write high-quality code. \n\nResources: \nFlutter Evals Docs → https://goo.gle/4uvFN6X\nFlutter Evals GitHub → https://goo.gle/4uvnlLM\nFlutter Skills GitHub → https://goo.gle/4uPSdXB\nFlutter Docs - Create with AI → https://goo.gle/42hY23B\n\nWatch the Flutter sessions from Google I/O 2026 → https://goo.gle/Flutter-at-IO26\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\n\nSubscribe to Flutter → http://goo.gle/FlutterYT\n\n#GoogleIO\n\nSpeakers: Mariam Hasnany, Eric Windmill, John Ryan\nEvent: Google I/O 2026\nProducts Mentioned: Cloud, Flutter, Mobile",
    "url": "https://www.youtube.com/watch?v=O0UjId1VoRU",
    "video_id": "O0UjId1VoRU",
    "provenance": "playlist",
@@ -483,14 +511,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 916
   },
   {
    "title": "Develop and integrate AI agents with Google Workspace",
    "track": "Cloud",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Extend your AI agent's capabilities into Google Docs, Google Chat, and Gmail. Explore the Google Workspace developer platform and discover how to build agents that act as a seamless bridge between your custom application and the Google Workspace ecosystem.\n\nResources: \nGoogle AI → https://goo.gle/49RGf7r\nGoogle Workspace → https://goo.gle/4wwH0fZ\nGoogle Workspace MCP servers → https://goo.gle/3PsNBaG\nCodelab - Gemini Enterprise Agent Platform → https://goo.gle/4wyTTGr\nCodelab - Gemini Enterprise app → https://goo.gle/4wziBpY\n\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\n#GoogleIO\n\nEvent: Google I/O 2026\nSpeakers: Pierrick Voulet\nProducts Mentioned: AI/Machine Learning, Cloud",
    "url": "https://www.youtube.com/watch?v=erRPuV1EQ_c",
    "video_id": "erRPuV1EQ_c",
    "provenance": "playlist",
@@ -498,14 +527,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 760
   },
   {
    "title": "Agent-first workflows from prompt to production",
    "track": "Cloud",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Agentic coding unlocks unprecedented velocity, but speed means nothing if you hit a deployment wall. Discover how to turn agentic coding into a production powerhouse. Explore a complete end-to-end lifecycle to securely deploy, scale, and manage AI-native apps across Google Cloud without leaving your code editor. \n\nResources: \nCodelab → https://goo.gle/4nx2dCg \n\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\n#GoogleIO\n\nEvent: Google I/O 2026\nSpeakers: Richard Seroter, Christina Lin, Denise Kwan\nProducts Mentioned: AI/Machine Learning, Cloud",
    "url": "https://www.youtube.com/watch?v=CBL6KgCsQNY",
    "video_id": "CBL6KgCsQNY",
    "provenance": "playlist",
@@ -513,14 +543,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2233
   },
   {
    "title": "Build next-gen AI experiences with Google AI Studio and Google Antigravity",
    "track": "AI, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Scaling vibe-coded prototypes into production requires a new class of tools. Explore the transition from rapid exploration in Google AI Studio to autonomous development using Google Antigravity, Google’s agent-first IDE. Learn to speed-run ideas in AI Studio, export code, and deploy agents to handle heavy lifting like planning architecture, writing multi-file features, and performing end-to-end browser testing.\n\nSpeakers: Joana Carrasqueira, Anshul Ramachandran\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=orudZzP8vUc",
    "video_id": "orudZzP8vUc",
    "provenance": "playlist",
@@ -528,14 +559,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2533
   },
   {
    "title": "What's new in Android development tools",
    "track": "Android, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover what's new in Android Studio. Explore demos and features designed to accelerate your workflow across Android APIs, and get a firsthand look at the latest Gemini capabilities for Android app development.\n\nSpeakers: Jamal Eason, Tor Norbye\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android, AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=N4GgGBKnHe4",
    "video_id": "N4GgGBKnHe4",
    "provenance": "playlist",
@@ -543,14 +575,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2447
   },
   {
    "title": "What's new in Angular",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how Angular is evolving to empower developers with new features and AI tools as you forge toward the future of robust web applications. It's an exciting time to be a web developer and the latest Angular updates will make you more productive and deliver better developer ergonomics.\n\nResources: \nWatch more Angular content → https://goo.gle/4uVfw2c \nLearn more about Angular → https://goo.gle/3P9CAuS \nGet Angular Skills → https://goo.gle/4tyHwHD \nGet started with Angular MCP → https://goo.gle/4foegjh \nCheckout Chrome DevTools for Agents → https://goo.gle/42yBgop \nLearn more about Angular + AI → https://goo.gle/3P3iZfS \n\nSpeakers: Mark Thompson\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Angular, Web, Chrome",
    "url": "https://www.youtube.com/watch?v=MbkjTNg2rcg",
    "video_id": "MbkjTNg2rcg",
    "provenance": "playlist",
@@ -558,14 +591,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1754
   },
   {
    "title": "Build an AI agent app with Go ADK, Cloud Run, and Flutter",
    "track": "Cloud",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Move beyond AI demos by building and deploying an AI agent to Cloud Run with a Flutter frontend. Using Go and the Agent Development Kit (ADK), learn how to define agents, wire up tools, and delegate to sub-agents. Integrate your agent with a Flutter client app to create a production-grade, agent-powered application ready for users on iOS, Android, and the web.\n\nResources: \nGoogle ADK → https://goo.gle/3R8jCFz\nFlutter → https://goo.gle/3R8jDt7\nADK Go → https://goo.gle/4uJKpXc\n\nWatch the Flutter sessions from Google I/O 2026 → https://goo.gle/Flutter-at-IO26\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\n#GoogleIO\n\nEvent: Google I/O 2026\nSpeakers: Annie Wang, Marc Dougherty, Khanh Nguyen\nProducts Mentioned: Flutter, Cloud, Go",
    "url": "https://www.youtube.com/watch?v=zuYmRY4X0rg",
    "video_id": "zuYmRY4X0rg",
    "provenance": "playlist",
@@ -573,14 +607,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1550
   },
   {
    "title": "Build full-stack apps with Google AI Studio, Cloud Run, and Cloud SQL",
    "track": "Cloud",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Turn ideas into live apps in minutes, without the need for coding. Build and launch full-stack apps with Google AI Studio powered by Cloud SQL for storing data and Cloud Run for deploying the app.\n\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\n#GoogleIO\n\nSpeakers: Shambhu Hegde, Justin Mahood, Sara Ford\nEvent: Google I/O 2026\nProducts Mentioned: AI/Machine Learning, Cloud",
    "url": "https://www.youtube.com/watch?v=8F8RRNYNWe4",
    "video_id": "8F8RRNYNWe4",
    "provenance": "playlist",
@@ -588,14 +623,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 542
   },
   {
    "title": "Supercharge Android media experiences with Jetpack Media3 and CameraX",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore the end-to-end media pipeline and latest Android APIs that enable next-generation creative experiences. Learn to capture in any scenario, like low-light or fast-moving action, using Jetpack CameraX. Discover how to use Jetpack Media3 Transformer to combine media into multi-asset projects with efficient operations like edit-list trimming and AI-powered effects. Finally, deliver the creation for playback with Jetpack Media3 ExoPlayer, using optimizations like scrubbing mode and preloading.\n\nResources: \nDeveloper Guides → https://goo.gle/4ne8MJV\n\nCode samples:\n- SociaLite → https://goo.gle/4eYwd80\n- Samples catalog → https://goo.gle/4uz76NO\n- Platform samples → https://goo.gle/4uvn0su\n\nJetpack Media3 GitHub → https://goo.gle/4uqb5Mo\nJetpack CameraX Discussion Group → https://goo.gle/49gHehf\n\nSpeakers: Nevin Mital, Kailiang Chen, Bassam Dgheim\n\nWatch the Android sessions from Google ",
    "url": "https://www.youtube.com/watch?v=Ch1EwR18Dqc",
    "video_id": "Ch1EwR18Dqc",
    "provenance": "playlist",
@@ -603,14 +639,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1290
   },
   {
    "title": "The latest in Android XR",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore how the Android XR ecosystem offers a unified platform for augmented and immersive experiences. Learn about the Android XR SDK and the beta Jetpack XR Libraries. Discover new capabilities for AI glasses, expanded ARCore Geospatial features, and tools to accelerate your workflow, and the latest updates to the Android XR Emulator and direct preview, helping you build efficiently across all XR devices.\n\nResources: \nAndroid XR Developer Catalyst Program  →  https://goo.gle/4cRyi4e\nDesign Guidelines & Resources  →  https://goo.gle/4cU6BYw\nAndroid XR Experiments  →  https://goo.gle/4n8y5wV\nAndroid XR Samples  →  https://goo.gle/4wbj8hT\nAndroid XR Developer Documentation  →  https://goo.gle/4etLNsb\n\nSpeakers: Stevan Silva, Yasmine Evjen, Elijah Taylor\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/A",
    "url": "https://www.youtube.com/watch?v=1KOO2lqsdaA",
    "video_id": "1KOO2lqsdaA",
    "provenance": "playlist",
@@ -618,14 +655,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1053
   },
   {
    "title": "Grow your business with Google Play",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how platform updates and enhancements to Play Console make growing your business easier than ever. Learn about new time-savers for managing day-to-day tasks, deeper insights to drive growth, and powerful monetization tools to boost revenue.\n\nSpeakers: Phalene Gowling, Lidia Gaymond\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Google Play",
    "url": "https://www.youtube.com/watch?v=alVIYAu51V8",
    "video_id": "alVIYAu51V8",
    "provenance": "playlist",
@@ -633,14 +671,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 803
   },
   {
    "title": "Deploy Android on-device AI with ML Kit GenAI and LiteRT-LM",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Differentiate your app and elevate your user experience with on-device AI. Learn about different ways to bring on-device AI to your Android apps through ML Kit GenAI APIs for turnkey solutions powered by Gemini Nano and LiteRT-LM for customized use cases with your own models.\n\nResources: \nAICore Developer Preview → https://goo.gle/3QOCdGt\nAutomated Prompt Optimization → https://goo.gle/4dquC9N\nMLKit GenAI APIs → https://goo.gle/mlkit-genai-apis\nSpeech Recognition → https://goo.gle/mlkit-speech-recognition\nPrefix Caching → https://goo.gle/3RnvLGv\nStructured Output → https://goo.gle/mlkit-structured-output\nModel Selection → https://goo.gle/mlkit-model-selection\nRun LLMs on-device with LiteRT-LM → https://goo.gle/42VglvD\nAI Edge Gallery App → https://goo.gle/4tBazdT\nGoogle Hugging Face → https://goo.gle/4tfrvpK\nGemma Cookbook → https://goo.gle/4upOIqh\n\nSpeakers: Caren Chang, Erin Walsh\n\nWat",
    "url": "https://www.youtube.com/watch?v=Z7zx_sTbFPI",
    "video_id": "Z7zx_sTbFPI",
    "provenance": "playlist",
@@ -648,14 +687,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1026
   },
   {
    "title": "Build adaptive layouts with Navigation 3",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Simplify your app's architecture with the latest changes in Jetpack Navigation 3 1.1. Discover how to use its state-driven back stack and the new scene decorator API to natively support multi-pane, adaptive layouts across all window sizes.\n\nResources: \nNav3 Code Recipes → https://goo.gle/48JXUgX\nNav3 Issue Tracker → https://goo.gle/4thLZOY\n\nSpeakers: Ben Sagmoe, Clara Fok\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android\"",
    "url": "https://www.youtube.com/watch?v=j0k8qizH0KY",
    "video_id": "j0k8qizH0KY",
    "provenance": "playlist",
@@ -663,14 +703,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 853
   },
   {
    "title": "Build beautiful, premium, adaptive apps with Material",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Build more beautiful, premium, and adaptive applications with exciting updates to the Material Design system. Discover new Expressive updates to the components, upcoming improvements to customizability, and more.\n\nResources: \nMaterial Guidelines → https://goo.gle/3P70uXM\nFigma Design Kit → https://goo.gle/42jkidv\nCompose APIs → https://goo.gle/4uty7C7\nMigration Guide → https://goo.gle/49sTnQc\nStyles Overview → https://goo.gle/4dquFCv\n\nSpeakers: Naomi Koo, Kendrick Umstattd\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Design, Android",
    "url": "https://www.youtube.com/watch?v=zRBi6oBtpoo",
    "video_id": "zRBi6oBtpoo",
    "provenance": "playlist",
@@ -678,14 +719,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 768
   },
   {
    "title": "Make your UI adaptive with Android Studio's AI agent",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how Android Studio's AI agent can automatically make your UI adaptive so that it supports Android's vast ecosystem of form factors. We'll demonstrate how the agent can migrate a codebase to use Navigation 3 - the foundation of adaptive apps. We'll also explore how it can use an experimental device capability API, plus web-inspired adaptive layouts - FlexBox and Grid - to optimize your UI for desktops, tablets, foldables, and more.\n\nSpeakers: Don Turner, Jose Alcérreca\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android",
    "url": "https://www.youtube.com/watch?v=vCHU6eUFxdk",
    "video_id": "vCHU6eUFxdk",
    "provenance": "playlist",
@@ -693,14 +735,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2232
   },
   {
    "title": "Build custom design systems with Jetpack Compose's new Styles API",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Unlock and standardize building your own custom design systems with the new Styles API in Jetpack Compose. The Styles API not only introduces the ability to overwrite properties at a theme level, but also brings with it some nice performance advantages over Modifiers. Discover how Material is going to adopt Styles, create some fun animations with the Style API, and how to combine Styles to build up your own design system with a theme that adapts to different device sizes.\n\nResources: \nLearn more → https://goo.gle/compose-styles-skill \nStyles in compose → https://goo.gle/4uM1647 \nQuery information for adaptive layouts with mediaQuery →https://goo.gle/4nv0u0B    \n\nSpeakers: Rebecca Franks, Meghan Mehta, Chuck Jazdzewski\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n\n#GoogleIO\n\n\nEvent: Goo",
    "url": "https://www.youtube.com/watch?v=e-wlF3cmJms",
    "video_id": "e-wlF3cmJms",
    "provenance": "playlist",
@@ -708,14 +751,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2178
   },
   {
    "title": "Elevate the Chrome Extensions developer experience",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Learn about the latest updates that streamline the Chrome Web Store Developer Dashboard and improve the overall developer experience. Also discover how to leverage the latest tooling to make building Chrome Extensions easier than ever.\n\nResources: \nLearn about the browser namespace → https://goo.gle/extensions-browser-namespace\nLearn about guidance for building Chrome Extensions → https://goo.gle/extensions-skill\nLearn more about AI Coding Workflows → https://goo.gle/4dE19Im\nLearn more about Chrome DevTools MCP servers → https://goo.gle/4tO89bK\n\nSpeakers: Kevin Bay, Oliver Dunk\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome, AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=g2qrMnvvL6E",
    "video_id": "g2qrMnvvL6E",
    "provenance": "playlist",
@@ -723,14 +767,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 857
   },
   {
    "title": "Break boundaries with Gemini in Chrome DevTools",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how AI assistance in Chrome DevTools correlates data from sources like DOM elements, computed styles, and performance traces for deep diagnostics. Learn how new visual widgets and a structured walkthrough explain Gemini’s reasoning about your bugs, and explore how to seamlessly transfer investigation results to agentic IDEs like Gemini CLI, Google Antigravity, and Cursor.\n\nResources: \nDevTools documentation → https://goo.gle/4dKnXaC\nDevTools AI assistance documentation → https://goo.gle/4eQRjW0\n\nSpeakers: Matthias Rohmer \n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome",
    "url": "https://www.youtube.com/watch?v=HKZ9mw6TaCo",
    "video_id": "HKZ9mw6TaCo",
    "provenance": "playlist",
@@ -738,14 +783,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 640
   },
   {
    "title": "Build new features using built-in AI in Chrome",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Take a journey through a travel blogging app powered by Chrome's built-in AI APIs. Follow along as Gemini Nano transforms unstructured writing into automated workflows. Learn to deploy the Summarizer, Writer, Rewriter, Language Detector, and Translator—all running locally for maximum privacy and zero server costs. Then dive into the Prompt API for structured data tagging with JSON schemas and multimodal alt-text generation to extrapolate these patterns into your own web apps.\n\nResources: \nLearn more → https://goo.gle/4duFxya \nLearn more → https://goo.gle/4degIHN \nLearn more → https://goo.gle/43aWeK2 \n\nSpeakers: Thomas Steiner\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome",
    "url": "https://www.youtube.com/watch?v=ddBxvuH35tI",
    "video_id": "ddBxvuH35tI",
    "provenance": "playlist",
@@ -753,14 +799,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 1660
   },
   {
    "title": "Scale AI with Google's TPU software stack",
    "track": "AI",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Unlock massive AI scale with a deep dive into Google's open-source software ecosystem. Explore high-performance tools designed to optimize the model lifecycle: pre-training with MaxText, post-training with Tunix, and inference with vLLM. Discover how to leverage these innovations alongside JAX and PyTorch, accelerated by infrastructure like Google TPUs, to build a state-of-the-art toolkit for next-generation AI.\n\nSpeakers: Josh Gordon, Girija Sathyamurthy, Rob Mulla\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=nC418kwKyLM",
    "video_id": "nC418kwKyLM",
    "provenance": "playlist",
@@ -768,14 +815,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2272
   },
   {
    "title": "Build agents with Gemini API",
    "track": "AI",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Demystify agent development and discover the fastest path from prompt to production agent with the Gemini Interactions API. Learn about the full spectrum of agent development with Gemini models, to real time agents, to live-coding your own Agent.\n\nSpeakers: Philipp Schmid, Thor Schaeff\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Web\"",
    "url": "https://www.youtube.com/watch?v=OdrOmc_RX8A",
    "video_id": "OdrOmc_RX8A",
    "provenance": "playlist",
@@ -783,14 +831,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2293
   },
   {
    "title": "Defining the agentic AI era",
    "track": "AI, Dialogues",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join Google’s AI leadership to discuss how the rapid acceleration of model capabilities is transforming productivity and access to information in a new era of proactive, agentic AI.\n\nSpeakers: Logan Kilpatrick , Koray Kavukcuoglu, Liz Reid, Josh Woodward, Jeff Dean\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\nWatch the Dialogues sessions from Google I/O 2026 → https://goo.gle/Dialogues-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Design",
    "url": "https://www.youtube.com/watch?v=bc4QwDd5jB0",
    "video_id": "bc4QwDd5jB0",
    "provenance": "playlist",
@@ -798,14 +847,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2456
   },
   {
    "title": "Building the quantum-AI future with Hartmut Neven and James Manyika",
    "track": "AI, Dialogues",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join Hartmut Neven and James Manyika to explore the intersection of quantum computing and AI. Discover how AI is helping to build and operate quantum computers, while quantum unlocks new ways for AI models to train, learn from complex data, and accelerate scientific discovery, making quantum a key part of Google’s innovation strategy.\n\nSpeakers: James Manyika, Hartmut Neven\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\nWatch the Dialogues sessions from Google I/O 2026 → https://goo.gle/Dialogues-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Design",
    "url": "https://www.youtube.com/watch?v=yQPnb4gxKRc",
    "video_id": "yQPnb4gxKRc",
    "provenance": "playlist",
@@ -813,14 +863,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2428
   },
   {
    "title": "A new era of discovery: AI and the frontiers of science with Demis Hassabis",
    "track": "AI, Dialogues",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "We are at an incredibly exciting and consequential moment for AI. Join Google DeepMind co-founder and CEO Demis Hassabis for a conversation about how AI is helping to solve some of the most complex problems in science, and why we are on the cusp of a new golden age of discovery and exploration.\n\nSpeakers: Mike Allen, Demis Hassabis\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\nWatch the Dialogues sessions from Google I/O 2026 → https://goo.gle/Dialogues-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Design",
    "url": "https://www.youtube.com/watch?v=dgBLVm2L1P4",
    "video_id": "dgBLVm2L1P4",
    "provenance": "playlist",
@@ -828,14 +879,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2568
   },
   {
    "title": "Physical AI: the new era of robotics",
    "track": "AI, Dialogues",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Join scientific leaders from Google DeepMind and Boston Dynamics as they unpack the seismic leap in embodied AI. This session will examine how machines are moving beyond scripted automation to possess the general-purpose AI and reasoning required to navigate our physical reality.\n\nSpeakers: Jacklyn Dallas, Kanishka Rao, Alberto Rodriguez\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\nWatch the Dialogues sessions from Google I/O 2026 → https://goo.gle/Dialogues-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Design",
    "url": "https://www.youtube.com/watch?v=jn3iypY-cN4",
    "video_id": "jn3iypY-cN4",
    "provenance": "playlist",
@@ -843,14 +895,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2280
   },
   {
    "title": "Directing the future: craft and creativity in the age of AI",
    "track": "AI, Dialogues",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Go behind the scenes with filmmaker Doug Liman, his production partners at 30 Ninjas Julina Tatlock and Jed Weintrob, and Google’s Mira Lane as they explore the intersection of cinematic craft and AI. Join them for a look into their latest collaborations and how the world’s leading storytellers are directing these new tools to push the boundaries of filmmaking.\n\nSpeakers: Mira Lane, Doug Liman\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\nWatch the Dialogues sessions from Google I/O 2026 → https://goo.gle/Dialogues-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Design\"",
    "url": "https://www.youtube.com/watch?v=3AIme0FZr4g",
    "video_id": "3AIme0FZr4g",
    "provenance": "playlist",
@@ -858,14 +911,15 @@
     "Published": [
      "2026-05-21"
     ]
-   }
+   },
+   "duration_s": 2408
   },
   {
    "title": "Adaptive development for the expanding Android ecosystem",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "With Android 17, the ecosystem has moved to an \"\"Adaptive Everywhere\"\" reality where users move fluidly between phones, cars, living rooms, and immersive environments. Explore why this transition is critical and discover the technical toolkit making it seamless. Dive into Jetpack Compose, the suggested engine for building modern Android UIs across foldables, desktops, cars, TVs, and XR.\n\nResources: \nLearn more → https://goo.gle/4uetGeC \nLearn more → https://goo.gle/4dMCLpe \nLearn more on GitHub →https://goo.gle/4tzxk1L \n\nSpeakers: Diana Wong, Emilie Roberts\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android, ChromeOS, XR",
    "url": "https://www.youtube.com/watch?v=thfNTC9x_Ys",
    "video_id": "thfNTC9x_Ys",
    "provenance": "playlist",
@@ -873,14 +927,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 2530
   },
   {
    "title": "What's new in Web UI",
    "track": "Chrome, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Take a fast-paced tour of the latest UI features landing in browsers today, with a lens on making beautiful web experiences. From updates to interactive capabilities like scroll-triggered animations and scoped view transitions, to the latest in UI components, learn how to build performant interfaces using native CSS and HTML primitives. Discover how to ship better user experiences with less code.\n\nDemos:\n- CodePen Collection with Demos → https://goo.gle/io26-web-ui-codepen-demos\n- HTML-in-Canvas Demos → https://goo.gle/4eM6Qq1\n- View Transitions Demos → https://goo.gle/4wz0dxG\n- Modern Web Guidance → https://goo.gle/modern-web-guidance\n\nArticles and Resources:\n- contrast-color() → https://goo.gle/4derGNv\n- @function → https://goo.gle/42E2HNu\n- Style Queries → https://goo.gle/4nA8SvR\n- meta=text-scale → https://goo.gle/4ugEnxx\n- Element-scoped View Transitions → https://goo.gle/42DlZTi\n- ",
    "url": "https://www.youtube.com/watch?v=uT7MVcCQ4rw",
    "video_id": "uT7MVcCQ4rw",
    "provenance": "playlist",
@@ -888,14 +943,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 2635
   },
   {
    "title": "What's new in Go",
    "track": "Cloud, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Go is “boring” in the best way: stable, reliable, and built for scale. Explore what's new in Go 1.25 and 1.26, including the Green Tea garbage collector, native vectorized instructions, and the code-modernizers behind the “go fix” command. Whether your focus is developing AI agents or traditional microservices, discover how Go continues to deliver industry-leading advancements that make it the best choice for your mission-critical, high-performance applications.\n\nResources: \nGo website → https://goo.gle/4ulzTWq\nGo 1.25 is released - blog → https://goo.gle/4wzLwKJ\nGo 1.26 is released - blog → https://goo.gle/3RJPujR\nUsing go fix to modernize Go code → https://goo.gle/4fotQeL\n//go:fix inline and the source-level inliner → https://goo.gle/3PlrzGU\nAllocating on the Stack → https://goo.gle/4wyU3O3\n\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\nSubscribe to Go",
    "url": "https://www.youtube.com/watch?v=l4lneZYtjQg",
    "video_id": "l4lneZYtjQg",
    "provenance": "playlist",
@@ -903,14 +959,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 880
   },
   {
    "title": "What's new in the Gemma open model family",
    "track": "AI, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Build AI applications with the Gemma family of open models' state-of-the-art tools. Uncover the newest additions to the family and dive into the practical tools that make them usable at scale. Explore an end-to-end pipeline from model discovery to deployment. Discover how to experiment with Gemma using your favorite tools, and learn best practices for deploying directly to users across cloud, desktop, and mobile.\n\nSpeakers: Ian Ballantyne, Gus Martins, Olivier Lacombe\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Android, Cloud",
    "url": "https://www.youtube.com/watch?v=oUtiZbrehrw",
    "video_id": "oUtiZbrehrw",
    "provenance": "playlist",
@@ -918,14 +975,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 2875
   },
   {
    "title": "Bring the power of on-device AI to life with Google AI Edge and Gemma",
    "track": "AI",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Build powerful AI features for your users. Explore Google's product suite to integrate on-device AI across mobile, web, and more to keep data private, latency low, and enable offline capabilities. We'll dive into the Google AI Edge stack, showing you when to drop in ready-made features using MediaPipe Tasks, powerful language models like Gemma, and how to use LiteRT to deploy and accelerate your own custom models across platforms.\n\nResources: \nLearn more about Google AI Edge → https://goo.gle/3RpvDX6 \n\nSpeakers: Erin Walsh, Sachin Kotwani\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Mobile, Web",
    "url": "https://www.youtube.com/watch?v=boy-UjB8hpA",
    "video_id": "boy-UjB8hpA",
    "provenance": "playlist",
@@ -933,14 +991,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 1898
   },
   {
    "title": "Build intelligent Android apps with Google's AI",
    "track": "AI, Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Create more personalized and agentic app experiences that meet the growing demand for intelligent interactions. Learn how to integrate intelligence directly into your app's workflows using on-device models for privacy and speed, cloud-powered reasoning for complex tasks, and the latest agentic frameworks. Discover insights from real-world partners on where to leverage and deploy these tools today.\n\nChapters:\n0:00 - Introduction to AI on Android\n1:45 - Jetpacker app and Gemini Nano\n5:30 - ML Kit GenAI Prompt API\n14:11 - Cloud models and Firebase AI logic SDK\n17:01 - Grounding techniques\n20:02 - AI features in production\n22:25 - Hybrid inference and routing logic\n26:46 - Automatic chat translation\n30:04 - Connecting with agentic systems\n36:15 - AG-UI and A2UI protocols\n41:28 - On-device agentic systems\n45:21 - Summary and wrap up\n\n\nSpeakers: Jolanda Verhoef, Thomas Ezan\n\nWatch the Android ",
    "url": "https://www.youtube.com/watch?v=_iuXykdlTkk",
    "video_id": "_iuXykdlTkk",
    "provenance": "playlist",
@@ -948,14 +1007,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 2750
   },
   {
    "title": "Supercharge your AI coding workflow with Chrome DevTools for agents",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Unlock autonomous debugging with Chrome DevTools for agents. Give coding agents like Gemini CLI, Google Antigravity, Cursor and others direct access to your web app's runtime. Learn how the Chrome DevTools MCP server and CLI enable your agent to inspect your website, interact with forms, emulate device features, and run Lighthouse audits, transforming how you identify and fix issues.\n\nResources: \nCheck out the blog about Chrome DevTools for agents → https://goo.gle/42yhaut  \nLearn more about Chrome DevTools for agents → https://goo.gle/4dM6Ep\n\nSpeakers: Matthias Rohmer\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome",
    "url": "https://www.youtube.com/watch?v=1AD81ZselPk",
    "video_id": "1AD81ZselPk",
    "provenance": "playlist",
@@ -963,14 +1023,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 1555
   },
   {
    "title": "The ABCs of agent building",
    "track": "Cloud",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore each framework and protocol in the AI agent stack and learn how they fit together within the Google ecosystem. Whether you are building your first agent, or scaling an existing one to production, gain a clear architectural map to navigate the expanding agent ecosystem.\n\nResources: \nDeveloper's Guide to AI Agent Protocols → https://goo.gle/4dnLm09\nADK Tools and Integrations → https://goo.gle/4dgac3u\nGenerative AI Samples and Notebooks → https://goo.gle/4dnN5m9\n\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\nSubscribe to Google Cloud Tech → https://goo.gle/GoogleCloudTech\n\n#GoogleIO\n\nEvent: Google I/O 2026\nSpeakers: Kristopher Overholt\nProducts Mentioned: AI/Machine Learning, Cloud",
    "url": "https://www.youtube.com/watch?v=rjoMZyxncUI",
    "video_id": "rjoMZyxncUI",
    "provenance": "playlist",
@@ -978,14 +1039,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 834
   },
   {
    "title": "What's new in Firebase",
    "track": "Cloud, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Firebase is evolving into an agent-native platform, empowering developers to build intelligent applications with unprecedented velocity. Learn how to leverage integrations with Google AI Studio and Google Antigravity to vibe-code full-stack apps. Gain confidence to move from prototyping to productionizing AI, and scale your applications securely with Google Cloud infrastructure.\n\nResources: \nCheck out the blog → https://goo.gle/4nzRQOr \nCheck out the playlist link → https://goo.gle/42CSFfI \n\nSpeakers: Seba Gnagnarella, Arthur Thompson\n\nWatch the Firebase sessions from Google I/O 2026 → https://goo.gle/Firebase-at-IO26\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\n\nSubscribe to Firebase → https://goo.gle/Firebase\n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning, Firebase, Cloud",
    "url": "https://www.youtube.com/watch?v=16jTqLC66PU",
    "video_id": "16jTqLC66PU",
    "provenance": "playlist",
@@ -993,14 +1055,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 1935
   },
   {
    "title": "What's new in Flutter",
    "track": "Cloud, Keynotes",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Explore the latest Flutter framework updates, from performance improvements to new features. Dive into Flutter GenUI to discover how to build truly adaptive, AI-generated user experiences on the fly. Learn how these innovations are shaping the future of fast, multi-platform application development.\n\nWatch the Flutter sessions from Google I/O 2026 → https://goo.gle/Flutter-at-IO26\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\n\nSubscribe to Flutter → http://goo.gle/FlutterYT\n\n#GoogleIO\n\nEvent: Google I/O 2026\nSpeakers: Khanh Nguyen, Kate Lovett, Li-Te Cheng\nProducts Mentioned: AI/Machine Learning, Flutter, Mobile",
    "url": "https://www.youtube.com/watch?v=I1uIbGh1dGE",
    "video_id": "I1uIbGh1dGE",
    "provenance": "playlist",
@@ -1008,14 +1071,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 2564
   },
   {
    "title": "Build agent-native apps with Firebase and Google AI",
    "track": "Cloud",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Transform prototypes into production-ready apps with agent-native development, leveraging deep integrations with Firebase, Google AI Studio, and Google Antigravity. Learn how Firebase empowers coding agents to handle the toughest parts of building a robust backend, including provisioning databases, implementing user authentication, managing security, and deploying apps without manual configuration.\n\nResources: \nAI Studio apps gallery: where you can take a sample app and remix it to make it your own → https://goo.gle/4d8217M\n\nFirebase Agent Skills: where you can install on an IDE of choice → https://goo.gle/42gVK4W\n\nWatch the Firebase sessions from Google I/O 2026 → https://goo.gle/Firebase-at-IO26\nWatch the cloud sessions from Google I/O 2026 → https://goo.gle/Cloud-at-IO2026\n\nSubscribe to Firebase → https://goo.gle/Firebase\n\n#GoogleIO\n\nSpeakers: Kara Yu, Sam Phillips\nEvent: Google I/O 2",
    "url": "https://www.youtube.com/watch?v=nq55ERaUQpw",
    "video_id": "nq55ERaUQpw",
    "provenance": "playlist",
@@ -1023,14 +1087,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 648
   },
   {
    "title": "The future of software development",
    "track": "AI",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Coding is evolving from writing boilerplate to curating outcomes. Join the leads of Gemini, Google Antigravity, and Google AI Studio for a discussion on the rise of vibe coding and the agentic future of software development. Explore the reality of building with today's most advanced models, dive into the latest capabilities of Google's developer tools, and gain insights on how engineering roles are evolving.\n\nResources: \nTry it out → https://goo.gle/4dLntRv\nRead the docs → https://goo.gle/4uPZg2f\nCoding agent skills → https://goo.gle/3Pogvc0\n\nSpeakers: Logan Kilpatrick , Tulsee Doshi , Varun Mohan, Michael Gerstenhaber\n\nWatch the AI sessions from Google I/O 2026 → https://goo.gle/AI-at-IO26\n\nSubscribe to Google for Developers → https://goo.gle/developers \n\n#GoogleIO\n\nEvent: Google I/O 2026\n\nProducts Mentioned: AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=v0RQiNJ9nhw",
    "video_id": "v0RQiNJ9nhw",
    "provenance": "playlist",
@@ -1038,14 +1103,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 2841
   },
   {
    "title": "Develop faster with AI in Android Studio",
    "track": "Android",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Discover how Gemini’s new agentic capabilities in Android Studio accelerate your entire development lifecycle across three core pillars: prototyping and feature building, testing and maintenance, and workflow integration and Android Skills.\n\nResources: \nAndroid Studio → https://goo.gle/4uaZYXV \nGitHub → https://goo.gle/42D7vmo \n\nSpeakers: Trevor Johns, Sandhya Mohan, Simona Milanovic\n\nWatch the Android sessions from Google I/O 2026 → https://goo.gle/Android-at-IO2026\n\nSubscribe to Android Developers → https://goo.gle/AndroidDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Android, AI/Machine Learning",
    "url": "https://www.youtube.com/watch?v=uriDDQZWXXw",
    "video_id": "uriDDQZWXXw",
    "provenance": "playlist",
@@ -1053,14 +1119,15 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 2426
   },
   {
    "title": "Build your website for the agentic era",
    "track": "Chrome",
    "level": null,
    "speakers": [],
-   "abstract": "",
+   "abstract": "Build websites for an era where AI agents, like Gemini in Chrome, assist users by understanding page context and triggering actions. Learn how to prepare your pages to help agents perform tasks efficiently, and explore APIs like WebMCP that make agent interactions faster and more reliable.\n\nResources: \nCreate AI evaluations → https://goo.gle/4ntM3tu\nWebMCP documentation → https://goo.gle/3RJzFJW\nWebMCP Evals CLI experimental tooling → https://goo.gle/4wnYmvs\nLighthouse GitHub → https://goo.gle/49LgSEf \n\nSpeakers: Kasper Kulikowski\n\nWatch the Chrome sessions from Google I/O 2026 → https://goo.gle/Chrome-at-IO2026\n\nSubscribe to Chrome for Developers → https://goo.gle/ChromeDevs\n\n\n#GoogleIO\n\n\nEvent: Google I/O 2026\n\nProducts Mentioned: Web, Chrome",
    "url": "https://www.youtube.com/watch?v=HdCc-KezQPk",
    "video_id": "HdCc-KezQPk",
    "provenance": "playlist",
@@ -1068,7 +1135,8 @@
     "Published": [
      "2026-05-22"
     ]
-   }
+   },
+   "duration_s": 2327
   }
  ]
 }
