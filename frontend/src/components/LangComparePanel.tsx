@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ReactFlow, Background, Controls, Handle, Position, type Node, type Edge as RFEdge, type NodeProps } from '@xyflow/react'
-import '@xyflow/react/dist/style.css'
+import { useEffect, useRef, useState } from 'react'
 import { api, unavailable } from '../api'
-import type { CmpDensity, CompareResult, Concept, LangPair } from '../types'
+import type { CmpDensity, CompareResult, LangPair } from '../types'
+import LangWarps from './LangWarps'
 import { playCue } from '../utils/soundCues'
 
 const DEFAULT_EN = 'Q4zmoZfJdEs'
@@ -37,7 +36,7 @@ function Embed({ vid, label, color, handle }: { vid: string; label: string; colo
   }, [vid])
   return (
     <div className="min-w-0">
-      <div className="label mb-1" style={{ color }}>{label}</div>
+      <div className="label mb-1 truncate" style={{ color }} title={label}>{label}</div>
       <div className="aspect-video rounded-lg overflow-hidden border border-white/10 bg-black">
         <iframe ref={ref} key={vid} className="w-full h-full" title={label}
           src={`https://www.youtube.com/embed/${encodeURIComponent(vid)}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1`}
@@ -57,21 +56,6 @@ function Bars({ title, unit, a, b, max, bl }: { title: string; unit: string; a: 
     </div>)
   return <div className="space-y-1"><div className="text-[13px] text-slate-400">{title}</div>{row(a, C_A, 'EN')}{row(b, C_B, bl ?? 'ALT')}</div>
 }
-
-interface NData extends Record<string, unknown> { concept: Concept; side: 'shared' | 'a' | 'b'; alt?: string; lang?: string }
-function CNode({ data }: NodeProps<Node<NData>>) {
-  const col = data.side === 'shared' ? C_SHARED : data.side === 'a' ? C_A : C_B
-  return (
-    <div className="w-[170px] rounded-xl border bg-ink-700/95 px-3 py-2 cursor-pointer hover:brightness-125" style={{ borderColor: col + 'aa' }}>
-      <Handle type="target" position={Position.Left} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
-      <div className="text-[13px] uppercase tracking-wider" style={{ color: col }}>{data.side === 'shared' ? 'shared' : data.side === 'a' ? 'EN only' : `${data.lang ?? 'other'} only`} · {fmt(data.concept.start_s)}</div>
-      <div className="text-[14px] font-semibold leading-tight mt-0.5 text-slate-100">{data.concept.label}</div>
-      {data.alt && <div className="text-[13px] leading-tight text-slate-400 mt-0.5">{data.alt}</div>}
-      <Handle type="source" position={Position.Right} className="!bg-slate-500 !w-1.5 !h-1.5 !border-0" />
-    </div>
-  )
-}
-const nodeTypes = { c: CNode }
 
 export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnavailable }: { defaultVideoId?: string; defaultTitle?: string; onUnavailable: () => void }) {
   const [lang, setLang] = useState('zh')
@@ -142,39 +126,6 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
     local()
   }
 
-  // concept graph
-  const graph = useMemo(() => {
-    if (!res) return { nodes: [] as Node<NData>[], edges: [] as RFEdge[] }
-    const aMap = new Map(res.a.concepts.map(c => [c.id, c])), bMap = new Map(res.b.concepts.map(c => [c.id, c]))
-    const nodes: Node<NData>[] = [], edges: RFEdge[] = []
-    let y = 0
-    res.aligned.forEach(al => {
-      const ca = aMap.get(al.a_id), cb = bMap.get(al.b_id); if (!ca || !cb) return
-      nodes.push({ id: 'a:' + ca.id, type: 'c', position: { x: 0, y }, data: { concept: ca, side: 'shared' } })
-      nodes.push({ id: 'b:' + cb.id, type: 'c', position: { x: 420, y }, data: { concept: cb, side: 'shared' } })
-      edges.push({ id: `al:${ca.id}:${cb.id}`, source: 'a:' + ca.id, target: 'b:' + cb.id, label: al.similarity.toFixed(2),
-        style: { stroke: C_SHARED, strokeWidth: 2 }, labelStyle: { fill: C_SHARED, fontSize: 10, fontWeight: 700 }, labelBgStyle: { fill: '#161b22' } })
-      y += 90
-    })
-    const sa = new Set(res.aligned.map(x => x.a_id)), sb = new Set(res.aligned.map(x => x.b_id))
-    let ya = y, yb = y
-    res.only_a.filter(c => !sa.has(c.id)).forEach(c => { nodes.push({ id: 'a:' + c.id, type: 'c', position: { x: 0, y: ya }, data: { concept: c, side: 'a' } }); ya += 80 })
-    res.only_b.filter(c => !sb.has(c.id)).forEach(c => { nodes.push({ id: 'b:' + c.id, type: 'c', position: { x: 420, y: yb }, data: { concept: c, side: 'b', lang: res.b.lang } }); yb += 80 })
-    return { nodes, edges }
-  }, [res])
-
-  const onNode = (_: unknown, n: Node) => {
-    const d = n.data as NData
-    if (n.id.startsWith('a:')) seekBoth(d.concept.start_s)
-    else seekBoth(undefined, d.concept.start_s)
-    if (d.side === 'shared') {
-      const other = n.id.startsWith('a:') ? res?.b.concepts : res?.a.concepts
-      const al = res?.aligned.find(x => n.id === 'a:' + x.a_id || n.id === 'b:' + x.b_id)
-      const o = other?.find(c => c.id === (n.id.startsWith('a:') ? al?.b_id : al?.a_id))
-      if (o) { if (n.id.startsWith('a:')) vB.current?.seek(o.start_s); else vA.current?.seek(o.start_s) }
-    }
-  }
-
   const sharedNames = new Set((res?.case_studies.shared ?? []).map(s => s.name.toLowerCase()))
   const isShared = (n: string) => sharedNames.has(n.toLowerCase())
   const dmax = (k: keyof CmpDensity) => res ? Math.max(Number(res.density.a[k]) || 0, Number(res.density.b[k]) || 0, 1) : 1
@@ -239,27 +190,21 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
         </section>)}
 
       {res && (<>
-        <section className="panel p-3">
-          <div className="grid grid-cols-2 gap-3 max-w-[1100px] mx-auto">
+        {/* The players stay at the top while the ideas below scroll, so a click never moves them out of view. */}
+        <section className="panel p-3 sticky -top-3 z-10 !bg-ink-900">
+          <div className="grid grid-cols-2 gap-3 max-w-[760px] mx-auto">
             <Embed vid={res.a.video_id} label={`EN · ${res.a.title}`} color={C_A} handle={h => { vA.current = h }} />
             <Embed vid={res.b.video_id} label={`${res.b.lang.toUpperCase()} · ${res.b.title}`} color={C_B} handle={h => { vB.current = h }} />
           </div>
-          <p className="text-[13px] text-slate-300 mt-2 text-center">Click an idea in the map below, or a case study, and both videos jump to it.</p>
+          <p className="text-[13px] text-slate-300 mt-2 text-center">Click an idea or a crossing below, or a case study, and both videos jump to it.</p>
         </section>
 
-        <section className="panel overflow-hidden">
-          <div className="flex items-center gap-4 px-3 pt-3 text-[13px]">
-            <span className="label">Concept coverage</span>
-            <span style={{ color: C_SHARED }}>● in both (the number on each line: how similar, 1 = the same)</span>
-            <span style={{ color: C_A }}>● EN only</span>
-            <span style={{ color: C_B }}>● {res.b.lang.toUpperCase()} only</span>
+        <section className="panel p-4">
+          <div className="flex items-baseline gap-4 flex-wrap mb-3">
+            <h2 className="text-[16px] font-semibold text-slate-100">{res.aligned.length} ideas in both, {res.a.concepts.filter(c => !res.aligned.some(x => x.a_id === c.id)).length} only in English, {res.b.concepts.filter(c => !res.aligned.some(x => x.b_id === c.id)).length} only in {res.b.lang.toUpperCase()}</h2>
+            <span className="text-[13px] text-slate-300"><b style={{ color: C_SHARED }}>━</b> in both (the number on each line: how similar, 1 = the same) · <b style={{ color: C_A }}>○</b> English only · <b style={{ color: C_B }}>○</b> {res.b.lang.toUpperCase()} only</span>
           </div>
-          <div className="h-[460px]">
-            <ReactFlow key={res.a.video_id + res.b.video_id} nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.12 }}
-              onNodeClick={onNode} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.2}>
-              <Background color="#2d3747" gap={22} /><Controls showInteractive={false} />
-            </ReactFlow>
-          </div>
+          <LangWarps res={res} colors={{ shared: C_SHARED, a: C_A, b: C_B }} onSeek={seekBoth} />
         </section>
 
         {(res.a.summary_en || res.b.summary_en) && (
