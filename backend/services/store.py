@@ -8,7 +8,7 @@ Selection: Cloudflare > Google > SQLite; init failures fall through with a recor
 Every public method swallows backend errors and falls back to local; it never raises."""
 import json
 import time
-from typing import Any, Optional
+from typing import Any, Callable, Optional, TypeVar
 
 from .. import config
 from .store_cloudflare import CloudflareBackend
@@ -127,21 +127,6 @@ class Store:
         self._sessions_cache = (time.time(), rows)
         return rows
 
-    # ---- knowledge ----
-    def set_knowledge(self, session_id: str, items: list[dict]) -> None:
-        now = int(time.time() * 1000)
-        for it in items:
-            self._both("sql", "INSERT OR REPLACE INTO user_knowledge VALUES(?,?,?,?)",
-                       [session_id, it["concept_id"], it["state"], now])
-        self._gcp_do("set_knowledge", session_id, items, now)
-
-    def get_knowledge(self, session_id: str) -> list[dict]:
-        r = self._gcp_do("get_knowledge", session_id)
-        if r:
-            return r
-        rows = self.local.sql("SELECT concept_id, state FROM user_knowledge WHERE session_id=?", [session_id])
-        return [{"concept_id": r["concept_id"], "state": r["state"]} for r in rows]
-
     # ---- diffs ----
     def get_diff(self, a: str, b: str) -> Optional[dict]:
         return self.kv_get(f"diff:{a}:{b}")
@@ -180,3 +165,20 @@ class Store:
 
 
 store = Store()
+
+
+T = TypeVar("T")
+
+
+def cached(key: str, compute: Callable[[], T], *, valid: Callable[[Any], bool] = bool,
+           store_if: Optional[Callable[[T], bool]] = None, keep: bool = False) -> T:
+    """Read-through kv cache. Returns the stored value for `key` when valid(value); otherwise runs compute() and
+    stores its result when store_if(result) holds (default: valid). keep=True stores without expiry (in Firestore),
+    for facts that never change. Key strings are shared with production data: never change an existing one."""
+    hit = store.kv_get(key)
+    if hit is not None and valid(hit):
+        return hit
+    val = compute()
+    if (store_if or valid)(val):
+        store.kv_put(key, val, keep=keep)
+    return val

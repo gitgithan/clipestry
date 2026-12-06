@@ -7,7 +7,7 @@ from typing import Optional
 
 from .. import config
 from . import discovery, gemini_media
-from .store import store
+from .store import cached, store
 
 MEGA_S = 3 * 3600
 PRE = {f.stem for f in (config.FIXTURES_DIR / "preparsed").glob("*.json")}
@@ -27,16 +27,9 @@ def _stored(vid: str) -> Optional[dict]:
     return g if g and g.get("concepts") else None
 
 
-def real_duration(vid: str):
-    """The video's real length from YouTube, cached (lengths don't change)."""
-    k = f"dur:{vid}"
-    v = store.kv_get(k)
-    if v:
-        return v
-    v = discovery.video_duration(vid)
-    if v:
-        store.kv_put(k, v, keep=True)
-    return v
+def real_duration(vid: str) -> Optional[int]:
+    """The video's real length from YouTube, cached without expiry (lengths don't change)."""
+    return cached(f"dur:{vid}", lambda: discovery.video_duration(vid), keep=True)
 
 
 def _channel_id(channel: Optional[str]) -> Optional[str]:

@@ -2,7 +2,6 @@
 Constructor raises if unusable (no ADC, API disabled, missing bucket); Store catches that and falls back."""
 import hashlib
 import json
-import time
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from urllib.parse import quote
@@ -87,18 +86,6 @@ class GcpBackend:
     def get_graph(self, session_id: str) -> Optional[dict]:
         d = self._col("sessions").document(_id(session_id)).get(timeout=_T)
         return json.loads(d.to_dict()["graph_json"]) if d.exists else None
-
-    def set_knowledge(self, session_id: str, items: list[dict], now: int) -> None:
-        batch = self.db.batch()
-        for it in items:
-            batch.set(self._col("user_knowledge").document(_id(session_id, it["concept_id"])),
-                      {"session_id": session_id, "concept_id": it["concept_id"], "state": it["state"], "updated_at": now})
-        batch.commit(timeout=_T)
-
-    def get_knowledge(self, session_id: str) -> list[dict]:
-        from google.cloud.firestore_v1.base_query import FieldFilter
-        q = self._col("user_knowledge").where(filter=FieldFilter("session_id", "==", session_id))
-        return [{"concept_id": d.get("concept_id"), "state": d.get("state")} for d in q.stream(timeout=_T)]
 
     def put_diff(self, session_id: str, a: str, b: str, diff: dict, now: int) -> None:
         self._col("concept_diffs").document(_id(session_id, a, b)).set(
