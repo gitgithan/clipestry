@@ -12,6 +12,7 @@ import time
 from collections import defaultdict, deque
 from datetime import date
 from functools import lru_cache
+from typing import Optional
 from urllib.parse import urlparse
 
 from fastapi import HTTPException
@@ -22,13 +23,15 @@ YT_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.co
 
 
 # ---------- validation ----------
-def check_video_id(v):
+def check_video_id(v: Optional[str]) -> Optional[str]:
+    """Pydantic validator: None or an 11-character YouTube video id."""
     if v is not None and not VIDEO_ID_RE.match(v):
         raise ValueError("video id must be 11 characters: letters, digits, '-' or '_'")
     return v
 
 
-def check_session_id(v):
+def check_session_id(v: Optional[str]) -> Optional[str]:
+    """Pydantic validator: 1-64 letters, numbers, '.', '-' or '_'."""
     if not SESSION_RE.match(v or ""):
         raise ValueError("invalid session id")
     return v
@@ -56,13 +59,15 @@ def safe_public_url(u: str) -> bool:
     return p.scheme in ("http", "https") and bool(p.hostname) and p.username is None and _public_host(p.hostname)
 
 
-def check_public_url(v):
+def check_public_url(v: Optional[str]) -> Optional[str]:
+    """Pydantic validator for user-supplied URLs the server will fetch (event pages)."""
     if v and not safe_public_url(v):
         raise ValueError("URL must be a public http(s) address")
     return v
 
 
-def check_youtube_url(v):
+def check_youtube_url(v: Optional[str]) -> Optional[str]:
+    """Pydantic validator for channel URLs: only YouTube hosts."""
     if v:
         p = urlparse(v)
         if p.scheme not in ("http", "https") or (p.hostname or "").lower() not in YT_HOSTS:
@@ -101,6 +106,7 @@ def hit(ip: str, bucket: str, limit: int, window: float = 60.0) -> float:
 
 
 def ws_acquire(ip: str, cap: int = 3) -> bool:
+    """Reserve one of this IP's concurrent voice WebSockets; False when it already has `cap` open."""
     with _lock:
         if _ws[ip] >= cap:
             return False

@@ -127,6 +127,7 @@ WINDOW_S, MAX_WINDOWS, SINGLE_WINDOW_S = 2400, 3, 3600
 
 
 def video_duration(video_id: str) -> Optional[int]:
+    """Length in seconds from the watch page, or None."""
     r = _get(f"https://www.youtube.com/watch?v={video_id}")
     if r is not None and r.status_code == 200:
         m = re.search(r'"lengthSeconds":"(\d+)"', r.text)
@@ -136,6 +137,7 @@ def video_duration(video_id: str) -> Optional[int]:
 
 
 def plan_windows(duration: Optional[int]) -> list[tuple[int, int]]:
+    """Split a video into at most MAX_WINDOWS equal parse windows (one 0-3600 s window when the length is unknown)."""
     if not duration:
         return [(0, SINGLE_WINDOW_S)]
     n = min(MAX_WINDOWS, max(1, -(-duration // WINDOW_S)))
@@ -147,7 +149,7 @@ def _norm_label(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
 
 
-def _num(v, default=0) -> int:
+def _num(v: object, default: int = 0) -> int:
     try:
         return int(float(v))
     except Exception:
@@ -290,6 +292,8 @@ def enrich_lineage(g: dict) -> dict:
 
 
 def discover(req: dict) -> dict:
+    """Pick a talk (forced video_id, configured default, or best RSS match), build its graph and save it.
+    Cached by the normalised request; degraded or partial results are saved but not cached."""
     norm = {"channel": (req.get("youtube_channel_url") or config.DEFAULT_CHANNEL_URL).rstrip("/"),
             "event": (req.get("event_url") or config.DEFAULT_EVENT_URL).rstrip("/"),
             "video": req.get("video_id") or "", "default": config.DEFAULT_VIDEO_ID, "model": config.MODELS["discovery"], "topic": (req.get("topic") or "").strip().lower()}

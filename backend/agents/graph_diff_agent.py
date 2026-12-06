@@ -88,6 +88,7 @@ def _about_analogies(session_id: str, about: str, targets: list[dict]) -> dict:
 
 
 def analogies(session_id: str, graph: dict, concept_ids: list[str] | None, kn: dict | None = None, about: str = "") -> list[dict]:
+    """One analogy per target idea, bridged from an idea the viewer marked known, else from their own words."""
     kn = dict(kn or {})   # this viewer's marks, sent with the request (never shared between viewers)
     cmap = {c["id"]: c for c in graph["concepts"]}
     known = [cmap[i] for i, s in kn.items() if s == "known" and i in cmap]
@@ -124,6 +125,7 @@ _fired: dict[str, set[str]] = {}
 
 
 def _triggers(graph: dict, kn: dict[str, str]) -> list[dict]:
+    """Every alert moment for this viewer, by time: rk: known idea, wl: wanted idea, ub: lineage, ls: superseded."""
     cmap = {c["id"]: c for c in graph["concepts"]}
     edges = graph.get("edges", [])
     out = []
@@ -215,6 +217,8 @@ def _enrich(session_id: str, graph: dict, kn: dict, trig: dict, wait_s: float = 
 
 
 def tick(session_id: str, graph: dict, t: float, simulate: bool, trigger: str | None = None, kn: dict | None = None, viewer: str | None = None) -> dict:
+    """The alert to show now: the clicked trigger, the next one after t (simulate), or one within 3 s of t not yet
+    fired for this viewer. Returns {"event": None} when there is nothing to show."""
     kn = dict(kn or {})   # this viewer's marks, sent with the request
     fk = f"{viewer}.{session_id}" if viewer else session_id   # what has already fired, per viewer
     trig = _triggers(graph, kn)
@@ -254,6 +258,7 @@ def _desc(c: dict | None, label: str) -> str:
 
 
 def diff(session_id: str, graph: dict, a: str, b: str) -> dict:
+    """Compare two ideas (ids or free text); cached per pair. Adds a graph_delta for ideas not in the talk."""
     cached = store.get_diff(a, b)
     if cached:
         return cached
@@ -279,7 +284,7 @@ def diff(session_id: str, graph: dict, a: str, b: str) -> dict:
     return res
 
 
-def _fixture_diff(graph: dict, ca, la, cb, lb) -> dict:
+def _fixture_diff(graph: dict, ca: dict | None, la: str, cb: dict | None, lb: str) -> dict:
     kinds = f"{ca['kind'].lower()} (level {ca['level']})" if ca else "outside the talk"
     kindb = f"{cb['kind'].lower()} (level {cb['level']})" if cb else "outside the talk"
     shared = []
@@ -321,6 +326,7 @@ DICT = {
 
 
 def translate(text: str, lang: str) -> dict:
+    """Gemini translation, else a tiny word list (or a [lang] prefix) marked source=fixture."""
     if gemini_media.enabled():
         out = gemini_media.generate_text(config.MODELS["translate"], f"Translate to {lang}. Output only the translation:\n{text}")
         if out:

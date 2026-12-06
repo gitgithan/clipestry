@@ -16,7 +16,9 @@ from .store_local import LocalBackend
 
 
 class Store:
-    def __init__(self):
+    """Reads try the remote backend first, then SQLite; writes always land in SQLite and are mirrored remotely."""
+
+    def __init__(self) -> None:
         self.local = LocalBackend()
         self.cf: Optional[CloudflareBackend] = None
         self.gcp = None
@@ -71,6 +73,7 @@ class Store:
 
     # ---- KV ----
     def kv_get(self, key: str) -> Optional[Any]:
+        """JSON value for key from the first backend that has a non-empty one (expired Firestore entries read as missing)."""
         for b in ([self.cf] if self.cf else []) + ([self.gcp] if self.gcp else []) + [self.local]:
             try:
                 v = b.kv_get(key)
@@ -81,11 +84,13 @@ class Store:
         return None
 
     def kv_put(self, key: str, val: Any, keep: bool = False) -> None:
+        """Store val as JSON. Firestore entries expire after 7 days unless keep=True; SQLite and Cloudflare never expire."""
         self._both("kv_put", key, json.dumps(val))
         self._gcp_do("kv_put", key, json.dumps(val), keep)
 
     # ---- sessions / graph ----
     def put_graph(self, session_id: str, graph: dict) -> None:
+        """Save a talk's graph (and its concepts table rows); resets the list_sessions cache."""
         now = int(time.time() * 1000)
         self._both("sql", "INSERT OR REPLACE INTO sessions VALUES(?,?,?,?,?)",
                    [session_id, graph["video"]["title"], graph.get("source"), json.dumps(graph), now])
@@ -96,6 +101,7 @@ class Store:
         self._sessions_cache = (0.0, [])
 
     def get_graph(self, session_id: str) -> Optional[dict]:
+        """A saved graph: Firestore first (shared by every instance), then Cloudflare, then SQLite."""
         g = self._gcp_do("get_graph", session_id)
         if g:
             return g

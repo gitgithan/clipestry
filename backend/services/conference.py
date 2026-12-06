@@ -19,10 +19,12 @@ _scan_lock = threading.Lock()
 
 
 def norm_key(label: str) -> str:
+    """Merge key for ideas across talks: lowercase, punctuation to spaces, spaces collapsed."""
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", (label or "").lower(), flags=re.U)).strip()
 
 
 def _stored(vid: str) -> Optional[dict]:
+    """The saved graph for a talk, only when it has at least one concept."""
     g = store.get_graph(vid)
     return g if g and g.get("concepts") else None
 
@@ -71,6 +73,7 @@ def _gather(channel: Optional[str], event: Optional[str]) -> tuple[list[dict], s
 
 
 def _score(r: dict, topic: str, prefer_short: bool) -> float:
+    """Ranking score: title match, keynote, already parsed (free), short, recap."""
     t = r["title"].lower()
     s = discovery.score_candidate({"title": r["title"], "published": r.get("published", "")}, topic)[0]
     if "keynote" in t:
@@ -86,6 +89,7 @@ def _score(r: dict, topic: str, prefer_short: bool) -> float:
 
 
 def _choose(rows: list[dict], topic: str, limit: int, prefer_short: bool) -> list[dict]:
+    """The recommended set: skip talks over MEGA_S when there are enough others, then the best keynote(s) and short talks."""
     ok = [r for r in rows if not r["duration_s"] or r["duration_s"] <= MEGA_S]
     if len(ok) < limit:
         ok += [r for r in rows if r not in ok]
@@ -136,6 +140,7 @@ def candidates(channel: Optional[str] = None, event: Optional[str] = None, limit
 
 
 def _run(vid: str) -> None:
+    """Background parse of one talk; updates its row in _jobs."""
     j = _jobs[vid]
     j.update(status="parsing", started=time.time())
     try:
@@ -150,7 +155,9 @@ def _run(vid: str) -> None:
         j["ended"] = time.time()
 
 
-def scan(channel=None, event=None, limit: int = 6, prefer_short: bool = True, max_new: Optional[int] = None, video_ids: Optional[list] = None) -> list[dict]:
+def scan(channel: Optional[str] = None, event: Optional[str] = None, limit: int = 6, prefer_short: bool = True,
+         max_new: Optional[int] = None, video_ids: Optional[list[str]] = None) -> list[dict]:
+    """Queue the chosen talks for parsing (already-parsed ones are done at once). max_new caps new parses."""
     with _scan_lock:
         if video_ids:   # the user chose exactly these talks: parse only them (never more than asked)
             rows, _ = _gather(channel, event)
@@ -186,6 +193,7 @@ def scan(channel=None, event=None, limit: int = 6, prefer_short: bool = True, ma
 
 
 def status() -> dict:
+    """Progress of the current scan, one row per chosen talk."""
     now = time.time()
     vids = []
     with _lock:
@@ -216,6 +224,7 @@ def _done_graphs() -> list[dict]:
 
 
 def concepts() -> dict:
+    """Ideas from every finished talk in the current scan, merged by norm_key, shared-by-most first."""
     pool: dict[str, dict] = {}
     for g in _done_graphs():
         vid = g["video"]["video_id"]
