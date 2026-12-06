@@ -26,7 +26,7 @@ function ConceptNode({ data }: NodeProps<Node<NData>>) {
       </div>
       <div className="text-[14px] font-semibold leading-tight mt-0.5 text-slate-100">{concept.label}</div>
       {legacy.length > 0 && (
-        <div className="absolute -top-2.5 -right-2 rounded-full bg-warn text-ink-950 text-[8px] font-bold px-1.5 py-0.5 shadow" title={legacy.map(l => l.legacy_label).join(', ')}>
+        <div className="absolute -top-2.5 -right-2 rounded-full bg-warn text-ink-950 text-[11px] font-bold px-1.5 py-0.5 whitespace-nowrap max-w-[140px] truncate" title={legacy.map(l => l.legacy_label).join(', ')}>
           SUPERSEDES {legacy[0].legacy_label.length > 14 ? legacy[0].legacy_label.slice(0, 13) + '…' : legacy[0].legacy_label}
         </div>
       )}
@@ -107,15 +107,15 @@ export default function ConceptGraph2D(p: Props) {
 
   return (
     <div className="relative w-full h-full">
-      <ReactFlow key={p.concepts.length > 0 ? 'g' : 'e'} nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.15 }}
-        onNodeClick={(_, n) => p.onNodeClick((n.data as NData).concept)} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.3}>
+      <ReactFlow key={p.concepts.length > 0 ? 'g' : 'e'} nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.15, minZoom: 0.8 }}
+        onNodeClick={(_, n) => p.onNodeClick((n.data as NData).concept)} nodesDraggable proOptions={{ hideAttribution: true }} minZoom={0.5}>
         <Background color="#3a332a" gap={22} />
         <Controls showInteractive={false} />
         <Follow id={follow ? p.followId ?? null : null} pos={pos} />
       </ReactFlow>
       <button className={`btn !py-1 !text-[13px] absolute right-3 bottom-3 ${follow ? 'btn-primary' : ''}`} onClick={() => setFollow(f => !f)}
         title="Glide the map to the concept being discussed or spoken">⌖ Follow the talk: {follow ? 'on' : 'off'}</button>
-      <div className="absolute left-3 bottom-3 flex gap-3 text-xs text-slate-300 pointer-events-none">
+      <div className="absolute left-14 bottom-3 flex gap-3 text-xs text-slate-300 pointer-events-none panel px-2.5 py-1.5">
         <span><i className="inline-block w-3 border-t border-dashed border-slate-500 align-middle" /> relates</span>
         <span><i className="inline-block w-3 border-t border-cyan2 align-middle" /> builds on</span>
         <span><i className="inline-block w-3 border-t border-warn align-middle" /> supersedes</span>
@@ -123,7 +123,7 @@ export default function ConceptGraph2D(p: Props) {
         <span className="text-cyan2">🔊 being spoken</span>
       </div>
       {p.selected && (
-        <div className="absolute right-3 top-3 w-72 panel p-3 pop border-accent/40 shadow-glow">
+        <div className="absolute right-3 top-3 w-72 max-h-[calc(100%-280px)] overflow-y-auto panel p-3 pop border-accent/60">
           <div className="flex justify-between items-start gap-2">
             <div><div className="label">Analogy card</div><div className="text-sm font-semibold">{p.selected.label}</div></div>
             <button className="text-slate-300 hover:text-slate-50 text-xs" onClick={p.onCloseCard}>✕</button>

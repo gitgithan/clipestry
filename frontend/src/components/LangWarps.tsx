@@ -24,7 +24,7 @@ export default function LangWarps({ res, colors, onSeek }: Props) {
   const yB = (i: number) => (i + 0.5) * (H / Math.max(1, B.length))
   const iA = new Map(A.map((c, i) => [c.id, i])), iB = new Map(B.map((c, i) => [c.id, i]))
   const byA = new Map(A.map(c => [c.id, c])), byB = new Map(B.map(c => [c.id, c]))
-  const lang = res.b.lang.toUpperCase()
+  const lang = ({ zh: '中文', ja: '日本語' } as Record<string, string>)[res.b.lang] ?? res.b.lang.toUpperCase()
 
   // Click on either end or the crossing: both videos jump (one, if the idea is in only one talk).
   const seekA = (c: C) => { const al = pairA.get(c.id); onSeek(c.start_s, al ? byB.get(al.b_id)?.start_s : undefined) }

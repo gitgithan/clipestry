@@ -56,7 +56,9 @@ console.log('next triggers')
 for (let i = 0; i < 3; i++) { await p.getByRole('button', { name: /Next trigger/ }).click(); await p.waitForTimeout(3000) }
 console.log('wait video')
 const lum = async () => { const f = `${OUT}/../_p.png`; const bb = await p.locator('iframe').first().boundingBox(); await p.screenshot({ path: f, clip: bb, timeout: 15000 }); return execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-vf', 'crop=iw*0.8:ih*0.6:iw*0.1:ih*0.1,scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-']).readUInt8(0) }
-for (let k = 0; k < 16 && (await lum()) < 35; k++) { await p.waitForTimeout(2500); if (k % 4 === 3) { const yf = p.frames().find(f => /youtube/.test(f.url())); await yf?.evaluate(() => document.querySelector('video')?.play()).catch(() => {}) } }
+// Never await play(): its promise never settles when the player is stuck, which hung whole runs. Cap every frame call.
+const nudge = async () => { const yf = p.frames().find(f => /youtube/.test(f.url())); if (yf) await Promise.race([yf.evaluate(() => { document.querySelector('video')?.play().catch(() => {}) }).catch(() => {}), new Promise(r => setTimeout(r, 5000))]) }
+for (let k = 0, v; k < 16 && (v = await lum()) < 35; k++) { console.log('  lum', v); await p.waitForTimeout(2500); if (k % 4 === 3) await nudge() }
 console.log('video lum', await lum())
 await p.getByRole('button', { name: /Explain this in terms/ }).click().catch(() => {}); await p.waitForTimeout(6000)
 await p.mouse.move(700, 880); await p.waitForTimeout(400)
@@ -67,7 +69,7 @@ await p.screenshot({ path: `${OUT}/map-mode.png` })
 await p.keyboard.press('Escape'); await p.waitForTimeout(800)
 await p.getByRole('tab', { name: /Sources/ }).evaluate(e => e.scrollIntoView({ block: 'start' })); await p.waitForTimeout(600)
 await p.screenshot({ path: `${OUT}/sources.png` })
-await p.getByRole('button', { name: /Compare with another idea/ }).click(); await p.waitForTimeout(800)
+await p.getByRole('button', { name: '⇄ Compare', exact: true }).click(); await p.waitForTimeout(800)
 const sels = p.locator('select[aria-label="Second idea"]')
 const opts = await sels.locator('option').allInnerTexts(); const target = opts.find(o => /Capacity Drops|Robotic Server|Parallelized/.test(o)) ?? opts[1]
 await sels.selectOption({ label: target })

@@ -4,7 +4,7 @@ import type { ConfPool, ConfStatus, KState } from '../types'
 import AboutYou from './AboutYou'
 import TopicChip from './TopicChip'
 
-const dur = (s: number | null | undefined) => s ? (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m` : `${Math.round(s / 60)} min`) : '—'
+const dur = (s: number | null | undefined) => s ? (s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m` : s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`) : '—'
 /** Length, plus how far the ideas reach when a parse covered only the start of a long video. */
 const lenText = (d: number | null, covered?: number | null) => covered ? `${dur(d)}, ideas from the first ${dur(covered)}` : dur(d)
 const BAR: Record<string, string> = { queued: 'bg-slate-500', parsing: 'bg-accent', done: 'bg-known', failed: 'bg-warn', skipped: 'bg-slate-600' }
