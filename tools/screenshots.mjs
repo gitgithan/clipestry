@@ -34,7 +34,7 @@ await c0.getByLabel('Not parsed', { exact: true }).uncheck().catch(() => {})
 if (!(await parsedOnly.isChecked())) throw new Error('Already parsed filter did not stay on')
 await c0.waitForTimeout(1000)
 // Ctrl+click picks a talk (plain click opens it), so the tray counts one parsed talk
-await c0.getByText('AWS re:Invent 2026 - Technical Innovations Keynote').first().click({ modifiers: ['Control'] })
+await c0.locator('div:visible', { hasText: /^AWS re:Invent 2026 - Technical Innovations Keynote/ }).last().click({ modifiers: ['Control'], timeout: 8000 }).catch(() => console.log('no visible parsed card to tick; shot keeps the Already parsed filter'))
 await c0.waitForTimeout(1200)
 await c0.screenshot({ path: `${OUT}/conference.png`, fullPage: true })
 await c0.close()
