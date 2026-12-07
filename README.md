@@ -267,7 +267,7 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Desktop only:** the layout is designed for a laptop or desktop screen.
 - **Shared daily capacity:** parsing and YouTube reads have daily budgets shared by all visitors, plus a per-viewer parse allowance and a small daily allowance of new playlists. When one runs out, new talks wait until 00:00 UTC; parsed talks always open free.
 - **A playlist over the per-playlist ceiling is refused up front** with its size, never cut short.
-- **Some conferences list talks with no video yet** (AWS re:Invent 2026 had only keynotes on YouTube at the time of seeding); they can be read and ranked but not parsed.
+- **Some talks have no video yet** (many AWS re:Invent 2026 talks were not on YouTube when the catalog was seeded). They are listed with "no video yet" and cannot be parsed until a video exists.
 
 ## 🧠 How Clipestry uses Gemini
 
@@ -493,8 +493,8 @@ flowchart TD
 
 ### Tests
 
-- Backend: `pip install -r requirements-dev.txt && pytest` (about 150 tests through the HTTP API; Gemini, YouTube and Firestore are faked; test-only limits are set in `backend/tests/conftest.py`).
-- Frontend: in `frontend/`, `npm test` (Vitest, 113 unit tests) and `npm run test:e2e` (32 Playwright tests at 1440x900 with the API and YouTube mocked).
+- Backend: `pip install -r requirements-dev.txt && pytest` (171 tests through the HTTP API; Gemini, YouTube and Firestore are faked; test-only limits are set in `backend/tests/conftest.py`).
+- Frontend: in `frontend/`, `npm test` (Vitest, 116 tests in 18 files) and `npm run test:e2e` (31 Playwright tests in 5 files at 1440x900 with the API and YouTube mocked).
 - Live: `tools/live_check.py` exercises the deployed service's shared counters and record paths with marked test records that it removes. Heavy runs (the explorer, e2e) go through the Codespace with `tools/cs.sh`, which never copies `.env`.
 
 ### Developer docs
