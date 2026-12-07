@@ -2,7 +2,9 @@
 
 **Turn any conference talk into a map of ideas that knows what *you* already know, and speaks up while you watch.**
 
-**Try it:** https://clipestry-324539552127.asia-southeast1.run.app (desktop browser)
+🎬 **Demo video:** https://www.youtube.com/watch?v=DVUNJO_NdZ8
+
+🚀 **Try the app:** https://clipestry-324539552127.asia-southeast1.run.app (desktop browser)
 
 ## 🎯 What it does
 
