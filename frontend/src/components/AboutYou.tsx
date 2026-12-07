@@ -13,13 +13,14 @@ export default function AboutYou({ value, onChange, onSubmit, submitLabel = 'Use
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState('')
   const [err, setErr] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const stop = useRef<(() => void) | null>(null)
   const base = useRef('')
   const mic = () => {
     if (listening) { stop.current?.(); return }
-    setErr(null); base.current = value.trim()
+    setErr(null); setNotice(null); base.current = value.trim()
     stop.current = dictate((t, i) => { onChange([base.current, t].filter(Boolean).join(' ')); setInterim(i) },
-      e => { setListening(false); setInterim(''); if (e) setErr(e) })
+      (e, n) => { setListening(false); setInterim(''); if (e) setErr(e); if (n) setNotice(n) })
     if (stop.current) setListening(true)
   }
   const add = (role: string) => onChange(value.trim() ? `${value.trim()} I'm a ${role}.` : `I'm a ${role}.`)
@@ -37,6 +38,7 @@ export default function AboutYou({ value, onChange, onSubmit, submitLabel = 'Use
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         {listening && <span className="text-[13px] text-warn font-semibold">● Listening… press the mic to stop</span>}
+        {!listening && notice && <span className="text-[13px] text-slate-300">{notice}</span>}
         {!listening && QUICK.map(r => <button key={r} type="button" className="btn !py-0.5 !px-2 !text-xs" onClick={() => add(r)}>+ {r}</button>)}
         {onSubmit && <button className="btn btn-primary ml-auto" disabled={busy || !value.trim()} onClick={onSubmit}>{busy ? 'Thinking…' : submitLabel}</button>}
       </div>

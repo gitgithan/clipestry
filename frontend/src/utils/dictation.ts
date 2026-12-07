@@ -12,13 +12,19 @@ const recognizer = (): RecCtor | undefined => {
 
 export const canDictate = () => typeof window !== 'undefined' && !!recognizer()
 
-export function dictate(onText: (finalText: string, interim: string) => void, onEnd: (error?: string) => void): (() => void) | null {
+const SILENCE_S = 10   // the mic stops after this many seconds without speech, so it never records for the rest of the session
+
+export function dictate(onText: (finalText: string, interim: string) => void, onEnd: (error?: string, notice?: string) => void): (() => void) | null {
   const C = recognizer()
   if (!C) return null
   const r: Rec = new C()
   r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = true
   let done = ''
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let notice: string | undefined
+  const arm = () => { clearTimeout(timer); timer = setTimeout(() => { notice = `Stopped listening after ${SILENCE_S} s of silence.`; r.stop() }, SILENCE_S * 1000) }
   r.onresult = e => {
+    arm()
     let interim = ''
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const t = e.results[i][0].transcript
@@ -26,8 +32,9 @@ export function dictate(onText: (finalText: string, interim: string) => void, on
     }
     onText(done, interim)
   }
-  r.onerror = e => onEnd(e?.error === 'not-allowed' ? 'Microphone permission was denied.' : e?.error === 'no-speech' ? undefined : String(e?.error ?? 'error'))
-  r.onend = () => onEnd()
+  r.onerror = e => { clearTimeout(timer); onEnd(e?.error === 'not-allowed' ? 'Microphone permission was denied.' : e?.error === 'no-speech' ? undefined : String(e?.error ?? 'error')) }
+  r.onend = () => { clearTimeout(timer); onEnd(undefined, notice) }
+  arm()
   r.start()
-  return () => r.stop()
+  return () => { clearTimeout(timer); r.stop() }
 }

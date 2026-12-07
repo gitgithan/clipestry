@@ -19,6 +19,7 @@ interface Props {
   catalogs: CatalogInfo[]
   about: string
   star: Star; onStar: (on: boolean) => void
+  initialFilters?: Filters   // tests set this; the app uses the default
   /** Parse these video ids (parsed ones are free); newCount is how many are new. */
   onParse: (videoIds: string[], newCount: number, catalogId: string) => void
   onOpen?: (videoId: string) => void      // watch an already parsed talk in the Single video tab
@@ -64,14 +65,14 @@ const Card = memo(function Card({ t, selected, open, reason, onBody, onCheck, on
     </article>)
 })
 
-export default function CatalogPicker({ catalogs, about, star, onStar, onParse, onOpen, running, scanning, refreshKey }: Props) {
+export default function CatalogPicker({ catalogs, about, star, onStar, onParse, onOpen, running, scanning, refreshKey, initialFilters }: Props) {
   const [curId, setCurId] = useState(catalogs[0]?.id ?? '')
   const [temps, setTemps] = useState<Catalog[]>([])
   const [detail, setDetail] = useState<Catalog | null>(null)
   const [loading, setLoading] = useState(false)
   const [loadErr, setLoadErr] = useState<string | null>(null)
   const [sel, setSel] = useState<Set<string>>(new Set())
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS)
+  const [filters, setFilters] = useState<Filters>(initialFilters ?? NO_FILTERS)
   const [groupBy, setGroupBy] = useState<string | undefined>(undefined)   // undefined: the conference's own lane field; '': none
   const [shut, setShut] = useState<Set<string>>(new Set())               // collapsed facet sections
   const [more, setMore] = useState<Record<string, number>>({})           // lane key -> visible cards
@@ -94,7 +95,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
   const cur = temps.find(t => t.id === curId)
   // Load the chosen conference (a temporary one from a pasted link is already in hand).
   useEffect(() => {
-    setSel(new Set(pendingSel.current)); pendingSel.current = []; setFilters(NO_FILTERS); setGroupBy(undefined); setMore({}); setOpenAbs(new Set()); setPicks({}); rankedRef.current = new Set(); anchor.current = null
+    setSel(new Set(pendingSel.current)); pendingSel.current = []; setFilters(initialFilters ?? NO_FILTERS); setGroupBy(undefined); setMore({}); setOpenAbs(new Set()); setPicks({}); rankedRef.current = new Set(); anchor.current = null
     if (!curId) return
     if (cur) { setDetail(cur); setLoadErr(null); return }
     let live = true

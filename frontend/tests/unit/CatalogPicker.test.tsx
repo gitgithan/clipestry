@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import CatalogPicker, { type Star } from '../../src/components/CatalogPicker'
+import { NO_FILTERS, type Filters } from '../../src/utils/catalog'
 import aws from '../fixtures/catalog-aws.json'
 import next from '../fixtures/catalog-next.json'
 import list from '../fixtures/catalog-list.json'
@@ -30,9 +31,12 @@ beforeEach(() => {
   }) as typeof fetch
 })
 
-function Harness({ about = '', running = false, infos = list.conferences, onParse = () => {} }: { about?: string; running?: boolean; infos?: unknown[]; onParse?: (ids: string[], n: number) => void }) {
+// Every talk, including those without a video (the picker's default filter hides them)
+const SHOW_ALL: Filters = { ...NO_FILTERS, hasVideo: false }
+
+function Harness({ about = '', running = false, infos = list.conferences, onParse = () => {}, initialFilters }: { about?: string; running?: boolean; infos?: unknown[]; onParse?: (ids: string[], n: number) => void; initialFilters?: Filters }) {
   const [star, setStar] = useState<Star>({ on: false, about: '' })
-  return <CatalogPicker catalogs={infos as never} about={about} star={star} onStar={on => setStar({ on, about })} onParse={onParse} running={running} scanning={false} refreshKey={0} />
+  return <CatalogPicker catalogs={infos as never} about={about} star={star} onStar={on => setStar({ on, about })} onParse={onParse} running={running} scanning={false} refreshKey={0} initialFilters={initialFilters} />
 }
 const talk = (id: string) => document.querySelector(`[data-id="${id}"]`) as HTMLElement
 const tray = () => screen.getByTestId('tray').textContent
@@ -67,8 +71,7 @@ describe('CatalogPicker', () => {
   })
 
   it('facet filters use the conference labels and counts, show chips and a live count, and clear', async () => {
-    render(<Harness />)
-    fireEvent.click(await screen.findByTitle('Only talks that have a video'))   // these tests count every talk: switch off the default Has video filter
+    render(<Harness initialFilters={SHOW_ALL} />)
     await ready()
     const levelFacet = aws.facets.find(f => f.field === 'level')!
     const v = levelFacet.distinct_values[0]
@@ -85,12 +88,11 @@ describe('CatalogPicker', () => {
   })
 
   it('parsed talks are marked, not dimmed; talks without a video are marked and cannot be selected', async () => {
-    render(<Harness />)
+    render(<Harness initialFilters={SHOW_ALL} />)
     await ready()
     expect(talk('aws-000')).toHaveAttribute('data-parsed', 'true')
     expect(talk('aws-000').className).not.toContain('opacity')
     expect(within(talk('aws-000')).getByText('✓ parsed')).toBeInTheDocument()
-    fireEvent.click(await screen.findByTitle('Only talks that have a video'))   // show talks without a video too
     const nv = talk('aws-040')
     expect(within(nv).getByText('no video yet')).toBeInTheDocument()
     expect(within(nv).queryByRole('checkbox')).toBeNull()
@@ -203,8 +205,7 @@ describe('CatalogPicker', () => {
   describe('matches my topics', () => {
     it('ranks only the filtered talks (max 300), shows stars, and filters to them', async () => {
       rankPicks = { 'aws-003': 'cost', 'aws-004': 'cost' }
-      render(<Harness about="I run Kubernetes" />)
-    fireEvent.click(await screen.findByTitle('Only talks that have a video'))   // these tests count every talk: switch off the default Has video filter
+      render(<Harness initialFilters={SHOW_ALL} about="I run Kubernetes" />)
       await ready()
       await userEvent.click(screen.getByRole('checkbox', { name: /matches my topics/ }))
       await waitFor(() => expect(screen.getByTestId('count').textContent).toBe('2 of 60 talks'))
@@ -235,8 +236,7 @@ describe('CatalogPicker', () => {
   })
 
   it('2,000 talks: each lane shows 25 cards and "+ N more" expands in place', async () => {
-    render(<Harness infos={[{ id: 'big', name: 'Big', talks: 2000, complete: true }]} />)
-    fireEvent.click(await screen.findByTitle('Only talks that have a video'))   // these tests count every talk: switch off the default Has video filter
+    render(<Harness initialFilters={SHOW_ALL} infos={[{ id: 'big', name: 'Big', talks: 2000, complete: true }]} />)
     await ready()
     expect(screen.getByTestId('count').textContent).toBe('2000 of 2000 talks')
     expect(screen.getAllByTestId('lane')).toHaveLength(12)
