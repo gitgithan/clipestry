@@ -164,11 +164,18 @@ def check_parse(n: int) -> None:
     if usage.actor.get() == "developer":
         return
     r = reset_in_s()
-    if remaining("parse") < n:
-        raise LimitHit("parse_budget", f"Today's shared parsing capacity is used up, so new talks cannot be parsed until it resets, {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
+    left = remaining("parse")
+    if left < n:
+        if left == 0:
+            raise LimitHit("parse_budget", f"You picked {n} new talk{'s' if n != 1 else ''} to parse, but today's shared parsing capacity is used up, so none can be parsed until it resets, {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
+        raise LimitHit("parse_budget", f"You picked {n} new talks to parse, but today's shared parsing capacity has room for only {left} more. Untick {n - left} to parse the rest now, or try again {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
     for k in _viewer_keys():
-        if store.counter_peek(k)[0] + n > PARSES_PER_VIEWER:
-            raise LimitHit("your_parse_allowance", f"You have reached your own parsing allowance for today, which keeps the shared capacity fair for everyone. It resets {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
+        used = store.counter_peek(k)[0]
+        if used + n > PARSES_PER_VIEWER:
+            allowed = max(0, PARSES_PER_VIEWER - used)
+            if allowed == 0:
+                raise LimitHit("your_parse_allowance", f"You picked {n} new talk{'s' if n != 1 else ''} to parse, but your own parsing allowance for today is used up. It keeps the shared capacity fair for everyone and resets {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
+            raise LimitHit("your_parse_allowance", f"You picked {n} new talks to parse, but your own parsing allowance for today has room for only {allowed} more. Untick {n - allowed} to parse the rest now, or try again {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
 
 
 def spend(kind: str, n: int = 1) -> None:
@@ -177,6 +184,7 @@ def spend(kind: str, n: int = 1) -> None:
     if kind == "parse":
         if usage.actor.get() == "developer":
             return
+        check_parse(n)   # refuse before counting anything, so a refused parse uses none of the visitor's allowance
         for k in _viewer_keys():
             ok, _ = store.counter_add(k, n, PARSES_PER_VIEWER, DAY_S + 3600)
             if not ok:
