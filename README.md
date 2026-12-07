@@ -21,10 +21,10 @@ Clipestry takes a conference's YouTube talks and uses Gemini (all on Vertex AI) 
 
 ## 🚀 How to use it
 
-1. **Conference tab, ① Tell us about you:** type a sentence or press the 🎤 mic and say it (for example: "I'm a backend engineer running Kubernetes and Kafka. I want to learn how AWS builds AI chips"). Press **Find talks for me**.
+1. **Conference tab, ① Tell us about you:** type a sentence or press the 🎤 mic and say it (for example: "I'm a backend engineer running Kubernetes and Kafka. I want to learn how AWS builds AI chips"). Press **Find talks for me**: Gemini matches the catalog titles to what you wrote, and matching talks get a ★ and the **★ matches my topics** filter.
 2. **② Choose a conference, then pick talks:** pick a shipped conference, or paste a link (a conference website, a YouTube playlist or a single video; all three open in the same picker). Search, filter, group, and tick talks with Ctrl+click, Shift+click or a lane title. Nothing is parsed until you press **Parse**; the tray shows how many are already parsed (free), how many are new, and a time estimate based on the videos' lengths.
 3. **Parse** only the talks you ticked. A progress row per talk shows while Gemini reads each video. If a daily limit is reached, the message says which one and when it resets.
-4. **③ Talks ranked for you:** Gemini marks the topics it thinks you know (✓) or want to learn (★), tagged **suggested**. Each talk shows what it covers ("Covers 3 things you want") with those topics as chips; fix a mark on any card and every talk updates.
+4. **Your topics (Single video tab):** open **Your topics**, press **✦ Suggest marks** (Gemini suggests topics from what you wrote, tagged **suggested**), and change any mark with ✓ / ★. Marks stay in your browser and show as ★ on matching talks in the Conference tab.
 5. **Watch a parsed talk:** pick one already-parsed talk and press **▶ Watch in Single video** (also in the expanded talk). The timeline under the video is woven from threads: the talk's topics run along the top, coloured by your marks, and each moment the copilot speaks up is a thread rising from it.
 6. **Explore:** **Explain this in terms I know**, press **M** for the full map over the video (Esc to go back), open the sources, or **⇄ Compare** two ideas.
 7. **Lang Compare:** put the English talk next to a Chinese or Japanese version, and click any idea to jump both videos to it.
@@ -37,13 +37,13 @@ Your description and marks are **saved only in your browser** and sent with each
 <table><tr>
 <td width="50%" valign="top">
 
-**Conference: tell us about you, get talks picked** (screenshot from an earlier version of the picker)
+**Conference: pick talks from a conference catalog**
 
-<img src="docs/screenshots/conference.png" alt="Conference: about-you box with mic, talks picked for you, and talks ranked for you with their suggested topic marks" width="100%">
+<img src="docs/screenshots/conference.png" alt="Conference picker: AWS re:Invent lane, parsed talks with the dedup line, and the matches-my-topics filter" width="100%">
 
 - **① Tell us about you:** type, or press 🎤 and say it
 - **② Choose talks:** pick a conference or paste a link, then tick talks; parsed talks are free, and the tray shows a time estimate before Parse
-- **③ Talks ranked for you:** "Covers 7 things you want", with those topics as chips (tagged **suggested** when Gemini picked them); fix a mark on any card and every talk updates. **See all topics** opens the full list
+- **Matches:** talks that match your topics get a ★, and **★ matches my topics** filters the list. The Conference tab does not edit marks.
 
 </td>
 <td width="50%" valign="top">
@@ -53,7 +53,7 @@ Your description and marks are **saved only in your browser** and sent with each
 <img src="docs/screenshots/your-topics.png" alt="Your topics panel: about-you box with mic and suggested topic marks" width="100%">
 
 - The same about-you box (type or 🎤) with **✦ Suggest marks**, and the two-button chips
-- Marks are shared between the Conference and Single video tabs, and saved only in your browser
+- Marks are set here, show as ★ on matching talks in the Conference tab, and are saved only in your browser
 
 </td>
 </tr></table>
@@ -199,7 +199,7 @@ Your description and marks are **saved only in your browser** and sent with each
 
 ### 🎯 Personal topic marks
 
-- **You get:** each topic has a ✓ I know this and a ★ I want to learn this button; suggestions are tagged **suggested** until you change them. A mark applies to every talk with that topic.
+- **You get:** each topic has a ✓ I know this and a ★ I want to learn this button; suggestions are tagged **suggested** until you change them. They are set in **Your topics** on the Single video tab (with **✦ Suggest marks**). The Conference tab shows them as ★ but does not edit them. A mark applies to every talk with that topic.
 - **Stored in:** your browser only (localStorage). Marks are sent with each request, so two people never see each other's picks.
 
 ### 💡 Personal analogies
@@ -213,6 +213,7 @@ Your description and marks are **saved only in your browser** and sent with each
   - ✓ **Familiar ground:** the talk reaches a topic you know
   - ★ **You wanted this:** the talk reaches a topic you want to learn
   - 📚 **Where it came from:** a paper, blog or project behind an idea is mentioned
+  - ⚠ **Superseded:** an announcement replaces something older
   - ⚠ **Legacy superseded:** the talk replaces an older tool
 - **Powered by:** moment detection is rules over the graph; the wording is personalised by **Gemini 4 Hydrogen**.
 
@@ -234,11 +235,11 @@ Your description and marks are **saved only in your browser** and sent with each
 ### 🌐 Cross-language compare
 
 - **You get:** an English talk next to a Chinese or Japanese version, with each talk's ideas on its own thread and shared ideas joined across, compared on slide density, case studies and framing. **Click an idea and both videos jump to it**, each to its own moment.
-- **Powered by:** **Gemini 4 Hydrogen** watches both videos; **gemini-embedding-2** aligns the concepts.
+- **Powered by:** **Gemini 4 Hydrogen** reads each talk once, at parse time; the alerts are then timed to playback, and no model watches the video live. **gemini-embedding-2** aligns the concepts.
 
 ### 🗂️ Conference tab and catalogs
 
-- **You get:** a catalog per conference edition (every talk, filterable and groupable by the conference's own fields), talks picked for you, ranking by your ★ topics, and **Parse** for only the talks you tick. Paste a YouTube playlist, a single video or a conference address and it opens as a catalog; a talk parsed from any of them counts as parsed everywhere.
+- **You get:** a catalog per conference edition (every talk, filterable and groupable by the conference's own fields), talks that match your topics (★), and **Parse** for only the talks you tick. Paste a YouTube playlist, a single video or a conference address and it opens as a catalog; a talk parsed from any of them counts as parsed everywhere.
 - **Loading is complete and cheap; parsing is manual and bounded.** Nothing is parsed until you press Parse, and talks already parsed are free. When a limit is reached the message names which one (rate, new playlists today, loading capacity, shared parsing capacity, your own allowance) and when it resets.
 - **Repeats are shown once.** A schedule that lists one talk at several times is folded into one talk ("runs 3×"), and the picker shows the numbers (for example "2,971 schedule entries → 2,027 distinct talks").
 - **Feedback box** in the header (conference wishes, features, problems); it is write-only for visitors.
