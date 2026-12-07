@@ -113,7 +113,7 @@ Your description and marks are **saved only in your browser** and sent with each
 
 <img src="docs/screenshots/lang-seek.png" alt="Lang Compare: the English keynote and a Chinese recap side by side; each talk's ideas run down its own thread and shared ideas are joined by curved lines" width="100%">
 
-- **English talk ⇄ a version in 中文 or 日本語:** Clipestry finds the other-language version and labels it honestly (here a recap, not a dub)
+- **English talk ⇄ a version in 中文 or 日本語:** Clipestry searches YouTube for the other-language version, Gemini confirms it is the same event, and the label says what it is (here a recap, not a dub)
 - **Simultaneous seek:** click a shared idea or the line between them and **both videos jump** to where each talk covers it (here 11:13 in English and 3:26 in Chinese); an idea in one talk only jumps its own video. The players stay in view while you scroll
 - **Two threads:** each talk's ideas run down its own thread in talk order, with an English gloss under each Chinese or Japanese idea; curved lines join the same idea in both, labelled with how similar they are (1 = the same); hollow dots are ideas in one talk only
 
@@ -125,7 +125,7 @@ Your description and marks are **saved only in your browser** and sent with each
 <img src="docs/screenshots/lang-details.png" alt="Lang Compare: slide density, case studies, framing differences and takeaways" width="100%">
 
 - Slide density, case studies each talk cites, how each frames the same news, and takeaways (**Narrate takeaways** reads them aloud)
-- Gemini 4 Hydrogen reads both videos; `gemini-embedding-2` aligns the ideas across languages
+- Gemini 4 Hydrogen reads both videos and confirms the pairing; `gemini-embedding-2` aligns the ideas across languages
 
 </td>
 </tr></table>
@@ -240,7 +240,7 @@ Your description and marks are **saved only in your browser** and sent with each
 ### 🗂️ Conference tab and catalogs
 
 - **You get:** a catalog per conference edition (every talk, filterable and groupable by the conference's own fields), talks that match your topics (★), and **Parse** for only the talks you tick. Paste a YouTube playlist, a single video or a conference address and it opens as a catalog; a talk parsed from any of them counts as parsed everywhere.
-- **Loading is complete and cheap; parsing is manual and bounded.** Nothing is parsed until you press Parse, and talks already parsed are free. When a limit is reached the message names which one (rate, new playlists today, loading capacity, shared parsing capacity, your own allowance) and when it resets.
+- **Loading is complete and cheap; parsing is manual and bounded.** Nothing is parsed until you press Parse, and talks already parsed are free. When a limit is reached the message names which one (see the full list under Known limitations) and when it resets.
 - **Repeats are shown once.** A schedule that lists one talk at several times is folded into one talk ("runs 3×"), and the picker shows the numbers (for example "2,971 schedule entries → 2,027 distinct talks").
 - **Feedback box** in the header (conference wishes, features, problems); it is write-only for visitors.
 - **Powered by:** the same parsed graphs, merged by concept name; shipped catalogs built by the developer with the explorer, never crawled by visitors. Design: [`docs/DESIGN-DECISIONS.md`](docs/DESIGN-DECISIONS.md).
@@ -266,7 +266,7 @@ Your description and marks are **saved only in your browser** and sent with each
 - **Suggestions are guesses:** talk picks use titles only, and suggested marks are tagged **suggested** until you change them.
 - **Desktop only:** the layout is designed for a laptop or desktop screen.
 - **Shared daily capacity:** parsing and YouTube reads have daily budgets shared by all visitors, plus a per-viewer parse allowance and a small daily allowance of new playlists. When one runs out, new talks wait until 00:00 UTC; parsed talks always open free.
-- **A playlist over the per-playlist ceiling is refused up front** with its size, never cut short.
+- **Every limit message names the limit and when it resets.** The codes are: `rate` (too many requests in a minute); `new_playlists_per_day` (your allowance of new playlists is used up); `loading_budget` (today's shared loading capacity is used up); `loading_budget_too_small` (a playlist needs more loading capacity than is left today, so it is not started); `playlist_too_large` (a playlist over the per-playlist ceiling is refused up front with its size, never cut short); `pasting_paused` (pasting links is paused for you today after several links that were not public web addresses); `parse_budget` (today's shared parsing capacity is used up); `your_parse_allowance` (your own daily parsing allowance is used up). Talks already parsed always open free.
 - **Some talks have no video yet** (many AWS re:Invent 2026 talks were not on YouTube when the catalog was seeded). They are listed with "no video yet" and cannot be parsed until a video exists.
 
 ## 🧠 How Clipestry uses Gemini
