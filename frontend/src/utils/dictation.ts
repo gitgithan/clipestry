@@ -22,6 +22,7 @@ export function dictate(onText: (finalText: string, interim: string) => void, on
   let done = ''
   let timer: ReturnType<typeof setTimeout> | undefined
   let notice: string | undefined
+  let failed = false, userStop = false   // the browser may end a silent session before our timer does
   const arm = () => { clearTimeout(timer); timer = setTimeout(() => { notice = `Stopped listening after ${SILENCE_S} s of silence.`; r.stop() }, SILENCE_S * 1000) }
   r.onresult = e => {
     arm()
@@ -32,9 +33,9 @@ export function dictate(onText: (finalText: string, interim: string) => void, on
     }
     onText(done, interim)
   }
-  r.onerror = e => { clearTimeout(timer); onEnd(e?.error === 'not-allowed' ? 'Microphone permission was denied.' : e?.error === 'no-speech' ? undefined : String(e?.error ?? 'error')) }
-  r.onend = () => { clearTimeout(timer); onEnd(undefined, notice) }
+  r.onerror = e => { failed = true; clearTimeout(timer); onEnd(e?.error === 'not-allowed' ? 'Microphone permission was denied.' : e?.error === 'no-speech' ? undefined : String(e?.error ?? 'error')) }
+  r.onend = () => { clearTimeout(timer); onEnd(undefined, notice ?? (failed || userStop ? undefined : 'Stopped listening after a pause in speech.')) }
   arm()
   r.start()
-  return () => { clearTimeout(timer); r.stop() }
+  return () => { userStop = true; clearTimeout(timer); r.stop() }
 }
