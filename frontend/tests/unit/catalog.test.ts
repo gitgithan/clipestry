@@ -64,7 +64,7 @@ describe('catalog helpers', () => {
   it('groups and filters 2,000 talks quickly', () => {
     const big = normTalks(bigCatalog(2000).talks as never)
     const t0 = performance.now()
-    const f = filterTalks(big, { ...NO_FILTERS, facets: { level: ['300 – Advanced'] }, search: 'talk' })
+    const f = filterTalks(big, { ...NO_FILTERS, hasVideo: false, facets: { level: ['300 – Advanced'] }, search: 'talk' })
     const lanes = groupLanes(f, 'topic')
     expect(f).toHaveLength(500); expect(lanes).toHaveLength(3)   // level 300 only meets topics C, G, K
     expect(performance.now() - t0).toBeLessThan(500)

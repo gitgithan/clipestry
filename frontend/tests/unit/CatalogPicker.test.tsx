@@ -68,6 +68,7 @@ describe('CatalogPicker', () => {
 
   it('facet filters use the conference labels and counts, show chips and a live count, and clear', async () => {
     render(<Harness />)
+    fireEvent.click(await screen.findByTitle('Only talks that have a video'))   // these tests count every talk: switch off the default Has video filter
     await ready()
     const levelFacet = aws.facets.find(f => f.field === 'level')!
     const v = levelFacet.distinct_values[0]
@@ -80,15 +81,16 @@ describe('CatalogPicker', () => {
     await userEvent.type(screen.getByLabelText('Search talks'), 'qqqq')
     expect(screen.getByTestId('count').textContent).toBe('0 of 60 talks')
     await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
-    expect(screen.getByTestId('count').textContent).toBe('60 of 60 talks')
+    expect(screen.getByTestId('count').textContent).toBe('30 of 60 talks')
   })
 
-  it('parsed talks are dimmed and marked; talks without a video are marked and cannot be selected', async () => {
+  it('parsed talks are marked, not dimmed; talks without a video are marked and cannot be selected', async () => {
     render(<Harness />)
     await ready()
     expect(talk('aws-000')).toHaveAttribute('data-parsed', 'true')
-    expect(talk('aws-000').className).toContain('opacity-60')
+    expect(talk('aws-000').className).not.toContain('opacity')
     expect(within(talk('aws-000')).getByText('✓ parsed')).toBeInTheDocument()
+    fireEvent.click(await screen.findByTitle('Only talks that have a video'))   // show talks without a video too
     const nv = talk('aws-040')
     expect(within(nv).getByText('no video yet')).toBeInTheDocument()
     expect(within(nv).queryByRole('checkbox')).toBeNull()
@@ -202,6 +204,7 @@ describe('CatalogPicker', () => {
     it('ranks only the filtered talks (max 300), shows stars, and filters to them', async () => {
       rankPicks = { 'aws-003': 'cost', 'aws-004': 'cost' }
       render(<Harness about="I run Kubernetes" />)
+    fireEvent.click(await screen.findByTitle('Only talks that have a video'))   // these tests count every talk: switch off the default Has video filter
       await ready()
       await userEvent.click(screen.getByRole('checkbox', { name: /matches my topics/ }))
       await waitFor(() => expect(screen.getByTestId('count').textContent).toBe('2 of 60 talks'))
@@ -233,6 +236,7 @@ describe('CatalogPicker', () => {
 
   it('2,000 talks: each lane shows 25 cards and "+ N more" expands in place', async () => {
     render(<Harness infos={[{ id: 'big', name: 'Big', talks: 2000, complete: true }]} />)
+    fireEvent.click(await screen.findByTitle('Only talks that have a video'))   // these tests count every talk: switch off the default Has video filter
     await ready()
     expect(screen.getByTestId('count').textContent).toBe('2000 of 2000 talks')
     expect(screen.getAllByTestId('lane')).toHaveLength(12)

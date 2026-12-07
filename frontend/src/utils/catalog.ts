@@ -60,7 +60,7 @@ export interface Filters {
   hasVideo: boolean
   star: boolean
 }
-export const NO_FILTERS: Filters = { search: '', facets: {}, parsed: 'any', hasVideo: false, star: false }
+export const NO_FILTERS: Filters = { search: '', facets: {}, parsed: 'any', hasVideo: true, star: false }   // starts with Has video on: talks without a video cannot be opened or parsed
 export const activeCount = (f: Filters) =>
   (f.search.trim() ? 1 : 0) + Object.values(f.facets).reduce((a, v) => a + v.length, 0) + (f.parsed !== 'any' ? 1 : 0) + (f.hasVideo ? 1 : 0) + (f.star ? 1 : 0)
 

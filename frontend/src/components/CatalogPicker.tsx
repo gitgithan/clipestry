@@ -36,7 +36,7 @@ const Card = memo(function Card({ t, selected, open, reason, onBody, onCheck, on
   const tip = [t.title, t.speakers.join(', '), reason ? `★ ${reason}` : '', t.isParsed ? 'Already parsed (free)' : '', t.hasVideo ? '' : 'No video yet, so it cannot be parsed. You can still read it.', t.abstract.slice(0, 500)].filter(Boolean).join('\n')
   return (
     <article data-testid="talk" data-id={t.id} data-selected={selected} data-parsed={t.isParsed} data-novideo={!t.hasVideo} title={tip} onClick={e => onBody(e, t)}
-      className={`select-none cursor-pointer rounded-sm px-2.5 py-2 bg-ink-700/50 hover:bg-ink-600 text-[13px] ${selected ? 'outline outline-2 outline-accent bg-accent/10' : ''} ${t.isParsed ? 'opacity-60' : ''}`}>
+      className={`select-none cursor-pointer rounded-sm px-2.5 py-2 bg-ink-700/50 hover:bg-ink-600 text-[13px] ${selected ? 'outline outline-2 outline-accent bg-accent/10' : ''} `}>
       <div className="flex items-start gap-2">
         {t.hasVideo
           ? <button role="checkbox" aria-checked={selected} aria-label={`Select ${t.title}`} onClick={e => { e.stopPropagation(); onCheck(e, t) }}
