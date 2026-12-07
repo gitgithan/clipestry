@@ -6,7 +6,7 @@ const OUT = new URL('../docs/screenshots', import.meta.url).pathname
 const BASE = process.env.CLIPESTRY_URL || 'http://localhost:8080/'
 const ABOUT = "I'm a backend engineer running Kubernetes and Kafka for a fintech. I want to learn how AWS is building AI chips and data centers, and how agents are secured."
 const b = await chromium.launch({ channel: 'chromium', headless: !process.env.HEADED, args: ['--autoplay-policy=no-user-gesture-required'] })   // HEADED=1 for a real window: headless cannot start YouTube playback
-const mk = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 })   // 2x for sharp shots on a high-resolution monitor; const p = await c.newPage()
+const mk = async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 }); const p = await c.newPage()   // 2x for sharp shots
   let last = 0
   await p.route('**/api/proactive/tick', async r => {
     const q = JSON.parse(r.request().postData() || '{}'); if (!q.simulate && !q.trigger) return r.fulfill({ status: 200, contentType: 'application/json', body: '{"event":null}' })
@@ -22,12 +22,19 @@ const c0 = await mk(1440, 1000)
 await c0.waitForSelector('textarea', { timeout: 60000 })
 await c0.locator('textarea').fill(ABOUT)
 await c0.getByRole('button', { name: 'Find talks for me' }).click()
-await c0.waitForTimeout(1500)
+// Ranking takes about 30 s and the button reads "Thinking…" until it finishes; wait for it to come back before filtering
+await c0.getByRole('button', { name: /Thinking/ }).waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
+await c0.getByRole('button', { name: 'Find talks for me' }).waitFor({ timeout: 150000 })
+await c0.waitForTimeout(2000)
 await c0.getByRole('button', { name: /AWS re:Invent 2026/ }).first().click()
+await c0.waitForTimeout(1500)
+const parsedOnly = c0.getByLabel('Already parsed', { exact: true })
+await parsedOnly.check()
+await c0.getByLabel('Not parsed', { exact: true }).uncheck().catch(() => {})
+if (!(await parsedOnly.isChecked())) throw new Error('Already parsed filter did not stay on')
 await c0.waitForTimeout(1000)
-await c0.getByLabel('Already parsed').check().catch(() => console.log('no Already parsed filter'))
-await c0.waitForTimeout(800)
-await c0.locator('input[type="checkbox"]').nth(1).check().catch(() => console.log('no talk checkbox'))
+// Ctrl+click picks a talk (plain click opens it), so the tray counts one parsed talk
+await c0.getByText('AWS re:Invent 2026 - Technical Innovations Keynote').first().click({ modifiers: ['Control'] })
 await c0.waitForTimeout(1200)
 await c0.screenshot({ path: `${OUT}/conference.png`, fullPage: true })
 await c0.close()
