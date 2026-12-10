@@ -193,7 +193,7 @@ export default function LangComparePanel({ defaultVideoId, defaultTitle, onUnava
       u.onend = u.onerror = () => setNarrating(false)
       window.speechSynthesis.speak(u)
     }
-    const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: res.a.video_id, text, lang: 'en-US' })
+    const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: res.a.video_id, text, sig: res.takeaways_sig, lang: 'en-US' })
     if (r.ok && r.data?.audio_url) {
       const a = new Audio(r.data.audio_url); audioEl.current = a; a.onended = () => setNarrating(false)
       a.play().catch(local); return

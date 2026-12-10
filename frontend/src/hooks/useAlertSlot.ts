@@ -5,7 +5,7 @@ import { playCue, setMuted as setCuesMuted } from '../utils/soundCues'
 import { emptySlot, shownBy, slotReducer, type SlotAction, type SlotState } from './alertSlot'
 import { useVoiceQueue } from './useVoiceQueue'
 
-type Translation = { headline: string; body: string }
+type Translation = { headline: string; body: string; headline_sig?: string; body_sig?: string }
 
 /**
  * The copilot's alerts and voice for one talk. One alert at a time sits in a fixed slot; new alerts wait in a queue and
@@ -30,7 +30,7 @@ export function useAlertSlot(sid: string) {
   const voice = useVoiceQueue(sid, u => dispatch({ type: 'spoken', uid: u }))
   const say = (a: AlertItem) => {
     const x = langRef.current === 'en' ? undefined : transRef.current[a.uid]
-    voice.enqueue({ uid: a.uid, text: x ? x.headline : a.headline, l: langRef.current, cid: a.concept_id, slot: true })
+    voice.enqueue({ uid: a.uid, text: x ? x.headline : a.headline, sig: x ? x.headline_sig : a.headline_sig, l: langRef.current, cid: a.concept_id, slot: true })
   }
   /** Apply a slot transition; an alert that just took the slot is voiced (unless muted). */
   function dispatch(a: SlotAction) {
@@ -40,16 +40,21 @@ export function useAlertSlot(sid: string) {
     if (shown && !mutedRef.current) say(shown)
   }
 
-  const translateOne = async (text: string, l: string) => {
-    const r = await api<{ text: string }>('/api/translate', { text, lang: l })
+  /** The server translates only text it wrote, so it needs the signature it gave; without one the text stays as it is. */
+  const translateOne = async (text: string, sig: string | undefined, l: string): Promise<{ text: string; sig?: string }> => {
+    if (!sig) return { text }
+    const r = await api<{ text: string; sig?: string }>('/api/translate', { text, sig, lang: l })
     if (unavailable(r)) setTransOff(true)
-    return r.ok && r.data?.text ? r.data.text : text
+    return r.ok && r.data?.text ? { text: r.data.text, sig: r.data.sig } : { text }
   }
   const translateAlerts = async (list: AlertItem[], l: string) => {
     if (l === 'en') { transRef.current = {}; setTrans({}); return }   // the copy used for speech must go too
     setTranslating(true)
     const out: Record<number, Translation> = {}
-    await Promise.all(list.map(async a => { out[a.uid] = { headline: await translateOne(a.headline, l), body: await translateOne(a.body, l) } }))
+    await Promise.all(list.map(async a => {
+      const [h, b] = await Promise.all([translateOne(a.headline, a.headline_sig, l), translateOne(a.body, a.body_sig, l)])
+      out[a.uid] = { headline: h.text, body: b.text, headline_sig: h.sig, body_sig: b.sig }
+    }))
     transRef.current = { ...transRef.current, ...out }
     setTrans(t => ({ ...t, ...out })); setTranslating(false)
   }
@@ -82,7 +87,7 @@ export function useAlertSlot(sid: string) {
   const replay = (a: AlertItem) => {
     if (mutedRef.current) return
     const x = langRef.current === 'en' ? undefined : transRef.current[a.uid]
-    voice.enqueue({ uid: a.uid, text: x ? x.headline : a.headline, l: langRef.current, cid: a.concept_id })
+    voice.enqueue({ uid: a.uid, text: x ? x.headline : a.headline, sig: x ? x.headline_sig : a.headline_sig, l: langRef.current, cid: a.concept_id })
   }
 
   return {

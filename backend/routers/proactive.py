@@ -2,6 +2,7 @@
 from fastapi import APIRouter
 
 from ..agents import graph_diff_agent
+from ..services import signing
 from .deps import clean_marks, load_graph
 from .models import AnalogyReq, DiffReq, TickReq
 
@@ -16,8 +17,12 @@ def analogies(req: AnalogyReq):
 
 @router.post("/api/proactive/tick")
 def tick(req: TickReq):
-    return graph_diff_agent.tick(req.session_id, load_graph(req.session_id), req.t, req.simulate, req.trigger,
-                                 clean_marks(req.knowledge), req.viewer)
+    r = graph_diff_agent.tick(req.session_id, load_graph(req.session_id), req.t, req.simulate, req.trigger, clean_marks(req.knowledge), req.viewer)
+    ev = r.get("event")
+    if ev:   # the page sends these back to speak or translate the alert (services/signing.py)
+        ev = {**ev, "headline_sig": signing.sign(ev.get("headline", "")), "body_sig": signing.sign(ev.get("body", ""))}
+        r = {**r, "event": ev}
+    return r
 
 
 @router.post("/api/concept/diff")

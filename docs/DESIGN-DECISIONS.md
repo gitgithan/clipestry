@@ -199,3 +199,13 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 - **Checked on real data (10 Dec, the first 300 AWS talks):** a single topic ("Trainium", "security for AI agents", "event streaming") gives sensible picks. The long mixed example now returns Trainium, EKS and event-streaming talks, where word matching alone ranked "data" and "centers" first. This is a spot check by one reader, not an evaluation: there is no labelled set yet.
 - **Known gaps:** a pasted playlist whose videos have no description is ranked on titles alone. The suffix strip is crude ("messaging" and "message" do not meet). Related terms come from the model, so they can vary between texts.
 - **Next:** build a labelled set of about 20 typed sentences, each written for one known talk, and count how often it lands in the top 6. If synonyms still miss, embed each talk once and rank by closeness.
+
+## Narrate and Translate only work on text the server wrote
+
+**Status:** Built (10 Dec).
+
+- **Decision:** the server signs the text it sends out (alert headline and body, translations, Lang Compare takeaways) with a keyed hash. Narrate and Translate refuse text whose signature does not match, with `text_not_ours`.
+- **Why:** anyone can call the routes directly, so a limit that lives only in the page is not a limit. Before this, Translate was a free general text service and Narrate was free speech synthesis that also stored files. See `docs/LLM-PATHS.md`.
+- **How it works:** a signature is an HMAC of the text with a key made from `USAGE_SALT`. It needs no stored state and does not expire. The page keeps the signature next to the text and sends both back. Text without a signature is never sent to the server, and the browser's own voice reads it.
+- **Also:** the language must be a code (`es`, `zh-CN`), and the session id on Narrate is checked like the others.
+- **Gave up:** a caller who has one signed text can replay it. That costs one speech or translation call per request, bounded by the per-address rate. A daily budget and a stored copy of each audio file are the next steps. A changed `USAGE_SALT` makes old signatures fail, and the page falls back to the browser's voice.

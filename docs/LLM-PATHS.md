@@ -7,7 +7,7 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 - 11 paths call a Gemini model from a route. One more (`conference_agent.py`) is a developer tool with no route.
 - **Daily budget today:** parsing and related terms. That is all.
 - **No daily budget:** Lang Compare, Find pairs, Translate, Narrate, Suggest marks, Analogies. Rate is their only limit.
-- **Worst gaps:** Translate and Narrate work as open text and speech services. Lang Compare reads two videos for any pair of ids.
+- **Worst gaps:** Lang Compare reads two videos for any pair of ids. (Translate and Narrate were open text and speech services; they accept only server-signed text since 10 Dec.)
 
 ## The paths
 
@@ -34,6 +34,7 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 - **Risk:** medium.
 
 ### 4. Translate (`/api/translate`)
+- **Fixed on 10 Dec:** it now accepts only text the server signed, and the language must be a code. The notes below describe the state before the fix; the cost per call still has no daily budget.
 - **Call:** one text call, "Translate to {lang}. Output only the translation:" followed by the text.
 - **Visitor controls:** any text up to 2,000 characters and any language string up to 8 characters.
 - **Returns:** whatever the model writes. An instruction inside the text is followed, so this is a general text service.
@@ -41,6 +42,7 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 - **Risk:** high (open proxy).
 
 ### 5. Narrate (`/api/narrate`)
+- **Fixed on 10 Dec:** it now accepts only text the server signed, the language must be a code, and the session id is checked. Repeats of the same signed text still make a new speech call and a new stored file, and there is no daily budget. The notes below describe the state before the fix.
 - **Calls:** speech synthesis of up to 800 characters. If the language is not English it first runs the Translate call above.
 - **Visitor controls:** the text, the language and the session id.
 - **Returns:** an audio file stored in Cloud Storage under the visitor's session id, and a link.
@@ -104,4 +106,4 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 
 **What it gives up:** a feature that runs out of its budget gets worse for the rest of the day, and the numbers have to be chosen and revisited.
 
-**Build order, by risk:** Translate and Narrate (item 6), then Lang Compare and Find pairs (budgets), then the door itself (items 1 to 4), then the per-visitor cap.
+**Build order, by risk:** Translate and Narrate (item 6, done 10 Dec), then Lang Compare and Find pairs (budgets), then the door itself (items 1 to 4), then the per-visitor cap.

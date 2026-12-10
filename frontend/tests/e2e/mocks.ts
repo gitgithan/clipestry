@@ -6,9 +6,9 @@ import graph from '../fixtures/graph.json' with { type: 'json' }
 import conference from '../fixtures/conference.json' with { type: 'json' }
 import compare from '../fixtures/compare.json' with { type: 'json' }
 
-export type Ev = { class: string; concept_id: string; headline: string; body: string; at_s: number; highlight_nodes: string[]; highlight_edges: string[] }
+export type Ev = { class: string; concept_id: string; headline: string; body: string; at_s: number; highlight_nodes: string[]; highlight_edges: string[]; headline_sig?: string; body_sig?: string }
 const ev = (cls: string, concept_id: string, at_s: number, headline: string): Ev =>
-  ({ class: cls, concept_id, at_s, headline, body: `${headline}. More detail here.`, highlight_nodes: [concept_id], highlight_edges: [] })
+  ({ class: cls, concept_id, at_s, headline, body: `${headline}. More detail here.`, highlight_nodes: [concept_id], highlight_edges: [], headline_sig: 'sig-h', body_sig: 'sig-b' })
 
 /** The trigger behind each timeline dot (id as App.seekItem builds it). */
 export const TRIGGER_EVENTS: Record<string, Ev> = {
@@ -113,7 +113,7 @@ export async function setup(page: Page, o: Opts = {}): Promise<Ctl> {
     if (p === '/api/sessions') return json(route, { sessions: [{ video_id: graph.video.video_id, title: graph.video.title, source: 'live', concepts: graph.concepts.length, preparsed: true }] })
     if (p.startsWith('/api/graph/')) return json(route, graph)
     if (p === '/api/narrate') { ctl.narrated.push(body.text); return json(route, { audio_url: null, text: body.text, lang: body.lang }) }
-    if (p === '/api/translate') return json(route, { text: body.text })
+    if (p === '/api/translate') return json(route, { text: body.text, sig: 'sig-t' })
     if (p === '/api/profile/suggest') return json(route, { suggestions: [] })
     if (p === '/api/analogies') {
       if (o.analogyMs) await new Promise(r => setTimeout(r, o.analogyMs))

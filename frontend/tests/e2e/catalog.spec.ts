@@ -16,6 +16,8 @@ test.describe('conference picker', () => {
     await page.goto('/')
     await expect(page.getByText('Choose a conference, then pick talks')).toBeVisible()
     await expect(page.getByRole('button', { name: /AWS re:Invent 2026/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(count(page)).toHaveText('30 of 60 talks')                       // Has video is on at the start: half of these talks have none
+    await page.getByRole('checkbox', { name: /has video/i }).uncheck()
     await expect(count(page)).toHaveText('60 of 60 talks')
     // a lane per topic, each with a colour dot next to its title
     const lanes = page.getByTestId('lane')
@@ -27,7 +29,8 @@ test.describe('conference picker', () => {
     await page.getByRole('checkbox', { name: new RegExp(`${level.value}.*${level.count}`) }).check()
     await expect(count(page)).toHaveText(`${level.count} of 60 talks`)
     await page.getByRole('button', { name: 'Clear filters' }).click()
-    await expect(count(page)).toHaveText('60 of 60 talks')
+    await expect(count(page)).toHaveText('30 of 60 talks')   // Clear goes back to the start state, which has Has video on
+    await page.getByRole('checkbox', { name: /has video/i }).uncheck()   // the rest of this test picks talks across the whole list
 
     // plain click reads, ctrl+click picks, shift+click picks the range
     await page.getByRole('combobox', { name: 'Group by' }).selectOption('')
@@ -104,6 +107,7 @@ test.describe('conference picker', () => {
     await setup(page, { conference: true, catalog: { list: { conferences: [{ id: 'big', name: 'Big', organizer: 'Test', year: 2026, talks: 2000, complete: true, note: '' }] }, details: { big: bigCatalog(2000) } } })
     const t0 = Date.now()
     await page.goto('/')
+    await page.getByRole('checkbox', { name: /has video/i }).uncheck()   // on at the start; this test is about the full list
     await expect(count(page)).toHaveText('2000 of 2000 talks')
     await expect(page.getByTestId('talk').first()).toBeVisible()
     expect(Date.now() - t0).toBeLessThan(5000)

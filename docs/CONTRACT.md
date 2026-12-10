@@ -60,8 +60,10 @@ POST /api/proactive/tick {session_id, t: seconds, simulate?: bool, trigger?: id,
 ## Voice and translation
 
 ```text
-POST /api/narrate      {session_id, text, lang?}                         -> {audio_url|null, text, lang}   (null: the browser speaks it)
-POST /api/translate    {text, lang}                                      -> {text, lang, source}
+POST /api/narrate      {session_id, text, sig, lang?}                    -> {audio_url|null, text, lang}   (null: the browser speaks it; 422 text_not_ours without a valid sig)
+POST /api/translate    {text, sig, lang}                                 -> {text, lang, source, sig}      (422 text_not_ours without a valid sig; lang is a code such as es or zh-CN)
+
+**Signed text.** Narrate and Translate work only on text the server wrote, so they are not an open text or speech service. The server signs the text it sends out (`services/signing.py`): `headline_sig` and `body_sig` on each alert from `/api/proactive/tick`, `sig` on a translation, and `takeaways_sig` on `/api/compare` (a signature of the takeaways joined with one space). The page sends the signature back with the text. Text without one stays as it is and is read by the browser's own voice.
 ```
 
 ## Conference

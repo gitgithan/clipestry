@@ -15,6 +15,7 @@ export interface Analogy { concept_id: string; anchor_concept_id: string | null;
 export type EventClass = 'REINFORCES_KNOWN' | 'UPDATES_PRIOR_BELIEF' | 'WANT_TO_LEARN_HIT' | 'LEGACY_SUPERSEDED'
 export interface ProactiveEvent {
   class: EventClass; concept_id: string; headline: string; body: string; at_s: number
+  headline_sig?: string; body_sig?: string   // signatures from the server, sent back to speak or translate the text
   highlight_nodes: string[]; highlight_edges: string[]
 }
 export interface AlertItem extends ProactiveEvent { uid: number }
@@ -36,7 +37,7 @@ export interface CompareResult {
   density: { a: CmpDensity; b: CmpDensity }
   case_studies: { a: CmpCaseStudy[]; b: CmpCaseStudy[]; shared: { name: string }[] }
   framing: { aspect: string; a: string; b: string }[]
-  takeaways: string[]; source: Source; notes?: string[]
+  takeaways: string[]; takeaways_sig?: string; source: Source; notes?: string[]
 }
 
 // Conference mode

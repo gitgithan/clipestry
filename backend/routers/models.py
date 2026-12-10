@@ -50,15 +50,22 @@ class DiffReq(BaseModel):
 
 
 # ---- narration ----
+_LANG = r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,4})?$"     # en, es, zh-CN, en-US
+
+
 class NarrateReq(BaseModel):
     session_id: str
     text: str = Field(max_length=800)
-    lang: Optional[str] = Field("en", max_length=8)
+    sig: str = Field("", max_length=64)                # the signature the server gave this text (see services/signing.py)
+    lang: Optional[str] = Field("en", max_length=8, pattern=_LANG)
+
+    _s = field_validator("session_id")(lambda cls, v: guard.check_session_id(v))
 
 
 class TranslateReq(BaseModel):
     text: str = Field(max_length=2000)
-    lang: str = Field(max_length=8)
+    sig: str = Field("", max_length=64)
+    lang: str = Field(max_length=8, pattern=_LANG)
 
 
 # ---- Lang Compare ----

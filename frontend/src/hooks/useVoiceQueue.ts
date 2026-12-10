@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { api, unavailable } from '../api'
 
 /** One thing to say. `slot` items belong to the alert slot: when one finishes on its own, the slot moves on. */
-export interface Utterance { uid: number | null; text: string; l: string; cid: string | null; slot?: boolean }
+export interface Utterance { uid: number | null; text: string; sig?: string; l: string; cid: string | null; slot?: boolean }
 
 /**
  * The copilot's voice: utterances are spoken one after another, never overlapping, through the
@@ -37,10 +37,10 @@ export function useVoiceQueue(sid: string, onSlotSpoken: (uid: number) => void) 
     window.speechSynthesis.speak(u)
   })
   // Speak one utterance and resolve when it has finished playing (or was stopped).
-  const speakOne = async (text: string, l: string) => {
+  const speakOne = async (text: string, l: string, sig?: string) => {
     const my = epoch.current, sid = sidRef.current
-    if (!narrOff.current) {
-      const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, lang: l })
+    if (!narrOff.current && sig) {   // the server speaks only text it wrote (it signs it); anything else is read by the browser's own voice
+      const r = await api<{ audio_url: string | null; text: string; lang: string }>('/api/narrate', { session_id: sid, text, sig, lang: l })
       if (epoch.current !== my) return
       if (unavailable(r)) narrOff.current = true
       else if (r.ok && r.data) {
@@ -67,7 +67,7 @@ export function useVoiceQueue(sid: string, onSlotSpoken: (uid: number) => void) 
         const it = q.current.shift()!
         setSpeakingUid(it.uid); setSpeakingId(it.cid)
         const my = epoch.current
-        try { await speakOne(it.text, it.l) } catch { /* keep the queue moving */ }
+        try { await speakOne(it.text, it.l, it.sig) } catch { /* keep the queue moving */ }
         if (it.slot && it.uid !== null && epoch.current === my) spokenRef.current(it.uid)  // finished on its own, not stopped
       }
     } finally { running.current = false; setSpeakingUid(null); setSpeakingId(null) }
