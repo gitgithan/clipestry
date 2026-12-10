@@ -19,6 +19,7 @@ import FeedbackBox from './components/FeedbackBox'
 import MiniMap from './components/MiniMap'
 import { useAlertSlot } from './hooks/useAlertSlot'
 import { useProfile } from './hooks/useProfile'
+import { useTextPause } from './hooks/useTextPause'
 import { LOOM } from './theme'
 
 export default function App() {
@@ -41,7 +42,8 @@ export default function App() {
   const [view, setView] = useState<'single' | 'compare' | 'conference'>('single')
   const [cmpOk, setCmpOk] = useState(false)
   const [confOk, setConfOk] = useState(false)
-  const { marks: conf, why, about, setAbout, setMark, suggestMarks } = useProfile()
+  const textPause = useTextPause()
+  const { marks: conf, why, about, setAbout, setMark, suggestMarks } = useProfile(textPause.pause)
   const copilot = useAlertSlot(sid)
   const [leftTab, setLeftTab] = useState<'sources' | 'diff'>('sources')
   const [diffA, setDiffA] = useState<string | undefined>(undefined)
@@ -193,7 +195,7 @@ export default function App() {
         </main>)}
       {confOk && view === 'conference' && (
         <main className="flex-1 min-h-0">
-          <ConferencePanel conf={conf} setMark={setMark} why={why} about={about} setAbout={setAbout} onSuggest={suggestMarks} onOpen={openFromConference} onUnavailable={() => { setConfOk(false); setView('single') }} />
+          <ConferencePanel textPause={textPause} conf={conf} setMark={setMark} why={why} about={about} setAbout={setAbout} onSuggest={suggestMarks} onOpen={openFromConference} onUnavailable={() => { setConfOk(false); setView('single') }} />
         </main>)}
       <main className={`${(view === 'compare' && cmpOk) || (view === 'conference' && confOk) ? 'hidden' : ''} flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)_400px] gap-4 px-5 py-4`}>
         <div className="min-h-0 overflow-y-auto space-y-3 pr-1">
@@ -203,7 +205,7 @@ export default function App() {
             { n: 3, title: 'Press play', hint: 'The copilot speaks at each trigger dot on the timeline. Or press ⏭ Next trigger to jump to one.', done: t > 0 || copilot.alerts.length > 0 },
             { n: 4, title: 'Click a concept or moment', hint: 'Click a map node, alert or timeline dot to jump there and get an analogy.', done: !!selected },
           ]} />
-          <DiscoverySeeder graph={graph} knowledge={knowledge} error={error} onChip={onChip} onLoad={loadGraph} about={about} setAbout={setAbout} why={why}
+          <DiscoverySeeder pausedMsg={textPause.message} graph={graph} knowledge={knowledge} error={error} onChip={onChip} onLoad={loadGraph} about={about} setAbout={setAbout} why={why}
             onSuggest={() => suggestMarks(allConcepts.map(c => ({ key: normKey(c.label), label: c.label, summary: c.summary })))} />
           {graph ? (
             <VideoTimeline ref={video} graph={graph} knowledge={knowledge} activeConceptIds={activeConceptIds}

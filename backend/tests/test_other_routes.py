@@ -100,3 +100,18 @@ def test_compare_and_pairs_stop_at_their_daily_budget(client, monkeypatch):
     r = client.post("/api/pairs/find", json={"video_id": "ddddddddddd"})
     assert r.status_code == 429 and r.json()["detail"]["code"] == "pairs_budget"
     assert client.post("/api/pairs/find", json={"video_id": "aaaaaaaaaaa"}).status_code == 200      # cached search is still served
+
+
+def test_a_rate_limit_can_be_a_count_per_several_minutes(monkeypatch):
+    """`rank=50/5` means 50 requests per 5 minutes; a plain number stays per minute."""
+    from backend import limits
+    names = ",".join(f"{n}=7" for n in limits.RATE_NAMES if n != "rank")
+    monkeypatch.setenv("LIMIT_RATES", names + ",rank=50/5")
+    assert limits.rates()["rank"] == 50 and limits.windows()["rank"] == 300.0
+    assert limits.rates()["graph"] == 7 and limits.windows()["graph"] == 60.0
+    monkeypatch.setenv("LIMIT_RATES", names + ",rank=50/0")          # a zero window is not a number we accept: the name counts as missing
+    try:
+        limits.rates()
+        raise AssertionError("expected a refusal")
+    except RuntimeError as e:
+        assert "rank" in str(e)

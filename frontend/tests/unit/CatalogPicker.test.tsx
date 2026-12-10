@@ -13,18 +13,19 @@ const json = (data: unknown, status = 200) => ({ ok: status < 400, status, json:
 let calls: { path: string; body: any }[] = []
 let resolveTo: unknown = { kind: 'unknown' }
 let rankPicks: Record<string, string> | null = {}
+let rankLimited = false   // the server answers the rank call with 429 (too many requests)
 let parseAvailable = true
 const details: Record<string, unknown> = { [aws.id]: aws, [next.id]: next, big: bigCatalog(2000) }
 
 beforeEach(() => {
-  calls = []; resolveTo = { kind: 'unknown' }; rankPicks = {}; parseAvailable = true
+  calls = []; resolveTo = { kind: 'unknown' }; rankPicks = {}; rankLimited = false; parseAvailable = true
   globalThis.fetch = vi.fn(async (u: RequestInfo | URL, init?: RequestInit) => {
     const path = String(u), body = init?.body ? JSON.parse(String(init.body)) : undefined
     calls.push({ path, body })
     if (path === '/api/budget') return json({ parse: { available: parseAvailable, resets_in_s: 5 * 3600 } })
     if (path === '/api/catalog/resolve') return json(resolveTo)
     if (path === '/api/catalog/request') return json({ ok: true })
-    if (path === '/api/catalog/rank') return rankPicks ? json({ picks: rankPicks }) : json({}, 500)
+    if (path === '/api/catalog/rank') return rankLimited ? json({ detail: { code: 'rate', message: 'Too many requests too quickly.', retry_after_s: 90 } }, 429) : rankPicks ? json({ picks: rankPicks }) : json({}, 500)
     const d = details[decodeURIComponent(path.replace('/api/catalog/', ''))]
     if (d) return json(d)
     throw new Error(`unmocked ${path}`)
@@ -203,6 +204,28 @@ describe('CatalogPicker', () => {
   })
 
   describe('matches my topics', () => {
+    it('when the server limits text requests: the wait is reported, search still works, and ranking runs again after the pause', async () => {
+      rankLimited = true; rankPicks = { 'aws-003': 'cost' }
+      const limited = vi.fn()
+      function Paused({ paused }: { paused: boolean }) {
+        const [star, setStar] = useState<Star>({ on: false, about: '' })
+        return <CatalogPicker catalogs={list.conferences as never} about="I run Kubernetes" star={star} onStar={on => setStar({ on, about: 'I run Kubernetes' })} onParse={() => {}}
+          running={false} scanning={false} refreshKey={0} initialFilters={SHOW_ALL} textPaused={paused} onTextLimited={limited} />
+      }
+      const { rerender } = render(<Paused paused={false} />)
+      await ready()
+      await userEvent.click(screen.getByRole('checkbox', { name: /matches my topics/ }))
+      await waitFor(() => expect(limited).toHaveBeenCalledWith(90))
+      const ranks = () => calls.filter(c => c.path === '/api/catalog/rank').length
+      rerender(<Paused paused />)                                   // the page pauses the text input
+      await userEvent.type(screen.getByLabelText('Search talks'), 'a')   // manual search is untouched
+      await waitFor(() => expect(Number(screen.getByTestId('count').textContent!.split(' ')[0])).toBeLessThan(60))
+      expect(ranks()).toBe(1)                                       // nothing more was sent while paused
+      rankLimited = false
+      rerender(<Paused paused={false} />)                           // the pause ends: the same talks are ranked again
+      await waitFor(() => expect(ranks()).toBe(2))
+      await waitFor(() => expect(talk('aws-003').textContent).toContain('★'))
+    })
     it('ranks only the filtered talks (max 300), shows stars, and filters to them', async () => {
       rankPicks = { 'aws-003': 'cost', 'aws-004': 'cost' }
       render(<Harness initialFilters={SHOW_ALL} about="I run Kubernetes" />)

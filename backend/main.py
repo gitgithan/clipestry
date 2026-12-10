@@ -17,13 +17,13 @@ from .services import usage
 app = FastAPI(title="Clipestry")
 
 # Per-IP limits (requests per minute) for the paths that cost money or time; everything else under /api shares a general cap.
-_R = limits.rates()
-_RULES = [("POST", "/api/discover", _R["discover"]), ("GET", "/api/graph/", _R["graph"]), ("POST", "/api/narrate", _R["narrate"]),
-          ("POST", "/api/translate", _R["translate"]), ("POST", "/api/compare", _R["compare"]), ("POST", "/api/pairs/find", _R["pairs"]),
-          ("POST", "/api/conference/scan", _R["scan"]), ("POST", "/api/conference/candidates", _R["candidates"]),
-          ("POST", "/api/concept/diff", _R["diff"]), ("POST", "/api/analogies", _R["analogies"]), ("POST", "/api/profile/suggest", _R["suggest"]),
-          ("POST", "/api/catalog/resolve", _R["resolve"]), ("POST", "/api/catalog/request", _R["request"]), ("POST", "/api/catalog/rank", _R["rank"]),
-          ("POST", "/api/feedback", _R["feedback"])]
+_R, _W = limits.rates(), limits.windows()
+_RULES = [("POST", "/api/discover", "discover"), ("GET", "/api/graph/", "graph"), ("POST", "/api/narrate", "narrate"),
+          ("POST", "/api/translate", "translate"), ("POST", "/api/compare", "compare"), ("POST", "/api/pairs/find", "pairs"),
+          ("POST", "/api/conference/scan", "scan"), ("POST", "/api/conference/candidates", "candidates"),
+          ("POST", "/api/concept/diff", "diff"), ("POST", "/api/analogies", "analogies"), ("POST", "/api/profile/suggest", "suggest"),
+          ("POST", "/api/catalog/resolve", "resolve"), ("POST", "/api/catalog/request", "request"), ("POST", "/api/catalog/rank", "rank"),
+          ("POST", "/api/feedback", "feedback")]
 
 
 # ---- every error body is {detail: {code, message}}: `message` is plain words for the visitor, `code` names the kind ----
@@ -62,13 +62,14 @@ async def rate_limit(request: Request, call_next):
     if path.startswith("/api/"):
         ip = guard.client_ip(request)
         wait = 0.0
-        for method, prefix, limit in _RULES:
+        for method, prefix, name in _RULES:
             if request.method == method and path.startswith(prefix):
-                wait = guard.hit(ip, prefix, limit)
+                wait = guard.hit(ip, prefix, _R[name], _W[name])
                 break
-        wait = wait or guard.hit(ip, "all", _R["all"])
+        wait = wait or guard.hit(ip, "all", _R["all"], _W["all"])
         if wait:
-            return JSONResponse({"detail": {"code": "rate", "message": f"Too many requests too quickly. Wait about {int(wait) + 1} seconds and try again.", "retry_after_s": int(wait) + 1}},
+            how_long = f"{int(wait) + 1} seconds" if wait < 90 else f"{round(wait / 60)} minutes"
+            return JSONResponse({"detail": {"code": "rate", "message": f"Too many requests too quickly. Wait about {how_long} and try again.", "retry_after_s": int(wait) + 1}},
                                 status_code=429, headers={"Retry-After": str(int(wait) + 1)})
     return await call_next(request)
 

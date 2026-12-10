@@ -209,3 +209,13 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 - **How it works:** a signature is an HMAC of the text with a key made from `USAGE_SALT`. It needs no stored state and does not expire. The page keeps the signature next to the text and sends both back. Text without a signature is never sent to the server, and the browser's own voice reads it.
 - **Also:** the language must be a code (`es`, `zh-CN`), and the session id on Narrate is checked like the others.
 - **Gave up:** a caller who has one signed text can replay it. That costs one speech or translation call per request, bounded by the per-address rate. A daily budget and a stored copy of each audio file are the next steps. A changed `USAGE_SALT` makes old signatures fail, and the page falls back to the browser's voice.
+
+## When the text limit is hit, only the description box pauses
+
+**Status:** Built (10 Dec).
+
+- **Decision:** the per-address limit on the text features (Find talks, candidates, Suggest marks) is a count per 5 minutes instead of per minute. The average rate is the same as before (50 per 5 minutes is 10 per minute). A burst, such as one search that sends several batches of talks, no longer trips it.
+- **When it still trips:** the page pauses the description box, its mic, its role chips and the buttons it drives, and says how long. Search, filters, grouping and picking talks work as before, because they run in the browser.
+- **After the pause:** the talks that were refused are ranked again by themselves. Before this change a refused batch was marked as ranked, so the page showed no matches and no message, and never retried.
+- **Setting:** `LIMIT_RATES` accepts `count/minutes` for any name, such as `rank=50/5`. A plain number stays per minute.
+- **Gave up:** a longer window means that after a burst a visitor waits longer, up to 5 minutes, before the next request. The daily budgets are the cost protection, not this limit.

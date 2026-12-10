@@ -7,6 +7,7 @@ import AboutYou from './AboutYou'
 import TopicChip, { MarkLegend } from './TopicChip'
 
 interface Props {
+  pausedMsg?: string | null   // text requests are paused (see hooks/useTextPause)
   graph: Graph | null
   knowledge: Record<string, KState>
   error: string | null
@@ -16,7 +17,7 @@ interface Props {
   onSuggest: () => Promise<number>; why: Record<string, string>
 }
 
-export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoad, about, setAbout, onSuggest, why }: Props) {
+export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoad, about, setAbout, onSuggest, why, pausedMsg }: Props) {
   const [suggesting, setSuggesting] = useState(false)
   const [sugMsg, setSugMsg] = useState<string | null>(null)
   const suggest = async () => { setSuggesting(true); setSugMsg(null); const n = await onSuggest(); setSuggesting(false)
@@ -89,7 +90,7 @@ export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoa
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3 items-start">
             <div className="space-y-1.5">
               <p className="text-[13px] text-slate-300">Tell us about you and we'll mark topics for you to check:</p>
-              <AboutYou value={about} onChange={setAbout} onSubmit={() => void suggest()} submitLabel={suggesting ? 'Suggesting…' : '✦ Suggest marks'} busy={suggesting} compact />
+              <AboutYou value={about} onChange={setAbout} onSubmit={() => void suggest()} submitLabel={suggesting ? 'Suggesting…' : '✦ Suggest marks'} busy={suggesting} compact pausedMsg={pausedMsg} />
             </div>
             <div className="space-y-1.5">
               <p className="text-[13px] text-slate-300">Or mark them yourself: <MarkLegend suggested={graph.concepts.some(c => why[normKey(c.label)] && (knowledge[c.id] ?? 'neutral') !== 'neutral')} /></p>

@@ -30,9 +30,10 @@ interface Props {
   conf: Record<string, KState>; setMark: (key: string, s: KState) => void; why: Record<string, string>
   about: string; setAbout: (s: string) => void; onSuggest: (topics: SuggestTopic[]) => Promise<number>
   onOpen: (videoId: string) => void; onUnavailable: () => void
+  textPause?: { message: string | null; pause: (seconds: number) => void }   // set when the server limits text requests; only the text input stops
 }
 
-export default function ConferencePanel({ conf, setMark, why, about, setAbout, onSuggest, onOpen, onUnavailable }: Props) {
+export default function ConferencePanel({ conf, setMark, why, about, setAbout, onSuggest, onOpen, onUnavailable, textPause = { message: null, pause: () => {} } }: Props) {
   const [status, setStatus] = useState<ConfStatus | null>(null)
   const [pool, setPool] = useState<ConfPool | null>(null)
   const [scanning, setScanning] = useState(false)
@@ -164,7 +165,7 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
           <span className="label flex items-center gap-2"><Num n={1} />Tell us about you <span className="normal-case tracking-normal font-normal text-slate-300">what you work on and what you want to learn from these talks; type it or speak it</span></span>
           <span className="text-xs text-slate-400">Saved only in this browser</span>
         </div>
-        <AboutYou value={about} onChange={setAbout} onSubmit={() => catalogs?.length ? setStarState({ on: true, about: about.trim() }) : void loadCands(about.trim())} submitLabel="Find talks for me" busy={ranking} />
+        <AboutYou value={about} onChange={setAbout} onSubmit={() => catalogs?.length ? setStarState({ on: true, about: about.trim() }) : void loadCands(about.trim())} submitLabel="Find talks for me" busy={ranking} pausedMsg={textPause.message} />
       </section>
 
       <section className="panel p-3 space-y-3">
@@ -174,7 +175,8 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
             <span className="label flex items-center gap-2"><Num n={2} />Choose a conference, then pick talks <span className="normal-case tracking-normal font-normal text-slate-300">nothing is parsed until you press Parse</span></span>
           </div>
           <CatalogPicker catalogs={catalogs} about={about} star={star} onStar={on => setStarState({ on, about: about.trim() })}
-            onOpen={onOpen} onParse={(ids, _n, cid) => void scan(ids, CAT_MAX_NEW, cid)} running={!!status?.running} scanning={scanning} refreshKey={status?.done ?? 0} />
+            onOpen={onOpen} onParse={(ids, _n, cid) => void scan(ids, CAT_MAX_NEW, cid)} running={!!status?.running} scanning={scanning} refreshKey={status?.done ?? 0}
+            textPaused={!!textPause.message} onTextLimited={textPause.pause} />
         </>)}
         {catalogs && catalogs.length === 0 && (<>
         <div className="flex items-center justify-between gap-3 flex-wrap">

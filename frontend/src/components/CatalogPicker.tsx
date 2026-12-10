@@ -1,6 +1,7 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
 import { explain, resetPhrase } from '../utils/limits'
+import { retryAfter } from '../hooks/useTextPause'
 import {
   FACET_MIN, LANE_PAGE, MAX_NEW, MORE_STEP, NO_FILTERS, RANK_CAP,
   estimateSeconds, filterTalks, groupLanes, minutes, normTalks, partialText, rangeIds, usableFacets, videoCatalog,
@@ -20,6 +21,8 @@ interface Props {
   about: string
   star: Star; onStar: (on: boolean) => void
   initialFilters?: Filters   // tests set this; the app uses the default
+  /** The server is limiting text requests: matching your description waits (search and filters do not), and `onTextLimited(seconds)` says when it hit. */
+  textPaused?: boolean; onTextLimited?: (seconds: number) => void
   /** Parse these video ids (parsed ones are free); newCount is how many are new. */
   onParse: (videoIds: string[], newCount: number, catalogId: string) => void
   onOpen?: (videoId: string) => void      // watch an already parsed talk in the Single video tab
@@ -66,7 +69,7 @@ const Card = memo(function Card({ t, selected, open, reason, onBody, onCheck, on
     </article>)
 })
 
-export default function CatalogPicker({ catalogs, about, star, onStar, onParse, onOpen, running, scanning, refreshKey, initialFilters }: Props) {
+export default function CatalogPicker({ catalogs, about, star, onStar, onParse, onOpen, running, scanning, refreshKey, initialFilters, textPaused, onTextLimited }: Props) {
   const [curId, setCurId] = useState(catalogs[0]?.id ?? '')
   const [temps, setTemps] = useState<Catalog[]>([])
   const [detail, setDetail] = useState<Catalog | null>(null)
@@ -130,7 +133,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
   const lastRankKey = useRef('')
   useEffect(() => {
     if (lastRankKey.current !== rankKey) { lastRankKey.current = rankKey; rankedRef.current = new Set(); setPicks({}) }
-    if (!star.on || !star.about || !detail) return
+    if (!star.on || !star.about || !detail || textPaused) return   // paused: the talks stay as they are and are ranked once the pause ends
     const need = batch.filter(t => !rankedRef.current.has(t.id))
     if (!need.length) return
     let live = true
@@ -138,12 +141,14 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
     void api<{ picks: Record<string, string> }>('/api/catalog/rank', { about: star.about, talks: need.map(t => ({ id: t.id, title: t.title, abstract: t.abstract.slice(0, 400) })) }).then(r => {
       if (!live) return
       setRanking(false)
+      const wait = retryAfter(r)
+      if (wait !== null) { onTextLimited?.(wait); return }   // refused for now: not marked as ranked, so it runs again after the pause
       need.forEach(t => rankedRef.current.add(t.id))
       if (r.ok && r.data?.picks) setPicks(p => ({ ...p, ...r.data!.picks }))
     })
     return () => { live = false; setRanking(false) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [star.on, star.about, batchSig, rankKey])
+  }, [star.on, star.about, batchSig, rankKey, textPaused])
 
   const shown = useMemo(() => (star.on ? base.filter(t => t.id in picks) : base), [base, star.on, picks])
   const lanes = useMemo(() => groupLanes(shown, laneField || null, detail?.name ?? 'All talks'), [shown, laneField])
