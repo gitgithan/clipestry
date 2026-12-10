@@ -12,7 +12,7 @@ import logging
 from typing import Optional
 
 from .. import config
-from . import gemini_media
+from . import gemini_media, lexrank
 from .store import store
 
 log = logging.getLogger("clipestry.profile")
@@ -65,3 +65,38 @@ def suggest(about: str, topics: list[dict]) -> dict:
     if out is not None:
         _save(ck, res)
     return {**res, "source": "live" if out is not None else "none"}
+
+
+def expand_interests(about: str) -> list[dict]:
+    """The related terms for what the viewer typed, e.g. [{"word": "kafka", "terms": ["event streaming", "message queue"]}].
+    One small Gemini call per distinct text, kept so a repeat gives the same terms. Empty when Gemini is off or fails (the ranking then
+    uses the typed words only), and a failure is not kept, so the next request tries again."""
+    about = about.strip()
+    if not about or not gemini_media.enabled():
+        return []
+    ck = _key("expand1", about.lower())
+    hit = _cached(ck)
+    if hit is not None:
+        return hit.get("related", [])
+    out = gemini_media.generate_json(config.MODEL_FAST, (
+        "A viewer describes what they work on and what they want to learn. For each tool, product, technology or topic they name (at most 8), "
+        "list up to 6 related terms that conference talks on the same area would use: the broader concept, alternatives and neighbouring tools. "
+        "Short lowercase phrases, no sentences, nothing generic such as 'cloud' or 'ai'.\n"
+        "Return ONLY JSON: {\"related\":[{\"word\":str,\"terms\":[str]}]}\n\n"
+        f"Viewer: {about[:600]}"))
+    if not isinstance(out, dict):
+        return []
+    related = []
+    for r in (out.get("related") or [])[:8]:
+        if isinstance(r, dict) and isinstance(r.get("word"), str):
+            terms = [t.strip()[:40] for t in (r.get("terms") or [])[:6] if isinstance(t, str) and t.strip()]
+            if terms:
+                related.append({"word": r["word"].strip()[:40], "terms": terms})
+    _save(ck, {"related": related})
+    return related
+
+
+def rank_talks(about: str, talks: list[dict]) -> dict[str, str]:
+    """Plain word matching on what the viewer typed plus its related terms. See `lexrank.rank`."""
+    return lexrank.rank(about, talks, expand_interests(about))
+

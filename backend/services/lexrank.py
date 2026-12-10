@@ -28,14 +28,27 @@ def tokens(text: str) -> list[str]:
     return [_stem(w) for w in _WORD.findall((text or "").lower()) if w not in _STOP and len(w) > 1]
 
 
-def rank(about: str, talks: list[dict]) -> dict[str, str]:
-    """talks: [{video_id, title, abstract?, topics?}] -> {video_id: reason} for at most 6 talks, best first."""
+RELATED_WEIGHT = 0.6      # a related term counts less than a word the viewer typed
+
+
+def rank(about: str, talks: list[dict], related: list[dict] | None = None) -> dict[str, str]:
+    """talks: [{video_id, title, abstract?, topics?}] -> {video_id: reason} for at most 6 talks, best first.
+    related: [{"word": "kafka", "terms": ["event streaming", ...]}], terms that stand for a word the viewer typed. A multi-word term
+    counts only when every one of its words is in the talk. Without it only the typed words are used."""
     q = list(dict.fromkeys(tokens(about)))
     if not q or not talks:
         return {}
     shown = {}                                    # stem -> the word as the viewer typed it, for the reason
     for w in _WORD.findall(about.lower()):
         shown.setdefault(_stem(w), w)
+    units = [{"label": shown.get(w, w), "toks": [w], "weight": 1.0} for w in q]      # what the viewer typed
+    seen = {(w,) for w in q}
+    for r in related or []:
+        for term in r.get("terms") or []:
+            toks = tuple(dict.fromkeys(tokens(term)))
+            if toks and toks not in seen:
+                seen.add(toks)
+                units.append({"label": f"{term} (from {r.get('word', '')})", "toks": list(toks), "weight": RELATED_WEIGHT})
     docs = []
     for t in talks:
         tf: Counter = Counter()
@@ -45,23 +58,23 @@ def rank(about: str, talks: list[dict]) -> dict[str, str]:
         docs.append((t["video_id"], tf, sum(tf.values())))
     n = len(docs)
     avg = (sum(d[2] for d in docs) / n) or 1.0
-    df = {w: sum(1 for _, tf, _ in docs if w in tf) for w in q}
+    df = {w: sum(1 for _, tf, _ in docs if w in tf) for u in units for w in u["toks"]}
     k1, b = 1.5, 0.75
     scored = []
     for vid, tf, length in docs:
         score, parts = 0.0, []
-        for w in q:
-            if not tf.get(w) or (n >= 20 and df[w] > n / 2):          # a word in over half the talks says nothing about which to pick
+        for u in units:
+            if not all(tf.get(w) for w in u["toks"]):
                 continue
-            idf = math.log(1 + (n - df[w] + 0.5) / (df[w] + 0.5))
-            part = idf * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * length / avg))
+            if len(u["toks"]) == 1 and n >= 20 and df[u["toks"][0]] > n / 2:    # a word in over half the talks says nothing about which to pick
+                continue
+            part = u["weight"] * sum(math.log(1 + (n - df[w] + 0.5) / (df[w] + 0.5)) * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * length / avg)) for w in u["toks"])
             score += part
-            parts.append((part, w))
+            parts.append((part, u["label"]))
         if score > 0:
             scored.append((score, vid, parts))
     scored.sort(key=lambda s: (-s[0], s[1]))
     out = {}
     for _, vid, parts in scored[:MAX_PICKS]:
-        words = [shown.get(w, w) for _, w in sorted(parts, reverse=True)[:3]]
-        out[vid] = ("Matches: " + ", ".join(words))[:90]
+        out[vid] = ("Matches: " + ", ".join(label for _, label in sorted(parts, reverse=True)[:3]))[:90]
     return out

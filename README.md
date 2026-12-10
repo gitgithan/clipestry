@@ -195,7 +195,7 @@ Your description and marks are **saved only in your browser** and sent with each
 ### 🙋 Tell us about you (typed or spoken)
 
 - **You get:** one sentence about your work and goals, typed or dictated with the 🎤 button, turns into talks picked for you and suggested ✓/★ marks to confirm.
-- **Powered by:** browser speech recognition for the mic; plain word matching ranks talks (title, start of the description, and the topics of parsed talks; no Gemini call), and **Gemini 4 Hydrogen** suggests marks from topic summaries (cached by content).
+- **Powered by:** browser speech recognition for the mic; word matching ranks talks (title, start of the description, and the topics of parsed talks) using your words plus related terms from one small **Gemini 4 Hydrogen** call ("kafka" brings "event streaming"), and Gemini also suggests marks from topic summaries (both cached by content).
 
 ### 🎯 Personal topic marks
 

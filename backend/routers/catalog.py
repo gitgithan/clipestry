@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
 
 from .. import guard
-from ..services import catalog, conference, lexrank, resolve, usage
+from ..services import catalog, conference, profile, resolve, usage
 from .models import ConfRequestReq, RankReq, ResolveReq
 
 router = APIRouter()
@@ -61,10 +61,10 @@ def catalog_request(req: ConfRequestReq, request: Request):
 
 @router.post("/api/catalog/rank")
 def catalog_rank(req: RankReq):
-    """Which talks suit the viewer: {picks: {talk_id: reason}}, at most 6. Plain word matching on each title, the start of its description and (for a
-    parsed talk) its main topics. No Gemini call and nothing stored: the same request always gives the same answer."""
+    """Which talks suit the viewer: {picks: {talk_id: reason}}, at most 6. Word matching on each title, the start of its description and (for a
+    parsed talk) its main topics, using the words typed plus related terms (kafka -> event streaming) from one small Gemini call per text."""
     topics = _parsed_topics([t.id for t in req.talks])
-    return {"picks": lexrank.rank(req.about, [{"video_id": t.id, "title": t.title, "abstract": t.abstract, "topics": topics.get(t.id, [])} for t in req.talks])}
+    return {"picks": profile.rank_talks(req.about, [{"video_id": t.id, "title": t.title, "abstract": t.abstract, "topics": topics.get(t.id, [])} for t in req.talks])}
 
 
 def _parsed_topics(ids: list[str]) -> dict[str, list[str]]:

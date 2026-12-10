@@ -102,7 +102,7 @@ POST /api/catalog/resolve {url}
 GET  /api/budget -> {parse: {available: bool, resets_in_s}}               // whether today's shared parsing capacity is left
 POST /api/hello  -> {ok}                                                 // one per page load: logs a visit under the browser's pseudonym
 POST /api/catalog/request {url, note?: <=300}                           -> {ok: true, count}
-POST /api/catalog/rank {about, talks: [{id, title, abstract?}] (<=300)}            -> {picks: {talk_id: reason}} (at most 6; works without Gemini)
+POST /api/catalog/rank {about, talks: [{id, title, abstract?}] (<=300)}            -> {picks: {talk_id: reason}} (at most 6; works without Gemini, with fewer matches)
 ```
 
 - **resolve:**
@@ -116,7 +116,7 @@ POST /api/catalog/rank {about, talks: [{id, title, abstract?}] (<=300)}         
   - An unreadable playlist is remembered for a day (`bad-link:`).
 - **request:** stores only the normalised address, the note, first-seen time and a count in kv `conference-request:<sha1 of address>` (no expiry; nothing about the viewer) and logs a usage line `{event: "conference_request", url}`. There is no endpoint that lists requests; the developer reads them from the store.
 - **feedback:** `POST /api/feedback {kind: conference|feature|improvement|problem|other, text: 5-600 chars, area?, rating?: 1-5, url?}` -> `{ok}`; rate limited per address. Write-only: no route lists it. A `conference` entry with a link also counts as a request.
-- **rank:** plain word matching (`services/lexrank.py`, BM25) on the title, the first 400 characters of the description and the topics of parsed talks. No Gemini call, nothing stored. The reason is the words that matched.
+- **rank:** plain word matching (`services/lexrank.py`, BM25) on the title, the first 400 characters of the description and the topics of parsed talks. The typed words are expanded once per text into related terms by one small Gemini call (`profile.expand_interests`, kept as `expand1:<hash>`; "kafka" brings "event streaming"); a multi-word term needs every word, and a related term counts 0.6 of a typed word. If Gemini is off or fails, only the typed words are used. The reason is the words that matched, such as "event streaming (from kafka)".
 - **Rate limits:** resolve, request, rank and feedback are limited per address per minute (429 with `Retry-After`).
 
 - **Candidates** parse nothing. With `about`, Gemini picks up to 6 from the titles and `why[0]` starts with `for you: `. Without it, keynotes and already-parsed talks are recommended.

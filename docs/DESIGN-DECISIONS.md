@@ -185,13 +185,17 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 - **Decision:** the picker takes an optional `initialFilters` prop, and the unit tests pass the filter they need. The Playwright tests still drive the real interface end to end.
 - **Why:** clicking a control in every test ties unrelated tests to that control, and it is slower. A prop states the starting state in one line.
 
-## Talk ranking is plain word matching, not Gemini
+## Talk ranking is word matching in Python, with one small Gemini call for related terms
 
-**Status:** Built (10 Dec). Changed on 10 Dec: the first version asked Gemini to pick the talks, and it was replaced the same day. The Gemini version is in git at `a946c8b`.
+**Status:** Built (10 Dec). Changed on 10 Dec: the first version asked Gemini to pick the talks (git `a946c8b`). The same day it became plain word matching, and then word matching plus query expansion.
 
 - **Decision:** rank talks with BM25 in Python (`backend/services/lexrank.py`). Words come from the title (weight 3), the topics of a parsed talk (2) and the start of the description (1). Filler words (want, learn, build, run, engineer) are dropped, and a light suffix strip lets "chips" meet "chip". A word in more than half the talks is ignored. At most 6 picks.
-- **Why:** it is free, instant and deterministic, it works when Gemini is off, and a unit test can check it. The reason shown is the words that matched, so it can never be invented. Ranking is a minor feature, so it should not cost an API call, a cache and a key rule.
-- **Gave up:** meaning. "Event streaming" does not match "Kafka" unless a talk says both. A long sentence about several topics is weighed word by word, so a talk with two common words can beat one with a rare one.
-- **Tried and rejected:** squaring the word weight, so rare words dominate. It made a one-word match outrank a match on both "security" and "agents".
-- **Checked on real data (10 Dec, the first 300 AWS talks):** a single topic ("Trainium", "security for AI agents", "event streaming") gives sensible picks. The long mixed example ("Kubernetes and Kafka ... AI chips and data centers") gives mixed picks: "data" and "centers" matches rank above "chips".
-- **If it is not good enough:** embed each talk once and store it (talks never change), embed the typed text per search, and rank by closeness in Python. That handles synonyms and still needs no Gemini ranking prompt.
+- **Query expansion:** one small Gemini call per typed text (`profile.expand_interests`) lists related terms for each tool or topic named, for example kafka gives event streaming, message queues and kinesis. A related term counts 0.6 of a typed word. A multi-word term counts only when all its words are in the talk. The reason shows which word it came from: "event streaming (from kafka)".
+- **Why not let Gemini rank:** ranking is a minor feature. The ranking itself stays free, instant, testable and the same every time. Gemini is used only for what plain code can't do, which is knowing that two words mean related things. The call is about 760 tokens.
+- **What is kept:** the related terms for one text, so a repeat gives the same terms. A failed call is not kept, so the next request tries again. The ranking is not stored.
+- **Falls back:** if Gemini is off or fails, only the typed words are used, and nothing breaks.
+- **Gave up:** the expansion can add noise. For "AWS" it listed gcp and azure. The weight of 0.6 keeps typed words ahead, and a bad term only matters if a talk contains it.
+- **Tried and rejected:** squaring the word weight so rare words dominate. It made a one-word match outrank a match on both "security" and "agents".
+- **Checked on real data (10 Dec, the first 300 AWS talks):** a single topic ("Trainium", "security for AI agents", "event streaming") gives sensible picks. The long mixed example now returns Trainium, EKS and event-streaming talks, where word matching alone ranked "data" and "centers" first. This is a spot check by one reader, not an evaluation: there is no labelled set yet.
+- **Known gaps:** a pasted playlist whose videos have no description is ranked on titles alone. The suffix strip is crude ("messaging" and "message" do not meet). Related terms come from the model, so they can vary between texts.
+- **Next:** build a labelled set of about 20 typed sentences, each written for one known talk, and count how often it lands in the top 6. If synonyms still miss, embed each talk once and rank by closeness.

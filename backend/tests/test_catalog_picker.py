@@ -97,6 +97,19 @@ def test_rank_cap_and_word_matching(client):
     assert client.post("/api/catalog/rank", json=body).json()["picks"] == picks         # same input, same answer
 
 
+def test_rank_expands_the_typed_words_once_and_survives_gemini_off(client, monkeypatch):
+    body = {"about": "I run kafka", "talks": [{"id": "a", "title": "Event streaming at scale"}, {"id": "b", "title": "Cooking"}]}
+    assert client.post("/api/catalog/rank", json=body).json()["picks"] == {}                      # Gemini off: typed words only, no match
+    n = []
+    monkeypatch.setattr(gemini_media, "enabled", lambda: True)
+    monkeypatch.setattr(gemini_media, "generate_json", lambda m, p: n.append(p) or {"related": [{"word": "kafka", "terms": ["event streaming"]}, {"word": 3}]})
+    assert client.post("/api/catalog/rank", json=body).json()["picks"] == {"a": "Matches: event streaming (from kafka)"}
+    client.post("/api/catalog/rank", json=body)
+    assert len(n) == 1                                                                              # the terms for one text are asked for once
+    monkeypatch.setattr(gemini_media, "generate_json", lambda m, p: None)
+    assert client.post("/api/catalog/rank", json={**body, "about": "I run kafka clusters"}).json()["picks"] == {}   # a failed call is not kept
+
+
 @pytest.fixture
 def no_parse(monkeypatch):
     started = []
