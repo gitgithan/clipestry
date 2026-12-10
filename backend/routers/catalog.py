@@ -62,7 +62,7 @@ def catalog_request(req: ConfRequestReq, request: Request):
 @router.post("/api/catalog/rank")
 def catalog_rank(req: RankReq):
     """Which talks suit the viewer, from titles only: {picks: {talk_id: reason}}. Empty when Gemini is off."""
-    return {"picks": profile.rank_talks(req.about, [{"video_id": t.id, "title": t.title} for t in req.talks], limit=300)["picks"]}
+    return {"picks": profile.rank_talks(req.about, [{"video_id": t.id, "title": t.title, "abstract": t.abstract} for t in req.talks], limit=300)["picks"]}
 
 
 @router.get("/api/catalog/{cid}")

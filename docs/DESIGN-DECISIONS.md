@@ -53,3 +53,35 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 - The parse prompt defines the direction explicitly. Talks parsed earlier keep the direction the model gave them, so their order can be wrong until they are parsed again.
 - A note on the map states the rule, and says the order is the model's reading and should be checked against the video.
 - **Trade-off:** a talk that states its conclusion first now shows that conclusion on the right, which can differ from the order you hear it. The timeline under the video still shows talk order.
+
+## Matching what you type to talks and topics (the chicken-and-egg problem)
+
+**The problem**
+- You type what you work on and what you want to learn. Topics only exist for talks that were parsed, and parsing is a manual, costly choice.
+- Before a parse there are no topics to match your text against. After a parse, each talk has only its own concepts.
+- Nothing searches the topics of all parsed talks together.
+
+**What exists now**
+- **Find talks for me** ranks talks from their titles and the first 160 characters of their descriptions (up to 300 talks per call), with Gemini. It needs no parsed talks. It returns at most 6 picks, each with a reason of up to 10 words.
+- The reason now shows on the card under the speakers, and in the expanded talk. Before, it was only in the hover text.
+- **Suggest marks** matches your text to the concepts of the open, parsed talk (up to 150). It works only on a talk that is already parsed.
+- Marks are keyed by a normalized label (lowercase, punctuation removed), so the same label in another talk gets the same mark. This matches spelling, not meaning.
+
+**How far it is solved**
+- **Solved:** you get picks before any parse, and you can see why each talk was picked.
+- **Partly solved:** descriptions add context, but only the first 160 characters, and only 6 picks come back. A talk whose title and opening text do not mention your topic is missed.
+- **Not solved:** your text is never matched against the concepts of talks that are already parsed. Suggest marks cannot match a concept the open talk does not contain.
+- **Not measured:** we have no test of pick quality, so we do not know how often a pick is wrong or a good talk is missed.
+
+**Open issues**
+- **No shared topic vocabulary.** Similar concepts in different talks, such as "Kafka" and "event streaming", are separate. Building one needs embeddings and clustering over all parsed talks, and naming the clusters.
+- **Topic auto grouping** (picker lanes formed from our own topics instead of the conference's track field) is not built.
+- **Only 6 picks per request,** and ranking uses at most 300 talks. A large conference is ranked in slices.
+- **Abstract text is cut at 160 characters** to keep the prompt small. A longer cut would improve matches and cost more tokens.
+- **Parsed concepts are not used for ranking,** even for talks that already have them.
+- **Cached picks** are kept per text and talk list. Old title-only results are not reused (the cache key changed), so the first search after this change pays the full cost.
+
+**Next steps, in order**
+1. Measure pick quality on a few typed examples against known talks.
+2. Include the concepts of already-parsed talks in the ranking.
+3. Decide on the shared topic vocabulary once there is data from step 1.

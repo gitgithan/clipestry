@@ -46,6 +46,7 @@ const Card = memo(function Card({ t, selected, open, reason, onBody, onCheck, on
         <span className="min-w-0 flex-1">
           <span className="block text-slate-100 leading-snug line-clamp-2">{reason !== undefined && <span className="text-want" aria-label="matches your topics">★ </span>}{t.title}</span>
           {t.speakers.length > 0 && <span className="block truncate text-slate-300 text-xs mt-0.5">{t.speakers.join(', ')}</span>}
+          {reason && <span className="block text-want text-xs mt-0.5 line-clamp-2" data-testid="why">{reason}</span>}
           <span className="block text-xs text-slate-400 mt-0.5">
             {second}{second && (t.isParsed || !t.hasVideo) ? ' · ' : ''}
             {t.isParsed && <span className="text-known" title="Already parsed (free)">✓ parsed</span>}
@@ -134,7 +135,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
     if (!need.length) return
     let live = true
     setRanking(true)
-    void api<{ picks: Record<string, string> }>('/api/catalog/rank', { about: star.about, talks: need.map(t => ({ id: t.id, title: t.title })) }).then(r => {
+    void api<{ picks: Record<string, string> }>('/api/catalog/rank', { about: star.about, talks: need.map(t => ({ id: t.id, title: t.title, abstract: t.abstract.slice(0, 160) })) }).then(r => {
       if (!live) return
       setRanking(false)
       need.forEach(t => rankedRef.current.add(t.id))

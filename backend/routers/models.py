@@ -123,6 +123,7 @@ class ConfRequestReq(ResolveReq):
 class RankTalk(BaseModel):
     id: str = Field(..., min_length=1, max_length=120)
     title: str = Field(..., max_length=300)
+    abstract: str = Field("", max_length=400)   # the start of the description, so matching uses more than the title
 
 
 class RankReq(BaseModel):
