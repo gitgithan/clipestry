@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
 
 from .. import guard
-from ..services import catalog, profile, resolve, usage
+from ..services import catalog, conference, profile, resolve, usage
 from .models import ConfRequestReq, RankReq, ResolveReq
 
 router = APIRouter()
@@ -61,8 +61,28 @@ def catalog_request(req: ConfRequestReq, request: Request):
 
 @router.post("/api/catalog/rank")
 def catalog_rank(req: RankReq):
-    """Which talks suit the viewer, from titles only: {picks: {talk_id: reason}}. Empty when Gemini is off."""
-    return {"picks": profile.rank_talks(req.about, [{"video_id": t.id, "title": t.title, "abstract": t.abstract} for t in req.talks], limit=300)["picks"]}
+    """Which talks suit the viewer, from each title, the start of its description and (for a parsed talk) its main topics: {picks: {talk_id: reason}}.
+    Empty when Gemini is off. A parsed talk never changes, so the topics are read from its stored graph and their talk ids go in the cache key."""
+    topics = _parsed_topics([t.id for t in req.talks])
+    return {"picks": profile.rank_talks(req.about, [{"video_id": t.id, "title": t.title, "abstract": t.abstract, "topics": topics.get(t.id, [])} for t in req.talks], limit=300)["picks"]}
+
+
+def _parsed_topics(ids: list[str]) -> dict[str, list[str]]:
+    """{talk id: its broadest concept labels} for the talks in a shipped catalog that are already parsed. Other ids (a pasted playlist) get none."""
+    out: dict[str, list[str]] = {}
+    for cid in dict.fromkeys(i.split(":", 1)[0] for i in ids if ":" in i):
+        d = catalog.get(cid)
+        if not d:
+            continue
+        wanted = set(ids)
+        for t in d["talks"]:
+            if t["id"] in wanted and t.get("parsed") and t.get("video_id"):
+                g = conference._stored(t["video_id"])
+                cs = sorted((g or {}).get("concepts", []), key=lambda c: (c.get("level", 2) or 2, c.get("start_s", 0)))
+                labels = list(dict.fromkeys(str(c["label"]) for c in cs if c.get("label")))[:10]
+                if labels:
+                    out[t["id"]] = labels
+    return out
 
 
 @router.get("/api/catalog/{cid}")

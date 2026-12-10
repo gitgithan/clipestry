@@ -116,7 +116,7 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Topic matching uses the parsed talks in the request (decided, not built)
 
-**Status:** Decided 10 Dec, not built. Replaces a first draft the same day (a global pool with a counter, timer and snapshot). The path to it is in `docs/LESSONS.md`.
+**Status:** Part built (10 Dec): Find talks now adds each parsed talk's 10 broadest topics to the ranking, and the cache key holds the ids of the talks that have topics. Not built: Suggest marks on the same topics, and the cap of 150 shared labels. Replaces a first draft the same day (a global pool with a counter, timer and snapshot). The path to it is in `docs/LESSONS.md`.
 
 - **Decision:** a search request already carries the talks the picker is showing, at most 300. The topics to match against are the concepts of the parsed talks among them, read from their stored graphs. Merge labels by spelling (`norm_key`), keep the top 150 by how many talks share the label, and let Gemini match your text to them. There is no global pool, no stored cluster and no counter.
 - **Why this is enough:** a parsed talk never changes, because the video does not change. The only thing that changes the topics is a new talk being parsed, and that adds one more stored graph.

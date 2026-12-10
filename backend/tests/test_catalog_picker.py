@@ -250,3 +250,21 @@ def test_scan_accepts_exactly_what_the_picker_sends(client, no_key, no_parse):
     r = client.post("/api/conference/scan", json={"video_ids": ids, "max_new": 10, "catalog": "cloud-next-2026-sessions"})
     assert r.status_code == 200 and len(r.json()["videos"]) == 10
     assert client.post("/api/conference/scan", json={"video_ids": ids[:1], "max_new": 11}).status_code == 422
+
+
+def test_rank_reads_topics_of_parsed_talks_and_keys_the_cache_on_them(client, monkeypatch):
+    prompts = []
+    monkeypatch.setattr(gemini_media, "enabled", lambda: True)
+    monkeypatch.setattr(gemini_media, "generate_json", lambda m, p: prompts.append(p) or {"picks": []})
+    cat = {"talks": [{"id": "c:0", "video_id": "v0", "parsed": True}, {"id": "c:1", "video_id": "v1", "parsed": False}]}
+    parsed = {"v0": {"concepts": [{"label": "Narrow", "level": 3}, {"label": "Broad", "level": 1}]}}
+    monkeypatch.setattr(catalog, "get", lambda cid: cat if cid == "c" else None)
+    monkeypatch.setattr(conference, "_stored", lambda v: parsed.get(v))
+    body = {"about": "topics please", "talks": [{"id": "c:0", "title": "A"}, {"id": "c:1", "title": "B"}, {"id": "other", "title": "C"}]}
+    client.post("/api/catalog/rank", json=body)
+    assert "Topics: Broad, Narrow" in prompts[0] and prompts[0].count("Topics:") == 1      # broad first; unparsed and non-catalog talks get none
+    client.post("/api/catalog/rank", json=body)
+    assert len(prompts) == 1                                                                 # same parsed set: served from the cache
+    cat["talks"][1].update(parsed=True); parsed["v1"] = {"concepts": [{"label": "New", "level": 1}]}
+    client.post("/api/catalog/rank", json=body)
+    assert len(prompts) == 2 and "Topics: New" in prompts[1]                                 # a new parse adds an id, so the key changes
