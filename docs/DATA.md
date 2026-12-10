@@ -64,7 +64,7 @@ erDiagram
   }
   kv {
     string id PK "sanitized key"
-    string k "discover, compare, pairs, diff, suggest, rank, analogy, dur"
+    string k "discover, compare, pairs, diff, suggest, analogy, dur"
     string v "JSON string"
     timestamp expires_at "now + 7 days; none for dur"
   }

@@ -195,7 +195,7 @@ Your description and marks are **saved only in your browser** and sent with each
 ### 🙋 Tell us about you (typed or spoken)
 
 - **You get:** one sentence about your work and goals, typed or dictated with the 🎤 button, turns into talks picked for you and suggested ✓/★ marks to confirm.
-- **Powered by:** browser speech recognition for the mic; **Gemini 4 Hydrogen** ranks talks from titles and suggests marks from topic summaries (cached by content).
+- **Powered by:** browser speech recognition for the mic; plain word matching ranks talks (title, start of the description, and the topics of parsed talks; no Gemini call), and **Gemini 4 Hydrogen** suggests marks from topic summaries (cached by content).
 
 ### 🎯 Personal topic marks
 
@@ -391,7 +391,7 @@ flowchart LR
 | Sessions, concepts, diffs, asset records | Firestore collections `sessions`, `concepts`, `concept_diffs`, `generated_assets` | SQLite at `data/clipestry.db` |
 | Parsed graphs, one per video | Firestore, keyed by video id, shared by every input | SQLite |
 | Video records and playlist caches | Firestore `kv`: `video:<id>` (kept), `playlist:<id>` (7 days), `bad-link:<id>` (1 day) | SQLite |
-| Cached results | Firestore `kv`: `discover:<hash>`, `diff:<session>:<a>:<b>`, `compare:<a>:<b>`, `pairs:v2:…`, `suggest:<hash>`, `rank:<hash>`, `analogy:…`; entries expire after 7 days unless kept; `dur:<video>` has no expiry | Same SQLite file |
+| Cached results | Firestore `kv`: `discover:<hash>`, `diff:<session>:<a>:<b>`, `compare:<a>:<b>`, `pairs:v2:…`, `suggest:<hash>`, `analogy:…`; entries expire after 7 days unless kept; `dur:<video>` has no expiry | Same SQLite file |
 | Requests and feedback | Firestore `kv`: `conference-request:<sha1>`, `feedback:<ts>-<rand>` (kept, write-only for visitors) | SQLite |
 | Limit counters | Firestore `limits`: daily budgets, per-viewer allowances, strikes, blocks; shared by every instance | Per instance in memory, only if Firestore fails |
 | Generated audio | GCS bucket `<project>-clipestry`; signed URL if the credential can sign, else the local copy under `/generated_assets` | `public/generated_assets/` |

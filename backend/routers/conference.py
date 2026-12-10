@@ -1,7 +1,7 @@
 """Conference mode: choose talks, scan them in the background, and read the merged idea list."""
 from fastapi import APIRouter
 
-from ..services import conference, profile
+from ..services import conference, lexrank
 from .models import ConfScanReq
 
 router = APIRouter()
@@ -19,7 +19,7 @@ def conference_candidates(req: ConfScanReq):
     """Free step before scanning: the talks the user can choose from, with why each is or is not recommended."""
     vids, searched = conference.candidates(req.channel, req.event, req.limit)
     if req.about and req.about.strip():   # rank by what the viewer said, from titles only (nothing is parsed)
-        picks = profile.rank_talks(req.about, [{"video_id": v["video_id"], "title": v["title"]} for v in vids])["picks"]
+        picks = lexrank.rank(req.about, [{"video_id": v["video_id"], "title": v["title"]} for v in vids])
         if picks:
             order = list(picks)
             for v in vids:

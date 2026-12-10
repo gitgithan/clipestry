@@ -135,7 +135,7 @@ export default function CatalogPicker({ catalogs, about, star, onStar, onParse, 
     if (!need.length) return
     let live = true
     setRanking(true)
-    void api<{ picks: Record<string, string> }>('/api/catalog/rank', { about: star.about, talks: need.map(t => ({ id: t.id, title: t.title, abstract: t.abstract.slice(0, 160) })) }).then(r => {
+    void api<{ picks: Record<string, string> }>('/api/catalog/rank', { about: star.about, talks: need.map(t => ({ id: t.id, title: t.title, abstract: t.abstract.slice(0, 400) })) }).then(r => {
       if (!live) return
       setRanking(false)
       need.forEach(t => rankedRef.current.add(t.id))

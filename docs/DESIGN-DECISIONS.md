@@ -90,7 +90,7 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 - Nothing searches the topics of all parsed talks together.
 
 **What exists now**
-- **Find talks for me** ranks talks from their titles and the first 160 characters of their descriptions (up to 300 talks per call), with Gemini. It needs no parsed talks. It returns at most 6 picks, each with a reason of up to 10 words.
+- **Find talks for me** ranks talks with plain word matching (BM25, `services/lexrank.py`) on the title, the first 400 characters of the description and, for parsed talks, their 10 broadest topics. It needs no parsed talks and no Gemini call, and nothing is stored. It returns at most 6 picks. The reason is the words that matched.
 - The reason now shows on the card under the speakers, and in the expanded talk. Before, it was only in the hover text.
 - **Suggest marks** matches your text to the concepts of the open, parsed talk (up to 150). It works only on a talk that is already parsed.
 - Marks are keyed by a normalized label (lowercase, punctuation removed), so the same label in another talk gets the same mark. This matches spelling, not meaning.
@@ -116,7 +116,7 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Topic matching uses the parsed talks in the request (decided, not built)
 
-**Status:** Part built (10 Dec): Find talks now adds each parsed talk's 10 broadest topics to the ranking, and the cache key holds the ids of the talks that have topics. Not built: Suggest marks on the same topics, and the cap of 150 shared labels. Replaces a first draft the same day (a global pool with a counter, timer and snapshot). The path to it is in `docs/LESSONS.md`.
+**Status:** Part built (10 Dec): Find talks now ranks with plain word matching, including each parsed talk's 10 broadest topics. Because it is computed on every request, it has no cache and no key to invalidate (the cache-key rule below applies only to a Gemini-based ranker). Not built: Suggest marks on the same topics, and the cap of 150 shared labels. Replaces a first draft the same day (a global pool with a counter, timer and snapshot). The path to it is in `docs/LESSONS.md`.
 
 - **Decision:** a search request already carries the talks the picker is showing, at most 300. The topics to match against are the concepts of the parsed talks among them, read from their stored graphs. Merge labels by spelling (`norm_key`), keep the top 150 by how many talks share the label, and let Gemini match your text to them. There is no global pool, no stored cluster and no counter.
 - **Why this is enough:** a parsed talk never changes, because the video does not change. The only thing that changes the topics is a new talk being parsed, and that adds one more stored graph.
@@ -184,3 +184,14 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 - **Decision:** the picker takes an optional `initialFilters` prop, and the unit tests pass the filter they need. The Playwright tests still drive the real interface end to end.
 - **Why:** clicking a control in every test ties unrelated tests to that control, and it is slower. A prop states the starting state in one line.
+
+## Talk ranking is plain word matching, not Gemini
+
+**Status:** Built (10 Dec). Changed on 10 Dec: the first version asked Gemini to pick the talks, and it was replaced the same day. The Gemini version is in git at `a946c8b`.
+
+- **Decision:** rank talks with BM25 in Python (`backend/services/lexrank.py`). Words come from the title (weight 3), the topics of a parsed talk (2) and the start of the description (1). Filler words (want, learn, build, run, engineer) are dropped, and a light suffix strip lets "chips" meet "chip". A word in more than half the talks is ignored. At most 6 picks.
+- **Why:** it is free, instant and deterministic, it works when Gemini is off, and a unit test can check it. The reason shown is the words that matched, so it can never be invented. Ranking is a minor feature, so it should not cost an API call, a cache and a key rule.
+- **Gave up:** meaning. "Event streaming" does not match "Kafka" unless a talk says both. A long sentence about several topics is weighed word by word, so a talk with two common words can beat one with a rare one.
+- **Tried and rejected:** squaring the word weight, so rare words dominate. It made a one-word match outrank a match on both "security" and "agents".
+- **Checked on real data (10 Dec, the first 300 AWS talks):** a single topic ("Trainium", "security for AI agents", "event streaming") gives sensible picks. The long mixed example ("Kubernetes and Kafka ... AI chips and data centers") gives mixed picks: "data" and "centers" matches rank above "chips".
+- **If it is not good enough:** embed each talk once and store it (talks never change), embed the typed text per search, and rank by closeness in Python. That handles synonyms and still needs no Gemini ranking prompt.

@@ -79,9 +79,9 @@ def test_candidates_recommend_new_talks_when_limit_is_larger(client, youtube):
     assert "LIVESTREAM1" not in rec
 
 
-def test_candidates_about_without_gemini_changes_nothing(client, youtube):
+def test_candidates_about_that_matches_nothing_changes_nothing(client, youtube):
     a = client.post("/api/conference/candidates", json={"limit": 3}).json()
-    b = client.post("/api/conference/candidates", json={"limit": 3, "about": "I build data pipelines"}).json()
+    b = client.post("/api/conference/candidates", json={"limit": 3, "about": "zzzxqv"}).json()
     assert a == b
 
 

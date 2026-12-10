@@ -84,17 +84,17 @@ def test_request_dedupes_and_stores_nothing_about_the_viewer(client, capsys):
     assert client.get("/api/catalog/request").status_code in (404, 405)
 
 
-def test_rank_cap_cache_and_gemini_off(client, monkeypatch):
+def test_rank_cap_and_word_matching(client):
     talks = [{"id": f"c:{i}", "title": f"Talk {i}"} for i in range(300)]
     assert client.post("/api/catalog/rank", json={"about": "me", "talks": talks + [{"id": "z", "title": "z"}]}).status_code == 422
-    assert client.post("/api/catalog/rank", json={"about": "me", "talks": talks}).json() == {"picks": {}}   # Gemini off: no picks
-    n = []
-    monkeypatch.setattr(gemini_media, "enabled", lambda: True)
-    monkeypatch.setattr(gemini_media, "generate_json", lambda m, p: n.append(p) or {"picks": [{"id": "c:7", "why": "fits"}, {"id": "bogus", "why": "x"}]})
-    body = {"about": "I run agents", "talks": talks[:10]}
-    assert client.post("/api/catalog/rank", json=body).json() == {"picks": {"c:7": "fits"}}
-    assert client.post("/api/catalog/rank", json=body).json() == {"picks": {"c:7": "fits"}}
-    assert len(n) == 1                                          # second call served from the cache
+    body = {"about": "I run Kubernetes and want to learn about chips", "talks": [
+        {"id": "a", "title": "Inside the Trainium chip", "abstract": "How the chips are built"},
+        {"id": "b", "title": "Operating Kubernetes clusters", "abstract": ""},
+        {"id": "c", "title": "Cooking with data", "abstract": "nothing relevant"}]}
+    picks = client.post("/api/catalog/rank", json=body).json()["picks"]
+    assert list(picks) == ["a", "b"] or list(picks) == ["b", "a"]                     # the unrelated talk is not picked
+    assert picks["b"] == "Matches: kubernetes" and picks["a"] == "Matches: chips"      # the reason is the words that matched
+    assert client.post("/api/catalog/rank", json=body).json()["picks"] == picks         # same input, same answer
 
 
 @pytest.fixture
@@ -252,19 +252,10 @@ def test_scan_accepts_exactly_what_the_picker_sends(client, no_key, no_parse):
     assert client.post("/api/conference/scan", json={"video_ids": ids[:1], "max_new": 11}).status_code == 422
 
 
-def test_rank_reads_topics_of_parsed_talks_and_keys_the_cache_on_them(client, monkeypatch):
-    prompts = []
-    monkeypatch.setattr(gemini_media, "enabled", lambda: True)
-    monkeypatch.setattr(gemini_media, "generate_json", lambda m, p: prompts.append(p) or {"picks": []})
+def test_rank_uses_topics_of_parsed_talks(client, monkeypatch):
     cat = {"talks": [{"id": "c:0", "video_id": "v0", "parsed": True}, {"id": "c:1", "video_id": "v1", "parsed": False}]}
-    parsed = {"v0": {"concepts": [{"label": "Narrow", "level": 3}, {"label": "Broad", "level": 1}]}}
+    parsed = {"v0": {"concepts": [{"label": "Narrow", "level": 3}, {"label": "Broad Kafka", "level": 1}]}}
     monkeypatch.setattr(catalog, "get", lambda cid: cat if cid == "c" else None)
     monkeypatch.setattr(conference, "_stored", lambda v: parsed.get(v))
-    body = {"about": "topics please", "talks": [{"id": "c:0", "title": "A"}, {"id": "c:1", "title": "B"}, {"id": "other", "title": "C"}]}
-    client.post("/api/catalog/rank", json=body)
-    assert "Topics: Broad, Narrow" in prompts[0] and prompts[0].count("Topics:") == 1      # broad first; unparsed and non-catalog talks get none
-    client.post("/api/catalog/rank", json=body)
-    assert len(prompts) == 1                                                                 # same parsed set: served from the cache
-    cat["talks"][1].update(parsed=True); parsed["v1"] = {"concepts": [{"label": "New", "level": 1}]}
-    client.post("/api/catalog/rank", json=body)
-    assert len(prompts) == 2 and "Topics: New" in prompts[1]                                 # a new parse adds an id, so the key changes
+    body = {"about": "kafka", "talks": [{"id": "c:0", "title": "A"}, {"id": "c:1", "title": "B"}, {"id": "other", "title": "C"}]}
+    assert client.post("/api/catalog/rank", json=body).json()["picks"] == {"c:0": "Matches: kafka"}   # only the parsed talk has the topic
