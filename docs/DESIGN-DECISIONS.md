@@ -86,19 +86,25 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 2. Include the concepts of already-parsed talks in the ranking.
 3. Decide on the shared topic vocabulary once there is data from step 1.
 
-## Topic matching uses a live pool, not stored clusters (decided, not built)
+## Topic matching uses the parsed talks in the request (decided, not built)
 
-- **Decision:** build a pool of topics on demand from the stored graphs of parsed talks. Merge labels by spelling (`norm_key`), keep the top 150 by how many talks share the label, and let Gemini match your text to the pool. Nothing new is stored except one counter.
-- **Refresh rule:** each finished parse adds one to a version counter, including a re-parse of a talk that was already stored (the number of parsed talks would not change then, but its topics would). A request for an already parsed talk does not parse, so it does not change the counter. A request reads the counter and rebuilds the pool only when it changed. Cached picks include the counter, so they refresh exactly when the pool does.
-- **Why:** parses are shared (a talk parsed by one visitor is free for the next) and limited by the daily budget. Changes come in bursts when a big conference is released and are rare in between. Someone who parses a talk expects its topics to help the next search immediately.
-- **Rejected: a daily snapshot.** It would make a search right after your own parse miss the new talk until tomorrow.
+- **Decision:** a search request already carries the talks the picker is showing, at most 300. The topics to match against are the concepts of the parsed talks among them, read from their stored graphs. Merge labels by spelling (`norm_key`), keep the top 150 by how many talks share the label, and let Gemini match your text to them. There is no global pool, no stored cluster and no counter.
+- **Why this is enough:** a parsed talk never changes, because the video does not change. The only thing that changes the topics is a new talk being parsed, and that adds one more stored graph.
+- **Cache key:** cached picks are keyed by your text and the ids of the parsed talks in the request. A new parse adds an id, so the key changes and old picks are not reused. Every instance reads the same store, so every instance agrees at once.
+- **Rejected: a version counter, a timed cache and a daily snapshot.** All three answer "did anything change?", which the cache key already answers. The daily snapshot also made a search right after your own parse miss the new talk.
 - **Rejected for now: stored clusters.** Clusters need embeddings, a similarity threshold, naming, stable ids and migration of saved marks. We do not know yet whether near-duplicate labels hurt enough to pay for that.
 - **Controls against too many topics:** the cap of 150, ties broken alphabetically so the order does not shuffle, and a prompt rule to prefer the most specific label ("agent security" over "agent").
-- **Tuning:** change the cap or the prompt. There is nothing to migrate, because marks stay keyed by label.
-- **Reversible:** delete the counter to return to a plain live pool.
-- **Cost to watch:** each new parse invalidates cached picks, so a repeated search calls Gemini again. The fast model is cheap. If the usage views show it, use a coarser counter (for example re-rank every 5 parses).
+- **Tuning:** change the cap or the prompt. Nothing is stored, so nothing needs migrating, and marks stay keyed by label.
+- **Cost to watch:** each new parse changes the key, so a repeated search calls Gemini once more. The fast model is cheap. Reads are limited to the parsed talks in the request.
+- **A re-parse of a stored talk** (a developer action after a prompt change) is rare. Cached picks refresh the next time the text or the parsed set changes. Clear the cached picks by hand if that matters.
 - **If clusters are needed later:** keep an alias table (label to canonical label) first. Only then consider embedding clusters, with these rules: cluster names stay stable once users have marked them, a split copies the old mark to each child tagged "suggested", and a tune is run as a dry run and released on a schedule.
-- **Build order:** put concept labels into the talk ranking, then make Suggest marks use the pool so it works on the Conference page. Look at real use before anything else.
+- **Build order:** put concept labels into the talk ranking, then make Suggest marks use the same topics so it works on the Conference page. Look at real use before anything else.
+
+**Lesson from this decision.** The first version had a global pool, a counter, a timer and a snapshot. Three questions would have removed all of it:
+
+- What can actually change? Parsed talks never change. Only the set of parsed talks grows.
+- What does the request already carry? The list of talks, so the dependency can sit in the cache key.
+- What is the least state that works? None. Add state only after a measured problem.
 
 ## Alerts are timed lookups on a one-time parse, not live video
 
