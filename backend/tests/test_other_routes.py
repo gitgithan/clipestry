@@ -76,3 +76,27 @@ def test_profile_suggest_without_gemini(client):
 def test_rate_limit_on_costly_route(client):
     codes = [client.post("/api/conference/scan", json={"video_ids": []}).status_code for _ in range(4)]
     assert codes[:3] == [200, 200, 200] and codes[-1] == 429
+
+
+def test_compare_and_pairs_stop_at_their_daily_budget(client, monkeypatch):
+    """A new pair costs two video reads and a new search costs a Gemini judgement, so each has a shared daily budget. Cached results stay free."""
+    from backend import guard
+    from backend.services import gemini_media, langcompare
+    monkeypatch.setattr(gemini_media, "enabled", lambda: True)
+    monkeypatch.setattr(gemini_media, "client", lambda: None)
+    monkeypatch.setattr(langcompare, "_profile", lambda vid, lang, w: {"concepts": [{"id": "c1", "label": "kafka", "english_label": "kafka"}], "title": vid, "duration_s": 60})
+    monkeypatch.setattr(gemini_media, "embed", lambda texts: [[1.0, 0.0] for _ in texts])      # real embeddings, so the result is kept
+    monkeypatch.setattr(langcompare, "_diff_llm", lambda *a: {"framing": [], "takeaways": ["one"]})
+    monkeypatch.setattr(langcompare, "_youtube_title", lambda v: "t")
+    monkeypatch.setattr(langcompare, "_find_pairs_uncached", lambda v, l=None: {"pairs": [{"video_id": "x"}], "notes": []})
+    monkeypatch.setitem(guard._LIMITS, "compare", 1)
+    monkeypatch.setitem(guard._LIMITS, "pairs", 1)
+    ab = {"a_video_id": "aaaaaaaaaaa", "b_video_id": "bbbbbbbbbbb", "b_lang": "zh"}
+    assert client.post("/api/compare", json=ab).status_code == 200
+    r = client.post("/api/compare", json={**ab, "b_video_id": "ccccccccccc"})                      # a new pair, budget gone
+    assert r.status_code == 429 and r.json()["detail"]["code"] == "compare_budget" and "00:00 UTC" in r.json()["detail"]["message"]
+    assert client.post("/api/compare", json=ab).status_code == 200                                  # the pair already made is still served
+    assert client.post("/api/pairs/find", json={"video_id": "aaaaaaaaaaa"}).status_code == 200
+    r = client.post("/api/pairs/find", json={"video_id": "ddddddddddd"})
+    assert r.status_code == 429 and r.json()["detail"]["code"] == "pairs_budget"
+    assert client.post("/api/pairs/find", json={"video_id": "aaaaaaaaaaa"}).status_code == 200      # cached search is still served

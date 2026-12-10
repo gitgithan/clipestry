@@ -9,7 +9,7 @@ import httpx
 
 from .discovery import YT_COOKIE
 
-from .. import config
+from .. import config, guard
 from . import gemini_media
 from .store import cached, store
 
@@ -108,9 +108,16 @@ def find_pairs(video_id: str, languages: Optional[list[str]] = None) -> dict:
     """Cached wrapper: the search + Gemini confirmation is slow, and the UI probes this endpoint on every page load."""
     langs = ",".join(sorted(l for l in (languages or ["zh", "ja"])))
     key = f"pairs:v2:{video_id or 'default'}:{langs}"  # v2: plain-language reasons; older entries had internal labels
-    return cached(key, lambda: _find_pairs_uncached(video_id, languages),
+    return cached(key, lambda: _search_pairs(video_id, languages),
                   valid=lambda hit: bool(hit and hit.get("pairs")),
                   store_if=lambda res: bool(res.get("pairs")) and not _degraded(res))
+
+
+def _search_pairs(video_id: str, languages: Optional[list[str]]) -> dict:
+    """A cache miss: a YouTube search and a Gemini judgement are about to run, so count one against today's shared budget."""
+    if gemini_media.enabled():
+        guard.spend("pairs")
+    return _find_pairs_uncached(video_id, languages)
 
 
 def _degraded(res: dict) -> bool:
@@ -298,6 +305,7 @@ def compare(a_id: str, b_id: str, a_lang: str = "en", b_lang: Optional[str] = No
         return c
     notes: list[str] = []
     if gemini_media.enabled():
+        guard.spend("compare")   # a cache miss: two video reads are about to run, so count one against today's shared budget (429 once it is gone)
         try:
             gemini_media.client()  # init once before threads (lazy-init race closes the shared httpx client)
             with ThreadPoolExecutor(2) as ex:

@@ -110,8 +110,9 @@ def hit(ip: str, bucket: str, limit: int, window: float = 60.0) -> float:
 
 # ---------- daily budgets for the expensive paths ----------
 # The values come from settings (see limits.py), never from this file.
-_LIMITS = {"parse": limits.number("LIMIT_PARSES_PER_DAY"), "youtube": limits.number("LIMIT_YOUTUBE_UNITS_PER_DAY"), "expand": limits.number("LIMIT_EXPANSIONS_PER_DAY")}
-_WHAT = {"parse": "new video parses", "youtube": "reading new playlists", "expand": "related-term lookups"}
+_LIMITS = {"parse": limits.number("LIMIT_PARSES_PER_DAY"), "youtube": limits.number("LIMIT_YOUTUBE_UNITS_PER_DAY"), "expand": limits.number("LIMIT_EXPANSIONS_PER_DAY"),
+            "compare": limits.number("LIMIT_COMPARES_PER_DAY"), "pairs": limits.number("LIMIT_PAIR_SEARCHES_PER_DAY")}
+_WHAT = {"parse": "new video parses", "youtube": "reading new playlists", "expand": "related-term lookups", "compare": "comparing talks", "pairs": "finding talks in another language"}
 NEW_PLAYLISTS_PER_DAY = limits.number("LIMIT_NEW_PLAYLISTS_PER_DAY")
 PARSES_PER_VIEWER = limits.number("LIMIT_PARSES_PER_VIEWER_PER_DAY")
 STRIKES_BEFORE_BLOCK = limits.number("LIMIT_STRIKES")
@@ -190,9 +191,14 @@ def spend(kind: str, n: int = 1) -> None:
             if not ok:
                 r = reset_in_s()
                 raise LimitHit("your_parse_allowance", f"You have reached your own parsing allowance for today, which keeps the shared capacity fair for everyone. It resets {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
+    if kind in ("compare", "pairs") and usage.actor.get() == "developer":
+        return   # the developer's own use is logged (tagged developer) but does not use the visitors' capacity
     ok, _ = store.counter_add(f"budget:{kind}:{_day()}", n, _LIMITS[kind], DAY_S + 3600)
     if not ok:
         r = reset_in_s()
+        if kind in ("compare", "pairs"):
+            raise LimitHit(f"{kind}_budget", f"Today's shared capacity for {_WHAT[kind]} is used up. It resets {_when(r)} (00:00 UTC). "
+                           "Results that were already made still open, and everything else in the app works as usual.", r)
         if kind == "parse":
             raise LimitHit("parse_budget", f"Today's shared parsing capacity is used up, so no new talks can be parsed until it resets, {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
         raise LimitHit("loading_budget", f"Today's shared capacity for loading new playlists is used up. It resets {_when(r)} (00:00 UTC). Conferences already listed, and playlists others have loaded, still open.", r)

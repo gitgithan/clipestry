@@ -5,9 +5,9 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 
 **Summary**
 - 11 paths call a Gemini model from a route. One more (`conference_agent.py`) is a developer tool with no route.
-- **Daily budget today:** parsing and related terms. That is all.
-- **No daily budget:** Lang Compare, Find pairs, Translate, Narrate, Suggest marks, Analogies. Rate is their only limit.
-- **Worst gaps:** Lang Compare reads two videos for any pair of ids. (Translate and Narrate were open text and speech services; they accept only server-signed text since 10 Dec.)
+- **Daily budget today:** parsing, related terms, Lang Compare and Find pairs.
+- **No daily budget:** Translate, Narrate, Suggest marks, Analogies. Rate is their only limit. Translate and Narrate accept only server-signed text since 10 Dec.
+- **Next gaps:** Suggest marks and Analogies return model-written text that the typed words can steer.
 
 ## The paths
 
@@ -19,6 +19,7 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 - **Risk:** low. Each call is costly, so the budgets are the protection.
 
 ### 2. Lang Compare (`/api/compare`; `services/langcompare.py`)
+- **Fixed on 10 Dec:** a new pair now counts against a shared daily budget (`LIMIT_COMPARES_PER_DAY`) and is refused with `compare_budget` once it is used. A pair already compared is served from storage and costs nothing. The notes below describe the state before the fix.
 - **Calls:** two video reads of up to 1,800 s each, one embedding call, one text call for framing.
 - **Visitor controls:** any two video ids and the window.
 - **Returns:** aligned ideas, framing and takeaways about the videos.
@@ -27,6 +28,7 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 - **Risk:** high (cost).
 
 ### 3. Find pairs (`/api/pairs/find`)
+- **Fixed on 10 Dec:** a new search now counts against a shared daily budget (`LIMIT_PAIR_SEARCHES_PER_DAY`) and is refused with `pairs_budget` once it is used. A cached search is free. The notes below describe the state before the fix.
 - **Calls:** a YouTube search and one search-grounded Gemini call that judges candidates.
 - **Visitor controls:** any video id.
 - **Protected by:** rate. Kept per video and languages.
@@ -106,4 +108,4 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 
 **What it gives up:** a feature that runs out of its budget gets worse for the rest of the day, and the numbers have to be chosen and revisited.
 
-**Build order, by risk:** Translate and Narrate (item 6, done 10 Dec), then Lang Compare and Find pairs (budgets), then the door itself (items 1 to 4), then the per-visitor cap.
+**Build order, by risk:** Translate and Narrate (item 6, done 10 Dec), then Lang Compare and Find pairs (budgets, done 10 Dec), then the door itself (items 1 to 4), then Suggest marks and Analogies, then the per-visitor cap.
