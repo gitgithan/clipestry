@@ -110,8 +110,8 @@ def hit(ip: str, bucket: str, limit: int, window: float = 60.0) -> float:
 
 # ---------- daily budgets for the expensive paths ----------
 # The values come from settings (see limits.py), never from this file.
-_LIMITS = {"parse": limits.number("LIMIT_PARSES_PER_DAY"), "youtube": limits.number("LIMIT_YOUTUBE_UNITS_PER_DAY")}
-_WHAT = {"parse": "new video parses", "youtube": "reading new playlists"}
+_LIMITS = {"parse": limits.number("LIMIT_PARSES_PER_DAY"), "youtube": limits.number("LIMIT_YOUTUBE_UNITS_PER_DAY"), "expand": limits.number("LIMIT_EXPANSIONS_PER_DAY")}
+_WHAT = {"parse": "new video parses", "youtube": "reading new playlists", "expand": "related-term lookups"}
 NEW_PLAYLISTS_PER_DAY = limits.number("LIMIT_NEW_PLAYLISTS_PER_DAY")
 PARSES_PER_VIEWER = limits.number("LIMIT_PARSES_PER_VIEWER_PER_DAY")
 STRIKES_BEFORE_BLOCK = limits.number("LIMIT_STRIKES")
@@ -196,6 +196,13 @@ def spend(kind: str, n: int = 1) -> None:
         if kind == "parse":
             raise LimitHit("parse_budget", f"Today's shared parsing capacity is used up, so no new talks can be parsed until it resets, {_when(r)} (00:00 UTC). Talks already parsed still open and cost nothing.", r)
         raise LimitHit("loading_budget", f"Today's shared capacity for loading new playlists is used up. It resets {_when(r)} (00:00 UTC). Conferences already listed, and playlists others have loaded, still open.", r)
+
+
+def try_spend(kind: str, n: int = 1) -> bool:
+    """Count n units against today's service-wide budget and say whether there was room. Never raises: for a feature that can quietly do without
+    (the related terms in talk search), where a refusal message would be worse than a plainer result."""
+    ok, _ = store.counter_add(f"budget:{kind}:{_day()}", n, _LIMITS[kind], DAY_S + 3600)
+    return ok
 
 
 def new_playlist_allowed(ip: str) -> None:

@@ -107,6 +107,7 @@ All enforced on the server, so reading this page or the code gives nobody a way 
 | Per-visitor allowance of new playlists per day (a playlist someone already added is free) | YouTube quota and storage | `LIMIT_NEW_PLAYLISTS_PER_DAY` |
 | Service-wide daily budget of YouTube quota for reading new playlists | Keeps most of the project's own YouTube quota free | `LIMIT_YOUTUBE_UNITS_PER_DAY` |
 | Service-wide daily budget of new video parses | Gemini cost | `LIMIT_PARSES_PER_DAY` |
+| Service-wide daily budget of related-term lookups for talk search (past it, search uses only the typed words) | Gemini cost | `LIMIT_EXPANSIONS_PER_DAY` |
 | Strikes for pastes that are not a public web address (malformed, or an internal host); enough of them pause pasting for a day | Probing, internal-address tricks | `LIMIT_STRIKES` |
 | A cap on talks read from one pasted playlist | Storage and parse fan-out | `LIMIT_PLAYLIST_TALKS` |
 | Per-viewer daily parse allowance (a browser's pseudonym and its address both count, so clearing storage does not reset it) | One person using up the shared parsing capacity | `LIMIT_PARSES_PER_VIEWER_PER_DAY` |

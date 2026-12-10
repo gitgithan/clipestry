@@ -9,9 +9,10 @@ The viewer always confirms the suggestions; nothing here is stored per person.
 import hashlib
 import json
 import logging
+import re
 from typing import Optional
 
-from .. import config
+from .. import config, guard
 from . import gemini_media, lexrank
 from .store import store
 
@@ -67,17 +68,24 @@ def suggest(about: str, topics: list[dict]) -> dict:
     return {**res, "source": "live" if out is not None else "none"}
 
 
+_TERM = re.compile(r"^[a-z0-9][a-z0-9.+#/-]*( [a-z0-9][a-z0-9.+#/-]*){0,2}$")   # one to three plain words
+
+
 def expand_interests(about: str) -> list[dict]:
     """The related terms for what the viewer typed, e.g. [{"word": "kafka", "terms": ["event streaming", "message queue"]}].
-    One small Gemini call per distinct text, kept so a repeat gives the same terms. Empty when Gemini is off or fails (the ranking then
-    uses the typed words only), and a failure is not kept, so the next request tries again."""
+    One small Gemini call per distinct set of content words, counted against a shared daily budget (`LIMIT_EXPANSIONS_PER_DAY`), kept so a repeat gives the same terms. Empty when Gemini is off or fails (the ranking then
+    uses the typed words only), and a failure is not kept, so the next request tries again. Past the daily budget it also returns nothing."""
     about = about.strip()
-    if not about or not gemini_media.enabled():
+    words = sorted(set(lexrank.tokens(about)))        # the key is the content words, so "I run Kafka" and "kafka, i run!" are one text
+    if not words or not gemini_media.enabled():
         return []
-    ck = _key("expand1", about.lower())
+    ck = _key("expand2", words)
     hit = _cached(ck)
     if hit is not None:
         return hit.get("related", [])
+    if not guard.try_spend("expand"):                 # today's shared budget for these lookups is used up: rank on the typed words only
+        log.info("related-term budget used up; ranking on typed words only")
+        return []
     out = gemini_media.generate_json(config.MODEL_FAST, (
         "A viewer describes what they work on and what they want to learn. For each tool, product, technology or topic they name (at most 8), "
         "list up to 6 related terms that conference talks on the same area would use: the broader concept, alternatives and neighbouring tools. "
@@ -88,10 +96,16 @@ def expand_interests(about: str) -> list[dict]:
         return []
     related = []
     for r in (out.get("related") or [])[:8]:
-        if isinstance(r, dict) and isinstance(r.get("word"), str):
-            terms = [t.strip()[:40] for t in (r.get("terms") or [])[:6] if isinstance(t, str) and t.strip()]
-            if terms:
-                related.append({"word": r["word"].strip()[:40], "terms": terms})
+        # Only short plain terms, each tied to a word the viewer actually typed. Anything else the model writes (an answer to an instruction hidden
+        # in the text, a sentence, markup) is dropped, so this call cannot be used to get general text out of Gemini.
+        if not (isinstance(r, dict) and isinstance(r.get("word"), str)):
+            continue
+        wt = set(lexrank.tokens(r["word"]))
+        if not wt or not wt <= set(words):
+            continue
+        terms = [t.strip().lower() for t in (r.get("terms") or [])[:6] if isinstance(t, str) and len(t.strip()) <= 30 and _TERM.match(t.strip().lower())]
+        if terms:
+            related.append({"word": r["word"].strip().lower(), "terms": terms})
     _save(ck, {"related": related})
     return related
 
