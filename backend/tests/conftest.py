@@ -21,7 +21,7 @@ for _k in ("GOOGLE_CLOUD_PROJECT", "GCLOUD_PROJECT", "GCP_PROJECT", "STORE_BACKE
     os.environ[_k] = ""   # present-but-empty: python-dotenv will not override it from a local .env
 
 # Test-only limits (the real ones live in .env and the service settings). Set before import, overriding any local .env.
-os.environ.update(LIMIT_PARSES_PER_DAY="100", LIMIT_YOUTUBE_UNITS_PER_DAY="100", LIMIT_EXPANSIONS_PER_DAY="50", LIMIT_COMPARES_PER_DAY="50", LIMIT_PAIR_SEARCHES_PER_DAY="50", LIMIT_NEW_PLAYLISTS_PER_DAY="3", LIMIT_PARSES_PER_VIEWER_PER_DAY="50", DEV_TOKEN="test-dev-token", USAGE_SALT="test-salt", LIMIT_STRIKES="3", LIMIT_PLAYLIST_TALKS="500",
+os.environ.update(LIMIT_PARSES_PER_DAY="100", LIMIT_YOUTUBE_UNITS_PER_DAY="100", LIMIT_EXPANSIONS_PER_DAY="50", LIMIT_COMPARES_PER_DAY="50", LIMIT_PAIR_SEARCHES_PER_DAY="50", LIMIT_SUGGESTIONS_PER_DAY="50", LIMIT_ANALOGIES_PER_DAY="50", LIMIT_NEW_PLAYLISTS_PER_DAY="3", LIMIT_PARSES_PER_VIEWER_PER_DAY="50", DEV_TOKEN="test-dev-token", USAGE_SALT="test-salt", LIMIT_STRIKES="3", LIMIT_PLAYLIST_TALKS="500",
                   LIMIT_RATES=",".join(f"{k}={3 if k == 'scan' else 1000}" for k in ("discover", "graph", "narrate", "translate", "compare", "pairs", "scan", "candidates", "diff", "analogies",
                                                              "suggest", "resolve", "request", "rank", "feedback", "all")))
 

@@ -20,7 +20,10 @@ interface Props {
 export default function DiscoverySeeder({ graph, knowledge, error, onChip, onLoad, about, setAbout, onSuggest, why, pausedMsg }: Props) {
   const [suggesting, setSuggesting] = useState(false)
   const [sugMsg, setSugMsg] = useState<string | null>(null)
-  const suggest = async () => { setSuggesting(true); setSugMsg(null); const n = await onSuggest(); setSuggesting(false)
+  const suggest = async () => { setSuggesting(true); setSugMsg(null)
+    let n = 0
+    try { n = await onSuggest() } catch (e) { setSuggesting(false); setSugMsg((e as Error).message); return }
+    setSuggesting(false)
     setSugMsg(n > 0 ? `Marked ${n} topic${n === 1 ? '' : 's'} from what you said (tagged AI). Change any that are wrong.` : 'No confident matches; mark topics yourself or add more detail.') }
   const [sessions, setSessions] = useState<SessionRow[] | null>(null)
   const [picked, setPicked] = useState('')

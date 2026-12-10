@@ -31,6 +31,16 @@ def tokens(text: str) -> list[str]:
 RELATED_WEIGHT = 0.6      # a related term counts less than a word the viewer typed
 
 
+def matched_words(about: str, text: str) -> list[str]:
+    """The words the viewer typed (as typed) that also appear in `text`, in the order typed. Used to give a reason that is always true."""
+    have = set(tokens(text))
+    out: list[str] = []
+    for w in _WORD.findall((about or "").lower()):
+        if w not in _STOP and len(w) > 1 and _stem(w) in have and w not in out:
+            out.append(w)
+    return out
+
+
 def rank(about: str, talks: list[dict], related: list[dict] | None = None) -> dict[str, str]:
     """talks: [{video_id, title, abstract?, topics?}] -> {video_id: reason} for at most 6 talks, best first.
     related: [{"word": "kafka", "terms": ["event streaming", ...]}], terms that stand for a word the viewer typed. A multi-word term

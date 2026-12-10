@@ -219,3 +219,15 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 - **After the pause:** the talks that were refused are ranked again by themselves. Before this change a refused batch was marked as ranked, so the page showed no matches and no message, and never retried.
 - **Setting:** `LIMIT_RATES` accepts `count/minutes` for any name, such as `rank=50/5`. A plain number stays per minute.
 - **Gave up:** a longer window means that after a burst a visitor waits longer, up to 5 minutes, before the next request. The daily budgets are the cost protection, not this limit.
+
+## Text that steers a model gets a budget and a fixed shape
+
+**Status:** Built (10 Dec).
+
+- **Decision:** every path where the visitor's typed words reach Gemini has a shared daily budget, and the answer is cut to a fixed shape.
+  - **Related terms:** short plain terms tied to typed words (quiet fallback to the typed words).
+  - **Suggest marks:** the model answers known or want for listed topics. The reason ("You said: kafka") is made on the server. Past the budget the visitor gets a clear message.
+  - **Analogies from your own words:** capped at 400 characters. Past the budget the plain analogy shows.
+- **Why:** the typed words can carry instructions, so a free-text answer would let anyone use these routes as a free assistant. A fixed shape leaves nothing useful to take, and the budget caps the cost whoever calls.
+- **Gave up:** Suggest marks reasons are plainer than the model's, and a visitor who has used up the day's budget gets no suggestions until 00:00 UTC.
+- **Billing:** an account-wide alert already exists (see `docs/DATA.md`).

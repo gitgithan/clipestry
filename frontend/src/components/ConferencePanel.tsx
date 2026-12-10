@@ -118,7 +118,8 @@ export default function ConferencePanel({ conf, setMark, why, about, setAbout, o
   const suggest = useCallback(async () => {
     if (!pool || !about.trim()) return
     setSuggesting(true); setSugMsg(null)
-    const n = await onSuggest(pool.concepts.map(c => ({ key: c.key, label: c.label, summary: c.summary })))
+    let n = 0
+    try { n = await onSuggest(pool.concepts.map(c => ({ key: c.key, label: c.label, summary: c.summary }))) } catch (e) { setSuggesting(false); setSugMsg((e as Error).message); return }
     setSuggesting(false)
     setSugMsg(n > 0 ? `Marked ${n} topic${n === 1 ? '' : 's'} from what you said (dashed outline). Check them and change any that are wrong.` : 'No confident matches from what you said; mark topics yourself, or add more detail above.')
   }, [pool, about, onSuggest])

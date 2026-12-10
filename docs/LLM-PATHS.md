@@ -5,9 +5,9 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 
 **Summary**
 - 11 paths call a Gemini model from a route. One more (`conference_agent.py`) is a developer tool with no route.
-- **Daily budget today:** parsing, related terms, Lang Compare and Find pairs.
-- **No daily budget:** Translate, Narrate, Suggest marks, Analogies. Rate is their only limit. Translate and Narrate accept only server-signed text since 10 Dec.
-- **Next gaps:** Suggest marks and Analogies return model-written text that the typed words can steer.
+- **Daily budget today:** parsing, related terms, Lang Compare, Find pairs, Suggest marks and the typed-text analogies.
+- **No daily budget:** Translate and Narrate. They accept only server-signed text since 10 Dec, and rate is their only limit. A replayed signed text costs one call each time.
+- **Next gaps:** a daily budget for Translate and Narrate, the one-door rule below, and a per-visitor daily cap.
 
 ## The paths
 
@@ -52,6 +52,7 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 - **Risk:** high (free speech synthesis, the open Translate, and files written to storage).
 
 ### 6. Suggest marks (`/api/profile/suggest`)
+- **Fixed on 10 Dec:** a new text counts against a shared daily budget (`LIMIT_SUGGESTIONS_PER_DAY`) and is refused with `suggest_budget` once it is used. The model now only answers known or want for topics the caller listed. The reason is made on the server from the words the visitor typed that the topic contains ("You said: kafka"), so no model-written text comes back. The notes below describe the state before the fix.
 - **Call:** one text call.
 - **Visitor controls:** the typed text (600 characters) and the topic list (up to 150 labels of 160 characters, each with 400 characters of summary).
 - **Returns:** per topic a state and a free-text reason of up to 90 characters, up to 40 topics.
@@ -60,6 +61,7 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 - **Risk:** medium.
 
 ### 7. Analogies (`/api/analogies`)
+- **Fixed on 10 Dec:** the call built from the typed text counts against a shared daily budget (`LIMIT_ANALOGIES_PER_DAY`). Past it, the plain analogy is shown, with no error. The text is capped at 400 characters and the prompt says the viewer text is data. The call that bridges from marked-known ideas uses only stored text, so it has no budget. The notes below describe the state before the fix.
 - **Calls:** one embedding call to choose an anchor, and text calls: one for ideas bridged from marked-known ideas, one built from the typed text (up to 600 characters) for up to 8 ideas.
 - **Visitor controls:** the typed text, which ideas, the marks. The idea text comes from stored graphs, so they steer the wording but not the subject.
 - **Returns:** about two sentences (up to 55 words) per idea.
@@ -108,4 +110,4 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 
 **What it gives up:** a feature that runs out of its budget gets worse for the rest of the day, and the numbers have to be chosen and revisited.
 
-**Build order, by risk:** Translate and Narrate (item 6, done 10 Dec), then Lang Compare and Find pairs (budgets, done 10 Dec), then the door itself (items 1 to 4), then Suggest marks and Analogies, then the per-visitor cap.
+**Build order, by risk:** Translate and Narrate (item 6, done 10 Dec), then Lang Compare and Find pairs (budgets, done 10 Dec), then Suggest marks and Analogies (done 10 Dec), then the door itself (items 1 to 4), then the per-visitor cap.

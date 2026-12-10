@@ -110,6 +110,8 @@ All enforced on the server, so reading this page or the code gives nobody a way 
 | Service-wide daily budget of related-term lookups for talk search (past it, search uses only the typed words) | Gemini cost | `LIMIT_EXPANSIONS_PER_DAY` |
 | Service-wide daily budget of new Lang Compare results (two video reads each; a pair already made is free) | Gemini cost | `LIMIT_COMPARES_PER_DAY` |
 | Service-wide daily budget of new Find pairs searches (a search already made is free) | Gemini cost | `LIMIT_PAIR_SEARCHES_PER_DAY` |
+| Service-wide daily budget of new Suggest marks calls (a stored answer is free) | Gemini cost | `LIMIT_SUGGESTIONS_PER_DAY` |
+| Service-wide daily budget of analogy calls built from the typed text (past it, the plain analogy shows) | Gemini cost | `LIMIT_ANALOGIES_PER_DAY` |
 | Strikes for pastes that are not a public web address (malformed, or an internal host); enough of them pause pasting for a day | Probing, internal-address tricks | `LIMIT_STRIKES` |
 | A cap on talks read from one pasted playlist | Storage and parse fan-out | `LIMIT_PLAYLIST_TALKS` |
 | Per-viewer daily parse allowance (a browser's pseudonym and its address both count, so clearing storage does not reset it) | One person using up the shared parsing capacity | `LIMIT_PARSES_PER_VIEWER_PER_DAY` |
@@ -134,6 +136,7 @@ All enforced on the server, so reading this page or the code gives nobody a way 
   - A wrong or missing token is just a visitor.
   - A "developer" badge shows in the header of a marked browser.
 - **Viewer pseudonym.** The browser makes a random id for itself once (localStorage `clipestry-client`) and sends it as `X-Client-Id`. The server logs only a salted hash of it (`c…`), never the id, the address or the browser agent. The same browser keeps the same pseudonym across days, so analysis can follow one heavy user over weeks or count weekly and returning visitors, always by filtering on the date. Clearing the browser's storage starts a new pseudonym. Allowances also count the address hash, so that does not reset them.
+- **Billing alert:** the billing account has a budget named "Agentic Hackathon" (70 USD a month, all projects on the account, alerts at 30%, 60% and 100% to the account's default recipients). It covers this project but is shared with the account's other projects. A budget for this project alone was not added.
 - **Cost per route:** the view `cost_by_path` gives calls, tokens and estimated dollars per day, actor, route, kind and model (Singapore days; a blank route is a background job such as a parse). Checked on 10 Dec: usage lines flow from Cloud Logging to BigQuery and are priced from the `prices` table. The first calls were on 7 Dec Singapore time.
 - **Views in `clipestry_usage`:** `gemini_calls` and `daily_parsing` carry `actor` (`developer`, `visitor`, or `untagged` for records before this change); `heavy_viewers` ranks visitors by parsing per day; `weekly_visitors` counts browsers per week and how many came back.
 - **Background parse jobs keep who asked.** Each parse thread runs with the request's identity, so its Gemini calls are tagged with the right feature, viewer and actor.
