@@ -2,7 +2,17 @@
 
 Why the system is shaped the way it is. Each entry says what we decided, why, and what we gave up. The exact limit numbers are deliberately not here; they live in the git-ignored `.env` and in the service settings.
 
+**How we record decisions**
+- This file holds the **current answer** to each question: what we decided, why, what we gave up, and which options we rejected, each with one line of reason.
+- `docs/LESSONS.md` holds the **path**: the wrong turns and why they were wrong. Each side names the other when both exist.
+- When a decision changes, **edit the entry in place**. Git history keeps the old wording, so the file never contradicts itself.
+- If the old decision shipped or was relied on, add a line "Changed on <date>: <what and why>".
+- Every entry has a **Status** line: built, part built, or decided and not built, with the date.
+- Do not paste a whole discussion here. Put the useful part of it in LESSONS.md.
+
 ## Loading and parsing are separate
+
+**Status:** Built.
 
 - **Loading** a conference or playlist (reading titles, descriptions, lengths) is cheap and must be complete. **Parsing** (a Gemini read of the video) is the expensive step and is always a manual selection by the visitor. We never parse a whole channel or conference automatically.
 - Each has its own limit, and the message names which one was hit. A playlist that cannot be loaded whole today is refused up front with its size and the reset time, before anything is read; we never cut it short silently.
@@ -10,10 +20,14 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Data is stored per video, not per playlist
 
+**Status:** Built.
+
 - Every video is its own record (`video:<id>`) and so is its parsed graph, so a talk parsed from a conference, a playlist or a single pasted link is recognised as parsed everywhere. A playlist is only a seven-day cache of ids and titles; nothing durable is kept about a playlist. Detail: `docs/DATA.md`.
 - Bad links are remembered for a day so a malicious or broken address is not retried, and repeated bad pastes pause pasting for a day.
 
 ## Limits live in settings, counters in Firestore
+
+**Status:** Built.
 
 - Every limit comes from environment settings (`LIMIT_*`); the app refuses to start without them, so a missing value can never mean "unlimited". Values stay out of the repository and out of the docs, because the code is public and exact numbers help an abuser.
 - Counters are shared in Firestore (transactional), not in each Cloud Run instance's memory, otherwise autoscaling multiplies every limit. Per-minute rate limits stay in memory: they only slow bursts, and the daily counters are the real guard.
@@ -22,15 +36,21 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Errors are typed and written for the visitor
 
+**Status:** Built.
+
 - Every error body is `{detail: {code, message, retry_after_s?}}`. The message says what was refused, why, what to do, and whether anything was used. The UI builds its text with `explain()`; no screen shows a bare status code.
 
 ## Who caused the cost
+
+**Status:** Built.
 
 - **Developer token:** a secret (`DEV_TOKEN`, Secret Manager `dev-token`). A browser opened once with `/#dev=<token>` sends it; the server tags the requests `developer`. A wrong or missing token is a visitor. Developer parses are still logged and priced, but do not use visitors' shared capacity.
 - **Viewer pseudonym:** the browser makes a random id for itself and sends it; the server logs only a salted hash. It stays the same across days, so heavy users and returning visitors can be found by filtering on date. We chose this over a hash that changes daily because nothing in the data identifies a person (no address, no account), and the daily hash made weekly and repeat-user questions impossible. Clearing browser storage starts a new one, which is why allowances also count the address.
 - Views in BigQuery: `daily_parsing` (by actor), `heavy_viewers`, `weekly_visitors`.
 
 ## Repeats in a schedule are one talk
+
+**Status:** Built (7 Dec).
 
 - Conference schedules list the same talk several times (AWS: 2,971 sessions, 2,027 distinct talks). We measured them before deciding: of the repeats with the same code root, 98% have identical abstracts and every one has the same session type; their speakers can differ only because a later run has not listed anyone yet.
 - **Rule** (`group_repeats`): same title, same abstract and same type means one talk. Without an abstract, level and track must also match. Different abstracts or types are separate talks even when the title matches (a breakout and a meetup that share a title stay two). A talk with a video is never merged away.
@@ -39,13 +59,19 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Catalogs are built by the developer, never by visitors
 
+**Status:** Built.
+
 - Visitors never trigger a crawl. The explorer (a developer tool) reads a site, the seed tools write `fixtures/conferences/<id>.json`, and the app only reads those. A seeding run never shrinks a catalog, and a talk's identity is the video id, then the site's session id, never the title.
 
 ## Secrets
 
+**Status:** Built.
+
 - The YouTube key and the developer token are Secret Manager secrets attached to the service; each secret is readable only by the service's runtime account. Nothing secret is printed, committed or copied to the Codespace (`tools/cs.sh` excludes `.env`).
 
 ## Map order is conceptual
+
+**Status:** Built (7 Dec). Talks parsed earlier keep their old edge direction until re-parsed.
 
 - Left to right means foundations first. `source BUILDS_ON target` reads "source builds on target", so the target is the foundation and the map turns the link round to run from foundation to dependent.
 - A plain `RELATES` link has no direction, so it is drawn from the idea that comes up first in the talk. Supersedes links point at the legacy item and are left as they are.
@@ -55,6 +81,8 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 - **Trade-off:** a talk that states its conclusion first now shows that conclusion on the right, which can differ from the order you hear it. The timeline under the video still shows talk order.
 
 ## Matching what you type to talks and topics (the chicken-and-egg problem)
+
+**Status:** Part built (10 Dec): ranking uses abstracts and shows the reason. The rest is in the next entry.
 
 **The problem**
 - You type what you work on and what you want to learn. Topics only exist for talks that were parsed, and parsing is a manual, costly choice.
@@ -88,6 +116,8 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Topic matching uses the parsed talks in the request (decided, not built)
 
+**Status:** Decided 10 Dec, not built. Replaces a first draft the same day (a global pool with a counter, timer and snapshot). The path to it is in `docs/LESSONS.md`.
+
 - **Decision:** a search request already carries the talks the picker is showing, at most 300. The topics to match against are the concepts of the parsed talks among them, read from their stored graphs. Merge labels by spelling (`norm_key`), keep the top 150 by how many talks share the label, and let Gemini match your text to them. There is no global pool, no stored cluster and no counter.
 - **Why this is enough:** a parsed talk never changes, because the video does not change. The only thing that changes the topics is a new talk being parsed, and that adds one more stored graph.
 - **Cache key:** cached picks are keyed by your text and the ids of the parsed talks in the request. A new parse adds an id, so the key changes and old picks are not reused. Every instance reads the same store, so every instance agrees at once.
@@ -108,6 +138,8 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Alerts are timed lookups on a one-time parse, not live video
 
+**Status:** Built (6 Dec).
+
 - **Decision:** Gemini reads each talk once, at parse time. While a talk plays, the page asks `/api/proactive/tick` every 2 seconds. The server returns an alert that is within 3 seconds of the current time and has not fired for this viewer. A text call may reword the alert (it waits up to 6 s, then uses the template). The alert is spoken with gemini-3.8-flash-tts.
 - **Why:** understanding a video is the same for every viewer and talks are rewatched. Personal parts (your marks, your wording) are lookups, so a live session per viewer would repeat the expensive work.
 - **History:** a Gemini Live voice and translation path existed on 5 and 6 Dec through an AI Studio key. It stopped when the prepaid balance ran out, and the Live model returned "not found" on Vertex in three regions. It was removed on 6 Dec.
@@ -116,6 +148,8 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Google is the main store, SQLite is the fallback
 
+**Status:** Built.
+
 - **Decision:** Firestore and Cloud Storage hold the data and the shared limit counters. A local SQLite file is always written and is used when Google storage fails. `/api/health` shows `store` and `store_error`.
 - **Why:** shared counters need one place that every Cloud Run instance sees. One cloud also keeps billing and secrets in one place.
 - **Removed:** the Cloudflare backend, because nothing used it.
@@ -123,22 +157,30 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 
 ## Every parse path checks the limits before it counts
 
+**Status:** Built (9 Dec).
+
 - **Decision:** `guard.spend("parse")` calls `check_parse` first, so a refused request uses none of the visitor's allowance. The conference scan checks up front for the whole batch. Single video, playlist and conference all end at the same check.
 - **Messages:** the refusal says how many talks you picked, how many fit, and when the limit resets.
 - **Why:** a refused parse should cost nothing, and the message should tell you what to untick.
 
 ## The microphone stops itself
 
+**Status:** Built (9 Dec). Not yet tested in a browser.
+
 - **Decision:** dictation stops after 10 seconds without speech and shows "Stopped listening after 10 s of silence". If the browser ends a silent session first, the box shows "Stopped listening after a pause in speech". Pressing stop, or an error, adds no notice.
 - **Why:** continuous dictation would otherwise listen until pressed again, and everything said nearby would become text. Audio goes to the browser's speech service, and our server stores none of it.
 
 ## The picker starts with Has video on
+
+**Status:** Built (9 Dec).
 
 - **Decision:** the conference picker opens with **Has video** checked, and **Clear filters** returns to that state. Parsed talks use the same contrast as others.
 - **Why:** talks without a video cannot be opened in Single video or parsed, and many AWS talks had no video yet. Showing them first made clicking look broken.
 - **Gave up:** counts are lower than the conference's total until you untick the filter. The filter chip shows it is on.
 
 ## Unit tests set state through props, not the interface
+
+**Status:** Built (9 Dec).
 
 - **Decision:** the picker takes an optional `initialFilters` prop, and the unit tests pass the filter they need. The Playwright tests still drive the real interface end to end.
 - **Why:** clicking a control in every test ties unrelated tests to that control, and it is slower. A prop states the starting state in one line.
