@@ -116,6 +116,8 @@ _LIMITS = {"parse": limits.number("LIMIT_PARSES_PER_DAY"), "youtube": limits.num
 _WHAT = {"parse": "new video parses", "youtube": "reading new playlists", "expand": "related-term lookups", "compare": "comparing talks", "pairs": "finding talks in another language", "suggest": "suggesting marks", "analogy": "analogies from your own words"}
 NEW_PLAYLISTS_PER_DAY = limits.number("LIMIT_NEW_PLAYLISTS_PER_DAY")
 PARSES_PER_VIEWER = limits.number("LIMIT_PARSES_PER_VIEWER_PER_DAY")
+_CALL_LIMITS = limits.gemini_calls()                                    # Gemini calls per purpose per day, all visitors together
+CALLS_PER_VISITOR = limits.number("LIMIT_GEMINI_CALLS_PER_VISITOR_PER_DAY")   # Gemini calls per visitor per day, all purposes together
 STRIKES_BEFORE_BLOCK = limits.number("LIMIT_STRIKES")
 DAY_S = 24 * 3600
 _NO_LIMIT = 10 ** 9
@@ -231,3 +233,40 @@ def check_not_blocked(ip: str) -> None:
     used, left = store.counter_peek(f"blocked:{_who(ip)}")
     if used and left > 0:
         raise LimitHit("pasting_paused", f"Pasting links is paused for you for today because several of your links were not public web addresses. It resumes {_when(left)}. Conferences already listed still open.", left)
+
+
+# ---------- the one door for Gemini ----------
+# The longest matching prefix names why a request may make Gemini calls. A route that is not here cannot make any: its calls are refused.
+_PURPOSE_BY_PATH = (
+    ("/api/discover", "parse"), ("/api/conference/scan", "parse"), ("/api/conference/candidates", "terms"), ("/api/catalog/rank", "terms"),
+    ("/api/profile/suggest", "suggest"), ("/api/analogies", "analogy"), ("/api/proactive/tick", "wording"), ("/api/concept/diff", "diff"),
+    ("/api/compare", "compare"), ("/api/pairs", "pairs"), ("/api/translate", "translate"), ("/api/narrate", "narrate"),
+)
+
+
+def purpose_for(path: str) -> str:
+    best = max((p for p, _ in _PURPOSE_BY_PATH if path.startswith(p)), key=len, default="")
+    return dict(_PURPOSE_BY_PATH).get(best, "")
+
+
+def gate() -> bool:
+    """Every Gemini call asks this first. It says no, and the call is treated as if Gemini were unavailable (the app's own fallback text shows), when
+    - the request has no purpose (a new route, or a thread that lost the request's identity),
+    - today's ceiling for that purpose is used up, or
+    - this visitor has made their own daily allowance of calls.
+    The feature budgets above give the visitor a clear message first; this is the backstop under all of them. Developer requests and developer
+    tools are exempt (they are still logged and tagged)."""
+    if os.environ.get("CLIPESTRY_TOOL") == "1" or usage.actor.get() == "developer":
+        return True
+    p = usage.purpose.get()
+    if p not in _CALL_LIMITS:
+        usage.record_refused(p, "no purpose")
+        return False
+    for who in {usage.viewer.get(), usage.ip_hash.get()} - {""}:
+        if not store.counter_add(f"visitorcalls:{who}:{_day()}", 1, CALLS_PER_VISITOR, DAY_S + 3600)[0]:
+            usage.record_refused(p, "visitor allowance")
+            return False
+    if not store.counter_add(f"calls:{p}:{_day()}", 1, _CALL_LIMITS[p], DAY_S + 3600)[0]:
+        usage.record_refused(p, "daily ceiling")
+        return False
+    return True

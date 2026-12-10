@@ -5,9 +5,10 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 
 **Summary**
 - 11 paths call a Gemini model from a route. One more (`conference_agent.py`) is a developer tool with no route.
-- **Daily budget today:** parsing, related terms, Lang Compare, Find pairs, Suggest marks and the typed-text analogies.
-- **No daily budget:** Translate and Narrate. They accept only server-signed text since 10 Dec, and rate is their only limit. A replayed signed text costs one call each time.
-- **Next gaps:** a daily budget for Translate and Narrate, the one-door rule below, and a per-visitor daily cap.
+- **Every path now has a daily ceiling,** through the one door (below), and parsing, related terms, Lang Compare, Find pairs, Suggest marks and the typed-text analogies also have their own clear-message budgets.
+- **Translate and Narrate** accept only server-signed text since 10 Dec, and their daily ceiling is the door's.
+- **Per visitor:** one daily allowance of calls across all purposes.
+- **Open:** an alert on refused calls, and real traffic to tune the numbers.
 
 ## The paths
 
@@ -93,21 +94,18 @@ Written on 10 Dec from the code. Each entry says what a visitor controls, what c
 - **Visitor controls:** nothing directly. The text comes from stored graphs and compare results.
 - **Risk:** low.
 
-## Proposal: one door, one rule (not built)
+## The one door (built 10 Dec)
 
-**Rule:** no Gemini call without a purpose and a budget for that purpose.
+**Rule:** no Gemini call without a purpose, a daily ceiling for that purpose, and a daily allowance for the visitor.
 
-1. **One door.** All calls already go through `services/gemini_media.py`. Its functions get a required `purpose` argument (`parse`, `compare`, `pairs`, `translate`, `narrate`, `suggest`, `analogy`, `diff`, `wording`, `terms`). A call without a known purpose raises, so a new call cannot skip the rule.
-2. **One budget table in settings,** like the rate table: one daily number per purpose in `LIMIT_GEMINI_DAILY`, every name required, no defaults. A refused start tells you which name is missing.
-3. **Count only real calls.** The door counts when it is about to call Gemini. Stored results never reach it, so repeats stay free.
-4. **One exhaustion behaviour per purpose, written in one place:**
-   - **Refuse with a clear message:** parse, compare, pairs, suggest. The visitor needs to know why nothing came back.
-   - **Fall back quietly:** terms (typed words only), wording (template text), translate (the original text), narrate (the browser's own voice, which the page already has), analogy (the template analogy).
-5. **A per-visitor daily cap** across all purposes, using the same pseudonym and address hash as the parse allowance, so one visitor cannot use the whole shared budget.
-6. **Stop sending text the server already wrote.** Translate and Narrate take text from the client today. They should take a reference (the talk, the alert or concept, and which field) and the server looks up its own text. Then neither can be used as an open service. This needs a small change in the page.
-7. **Say in the prompt that the viewer text is data,** and keep outputs structured where we can. Free-text outputs (analogies, suggest reasons) stay short and are shown only to the person who typed.
-8. **Record the purpose** on every call in the usage log, and add a daily-calls-by-purpose view, so an unusual day shows up.
-
-**What it gives up:** a feature that runs out of its budget gets worse for the rest of the day, and the numbers have to be chosen and revisited.
-
-**Build order, by risk:** Translate and Narrate (item 6, done 10 Dec), then Lang Compare and Find pairs (budgets, done 10 Dec), then Suggest marks and Analogies (done 10 Dec), then the door itself (items 1 to 4), then the per-visitor cap.
+- **Where:** `guard.gate()`, called first thing by each helper in `services/gemini_media.py` (`generate`, `generate_json`, `generate_text`, `embed`, `tts`). A new call site cannot skip it.
+- **The purpose comes from the route,** not from the call site. The middleware sets it from the request path (`guard._PURPOSE_BY_PATH`). A route that is not in that table has no purpose, and its Gemini calls are refused.
+- **Purposes:** `parse`, `compare`, `pairs`, `suggest`, `analogy`, `terms`, `wording`, `diff`, `translate`, `narrate`. Each has a daily ceiling in calls, from `LIMIT_GEMINI_CALLS` (every name required, no defaults).
+- **Per visitor:** `LIMIT_GEMINI_CALLS_PER_VISITOR_PER_DAY` caps one visitor's calls across all purposes, counted on the browser's pseudonym and the address hash.
+- **When the door says no:** the helper returns what it returns when Gemini is unavailable, so every feature already has a fallback (template text, the original text, the browser's voice, typed words only). Each refusal is logged as `gemini_refused` with the purpose and the reason (no purpose, daily ceiling, visitor allowance).
+- **Two layers:** the feature budgets above count what a visitor understands (a parse, a compare) and give a clear message. The door counts every Gemini call and is the backstop under them. The stricter one wins.
+- **Exempt:** developer requests (still logged and tagged) and developer tools (`CLIPESTRY_TOOL=1`).
+- **Translate and Narrate budgets** are their door ceilings. Past them the page shows the original text and the browser's own voice.
+- **Background threads must carry the request's identity.** A thread pool does not pass it on, and a call without a purpose is refused. Use `usage.carry(fn)` when submitting work. Three places did not and were fixed: the Lang Compare profiles, the alert wording and the video windows of a parse. This also gives those calls their route in the usage log (before, they showed as a blank "background job").
+- **Gave up:** a denial is quiet, so a visitor past their own allowance sees features get plainer without being told why. The allowance is set high so normal use never reaches it.
+- **Still open:** no alert on `gemini_refused` yet, and the ceilings are guesses until there is traffic. A replayed signed text still costs one call each time, now counted against the ceiling.

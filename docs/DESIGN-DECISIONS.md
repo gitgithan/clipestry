@@ -231,3 +231,13 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 - **Why:** the typed words can carry instructions, so a free-text answer would let anyone use these routes as a free assistant. A fixed shape leaves nothing useful to take, and the budget caps the cost whoever calls.
 - **Gave up:** Suggest marks reasons are plainer than the model's, and a visitor who has used up the day's budget gets no suggestions until 00:00 UTC.
 - **Billing:** an account-wide alert already exists (see `docs/DATA.md`).
+
+## One door for every Gemini call
+
+**Status:** Built (10 Dec). Details and the list of purposes: `docs/LLM-PATHS.md`.
+
+- **Decision:** every helper that calls Gemini first asks `guard.gate()`. The gate needs a purpose (set from the request path), a daily ceiling for that purpose and an allowance for the visitor. If any is missing or used up, the helper behaves as if Gemini were unavailable.
+- **Why:** we had to add a budget path by path, and each new feature would have needed someone to remember. Now a route that is not in the table cannot call Gemini at all, and the worst case per day is a number we chose.
+- **Rejected: a purpose argument on every call.** It would touch every call site and every test stub, and a forgotten argument is the same failure as a forgotten budget. Taking it from the route needs one table.
+- **Rejected: counting feature units at the door** (a parse, a compare). The units differ per feature and the door sits below them. The door counts raw calls and the feature budgets keep their messages.
+- **Gave up:** quiet degradation when the backstop is hit, and a thread that forgets `usage.carry` loses its Gemini calls. A test covers the carry itself, not every thread that exists.

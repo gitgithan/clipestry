@@ -85,6 +85,7 @@ async def usage_log(request: Request, call_next):
     if not path.startswith("/api/") or path == "/api/health":
         return await call_next(request)
     usage.feature.set("/".join(path.split("/")[:3]))   # /api/graph/abc -> /api/graph
+    usage.purpose.set(guard.purpose_for(path))         # why this request may call Gemini (guard.gate)
     ip = guard.client_ip(request)
     usage.viewer.set(usage.client_viewer(request.headers.get("x-client-id", "")) or usage.viewer_hash(ip, request.headers.get("user-agent", "")))
     usage.actor.set(usage.actor_of(request.headers))

@@ -10,7 +10,7 @@ import httpx
 from .discovery import YT_COOKIE
 
 from .. import config, guard
-from . import gemini_media
+from . import gemini_media, usage
 from .store import cached, store
 
 SEEDS = {
@@ -309,8 +309,8 @@ def compare(a_id: str, b_id: str, a_lang: str = "en", b_lang: Optional[str] = No
         try:
             gemini_media.client()  # init once before threads (lazy-init race closes the shared httpx client)
             with ThreadPoolExecutor(2) as ex:
-                fa = ex.submit(_profile, a_id, a_lang, window_s)
-                fb = ex.submit(_profile, b_id, b_lang, window_s)
+                fa = ex.submit(usage.carry(_profile), a_id, a_lang, window_s)    # the pool's threads keep who asked and why (see usage.carry)
+                fb = ex.submit(usage.carry(_profile), b_id, b_lang, window_s)
                 da, db = fa.result(), fb.result()
         except Exception as e:
             da = db = None

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from typing import Optional
 
 from .. import config, guard
-from ..services import gemini_media
+from ..services import gemini_media, usage
 from ..services.store import cached, store
 
 STOP = {"the", "and", "for", "with", "that", "from", "into", "are", "its", "this", "can", "over", "than", "without", "alone", "using", "they"}
@@ -207,7 +207,7 @@ def _enrich(session_id: str, graph: dict, kn: dict, trig: dict, wait_s: float = 
     if not gemini_media.enabled():
         return trig
     _pool = _pool or ThreadPoolExecutor(max_workers=4)
-    fut = _pool.submit(_alert_text, session_id, graph, kn, trig)
+    fut = _pool.submit(usage.carry(_alert_text), session_id, graph, kn, trig)   # keeps who asked and why (see usage.carry)
     try:
         r = fut.result(timeout=wait_s)
     except FutureTimeout:

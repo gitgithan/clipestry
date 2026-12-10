@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 import httpx
 
 from .. import config, guard
-from . import gemini_media
+from . import gemini_media, usage
 from .store import store
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; ClipestryBot/0.1)"}
@@ -262,7 +262,8 @@ def _live_windowed(video_id: str, url: str, duration: Optional[int], notes: list
         d = gemini_media.generate(config.MODELS["discovery"], prompt, video_url=url, window=(a, b))
         return d if isinstance(d, dict) and d.get("concepts") else None, gemini_media.generate.err
     with ThreadPoolExecutor(max_workers=len(wins)) as ex:
-        outs = list(ex.map(run, wins))
+        jobs = [usage.carry(run) for _ in wins]          # each window's thread keeps who asked and why (see usage.carry)
+        outs = list(ex.map(lambda j_w: j_w[0](j_w[1]), zip(jobs, wins)))
     results = [(a, b, d) for (a, b), (d, _) in zip(wins, outs)]
     for (a, b), (d, err) in zip(wins, outs):
         if d is None:

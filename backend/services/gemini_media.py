@@ -7,7 +7,7 @@ import threading
 import time
 from typing import Any, Optional
 
-from .. import config
+from .. import config, guard
 from . import usage
 
 log = logging.getLogger("clipestry.gemini")
@@ -68,6 +68,8 @@ def generate_json(model: str, prompt: str, video_url: Optional[str] = None) -> O
     """Live JSON generation; returns parsed JSON or None on any failure (caller falls back to fixture)."""
     if not enabled():
         return None
+    if not guard.gate():     # the one door: a purpose, today's ceiling and the visitor's own allowance (see guard.gate)
+        return None
     try:
         from google.genai import types
         parts = []
@@ -106,6 +108,8 @@ def generate(model: str, parts_text: str, video_url: Optional[str] = None, windo
     """Generate with a video window (by URL, never downloaded), Google Search grounding or JSON output.
     Tries the model chain with one short retry on 503. Returns parsed JSON or None; the last error is in generate.err."""
     if not enabled():
+        return None
+    if not guard.gate():     # the one door: a purpose, today's ceiling and the visitor's own allowance (see guard.gate)
         return None
     try:
         from google.genai import types
@@ -151,6 +155,8 @@ generate.err = None
 def generate_text(model: str, prompt: str) -> Optional[str]:
     if not enabled():
         return None
+    if not guard.gate():     # the one door: a purpose, today's ceiling and the visitor's own allowance (see guard.gate)
+        return None
     try:
         last = None
         for m in model_chain(model):
@@ -172,6 +178,8 @@ def generate_text(model: str, prompt: str) -> Optional[str]:
 
 def embed(texts: list[str]) -> Optional[list[list[float]]]:
     if not enabled():
+        return None
+    if not guard.gate():     # the one door: a purpose, today's ceiling and the visitor's own allowance (see guard.gate)
         return None
     try:
         r = client().models.embed_content(model=config.MODELS["embed"], contents=texts)
@@ -217,6 +225,8 @@ def _trim_tts_tail(pcm: bytes, rate: int = 24000) -> bytes:
 def tts(text: str) -> Optional[bytes]:
     """Return WAV bytes or None."""
     if not enabled():
+        return None
+    if not guard.gate():     # the one door: a purpose, today's ceiling and the visitor's own allowance (see guard.gate)
         return None
     try:
         import io

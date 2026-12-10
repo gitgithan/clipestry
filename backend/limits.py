@@ -11,6 +11,10 @@ RATE_NAMES = ("discover", "graph", "narrate", "translate", "compare", "pairs", "
               "resolve", "request", "rank", "feedback", "all")
 
 
+# Why a Gemini call is made. Every call must belong to one of these, and each has a daily ceiling in LIMIT_GEMINI_CALLS (see guard.gate).
+GEMINI_PURPOSES = ("parse", "compare", "pairs", "suggest", "analogy", "terms", "wording", "diff", "translate", "narrate")
+
+
 def number(name: str) -> int:
     v = os.environ.get(name, "").strip()
     if not v.isdigit() and os.environ.get("CLIPESTRY_TOOL") == "1":
@@ -33,6 +37,18 @@ def _rate_table() -> dict[str, tuple[int, int]]:
     missing = [n for n in RATE_NAMES if n not in got]
     if missing:
         raise RuntimeError(f"LIMIT_RATES is missing {', '.join(missing)}. Put it in .env (see .env.example) or in the service settings.")
+    return got
+
+
+def gemini_calls() -> dict[str, int]:
+    """Daily ceiling on Gemini calls for each purpose, from LIMIT_GEMINI_CALLS like `parse=300,compare=60,...` (every purpose is required)."""
+    raw = os.environ.get("LIMIT_GEMINI_CALLS", "")
+    got = {k.strip(): int(v) for k, v in (p.split("=", 1) for p in raw.split(",") if "=" in p) if v.strip().isdigit()}
+    missing = [n for n in GEMINI_PURPOSES if n not in got]
+    if missing and os.environ.get("CLIPESTRY_TOOL") == "1":
+        return {n: 0 for n in GEMINI_PURPOSES}      # a developer tool serves no visitors: nothing allowed, never unlimited
+    if missing:
+        raise RuntimeError(f"LIMIT_GEMINI_CALLS is missing {', '.join(missing)}. Put it in .env (see .env.example) or in the service settings.")
     return got
 
 

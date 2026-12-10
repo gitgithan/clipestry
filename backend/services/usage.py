@@ -17,7 +17,20 @@ from typing import Any, Optional
 feature: contextvars.ContextVar[str] = contextvars.ContextVar("usage_feature", default="")
 viewer: contextvars.ContextVar[str] = contextvars.ContextVar("usage_viewer", default="")
 actor: contextvars.ContextVar[str] = contextvars.ContextVar("usage_actor", default="")        # "developer" only with the secret token; everyone else is a visitor
+purpose: contextvars.ContextVar[str] = contextvars.ContextVar("usage_purpose", default="")   # why a Gemini call is made (see guard.gate)
 ip_hash: contextvars.ContextVar[str] = contextvars.ContextVar("usage_ip_hash", default="")    # salted hash of the address, used for allowances; never logged with text
+
+
+def carry(fn):
+    """Run `fn` later, in another thread, with the identity of the request that asked (who, which route, why). Call it in the thread that submits the work,
+    once for each piece of work: a thread pool does not pass the context on by itself, and a Gemini call without it has no purpose and is refused."""
+    ctx = contextvars.copy_context()
+    return lambda *a, **k: ctx.run(fn, *a, **k)
+
+
+def record_refused(purpose_: str, why: str) -> None:
+    """A Gemini call the door did not allow (the purpose's daily ceiling, the visitor's own cap, or no purpose at all)."""
+    _emit({"event": "gemini_refused", "purpose": purpose_, "why": why, "feature": feature.get(), "viewer": viewer.get()})
 
 
 def origin() -> str:
