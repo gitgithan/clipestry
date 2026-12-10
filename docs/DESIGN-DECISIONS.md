@@ -85,3 +85,54 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 1. Measure pick quality on a few typed examples against known talks.
 2. Include the concepts of already-parsed talks in the ranking.
 3. Decide on the shared topic vocabulary once there is data from step 1.
+
+## Topic matching uses a live pool, not stored clusters (decided, not built)
+
+- **Decision:** build a pool of topics on demand from the stored graphs of parsed talks. Merge labels by spelling (`norm_key`), keep the top 150 by how many talks share the label, and let Gemini match your text to the pool. Nothing new is stored except one counter.
+- **Refresh rule:** each finished parse raises a version counter (the number of parsed talks). A request reads the counter and rebuilds the pool only when it changed. Cached picks include the counter, so they refresh exactly when the pool does.
+- **Why:** parses are shared (a talk parsed by one visitor is free for the next) and limited by the daily budget. Changes come in bursts when a big conference is released and are rare in between. Someone who parses a talk expects its topics to help the next search immediately.
+- **Rejected: a daily snapshot.** It would make a search right after your own parse miss the new talk until tomorrow.
+- **Rejected for now: stored clusters.** Clusters need embeddings, a similarity threshold, naming, stable ids and migration of saved marks. We do not know yet whether near-duplicate labels hurt enough to pay for that.
+- **Controls against too many topics:** the cap of 150, ties broken alphabetically so the order does not shuffle, and a prompt rule to prefer the most specific label ("agent security" over "agent").
+- **Tuning:** change the cap or the prompt. There is nothing to migrate, because marks stay keyed by label.
+- **Reversible:** delete the counter to return to a plain live pool.
+- **Cost to watch:** each new parse invalidates cached picks, so a repeated search calls Gemini again. The fast model is cheap. If the usage views show it, round the counter (for example re-rank every 5 parses).
+- **If clusters are needed later:** keep an alias table (label to canonical label) first. Only then consider embedding clusters, with these rules: cluster names stay stable once users have marked them, a split copies the old mark to each child tagged "suggested", and a tune is run as a dry run and released on a schedule.
+- **Build order:** put concept labels into the talk ranking, then make Suggest marks use the pool so it works on the Conference page. Look at real use before anything else.
+
+## Alerts are timed lookups on a one-time parse, not live video
+
+- **Decision:** Gemini reads each talk once, at parse time. While a talk plays, the page asks `/api/proactive/tick` every 2 seconds. The server returns an alert that is within 3 seconds of the current time and has not fired for this viewer. A text call may reword the alert (it waits up to 6 s, then uses the template). The alert is spoken with gemini-3.8-flash-tts.
+- **Why:** understanding a video is the same for every viewer and talks are rewatched. Personal parts (your marks, your wording) are lookups, so a live session per viewer would repeat the expensive work.
+- **History:** a Gemini Live voice and translation path existed on 5 and 6 Dec through an AI Studio key. It stopped when the prepaid balance ran out, and the Live model returned "not found" on Vertex in three regions. It was removed on 6 Dec.
+- **Gave up:** no spoken conversation, and no alert for anything that is not in the saved parse. A Live session would suit a future "ask this talk a question" feature.
+- **Known weak spots:** the record of fired alerts is in memory, so an instance restart can repeat an alert. A background tab can throttle the 2-second poll and miss the 3-second window.
+
+## Google is the main store, SQLite is the fallback
+
+- **Decision:** Firestore and Cloud Storage hold the data and the shared limit counters. A local SQLite file is always written and is used when Google storage fails. `/api/health` shows `store` and `store_error`.
+- **Why:** shared counters need one place that every Cloud Run instance sees. One cloud also keeps billing and secrets in one place.
+- **Removed:** the Cloudflare backend, because nothing used it.
+- **Gave up:** the fallback can hide a real failure, so the failure must show in the health route (see "Limits live in settings").
+
+## Every parse path checks the limits before it counts
+
+- **Decision:** `guard.spend("parse")` calls `check_parse` first, so a refused request uses none of the visitor's allowance. The conference scan checks up front for the whole batch. Single video, playlist and conference all end at the same check.
+- **Messages:** the refusal says how many talks you picked, how many fit, and when the limit resets.
+- **Why:** a refused parse should cost nothing, and the message should tell you what to untick.
+
+## The microphone stops itself
+
+- **Decision:** dictation stops after 10 seconds without speech and shows "Stopped listening after 10 s of silence". If the browser ends a silent session first, the box shows "Stopped listening after a pause in speech". Pressing stop, or an error, adds no notice.
+- **Why:** continuous dictation would otherwise listen until pressed again, and everything said nearby would become text. Audio goes to the browser's speech service, and our server stores none of it.
+
+## The picker starts with Has video on
+
+- **Decision:** the conference picker opens with **Has video** checked, and **Clear filters** returns to that state. Parsed talks use the same contrast as others.
+- **Why:** talks without a video cannot be opened in Single video or parsed, and many AWS talks had no video yet. Showing them first made clicking look broken.
+- **Gave up:** counts are lower than the conference's total until you untick the filter. The filter chip shows it is on.
+
+## Unit tests set state through props, not the interface
+
+- **Decision:** the picker takes an optional `initialFilters` prop, and the unit tests pass the filter they need. The Playwright tests still drive the real interface end to end.
+- **Why:** clicking a control in every test ties unrelated tests to that control, and it is slower. A prop states the starting state in one line.
