@@ -89,14 +89,14 @@ Why the system is shaped the way it is. Each entry says what we decided, why, an
 ## Topic matching uses a live pool, not stored clusters (decided, not built)
 
 - **Decision:** build a pool of topics on demand from the stored graphs of parsed talks. Merge labels by spelling (`norm_key`), keep the top 150 by how many talks share the label, and let Gemini match your text to the pool. Nothing new is stored except one counter.
-- **Refresh rule:** each finished parse raises a version counter (the number of parsed talks). A request reads the counter and rebuilds the pool only when it changed. Cached picks include the counter, so they refresh exactly when the pool does.
+- **Refresh rule:** each finished parse adds one to a version counter, including a re-parse of a talk that was already stored (the number of parsed talks would not change then, but its topics would). A request for an already parsed talk does not parse, so it does not change the counter. A request reads the counter and rebuilds the pool only when it changed. Cached picks include the counter, so they refresh exactly when the pool does.
 - **Why:** parses are shared (a talk parsed by one visitor is free for the next) and limited by the daily budget. Changes come in bursts when a big conference is released and are rare in between. Someone who parses a talk expects its topics to help the next search immediately.
 - **Rejected: a daily snapshot.** It would make a search right after your own parse miss the new talk until tomorrow.
 - **Rejected for now: stored clusters.** Clusters need embeddings, a similarity threshold, naming, stable ids and migration of saved marks. We do not know yet whether near-duplicate labels hurt enough to pay for that.
 - **Controls against too many topics:** the cap of 150, ties broken alphabetically so the order does not shuffle, and a prompt rule to prefer the most specific label ("agent security" over "agent").
 - **Tuning:** change the cap or the prompt. There is nothing to migrate, because marks stay keyed by label.
 - **Reversible:** delete the counter to return to a plain live pool.
-- **Cost to watch:** each new parse invalidates cached picks, so a repeated search calls Gemini again. The fast model is cheap. If the usage views show it, round the counter (for example re-rank every 5 parses).
+- **Cost to watch:** each new parse invalidates cached picks, so a repeated search calls Gemini again. The fast model is cheap. If the usage views show it, use a coarser counter (for example re-rank every 5 parses).
 - **If clusters are needed later:** keep an alias table (label to canonical label) first. Only then consider embedding clusters, with these rules: cluster names stay stable once users have marked them, a split copies the old mark to each child tagged "suggested", and a tune is run as a dry run and released on a schedule.
 - **Build order:** put concept labels into the talk ranking, then make Suggest marks use the pool so it works on the Conference page. Look at real use before anything else.
 
